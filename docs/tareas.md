@@ -61,6 +61,11 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 - [ ] Tú y Claude: fijar el protocolo de medición y medir en tu celular.
 - [ ] Codex: revisión de la etapa.
 
+- [ ] Claude: aviso de que el progreso vive en el navegador, y exportar e importar el progreso como archivo (adelanto de la migración de la Etapa 4).
+
 ## Etapas 3 a 6
+
+Pendiente para la Etapa 4: migrar el progreso del navegador a la cuenta sin perder nada (`PLAN.md`, Etapa 4).
+
 
 Se detallan al cerrar la Etapa 2, con lo aprendido hasta ahí. El alcance de cada una está en `PLAN.md`.

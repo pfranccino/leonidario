@@ -126,7 +126,13 @@ Objetivo: que la comunidad asuma parte de la moderación sin abrir la puerta al 
 - Historial de revisiones con reversión en un paso.
 - Sanciones completas.
 - Autopublicación como permiso que das y quitas, con tope por usuario e interruptor global (D-13). Se habilita solo cuando lo anterior funciona.
-- Progreso personal sincronizado con la cuenta.
+- Progreso personal sincronizado con la cuenta, con una estrategia de migración desde el navegador. Hasta la Etapa 3 el progreso vive solo en el navegador (`localStorage`) y se pierde si la persona borra el historial o los datos del sitio, cambia de navegador o de teléfono. La migración debe:
+  - Al iniciar sesión por primera vez, subir el progreso del navegador a la cuenta, sin pedir pasos extra.
+  - Si ya hay progreso en la cuenta (por ejemplo, desde otro teléfono), unir los dos sin borrar nada: una lámina pegada en cualquiera de los dos queda pegada.
+  - Conservar los ids que hoy no están en los datos y resolver los alias (D-18), igual que hace el prototipo.
+  - Seguir funcionando sin cuenta: el navegador queda como copia local y se sincroniza al volver la conexión.
+  - Mientras no exista la cuenta, avisar en el sitio que el progreso vive en ese navegador y ofrecer exportarlo e importarlo como archivo (adelanto posible en la Etapa 2).
+  Criterio: borrar los datos del navegador y volver a entrar con la cuenta recupera todo el progreso.
 - Página de perfil con los aportes aprobados.
 
 Criterio de salida: un vandalismo de prueba se revierte en un paso; la autopublicación se suspende para todos con el interruptor; un usuario sancionado no puede escribir por ninguna ruta.
@@ -183,6 +189,7 @@ En el código, versionado en git: categorías con su ícono y color, polígonos 
 | La cola de moderación se satura | Plan de desborde con plazo y cierre de aportes (D-13) |
 | Una sola persona: cansancio o abandono | Alcance recortado por etapa, tareas repetitivas automatizadas, código y datos abiertos para que alguien más pueda seguir (D-16) |
 | Pérdida de datos | Respaldo y restauración ensayados desde la Etapa 1 (D-20) |
+| Una persona pierde su progreso al borrar el historial o cambiar de teléfono | Aviso en el sitio, exportar e importar el progreso como archivo, y en la Etapa 4 la migración del navegador a la cuenta |
 | La fuente del mapa base no sirve o hay que retirarla | Póster elegido; plan B, mapa propio desde vectores abiertos (D-02) |
 
 ## Cómo trabajamos con Codex
