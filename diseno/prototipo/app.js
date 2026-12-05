@@ -201,8 +201,8 @@ mapa.attributionControl.setPrefix(false);
 mapa.attributionControl.setPosition('topleft');
 
 // Dónde están las teselas del póster. Son arte de Rockstar y no van en el repositorio (D-02, D-05):
-// en local se generan en teselas/v1 (ver README); publicadas, viven en Cloudflare Pages.
-const URL_TESELAS = 'teselas/v1/{z}/{x}/{y}.jpg';
+// viven en Cloudflare (Workers, archivos estáticos). Para usar teselas generadas en local: 'teselas/v1/{z}/{x}/{y}.jpg'.
+const URL_TESELAS = 'https://leonidario-teselas.paul-ayala023.workers.dev/{z}/{x}/{y}.jpg';
 
 const teselas = L.tileLayer(URL_TESELAS, {
   minZoom: 0,

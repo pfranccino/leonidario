@@ -37,7 +37,9 @@ python -m http.server 5179
 
 Abre http://127.0.0.1:5179/.
 
-El mapa base es el póster oficial de Leonida, arte de Rockstar, y **no está en este repositorio** (D-02, D-05). Sin él, el prototipo carga los puntos pero avisa que no pudo cargar el mapa. Para verlo completo:
+El mapa base es el póster oficial de Leonida, arte de Rockstar, y **no está en este repositorio** (D-02, D-05). Sus teselas están publicadas aparte, en Cloudflare, y el prototipo las carga desde ahí, así que no necesitas hacer nada más.
+
+Si quieres generar tus propias teselas:
 
 1. Baja la versión "Printable" del "Leonida Map & Cover Art Poster" desde [rockstargames.com/VI](https://www.rockstargames.com/VI/downloads) y guarda el JPG en `mapa/fuentes/imprimible/Leonida_Map_Poster_Printable.jpg`.
 2. Pásalo a sRGB (requiere Pillow):
@@ -50,7 +52,7 @@ El mapa base es el póster oficial de Leonida, arte de Rockstar, y **no está en
    ```
    Quedan en `diseno/prototipo/teselas/v1/`, que Git ignora. Las huellas del póster usado están en [`mapa/FUENTES.md`](mapa/FUENTES.md).
 
-Cuando las teselas estén publicadas aparte, la dirección se cambia en una línea de `diseno/prototipo/app.js` (`URL_TESELAS`).
+Para que el prototipo use esas teselas en vez de las de Cloudflare, cambia `URL_TESELAS` en `diseno/prototipo/app.js` por `teselas/v1/{z}/{x}/{y}.jpg`.
 
 ## Datos y créditos
 

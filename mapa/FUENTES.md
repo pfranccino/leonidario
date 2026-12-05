@@ -12,7 +12,7 @@ Decidido el 5 dic 2026: el póster oficial de Rockstar es el mapa base de la v1,
 | `fuentes/imprimible/Leonida_Map_Poster_Printable_sRGB.jpg` | El anterior pasado a sRGB con su perfil GRACoL 2013 (Pillow ImageCms) | 5775 x 7900 px, RGB, 17.249.410 bytes | `4c0479e459466cf080a2b425ebf5d7d087b5b20fbd9a99ed450b957b59b28435` |
 | `fuentes/Leonida_Map_Poster.jpg` | Versión web del mismo póster; ya no se usa para las teselas | 2805 x 3840 px, RGB, 2.211.062 bytes | `689554e17d8ce324f8d7c1bf213355c668ed990dbca113864694af07f3b4cc2d` |
 
-Teselas del prototipo (`diseno/prototipo/teselas/v1/`, 838 archivos JPEG, zoom 0 a 4): `diseno/herramientas/teselar-poster.ps1` con `-Origen fuentes/imprimible/Leonida_Map_Poster_Printable_sRGB.jpg` y calidad 86.
+Teselas del prototipo (`diseno/prototipo/teselas/v1/`, 838 archivos JPEG, zoom 0 a 4): `diseno/herramientas/teselar-poster.ps1` con `-Origen fuentes/imprimible/Leonida_Map_Poster_Printable_sRGB.jpg` y calidad 86. Publicadas el 5 dic 2026 en `https://leonidario-teselas.paul-ayala023.workers.dev/{z}/{x}/{y}.jpg` (Cloudflare, archivos estáticos de Workers).
 
 - **Recorte del marco:** x 205 a 5570, y 204 a 7695, del original de 5775 x 7900.
 - **Referencia del zoom 3:** 2611 x 3647 px. Cada zoom z mide eso por 2^(z-3).

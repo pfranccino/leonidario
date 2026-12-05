@@ -47,7 +47,7 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 ## Etapa 2. Mapa de solo lectura
 
 - [ ] Claude: visor sobre una imagen de prueba, con filtros, búsqueda, lista accesible, estado en la URL, ficha y progreso personal.
-- [ ] Tú: crear una cuenta gratuita de Cloudflare para las teselas.
+- [x] Tú: crear una cuenta gratuita de Cloudflare y subir las teselas del póster (D-05).
 - [ ] Claude: imagen maestra, calibración y teselas publicadas (`docs/mapa-base.md`, pasos 4 y 5).
 - [ ] Tú: elegir el glifo y el color de cada categoría (D-03).
 - [ ] Claude: sprite de íconos y página de atribuciones.
