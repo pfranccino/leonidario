@@ -29,6 +29,8 @@ Dueños: Tú, Claude, Codex. Marca con [x] lo que esté hecho. Dentro de cada et
 - [x] Codex: revisión 02 sobre las decisiones que cambiaron (`docs/revisiones/codex-02.md`).
 - [x] Claude: arreglar lo que la revisión 02 encontró en el prototipo: progreso que se borraba, alias perdidos, zonas distintas entre datos y visor, créditos de glifos y enlaces de licencias.
 - [x] Claude: registro del mapa base y de los datos con sus huellas (`mapa/FUENTES.md`).
+- [x] Claude: publicar el código, el plan y las decisiones en GitHub (`pfranccino/leonidario`) sin el arte de Rockstar.
+- [x] Tú y Claude: publicar el prototipo en `leonidario.vercel.app`, con el mapa servido desde Cloudflare.
 - [ ] Tú: decidir qué cuenta como encontrado en las categorías que no son fijas, como vehículos que aparecen o eventos aleatorios (D-06).
 - [ ] Claude y tú: tabla de controles de precisión (D-07). Claude elige unos 20 puntos repartidos por las seis zonas y fija la tolerancia antes de medir; tú confirmas en el juego dónde están.
 

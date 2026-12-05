@@ -210,7 +210,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Comprobado el 5 dic 2026: `leonidario.vercel.app` está libre y una búsqueda web no encontró otros usos del nombre. No se buscó en registros de marcas. Los usuarios en redes se revisan cuando haga falta abrirlas.
 - Riesgo aceptado: el nombre parte de Leonida, un nombre creado por Rockstar. Lo elegiste así para que el sitio se reconozca.
 - Descartados: Radar Leonida, Atlas de Leonida, Mapa Leonida y Bitácora Leonida, porque ya los usan otros sitios de GTA 6.
-- Historial: 5 dic 2026, se agregan criterios y lista corta. 5 dic 2026, aceptada: elegiste Leonidario y publicar en vercel.app en vez de github.io, porque GitHub Pages solo sirve archivos estáticos y el plan necesita un servidor.
+- Historial: 5 dic 2026, se agregan criterios y lista corta. 5 dic 2026, aceptada: elegiste Leonidario y publicar en vercel.app en vez de github.io, porque GitHub Pages solo sirve archivos estáticos y el plan necesita un servidor. 5 dic 2026, el prototipo queda publicado en `leonidario.vercel.app` (proyecto `leonidario` en tu cuenta de Vercel, subido desde la línea de comandos, todavía sin conexión al repositorio).
 
 ## D-18. Datos semilla
 

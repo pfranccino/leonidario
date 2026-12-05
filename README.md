@@ -2,9 +2,9 @@
 
 Mapa interactivo de Leonida, el estado de GTA VI, en español neutro. Funciona como un álbum de láminas: cada zona es una página y vas pegando lo que encuentras. Está pensado para tenerlo en el celular mientras juegas en la consola. Sin publicidad.
 
-**Creado por [pfranccino](https://github.com/pfranccino).**
+**Creado por [pfranccino](https://github.com/pfranccino).** Pruébalo en **[leonidario.vercel.app](https://leonidario.vercel.app)**.
 
-> Estado: prototipo (Etapa 0). Todavía no está publicado. Este repositorio muestra el plan, cada decisión que se tomó con su motivo, las revisiones que intentaron refutarlas y el prototipo que salió de ellas.
+> Estado: prototipo (Etapa 0), publicado para probarlo. Este repositorio muestra el plan, cada decisión que se tomó con su motivo, las revisiones que intentaron refutarlas y el prototipo que salió de ellas.
 
 ## Qué hay aquí
 
