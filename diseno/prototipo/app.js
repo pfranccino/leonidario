@@ -1,0 +1,1014 @@
+import { UI, CATEGORIA, GRUPO } from './iconos.js';
+
+const $ = (sel, raiz = document) => raiz.querySelector(sel);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icono = (n) => `<svg class="ico" viewBox="0 0 256 256" aria-hidden="true" focusable="false">${UI[n]}</svg>`;
+const glifo = (c) => `<svg class="glifo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="${CATEGORIA[c]}"/></svg>`;
+const glifoGrupo = (g) => `<svg class="glifo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="${GRUPO[g]}"/></svg>`;
+const dos = (n) => String(n).padStart(2, '0');
+const numero = new Intl.NumberFormat('es');
+const cifra = (n) => numero.format(n);
+const normalizar = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+// Cada lámina pegada queda torcida a su manera, siempre igual para el mismo número.
+const GIROS = [-2.2, 1.6, -1.1, 2.4, -1.7, 0.9];
+const giro = (p) => `${GIROS[p.numero % GIROS.length]}deg`;
+const marcaDudosa = (p) => (p.sinVerificar ? `<span class="marca-dudosa" aria-hidden="true">${icono('question')}</span>` : '');
+const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)');
+const escritorio = matchMedia('(min-width: 960px)');
+const POR_TANDA = 48; // casilleros que se dibujan de una vez en una categoría grande
+
+document.querySelectorAll('[data-icono]').forEach((el) => { el.outerHTML = icono(el.dataset.icono); });
+
+const album = $('#album');
+const pagina = $('#pagina');
+const vista = $('#vista');
+const indiceEl = $('#indice');
+const vacio = $('#vacio');
+const ficha = $('#ficha');
+const toast = $('#toast');
+
+/* Datos */
+
+let ZONAS = [];
+let GRUPOS = [];
+let CATEGORIAS = [];
+let FUENTES = [];
+let POLIGONOS = [];
+let ALIAS = {};
+let PUNTOS = [];
+const porId = new Map();
+const porZonaCat = new Map(); // "zona|categoría" -> puntos ordenados por número
+const zonaPorId = (id) => ZONAS.find((z) => z.id === id);
+const catPorId = (id) => CATEGORIAS.find((c) => c.id === id);
+const grupoPorId = (id) => GRUPOS.find((g) => g.id === id);
+const esMarcable = (p) => grupoPorId(catPorId(p.cat).grupo).marcable;
+// Lo que menciona misiones o la historia se ve solo si la persona lo pide (interruptor "Misiones").
+const aLaVista = (p) => estado.misiones || !p.mision;
+const todosDe = (zona, cat) => porZonaCat.get(`${zona}|${cat}`) || [];
+const puntosDe = (zona, cat) => todosDe(zona, cat).filter(aLaVista);
+// Un id viejo (un lugar que se unió con otro) lleva al punto que quedó.
+const resolver = (id) => (Object.hasOwn(ALIAS, id) ? ALIAS[id] : id);
+// Solo enlaces https: los datos de terceros nunca pueden meter otro protocolo en un href.
+const enlaceSeguro = (url) => (/^https:\/\//.test(url || '') ? esc(url) : '#');
+
+function prepararDatos(d) {
+  ZONAS = d.zonas;
+  GRUPOS = d.grupos;
+  CATEGORIAS = d.categorias;
+  FUENTES = d.fuentes;
+  POLIGONOS = d.poligonos;
+  ALIAS = d.alias || {};
+  PUNTOS = d.puntos.map(([id, c, z, n, lat, lng, nombre, t, x, area, f, marcas, real, corto]) => ({
+    id,
+    cat: CATEGORIAS[c].id,
+    zona: ZONAS[z].id,
+    numero: n,
+    latlng: [lat, lng],
+    nombre,
+    // En la lámina va el nombre sin el tipo repetido; si el nombre es genérico, el sector (o nada).
+    corto: corto === -1 ? nombre : corto,
+    tipo: t >= 0 ? d.tipos[t] : null,
+    texto: x >= 0 ? d.textos[x] : '',
+    area,
+    fuente: FUENTES[f],
+    sinVerificar: (marcas & 1) === 1,
+    mision: (marcas & 2) === 2,
+    real,
+  }));
+  for (const p of PUNTOS) {
+    porId.set(p.id, p);
+    const clave = `${p.zona}|${p.cat}`;
+    if (!porZonaCat.has(clave)) porZonaCat.set(clave, []);
+    porZonaCat.get(clave).push(p);
+    const cat = catPorId(p.cat);
+    p.buscable = normalizar(`${p.nombre} ${cat.nombre} ${zonaPorId(p.zona).nombre} ${p.area} ${p.tipo || ''}`);
+  }
+}
+
+/* Estado */
+
+const CLAVE_PROGRESO = 'leonidario:encontrados';
+// Ids guardados que hoy no están en los datos. No se cuentan, pero tampoco se borran:
+// si el punto vuelve en una actualización, el progreso sigue ahí.
+let progresoSinPunto = [];
+function cargarProgreso() {
+  let guardado = [];
+  try { guardado = JSON.parse(localStorage.getItem(CLAVE_PROGRESO) || '[]'); } catch (e) { /* dato dañado o sin almacenamiento */ }
+  if (!Array.isArray(guardado)) guardado = [];
+  const encontrados = new Set();
+  progresoSinPunto = [];
+  for (const id of guardado) {
+    if (typeof id !== 'string') continue;
+    if (porId.has(resolver(id))) encontrados.add(resolver(id));
+    else progresoSinPunto.push(id);
+  }
+  return encontrados;
+}
+function guardarProgreso() {
+  try { localStorage.setItem(CLAVE_PROGRESO, JSON.stringify([...progresoSinPunto, ...estado.encontrados])); } catch (e) { /* modo privado */ }
+}
+
+function leerPreferencia(clave) {
+  try { return localStorage.getItem(clave); } catch (e) { return null; }
+}
+
+const estado = {
+  zona: 'vice-city',
+  punto: null,
+  seccion: null, // categoría abierta en la página; el mapa muestra solo esa
+  mostrar: POR_TANDA,
+  ocultos: new Set(['lugares']), // grupos ocultos: los lugares no son láminas y abren en segundo plano
+  misiones: leerPreferencia('leonidario:misiones') === 'visibles',
+  encontrados: new Set(),
+  hoja: 'asomada',
+};
+
+/* Textos */
+
+function frase(pegadas, total) {
+  const faltan = total - pegadas;
+  if (total === 0) return 'Página en blanco. Nadie ha marcado nada aquí todavía.';
+  if (faltan === 0) return 'Página completa. Ni la policía te sigue el ritmo.';
+  if (pegadas === 0) return `Página en blanco. Hay ${cifra(total)} láminas por encontrar.`;
+  if (faltan === 1) return 'Te falta 1. No lo arruines ahora.';
+  if (faltan <= 3) return `Te faltan ${faltan}. Ya casi, no lo arruines.`;
+  if (faltan > 200) return `Te faltan ${cifra(faltan)}. Hay para rato.`;
+  return `Te faltan ${cifra(faltan)}.`;
+}
+
+function etiquetaPunto(p) {
+  const cat = catPorId(p.cat);
+  const dudoso = p.sinVerificar ? ', sin verificar' : '';
+  if (!esMarcable(p)) return `${p.nombre}. ${cat.nombre}${dudoso}.`;
+  const pegada = estado.encontrados.has(p.id);
+  return `${cat.nombre}, número ${dos(p.numero)}: ${p.nombre}. ${pegada ? 'Pegada' : 'Te falta'}${dudoso}.`;
+}
+
+let temporizadorToast;
+function avisar(mensaje) {
+  toast.textContent = mensaje;
+  toast.classList.add('visible');
+  clearTimeout(temporizadorToast);
+  temporizadorToast = setTimeout(() => toast.classList.remove('visible'), 2600);
+}
+
+function animar(el, clase) {
+  if (!el || movimientoReducido.matches) return;
+  el.classList.remove(clase);
+  void el.offsetWidth; // reinicia la animación si se repite
+  el.classList.add(clase);
+  el.addEventListener('animationend', () => el.classList.remove(clase), { once: true });
+}
+
+function cuentas(puntos) {
+  const marcables = puntos.filter(esMarcable);
+  return { total: marcables.length, pegadas: marcables.filter((p) => estado.encontrados.has(p.id)).length, todos: puntos.length };
+}
+const deZona = (zona) => CATEGORIAS.flatMap((c) => puntosDe(zona, c.id));
+
+/* Mapa */
+
+const ANCHO = 2611; // píxeles del zoom 3: el recorte del póster oficial a su resolución nativa
+const ALTO = 3647;
+const limites = L.latLngBounds([[-ALTO / 8, 0], [0, ANCHO / 8]]);
+
+const mapa = L.map('mapa', {
+  crs: L.CRS.Simple,
+  minZoom: 0,
+  // Tope en la resolución nativa del póster imprimible: un nivel más solo estiraría la imagen.
+  maxZoom: 4,
+  zoomSnap: 0.5,
+  zoomDelta: 0.5,
+  maxBounds: limites.pad(0.12),
+  maxBoundsViscosity: 0.9,
+  zoomControl: false,
+  attributionControl: true,
+});
+// Los botones + y − acercan hacia el punto elegido, o hacia el centro de la parte visible del mapa.
+// El control de Leaflet acerca hacia el centro del contenedor, que en el celular queda tapado por la hoja.
+const ZoomHaciaLoVisible = L.Control.Zoom.extend({
+  _zoomIn(ev) { if (!this._disabled && this._map.getZoom() < this._map.getMaxZoom()) zoomHaciaLoVisible(1, ev); },
+  _zoomOut(ev) { if (!this._disabled && this._map.getZoom() > this._map.getMinZoom()) zoomHaciaLoVisible(-1, ev); },
+});
+new ZoomHaciaLoVisible({
+  position: 'topright',
+  zoomInText: icono('plus'),
+  zoomOutText: icono('minus'),
+  zoomInTitle: 'Acercar',
+  zoomOutTitle: 'Alejar',
+}).addTo(mapa);
+mapa.attributionControl.setPrefix(false);
+mapa.attributionControl.setPosition('topleft');
+
+// Dónde están las teselas del póster. Son arte de Rockstar y no van en el repositorio (D-02, D-05):
+// en local se generan en teselas/v1 (ver README); publicadas, viven en Cloudflare Pages.
+const URL_TESELAS = 'teselas/v1/{z}/{x}/{y}.jpg';
+
+const teselas = L.tileLayer(URL_TESELAS, {
+  minZoom: 0,
+  maxNativeZoom: 4,
+  maxZoom: 4,
+  bounds: limites,
+  noWrap: true,
+  // Una tesela que no carga queda transparente sobre el color del mar.
+  errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+  attribution: 'Mapa: póster de Leonida, Rockstar Games',
+}).addTo(mapa);
+// Va después de la capa del póster para que el crédito del mapa quede primero.
+mapa.attributionControl.addAttribution('Datos abiertos: <a href="#acerca" data-abre="acerca">ver fuentes</a>');
+
+const estadoMapa = $('#mapa-estado');
+let teselasCargadas = 0;
+teselas.on('tileload', (ev) => {
+  // La imagen transparente que reemplaza a una tesela fallida no cuenta como mapa cargado.
+  if (ev.tile.src.startsWith('data:')) return;
+  teselasCargadas += 1;
+  if (teselasCargadas === 1) estadoMapa.hidden = true;
+});
+function revisarCarga() {
+  if (teselasCargadas > 0) return;
+  estadoMapa.hidden = false;
+  estadoMapa.innerHTML = `<span>No pudimos cargar el mapa. Revisa tu conexión.</span>
+    <button class="boton boton-secundario" type="button" id="reintentar">${icono('arrow-clockwise')} Reintentar</button>`;
+  $('#reintentar').addEventListener('click', () => {
+    estadoMapa.innerHTML = '<span>Desplegando el mapa</span>';
+    teselas.redraw();
+    setTimeout(revisarCarga, 8000);
+  });
+}
+setTimeout(revisarCarga, 10000);
+
+/* Pines y pilas */
+
+// Las láminas cercanas se apilan; al acercarte la pila se reparte. El punto elegido queda fuera de la pila.
+const pilas = L.markerClusterGroup({
+  chunkedLoading: true,
+  showCoverageOnHover: false,
+  zoomToBoundsOnClick: false,
+  spiderfyOnMaxZoom: false,
+  animate: !movimientoReducido.matches,
+  // Lejos se agrupa más para que el mapa no se llene de pilas; cerca, menos para ver cada lámina.
+  maxClusterRadius: (z) => (z >= 4 ? 30 : z >= 3 ? 44 : z >= 2 ? 72 : 96),
+  spiderLegPolylineOptions: { weight: 1.5, color: '#14181C', opacity: 0.6 },
+  iconCreateFunction: iconoPila,
+});
+mapa.addLayer(pilas);
+
+function iconoPila(pila) {
+  const hijos = pila.getAllChildMarkers();
+  const n = hijos.length;
+  const votos = {};
+  let marcables = 0;
+  let pegadas = 0;
+  for (const m of hijos) {
+    const p = porId.get(m.options.puntoId);
+    votos[p.zona] = (votos[p.zona] || 0) + 1;
+    if (esMarcable(p)) {
+      marcables += 1;
+      if (estado.encontrados.has(p.id)) pegadas += 1;
+    }
+  }
+  const zona = Object.keys(votos).reduce((a, b) => (votos[b] > votos[a] ? b : a));
+  const completa = marcables > 0 && pegadas === marcables;
+  const tam = n < 10 ? 32 : n < 100 ? 38 : n < 1000 ? 44 : 50;
+  return L.divIcon({
+    className: 'pila-pin',
+    iconSize: [tam + 10, tam + 10],
+    html: `<span class="pila${completa ? ' es-completa' : ''}" data-zona="${zona}" style="--tam:${tam}px">${cifra(n)}<span class="visualmente-oculto"> puntos juntos${completa ? ', todos pegados' : ''}. Acercar</span></span>`,
+  });
+}
+
+pilas.on('clusterclick', (ev) => {
+  const pila = ev.layer;
+  const tapa = alturaTapada();
+  const destino = mapa.getBoundsZoom(pila.getBounds(), false, L.point(80, 80 + tapa));
+  if (mapa.getZoom() >= mapa.getMaxZoom() || destino <= mapa.getZoom()) {
+    pila.spiderfy();
+  } else {
+    mapa.fitBounds(pila.getBounds(), {
+      paddingTopLeft: [40, 40],
+      paddingBottomRight: [40, 40 + tapa],
+      maxZoom: mapa.getMaxZoom(),
+      animate: !movimientoReducido.matches,
+    });
+  }
+});
+
+const marcadores = new Map();
+
+function iconoPin(p) {
+  const clases = ['lamina', 'lamina--mini'];
+  if (estado.encontrados.has(p.id)) clases.push('es-pegada');
+  if (p.sinVerificar) clases.push('es-dudosa');
+  return L.divIcon({
+    className: `pin${estado.punto === p.id ? ' es-elegido' : ''}`,
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    html: `<span class="${clases.join(' ')}" data-zona="${p.zona}" style="--giro:${giro(p)}">${glifo(p.cat)}${marcaDudosa(p)}</span>`,
+  });
+}
+
+function marcador(p) {
+  let m = marcadores.get(p.id);
+  if (m) return m;
+  m = L.marker(p.latlng, { icon: iconoPin(p), keyboard: true, riseOnHover: true, puntoId: p.id });
+  m.on('add', () => m.getElement()?.setAttribute('aria-label', etiquetaPunto(p)));
+  m.on('click', () => elegir(p.id));
+  marcadores.set(p.id, m);
+  return m;
+}
+
+function actualizarPin(p, { pegando = false } = {}) {
+  const m = marcadores.get(p.id);
+  if (!m) return;
+  m.setIcon(iconoPin(p));
+  m.getElement()?.setAttribute('aria-label', etiquetaPunto(p));
+  m.setZIndexOffset(estado.punto === p.id ? 1000 : 0);
+  m.unbindTooltip();
+  if (estado.punto === p.id && mapa.hasLayer(m)) {
+    const prefijo = esMarcable(p) ? `${dos(p.numero)} · ` : '';
+    m.bindTooltip(`${prefijo}${esc(p.nombre)}`, {
+      permanent: true, direction: 'top', offset: [0, -20], className: 'pin-etiqueta',
+    }).openTooltip();
+  }
+  if (enPilas.has(p.id)) pilas.refreshClusters(m);
+  if (pegando) animar(m.getElement()?.querySelector('.lamina'), 'pegando');
+}
+
+const visibleEnMapa = (p) => aLaVista(p) && !estado.ocultos.has(catPorId(p.cat).grupo)
+  && (!estado.seccion || p.cat === estado.seccion)
+  && p.id !== estado.punto;
+
+const enPilas = new Set();
+let pinSuelto = null;
+function sincronizarMarcadores() {
+  if (pinSuelto && pinSuelto !== estado.punto) {
+    const m = marcadores.get(pinSuelto);
+    m.unbindTooltip();
+    m.remove();
+    pinSuelto = null;
+  }
+  const agregar = [];
+  const quitar = [];
+  for (const p of PUNTOS) {
+    const debe = visibleEnMapa(p);
+    if (debe && !enPilas.has(p.id)) { agregar.push(marcador(p)); enPilas.add(p.id); }
+    if (!debe && enPilas.has(p.id)) { quitar.push(marcadores.get(p.id)); enPilas.delete(p.id); }
+  }
+  if (quitar.length) pilas.removeLayers(quitar);
+  if (agregar.length) pilas.addLayers(agregar);
+  if (estado.punto && pinSuelto !== estado.punto) {
+    marcador(porId.get(estado.punto)).addTo(mapa);
+    pinSuelto = estado.punto;
+  }
+}
+
+// Alto visible de la hoja según su estado de destino, no el de la animación en curso.
+function alturaTapada() {
+  return escritorio.matches ? 0 : alturasHoja()[estado.hoja];
+}
+
+let vueloEnCurso = false;
+// Deja el punto en el centro de la parte visible del mapa. "rapido" usa la animación de zoom de Leaflet en vez de un vuelo.
+function volarA(latlng, zoom, { rapido = false } = {}) {
+  const tapa = alturaTapada();
+  const destino = mapa.unproject(mapa.project(latlng, zoom).add([0, tapa / 2]), zoom);
+  vueloEnCurso = true;
+  const terminar = () => { vueloEnCurso = false; };
+  if (movimientoReducido.matches) {
+    mapa.setView(destino, zoom, { animate: false });
+  } else if (rapido) {
+    mapa.setView(destino, zoom, { animate: true });
+  } else {
+    mapa.flyTo(destino, zoom, { duration: 0.6 });
+  }
+  mapa.once('moveend', terminar);
+  setTimeout(terminar, 1200);
+}
+
+function zoomHaciaLoVisible(direccion, ev) {
+  const paso = mapa.options.zoomDelta * (ev && ev.shiftKey ? 3 : 1);
+  const zoom = Math.max(mapa.getMinZoom(), Math.min(mapa.getMaxZoom(), mapa.getZoom() + direccion * paso));
+  const foco = estado.punto ? L.latLng(porId.get(estado.punto).latlng) : centroVisible();
+  volarA(foco, zoom, { rapido: true });
+}
+
+function centroVisible() {
+  const tam = mapa.getSize();
+  return mapa.containerPointToLatLng([tam.x / 2, (tam.y - alturaTapada()) / 2]);
+}
+
+// La misma prueba que usa el importador (importar_fuentes.py, zona_de), para que un punto y el mapa
+// nunca digan zonas distintas: semirrecta hacia el este; en un borde exacto, la zona del vértice más cercano.
+function dentroDe(lat, lng, poligono) {
+  let adentro = false;
+  for (let i = 0; i < poligono.length; i++) {
+    const [aLat, aLng] = poligono[i];
+    const [bLat, bLng] = poligono[(i + 1) % poligono.length];
+    if ((aLat > lat) !== (bLat > lat)) {
+      const cruce = aLng + ((lat - aLat) / (bLat - aLat)) * (bLng - aLng);
+      if (lng < cruce) adentro = !adentro;
+    }
+  }
+  return adentro;
+}
+function zonaEn(ll) {
+  const i = POLIGONOS.findIndex((pol) => dentroDe(ll.lat, ll.lng, pol));
+  if (i >= 0) return ZONAS[i];
+  let mejor = 0;
+  let distancia = Infinity;
+  POLIGONOS.forEach((pol, z) => {
+    for (const [a, b] of pol) {
+      const d = (ll.lat - a) ** 2 + (ll.lng - b) ** 2;
+      if (d < distancia) { distancia = d; mejor = z; }
+    }
+  });
+  return ZONAS[mejor];
+}
+
+// La página del álbum sigue a la zona que estás mirando, salvo con una ficha abierta.
+mapa.on('moveend', () => {
+  if (!POLIGONOS.length || vueloEnCurso || estado.punto) return;
+  const z = zonaEn(centroVisible());
+  if (z && z.id !== estado.zona) cambiarZona(z.id, { mover: false });
+});
+mapa.on('zoomend', () => {
+  $('#mapa').classList.toggle('mapa--lejos', mapa.getZoom() < 2);
+});
+
+/* Página del álbum */
+
+function renderBanda({ saltar = false } = {}) {
+  const zona = zonaPorId(estado.zona);
+  const { total, pegadas } = cuentas(deZona(zona.id));
+  album.dataset.zona = zona.id;
+  $('#zona-nombre').textContent = zona.nombre;
+  $('#contador-num').textContent = cifra(pegadas);
+  $('#contador-total').textContent = ` de ${cifra(total)}`;
+  $('#avance-relleno').style.setProperty('--avance', total ? String(pegadas / total) : '0');
+  $('#banda-frase').textContent = frase(pegadas, total);
+  if (saltar) animar($('#contador-num'), 'salta');
+}
+
+function renderZonas() {
+  $('#zonas-lista').innerHTML = ZONAS.map((z) => {
+    const { total, pegadas } = cuentas(deZona(z.id));
+    return `<li><button class="zona-tab" type="button" data-zona="${z.id}" aria-pressed="${z.id === estado.zona}"
+      aria-label="${esc(z.nombre)}, ${pegadas} de ${total} pegadas"><span>${esc(z.corto)}</span><span class="zona-tab-cuenta">${cifra(pegadas)}/${cifra(total)}</span></button></li>`;
+  }).join('');
+}
+
+function renderFiltros() {
+  const puntos = deZona(estado.zona);
+  $('#filtros-lista').innerHTML = GRUPOS.map((g) => {
+    const delGrupo = puntos.filter((p) => catPorId(p.cat).grupo === g.id);
+    const { total, pegadas, todos } = cuentas(delGrupo);
+    const visible = !estado.ocultos.has(g.id);
+    const cuenta = g.marcable ? `${cifra(pegadas)}/${cifra(total)}` : cifra(todos);
+    const leida = g.marcable ? `${pegadas} de ${total} pegadas en esta zona` : `${todos} en esta zona, no cuentan para el álbum`;
+    return `<li><button class="filtro" type="button" data-grupo="${g.id}" aria-pressed="${visible}"
+      aria-label="${esc(g.nombre)}, ${leida}. ${visible ? 'Visibles' : 'Ocultos'}">
+      <span class="filtro-icono">${glifoGrupo(g.id)}</span><span class="filtro-nombre">${esc(g.nombre)}</span><span class="filtro-cuenta">${cuenta}</span></button></li>`;
+  }).join('') + htmlInterruptorMisiones();
+}
+
+function htmlInterruptorMisiones() {
+  const enZona = CATEGORIAS.flatMap((c) => todosDe(estado.zona, c.id)).filter((p) => p.mision).length;
+  const estadoTexto = estado.misiones ? 'Visibles' : 'Ocultas para no arruinarte la historia';
+  return `<li><button class="filtro filtro--misiones" type="button" data-misiones aria-pressed="${estado.misiones}"
+    aria-label="Contenido de misiones, ${enZona} en esta zona. ${estadoTexto}">
+    <span class="filtro-nombre">Misiones</span><span class="filtro-cuenta">${cifra(enZona)}</span></button></li>`;
+}
+
+function htmlLamina(p, { grande = false } = {}) {
+  const marcable = esMarcable(p);
+  const clases = ['lamina'];
+  if (grande) clases.push('lamina--grande');
+  if (!marcable) clases.push('es-lugar');
+  else if (estado.encontrados.has(p.id)) clases.push('es-pegada');
+  if (p.sinVerificar) clases.push('es-dudosa');
+  const num = marcable ? `<span class="lamina-num">${dos(p.numero)}</span>` : '<span class="lamina-num" aria-hidden="true"></span>';
+  const nombre = grande ? '' : `<span class="lamina-nombre">${esc(p.corto)}</span>`;
+  return `<span class="${clases.join(' ')}" data-zona="${p.zona}" style="--giro:${giro(p)}"${grande ? ' aria-hidden="true"' : ''}>${num}${glifo(p.cat)}${nombre}${marcaDudosa(p)}</span>`;
+}
+
+function htmlCasilleros(cat, zona) {
+  const puntos = puntosDe(zona.id, cat.id);
+  if (puntos.length === 0) {
+    return `<p class="seccion-nota">No hay ${esc(cat.nombre.toLowerCase())} en ${esc(zona.nombre)}. El mapa sigue mostrando solo esta categoría en toda Leonida.</p>
+      <button class="boton boton-secundario" type="button" data-cerrar-seccion>Ver todas las categorías</button>`;
+  }
+  const visibles = puntos.slice(0, estado.mostrar);
+  const resto = puntos.length - visibles.length;
+  const casillas = visibles.map((p) => `<li><button class="casillero" type="button" data-punto="${esc(p.id)}" aria-label="${esc(etiquetaPunto(p))}"
+      ${estado.punto === p.id ? 'aria-current="true"' : ''}>${htmlLamina(p)}</button></li>`).join('');
+  return `<p class="seccion-nota">El mapa muestra solo esta categoría.</p>
+    <ol class="casilleros">${casillas}</ol>
+    ${resto > 0 ? `<button class="boton boton-secundario mas" type="button" data-mas>Ver ${cifra(Math.min(resto, POR_TANDA))} más de ${cifra(resto)}</button>` : ''}`;
+}
+
+function renderIndice() {
+  const zona = zonaPorId(estado.zona);
+  const grupos = GRUPOS.filter((g) => !estado.ocultos.has(g.id));
+  const bloques = grupos.map((g) => {
+    const cats = CATEGORIAS.filter((c) => c.grupo === g.id && (puntosDe(zona.id, c.id).length > 0 || c.id === estado.seccion));
+    if (cats.length === 0) return '';
+    const filas = cats.map((c) => {
+      const { total, pegadas, todos } = cuentas(puntosDe(zona.id, c.id));
+      const abierta = estado.seccion === c.id;
+      const completa = g.marcable && total > 0 && pegadas === total;
+      const cuenta = g.marcable ? `${cifra(pegadas)}/${cifra(total)}` : cifra(todos);
+      const leida = g.marcable ? `${pegadas} de ${total} pegadas` : `${todos} lugares`;
+      return `<li class="seccion${abierta ? ' es-abierta' : ''}${completa ? ' es-completa' : ''}">
+        <button class="seccion-cabeza" type="button" data-seccion="${c.id}" aria-expanded="${abierta}" aria-controls="seccion-${c.id}"
+          aria-label="${esc(c.nombre)}, ${leida}" style="--avance:${g.marcable && total ? pegadas / total : 0}">
+          ${glifo(c.id)}<span class="seccion-nombre">${esc(c.nombre)}</span><span class="seccion-cuenta">${cuenta}</span>${icono('caret-up')}
+        </button>
+        <div class="seccion-cuerpo" id="seccion-${c.id}"${abierta ? '' : ' hidden'}>${abierta ? htmlCasilleros(c, zona) : ''}</div>
+      </li>`;
+    }).join('');
+    return `<h3 class="indice-grupo">${esc(g.nombre)}${g.marcable ? '' : ' <span>(no cuentan para el álbum)</span>'}</h3><ul class="secciones">${filas}</ul>`;
+  }).join('');
+
+  indiceEl.innerHTML = bloques;
+  if (grupos.length === 0) {
+    vacio.hidden = false;
+    vacio.innerHTML = `<p>Ocultaste todos los grupos. No queda ninguna lámina a la vista en esta página.</p>
+      <button class="boton boton-secundario" type="button" data-mostrar-todo>Mostrar los cinco grupos</button>`;
+  } else if (!bloques) {
+    vacio.hidden = false;
+    vacio.innerHTML = `<p>Esta página está en blanco. Nadie ha marcado nada en ${esc(zona.nombre)} con estos grupos.</p>`;
+  } else {
+    vacio.hidden = true;
+    vacio.innerHTML = '';
+  }
+}
+
+function renderPagina({ cambiaZona = false, saltar = false } = {}) {
+  renderBanda({ saltar });
+  renderZonas();
+  renderFiltros();
+  pagina.classList.toggle('con-ficha', Boolean(estado.punto));
+  album.dataset.vista = estado.punto ? 'ficha' : 'pagina';
+  if (estado.punto) {
+    vista.hidden = true;
+    ficha.hidden = false;
+    renderFicha(porId.get(estado.punto));
+  } else {
+    ficha.hidden = true;
+    vista.hidden = false;
+    renderIndice();
+  }
+  if (cambiaZona) animar(pagina, 'cambia');
+}
+
+function cambiarZona(id, { mover }) {
+  const anterior = estado.punto;
+  estado.zona = id;
+  estado.punto = null;
+  estado.mostrar = POR_TANDA;
+  renderPagina({ cambiaZona: true });
+  if (anterior) { sincronizarMarcadores(); actualizarPin(porId.get(anterior)); }
+  actualizarURL();
+  if (mover) volarA(zonaPorId(id).centro, 2.5);
+}
+
+function abrirSeccion(id) {
+  estado.seccion = estado.seccion === id ? null : id;
+  estado.mostrar = POR_TANDA;
+  renderIndice();
+  sincronizarMarcadores();
+  actualizarURL();
+  $(`.seccion-cabeza[data-seccion="${id}"]`)?.focus({ preventScroll: true });
+}
+
+/* Ficha */
+
+function renderFicha(p) {
+  const zona = zonaPorId(p.zona);
+  const cat = catPorId(p.cat);
+  const marcable = esMarcable(p);
+  const pegada = estado.encontrados.has(p.id);
+  const inspirado = p.real ? p.real.split(',')[0] : '';
+  ficha.dataset.zona = p.zona;
+  const datos = [
+    ['Categoría', esc(cat.nombre)],
+    p.tipo && p.tipo !== cat.nombre ? ['Tipo', esc(p.tipo)] : null,
+    p.area ? ['Sector', esc(p.area)] : null,
+    inspirado ? ['Inspirado en', esc(inspirado)] : null,
+    marcable && pegada ? ['En tu álbum', 'Pegada'] : null,
+    p.sinVerificar ? ['Sin verificar', 'nadie lo ha confirmado todavía'] : null,
+    p.mision ? ['Misiones', 'su nota menciona misiones o la historia'] : null,
+    ['Fuente', `<a href="${enlaceSeguro(p.fuente.url)}" target="_blank" rel="noopener">${esc(p.fuente.nombre)}</a>`],
+  ].filter(Boolean);
+  ficha.innerHTML = `
+    <div class="ficha-cabeza">
+      <button class="ficha-volver" type="button" data-accion="volver">${icono('arrow-left')} Página de ${esc(zona.nombre)}</button>
+      <button class="boton-icono" type="button" data-accion="compartir" aria-label="Compartir este punto" title="Compartir">${icono('share-network')}</button>
+    </div>
+    <div class="ficha-cuerpo">
+      ${htmlLamina(p, { grande: true })}
+      <div>
+        <h2 class="ficha-nombre" id="ficha-nombre" tabindex="-1">${marcable ? `<span class="visualmente-oculto">Número ${dos(p.numero)}: </span>` : ''}${esc(p.nombre)}</h2>
+        <dl class="ficha-datos">${datos.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join('')}</dl>
+      </div>
+    </div>
+    ${marcable ? `<div class="ficha-acciones">${pegada
+      ? `<button class="boton boton-secundario" type="button" data-accion="despegar">${icono('arrow-counter-clockwise')} Despegar</button>`
+      : `<button class="boton boton-principal" type="button" data-accion="pegar">${icono('check')} La encontré</button>`}</div>`
+      : '<p class="ficha-lugar">Es un lugar del mapa, no una lámina: no cuenta para tu álbum.</p>'}
+    ${p.texto ? `<div class="ficha-nota"><p class="ficha-nota-titulo">Nota de ${esc(p.fuente.nombre)}, en inglés</p><p lang="en">${esc(p.texto)}</p></div>` : ''}`;
+}
+
+function elegir(id, { enfocar = true } = {}) {
+  id = resolver(id);
+  const p = porId.get(id);
+  if (!p) return;
+  const anterior = estado.punto;
+  estado.punto = id;
+  estado.zona = p.zona;
+  if (!escritorio.matches && estado.hoja === 'minima') ponerHoja('asomada');
+  renderPagina();
+  pagina.scrollTop = 0;
+  sincronizarMarcadores();
+  if (anterior && anterior !== id) actualizarPin(porId.get(anterior));
+  actualizarPin(p);
+  volarA(p.latlng, Math.max(mapa.getZoom(), 3));
+  actualizarURL();
+  if (enfocar) $('#ficha-nombre')?.focus({ preventScroll: true });
+}
+
+function cerrarFicha() {
+  const id = estado.punto;
+  estado.punto = null;
+  renderPagina();
+  sincronizarMarcadores();
+  if (id) {
+    actualizarPin(porId.get(id));
+    $(`.casillero[data-punto="${CSS.escape(id)}"]`)?.focus({ preventScroll: false });
+  }
+  actualizarURL();
+}
+
+function pegar(p) {
+  estado.encontrados.add(p.id);
+  guardarProgreso();
+  renderPagina({ saltar: true });
+  animar($('.ficha .lamina--grande'), 'pegando');
+  actualizarPin(p, { pegando: true });
+  $('[data-accion="despegar"]')?.focus({ preventScroll: true });
+  const zona = zonaPorId(p.zona);
+  const enZona = cuentas(deZona(p.zona));
+  const enCat = cuentas(puntosDe(p.zona, p.cat));
+  if (enZona.pegadas === enZona.total) avisar(`Página de ${zona.nombre} completa. Ni la policía te sigue el ritmo.`);
+  else if (enCat.pegadas === enCat.total) avisar(`${catPorId(p.cat).nombre} de ${zona.nombre}: completo. Siguiente.`);
+  else avisar('Pegada. Una menos.');
+}
+
+function despegar(p) {
+  estado.encontrados.delete(p.id);
+  guardarProgreso();
+  renderPagina();
+  actualizarPin(p);
+  $('[data-accion="pegar"]')?.focus({ preventScroll: true });
+  avisar('Despegada. Pasa en las mejores familias.');
+}
+
+async function compartir(p) {
+  const url = `${location.href.split(/[?#]/)[0]}?punto=${encodeURIComponent(p.id)}`;
+  const cat = catPorId(p.cat);
+  const texto = esMarcable(p) ? `${cat.nombre} ${dos(p.numero)} de ${zonaPorId(p.zona).nombre}: ${p.nombre}` : `${p.nombre}, ${zonaPorId(p.zona).nombre}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: `${p.nombre} | Leonidario`, text: texto, url }); return; } catch (e) {
+      if (e.name === 'AbortError') return; // la persona cerró el menú de compartir
+      // Si el sistema no deja compartir, se copia el enlace.
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    avisar('Enlace copiado. Pásaselo a quien quieras.');
+  } catch (e) {
+    avisar('No pudimos copiar el enlace. Cópialo desde la barra de direcciones.');
+  }
+}
+
+/* Eventos de la página */
+
+pagina.addEventListener('click', (ev) => {
+  const zonaTab = ev.target.closest('.zona-tab');
+  if (zonaTab) { cambiarZona(zonaTab.dataset.zona, { mover: true }); return; }
+
+  const filtro = ev.target.closest('[data-grupo]');
+  if (filtro) {
+    const g = filtro.dataset.grupo;
+    if (estado.ocultos.has(g)) estado.ocultos.delete(g);
+    else estado.ocultos.add(g);
+    // Una categoría abierta de un grupo que se oculta se cierra con él.
+    if (estado.seccion && estado.ocultos.has(catPorId(estado.seccion).grupo)) estado.seccion = null;
+    sincronizarMarcadores();
+    renderFiltros();
+    if (!estado.punto) renderIndice();
+    actualizarURL();
+    $(`.filtro[data-grupo="${g}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+
+  if (ev.target.closest('[data-misiones]')) {
+    estado.misiones = !estado.misiones;
+    try { localStorage.setItem('leonidario:misiones', estado.misiones ? 'visibles' : 'ocultas'); } catch (e) { /* modo privado */ }
+    estado.mostrar = POR_TANDA;
+    sincronizarMarcadores();
+    renderPagina();
+    $('[data-misiones]')?.focus({ preventScroll: true });
+    avisar(estado.misiones ? 'Misiones a la vista. Bajo tu responsabilidad.' : 'Misiones ocultas. La historia queda intacta.');
+    return;
+  }
+
+  if (ev.target.closest('[data-mostrar-todo]')) {
+    estado.ocultos.clear();
+    sincronizarMarcadores();
+    renderPagina();
+    return;
+  }
+
+  const cabeza = ev.target.closest('.seccion-cabeza');
+  if (cabeza) { abrirSeccion(cabeza.dataset.seccion); return; }
+
+  if (ev.target.closest('[data-cerrar-seccion]')) { abrirSeccion(estado.seccion); return; }
+
+  if (ev.target.closest('[data-mas]')) {
+    const desde = estado.mostrar;
+    estado.mostrar += POR_TANDA;
+    renderIndice();
+    // El foco sigue en la primera lámina nueva, para no volver al principio de la lista.
+    $(`.seccion.es-abierta .casilleros li:nth-child(${desde + 1}) .casillero`)?.focus();
+    return;
+  }
+
+  const casillero = ev.target.closest('.casillero');
+  if (casillero) { elegir(casillero.dataset.punto); return; }
+
+  const accion = ev.target.closest('[data-accion]');
+  if (accion && estado.punto) {
+    const p = porId.get(estado.punto);
+    if (accion.dataset.accion === 'volver') cerrarFicha();
+    if (accion.dataset.accion === 'pegar') pegar(p);
+    if (accion.dataset.accion === 'despegar') despegar(p);
+    if (accion.dataset.accion === 'compartir') compartir(p);
+  }
+});
+
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && estado.punto && !document.querySelector('dialog[open]')) cerrarFicha();
+});
+
+/* Hoja inferior en el celular */
+
+const ESTADOS_HOJA = ['minima', 'asomada', 'abierta'];
+const asa = $('#asa');
+
+function alturasHoja() {
+  const alto = window.innerHeight;
+  return { minima: 118, asomada: Math.max(320, alto * 0.42), abierta: alto - 52 - 16 };
+}
+
+function ponerHoja(nombre) {
+  estado.hoja = nombre;
+  album.dataset.hoja = nombre;
+  document.body.dataset.hoja = nombre;
+  pagina.inert = !escritorio.matches && nombre === 'minima';
+  asa.setAttribute('aria-expanded', String(nombre !== 'minima'));
+  asa.setAttribute('aria-label', nombre === 'abierta' ? 'Achicar la página del álbum' : 'Abrir la página completa del álbum');
+  const h = alturasHoja()[nombre];
+  document.documentElement.style.setProperty('--alto-hoja', `${h}px`);
+}
+
+let arrastre = null;
+let huboArrastre = false;
+// El arrastre solo mueve la hoja con transform: alto visible = alto de página abierta menos lo desplazado.
+const altoVisibleActual = () => window.innerHeight - album.getBoundingClientRect().top;
+asa.addEventListener('pointerdown', (ev) => {
+  if (escritorio.matches) return;
+  arrastre = { y0: ev.clientY, h0: altoVisibleActual() };
+  huboArrastre = false;
+  asa.setPointerCapture(ev.pointerId);
+});
+asa.addEventListener('pointermove', (ev) => {
+  if (!arrastre) return;
+  const dy = ev.clientY - arrastre.y0;
+  if (Math.abs(dy) > 6) huboArrastre = true;
+  if (!huboArrastre) return;
+  const { minima, abierta } = alturasHoja();
+  const h = Math.min(abierta, Math.max(minima, arrastre.h0 - dy));
+  album.classList.add('arrastrando');
+  album.style.transform = `translateY(${abierta - h}px)`;
+});
+asa.addEventListener('pointerup', () => {
+  if (!arrastre) return;
+  const h = altoVisibleActual();
+  arrastre = null;
+  album.classList.remove('arrastrando');
+  album.style.transform = '';
+  if (!huboArrastre) return;
+  const alturas = alturasHoja();
+  const cercano = ESTADOS_HOJA.reduce((a, b) => (Math.abs(alturas[b] - h) < Math.abs(alturas[a] - h) ? b : a));
+  ponerHoja(cercano);
+});
+asa.addEventListener('click', () => {
+  if (huboArrastre) { huboArrastre = false; return; }
+  ponerHoja(estado.hoja === 'abierta' ? 'asomada' : 'abierta');
+});
+
+// Con mouse, la rueda vertical desplaza en horizontal las filas de pestañas y filtros.
+for (const fila of [$('#zonas-lista'), $('#filtros-lista')]) {
+  fila.addEventListener('wheel', (ev) => {
+    if (Math.abs(ev.deltaY) <= Math.abs(ev.deltaX) || fila.scrollWidth <= fila.clientWidth) return;
+    fila.scrollLeft += ev.deltaY;
+    ev.preventDefault();
+  }, { passive: false });
+}
+
+escritorio.addEventListener('change', () => {
+  ponerHoja(estado.hoja);
+  setTimeout(() => mapa.invalidateSize(), 50);
+});
+
+/* Búsqueda */
+
+const buscador = $('#buscador');
+const campoBuscar = $('#buscar');
+const resumen = $('#buscador-resumen');
+const resultados = $('#resultados');
+const MAX_RESULTADOS = 40;
+
+function buscar() {
+  const q = normalizar(campoBuscar.value.trim());
+  if (!q) {
+    resumen.textContent = PUNTOS.length ? `Escribe para buscar entre ${cifra(PUNTOS.length)} puntos de toda Leonida.` : 'Los puntos todavía no cargan.';
+    resultados.innerHTML = '';
+    return;
+  }
+  const palabras = q.split(/\s+/);
+  const coinciden = PUNTOS.filter((p) => palabras.every((w) => p.buscable.includes(w)));
+  const hallados = coinciden.filter(aLaVista);
+  const ocultas = coinciden.length - hallados.length;
+  const notaOcultas = ocultas ? ` Hay ${cifra(ocultas)} más con contenido de misiones, ${ocultas === 1 ? 'oculto' : 'ocultos'}.` : '';
+  // Primero los nombres que empiezan con lo escrito, después las láminas, al final los lugares.
+  const orden = (p) => (normalizar(p.nombre).startsWith(q) ? 0 : 2) + (esMarcable(p) ? 0 : 1);
+  hallados.sort((a, b) => orden(a) - orden(b));
+  if (hallados.length === 0 && ocultas > 0) resumen.textContent = `Solo hay ${cifra(ocultas)} con contenido de misiones, y ${ocultas === 1 ? 'está oculto. Actívalo' : 'están ocultos. Actívalos'} con el interruptor "Misiones" de la página.`;
+  else if (hallados.length === 0) resumen.textContent = 'Nada con ese nombre. Prueba con otra palabra.';
+  else if (hallados.length > MAX_RESULTADOS) resumen.textContent = `${cifra(hallados.length)} resultados. Te muestro los primeros ${MAX_RESULTADOS}: escribe más para afinar.${notaOcultas}`;
+  else resumen.textContent = `${cifra(hallados.length)} ${hallados.length === 1 ? 'resultado' : 'resultados'}.${notaOcultas}`;
+  resultados.innerHTML = hallados.slice(0, MAX_RESULTADOS).map((p) => {
+    const z = zonaPorId(p.zona);
+    const marcable = esMarcable(p);
+    const pegada = marcable && estado.encontrados.has(p.id);
+    const clases = `lamina lamina--mini${pegada ? ' es-pegada' : ''}${p.sinVerificar ? ' es-dudosa' : ''}`;
+    return `<li><button class="resultado" type="button" data-punto="${esc(p.id)}">
+      <span class="${clases}" data-zona="${p.zona}" aria-hidden="true">${glifo(p.cat)}${marcaDudosa(p)}</span>
+      <span><span class="resultado-nombre">${esc(p.nombre)}</span>
+      <span class="resultado-meta">${esc(catPorId(p.cat).nombre)}${marcable ? ` ${dos(p.numero)}` : ''} · ${esc(z.nombre)}${pegada ? ' · pegada' : ''}</span></span>
+    </button></li>`;
+  }).join('');
+}
+campoBuscar.addEventListener('input', buscar);
+resultados.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-punto]');
+  if (!b) return;
+  buscador.close();
+  elegir(b.dataset.punto);
+});
+
+/* Diálogos */
+
+document.addEventListener('click', (ev) => {
+  const abre = ev.target.closest('[data-abre]');
+  if (abre) {
+    ev.preventDefault();
+    const d = document.getElementById(abre.dataset.abre);
+    d.showModal();
+    if (d === buscador) { buscar(); campoBuscar.focus(); }
+  }
+  if (ev.target.closest('[data-cierra]')) ev.target.closest('dialog').close();
+});
+document.querySelectorAll('dialog').forEach((d) => {
+  d.addEventListener('click', (ev) => { if (ev.target === d) d.close(); });
+});
+
+const AUTORES_GLIFOS = { lorc: 'Lorc', delapouite: 'Delapouite', 'john-colburn': 'John Colburn', skoll: 'Skoll', andymeneely: 'Andy Meneely' };
+function renderFuentes() {
+  $('#acerca-cuantos').textContent = cifra(PUNTOS.length);
+  $('#acerca-misiones').textContent = cifra(PUNTOS.filter((p) => p.mision).length);
+  $('#fuentes-lista').innerHTML = FUENTES.map((f) => {
+    const licencia = f.licenciaUrl
+      ? `<a href="${enlaceSeguro(f.licenciaUrl)}" target="_blank" rel="noopener">${esc(f.licencia)}</a>`
+      : esc(f.licencia);
+    const aviso = f.aviso ? ` Aviso de la fuente: “${esc(f.aviso)}”.` : '';
+    return `<li><a href="${enlaceSeguro(f.url)}" target="_blank" rel="noopener">${esc(f.nombre)}</a>,
+      de ${esc(f.autor)}. Licencia ${licencia}. ${esc(f.uso)}${aviso}</li>`;
+  }).join('');
+  // Registro de cada glifo: título, autor y enlace al original en game-icons.net.
+  const usados = [...GRUPOS.map((g) => [g.nombre, g.glifo]), ...CATEGORIAS.map((c) => [c.nombre, c.glifo])];
+  $('#glifos-lista').innerHTML = usados.map(([nombre, ruta]) => {
+    const [autor, archivo] = ruta.split('/');
+    const titulo = archivo.replace(/-/g, ' ').replace(/^./, (l) => l.toUpperCase());
+    return `<li>${esc(nombre)}: <a href="${enlaceSeguro(`https://game-icons.net/1x1/${autor}/${archivo}.html`)}" target="_blank" rel="noopener">${esc(titulo)}</a>, de ${esc(AUTORES_GLIFOS[autor] || autor)}</li>`;
+  }).join('');
+}
+
+// Borrar el progreso pide un segundo toque: no se puede deshacer.
+const botonBorrar = $('#reiniciar');
+let confirmarBorrado = null;
+botonBorrar.addEventListener('click', () => {
+  if (!confirmarBorrado) {
+    botonBorrar.textContent = 'Toca otra vez para borrar todo';
+    confirmarBorrado = setTimeout(() => { botonBorrar.textContent = 'Borrar mi progreso'; confirmarBorrado = null; }, 5000);
+    return;
+  }
+  clearTimeout(confirmarBorrado);
+  confirmarBorrado = null;
+  botonBorrar.textContent = 'Borrar mi progreso';
+  const pegadas = [...estado.encontrados];
+  estado.encontrados = new Set();
+  progresoSinPunto = [];
+  guardarProgreso();
+  renderPagina();
+  pegadas.forEach((id) => actualizarPin(porId.get(id)));
+  $('#acerca').close();
+  avisar('Progreso borrado. Álbum en blanco otra vez.');
+});
+
+/* Tema */
+
+const botonTema = $('#boton-tema');
+function pintarBotonTema() {
+  const oscuro = document.documentElement.dataset.tema === 'oscuro';
+  botonTema.innerHTML = icono(oscuro ? 'sun' : 'moon');
+  botonTema.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+}
+botonTema.addEventListener('click', () => {
+  const nuevo = document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro';
+  document.documentElement.dataset.tema = nuevo;
+  try { localStorage.setItem('leonidario:tema', nuevo); } catch (e) { /* modo privado */ }
+  pintarBotonTema();
+});
+pintarBotonTema();
+
+/* URL */
+
+function actualizarURL() {
+  const u = new URL(location.href);
+  u.search = '';
+  if (estado.punto) {
+    u.searchParams.set('punto', estado.punto);
+  } else {
+    u.searchParams.set('zona', estado.zona);
+    if (estado.seccion) u.searchParams.set('cat', estado.seccion);
+  }
+  history.replaceState(null, '', u);
+}
+
+/* Inicio */
+
+ponerHoja('asomada');
+mapa.setView([-228, 229], 2, { animate: false });
+
+async function iniciar() {
+  vacio.hidden = false;
+  vacio.innerHTML = '<p>Ordenando las láminas de Leonida.</p>';
+  let datos;
+  try {
+    const r = await fetch('datos/leonida.json');
+    if (!r.ok) throw new Error(String(r.status));
+    datos = await r.json();
+  } catch (e) {
+    vacio.innerHTML = `<p>No pudimos cargar los puntos. Revisa tu conexión y vuelve a intentar.</p>
+      <button class="boton boton-secundario" type="button" id="reintentar-datos">${icono('arrow-clockwise')} Reintentar</button>`;
+    $('#reintentar-datos').addEventListener('click', iniciar, { once: true });
+    return;
+  }
+  prepararDatos(datos);
+  estado.encontrados = cargarProgreso();
+  renderFuentes();
+
+  const params = new URLSearchParams(location.search);
+  const zonaInicial = params.get('zona');
+  const catInicial = params.get('cat');
+  const puntoInicial = params.get('punto');
+  if (zonaInicial && zonaPorId(zonaInicial)) estado.zona = zonaInicial;
+  if (catInicial && catPorId(catInicial)) {
+    estado.seccion = catInicial;
+    estado.ocultos.delete(catPorId(catInicial).grupo);
+  }
+  sincronizarMarcadores();
+  renderPagina();
+  const zona = zonaPorId(estado.zona);
+  mapa.setView(zona.centro, 2, { animate: false });
+  mapa.panBy([0, alturaTapada() / 2], { animate: false });
+  $('#mapa').classList.toggle('mapa--lejos', mapa.getZoom() < 2);
+  if (puntoInicial && porId.has(resolver(puntoInicial))) elegir(puntoInicial, { enfocar: false });
+  // Un enlace a una categoría la deja a la vista aunque esté más abajo en el índice.
+  else if (estado.seccion) $('.seccion.es-abierta')?.scrollIntoView({ block: 'start' });
+}
+iniciar();

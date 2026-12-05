@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Leonidario: mapa de GTA 6 en español (prototipo)</title>
+  <meta name="description" content="Prototipo de Leonidario: el mapa de Leonida como un álbum por completar, con puntos reunidos de proyectos abiertos de la comunidad.">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
+  <script>
+    // Aplica el tema guardado antes de pintar, para que no parpadee.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('leonidario:tema'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+      document.documentElement.dataset.tema = t;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@700;800;900&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha256-YU3qCpj/P06tdPBJGPax0bm6Q1wltfwjsho5TR4+TYc=" crossorigin="">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#album">Ir a la página del álbum</a>
+
+  <header class="barra">
+    <a class="marca" href="./" aria-label="Leonidario, inicio">Leonidario</a>
+    <button class="aviso-ejemplo" type="button" data-abre="acerca" aria-label="Prototipo: fuentes y créditos"><span>Prototipo</span></button>
+    <div class="barra-acciones">
+      <button class="boton-icono" type="button" data-abre="buscador" aria-label="Buscar en Leonida">
+        <span data-icono="magnifying-glass"></span>
+      </button>
+      <button class="boton-icono" type="button" id="boton-tema" aria-label="Cambiar a modo oscuro">
+        <span data-icono="moon"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="escenario">
+    <div class="mapa-marco">
+      <div id="mapa" class="mapa" aria-label="Mapa de Leonida. Usa las flechas para moverte y más o menos para acercar."></div>
+      <div class="mapa-estado" id="mapa-estado" role="status"><span id="mapa-estado-texto">Desplegando el mapa</span></div>
+    </div>
+
+    <section class="album" id="album" aria-labelledby="zona-nombre" data-hoja="asomada" tabindex="-1">
+      <button class="asa" type="button" id="asa" aria-controls="album" aria-label="Abrir la página completa">
+        <span class="asa-barra" aria-hidden="true"></span>
+      </button>
+
+      <header class="banda" id="banda">
+        <div class="banda-fila">
+          <h1 class="zona-nombre" id="zona-nombre">Vice City</h1>
+          <p class="contador"><span class="contador-num" id="contador-num">0</span><span class="contador-total" id="contador-total"> de 0</span><span class="contador-etiqueta">pegadas</span></p>
+        </div>
+        <div class="avance" aria-hidden="true"><span class="avance-relleno" id="avance-relleno"></span></div>
+        <p class="banda-frase" id="banda-frase"></p>
+      </header>
+
+      <div class="pagina" id="pagina">
+        <nav class="zonas" aria-label="Zonas de Leonida">
+          <ul class="zonas-lista" id="zonas-lista"></ul>
+        </nav>
+
+        <div class="filtros" role="group" aria-label="Grupos visibles">
+          <ul class="filtros-lista" id="filtros-lista"></ul>
+        </div>
+
+        <div class="vista" id="vista">
+          <h2 class="visualmente-oculto">Categorías de la zona</h2>
+          <div class="indice" id="indice"></div>
+          <div class="vacio" id="vacio" role="status" hidden></div>
+        </div>
+
+        <article class="ficha" id="ficha" hidden aria-labelledby="ficha-nombre"></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="visualmente-oculto">
+    <p>Leonidario, creado por pfranccino, es un sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two Interactive. Este prototipo usa puntos de proyectos abiertos de la comunidad y el póster oficial de Leonida de Rockstar Games como mapa de prueba; las atribuciones completas están en el aviso "Prototipo".</p>
+  </footer>
+
+  <div class="aviso-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="dialogo" id="buscador" aria-labelledby="buscador-titulo">
+    <div class="dialogo-cabeza">
+      <h2 class="dialogo-titulo" id="buscador-titulo">Buscar en Leonida</h2>
+      <button class="boton-icono" type="button" data-cierra aria-label="Cerrar la búsqueda"><span data-icono="x"></span></button>
+    </div>
+    <label class="campo-etiqueta" for="buscar">Nombre, categoría o zona</label>
+    <input class="campo" id="buscar" type="search" autocomplete="off" spellcheck="false" placeholder="Por ejemplo: flamenco, Fleeca, Key Lento">
+    <p class="buscador-resumen" id="buscador-resumen" role="status"></p>
+    <ul class="resultados" id="resultados"></ul>
+  </dialog>
+
+  <dialog class="dialogo" id="acerca" aria-labelledby="acerca-titulo">
+    <div class="dialogo-cabeza">
+      <h2 class="dialogo-titulo" id="acerca-titulo">Esto es un prototipo</h2>
+      <button class="boton-icono" type="button" data-cierra aria-label="Cerrar"><span data-icono="x"></span></button>
+    </div>
+    <div class="acerca-texto">
+      <p>Leonidario todavía no está publicado: esta página prueba cómo se ve y se usa. Tu progreso se guarda solo en este navegador.</p>
+      <p>Creado por <a href="https://github.com/pfranccino">pfranccino</a>. El código, el plan y las decisiones están en <a href="https://github.com/pfranccino/leonidario">GitHub</a>.</p>
+      <p>Los <span id="acerca-cuantos">0</span> puntos vienen de proyectos abiertos de la comunidad. Ajustamos sus posiciones al póster, tradujimos las categorías y unimos los repetidos. Los nombres y las notas siguen como los escribieron sus autores, casi siempre en inglés.</p>
+      <h3 class="acerca-subtitulo">Fuentes de los puntos</h3>
+      <ul class="acerca-fuentes" id="fuentes-lista"></ul>
+      <h3 class="acerca-subtitulo">Contenido de misiones</h3>
+      <p><span id="acerca-misiones">0</span> puntos mencionan misiones, capítulos o la historia en su nombre o en la nota de su fuente. Para no arruinarte nada, empiezan ocultos: los muestras con el interruptor "Misiones" de la página. Los marcamos buscando palabras como mission, chapter o story en los textos de las fuentes, así que alguno se nos puede escapar.</p>
+      <p>Las seis zonas son aproximadas: las trazamos a mano sobre los condados del póster.</p>
+      <p>Mapa: el póster oficial de Leonida que publica <a href="https://www.rockstargames.com/VI/downloads">Rockstar Games</a>, recortado y cortado en teselas. Es arte de Rockstar y aquí se usa solo para probar el diseño.</p>
+      <p>Glifos de categorías: <a href="https://game-icons.net">game-icons.net</a>, de Lorc, Delapouite, John Colburn, Skoll y Andy Meneely, con licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es">CC BY 3.0</a>. Cambios: usamos solo la silueta, sin el fondo cuadrado, pintada con los colores del sitio. Íconos de la interfaz: Phosphor Icons, con licencia MIT.</p>
+      <details class="acerca-detalle">
+        <summary>Glifo de cada categoría</summary>
+        <ul class="acerca-fuentes" id="glifos-lista"></ul>
+      </details>
+      <p>Sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two Interactive.</p>
+    </div>
+    <button class="boton boton-secundario" type="button" id="reiniciar">Borrar mi progreso</button>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha256-Hk4dIpcqOSb0hZjgyvFOP+cEmDXUKKNE/tT542ZbNQg=" crossorigin=""></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

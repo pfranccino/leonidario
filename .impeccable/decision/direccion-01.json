@@ -1,0 +1,162 @@
+{
+  "title": "Elige el mundo visual de Leonidario",
+  "question": "El sorteo asignó el Atlas de carreteras. Quédatelo, toma una alternativa o vuelve a sortear. Todas cumplen lo mismo: el mapa manda, el avance por zona es el centro y nada imita a Rockstar.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Atlas de carreteras de Leonida",
+      "kicker": "EL SORTEO",
+      "lineage": "Atlas de carreteras y mapas plegables de gasolinera de Florida, años 70 a 90",
+      "thesis": "Leonida como un atlas de carreteras: cada punto tiene su cuadrícula (C-7) y el índice te dice qué te falta en cada zona.",
+      "palette": ["#F3F5F1", "#141617", "#C8261D", "#2C7FA8", "#101417"],
+      "materials": ["papel de mapa estucado", "tinta de proceso", "reglas de cuadrícula en los márgenes"],
+      "viewport": "Mapa a pantalla completa con reglas de cuadrícula en los bordes, pestañas de región al costado y abajo el índice de la zona: Vice City, te faltan 86 (dato de ejemplo).",
+      "risk": "Si la tipografía de atlas se aplica tímida, queda como cualquier visor de mapas con una grilla encima.",
+      "raised": [
+        { "from": "challenger-riel", "raise": "Del riel de emisión: el estado se lee por la forma (relleno, contorno, tachado), no solo por el color." },
+        { "from": "challenger-pasajes", "raise": "De la billetera de pasajes: nada desaparece; lo encontrado queda en el mapa con un sello y el avance se ve." },
+        { "from": "challenger-densa", "raise": "De la web japonesa densa: el índice es una tabla compacta con puntos guía y cuadrícula, sin tarjetas infladas." },
+        { "from": "challenger-acetato", "raise": "Del manual con pestañas: las pestañas de región al borde tienen alto proporcional a lo que te falta." }
+      ],
+      "wireframe": {
+        "cols": 9, "rows": 16,
+        "regions": [
+          { "label": "regla A a H", "x": 0, "y": 0, "w": 9, "h": 1 },
+          { "label": "regla 1 a 12", "x": 0, "y": 1, "w": 1, "h": 10 },
+          { "label": "mapa", "x": 1, "y": 1, "w": 7, "h": 10 },
+          { "label": "pestañas de región", "x": 8, "y": 1, "w": 1, "h": 10, "accent": true },
+          { "label": "índice de la zona: lo que falta", "x": 0, "y": 11, "w": 9, "h": 5, "accent": true }
+        ]
+      }
+    },
+    {
+      "id": "model-pick",
+      "label": "Álbum de láminas de Leonida",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Álbumes de láminas de mundiales y series: el ritual de tengo, me falta, repetida",
+      "thesis": "Completar Leonida como un álbum: cada zona es una página con casilleros numerados, y lo que encuentras se pega.",
+      "palette": ["#FAFAF7", "#1B1F24", "#E5483A", "#12A3A0", "#D99A1E"],
+      "materials": ["papel couché brillante", "casilleros numerados con silueta", "lámina autoadhesiva con brillo"],
+      "viewport": "El mapa ocupa la pantalla; abajo, la página del álbum de la zona actual, con casilleros vacíos para lo que falta y láminas pegadas para lo encontrado.",
+      "risk": "Es la idea más obvia para una herramienta de progreso, y el álbum luce más en la vista de avance que encima del mapa.",
+      "wireframe": {
+        "cols": 9, "rows": 16,
+        "regions": [
+          { "label": "mapa", "x": 0, "y": 0, "w": 9, "h": 10 },
+          { "label": "página del álbum de la zona", "x": 0, "y": 10, "w": 9, "h": 6, "accent": true }
+        ]
+      }
+    },
+    {
+      "id": "challenger-estelar",
+      "label": "Carta estelar nocturna",
+      "verdict": "competitive",
+      "lineage": "Atlas estelares y cartas de observación leídas con linterna roja",
+      "thesis": "Leonida leída como una carta del cielo: cada punto es una estrella cuyo tamaño dice su importancia, hecha para leerse a oscuras.",
+      "palette": ["#0E1A2B", "#EEF1F4", "#E0A23A", "#D8432F"],
+      "materials": ["fondo azul noche", "puntos por magnitud", "anotaciones en ámbar"],
+      "viewport": "Mapa oscuro con los puntos como estrellas de distinto tamaño; el punto elegido rodeado por un anillo rojo y su ficha anotada en ámbar.",
+      "case": "Gana en claridad para la escena real (pieza oscura, tele encendida); pierde en identificación, porque los jugadores no viven entre cartas estelares.",
+      "risk": "Puede leerse como una app de astronomía si el lenguaje celeste se come al mapa del juego.",
+      "hero": "https://impeccable.style/worlds/cards/notation-diagram-systems-star-atlas-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/notation-diagram-systems-star-atlas.webp",
+      "wireframe": {
+        "cols": 9, "rows": 16,
+        "regions": [
+          { "label": "carta nocturna con puntos por tamaño", "x": 0, "y": 0, "w": 9, "h": 12 },
+          { "label": "ficha anotada en ámbar", "x": 0, "y": 12, "w": 9, "h": 4, "accent": true }
+        ]
+      }
+    },
+    {
+      "id": "challenger-consola",
+      "label": "Pantalla de inicio de consola",
+      "verdict": "competitive",
+      "lineage": "Pantallas de inicio de PS5, Xbox y servicios de streaming",
+      "thesis": "Las colecciones de cada zona como filas de una pantalla de consola: la que enfocas crece y te dice cuánto te falta.",
+      "palette": ["#0B0D12", "#1C2230", "#F5F7FA", "#3DD6A3"],
+      "materials": ["fondo neutro profundo", "teselas de portada", "foco que agranda"],
+      "viewport": "Mapa arriba; abajo, una fila horizontal de colecciones de la zona, y la tesela enfocada crece y muestra tu avance.",
+      "case": "Gana en identificación (es la pantalla que el jugador ve todos los días); pierde en claridad, porque las filas compiten con el mapa.",
+      "risk": "Choca con dos cosas que marcaste como equivocadas: una interfaz que tapa el mapa y un aspecto de portal lleno de cajas.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-streaming-title-card-wall-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/pop-culture-shelf-streaming-title-card-wall.webp",
+      "wireframe": {
+        "cols": 9, "rows": 16,
+        "regions": [
+          { "label": "mapa", "x": 0, "y": 0, "w": 9, "h": 9 },
+          { "label": "fila de colecciones, tesela enfocada", "x": 0, "y": 9, "w": 9, "h": 5, "accent": true },
+          { "label": "segunda fila", "x": 0, "y": 14, "w": 9, "h": 2 }
+        ]
+      }
+    },
+    {
+      "id": "challenger-riel",
+      "label": "Riel de emisión",
+      "verdict": "declined",
+      "lineage": "Espectrogramas de vidrio sobre una caja de luz",
+      "thesis": "Todo cuelga de un riel calibrado y el estado se marca con la forma de líneas finas.",
+      "palette": ["#2A2C2E", "#E8E4DA", "#F2B33D", "#5B8DEF"],
+      "materials": ["continuo carbón", "líneas finas de color"],
+      "viewport": "Un riel horizontal con marcas; la abierta se despliega en una placa grande.",
+      "case": "Pierde en ambos ejes: los jugadores no se identifican con un espectrograma y el riel complica un mapa.",
+      "kept": "El estado se lee por la forma, no solo por el color.",
+      "risk": "Frío y abstracto para un juego de crimen con humor.",
+      "hero": "https://impeccable.style/worlds/cards/operate-c-emission-line-rail-hero.webp"
+    },
+    {
+      "id": "challenger-pasajes",
+      "label": "Billetera de pasajes de aerolínea",
+      "verdict": "declined",
+      "lineage": "Billeteras de pasajes de los años 60, con cupones en papel carbón",
+      "thesis": "Cada tramo se arranca y se sella; la billetera siempre muestra lo que queda.",
+      "palette": ["#1E2F5A", "#C2272D", "#FFFFFF", "#5E3A87"],
+      "materials": ["cupones en papel carbón", "sellos de anulado"],
+      "viewport": "Cupones apilados en una columna; cada uno se sella al usarse.",
+      "case": "Pierde en ambos ejes: el viaje en avión no es el mundo del jugador y los cupones esconden el mapa.",
+      "kept": "Nada desaparece: lo encontrado queda con un sello.",
+      "risk": "Nostálgico y ajeno al juego.",
+      "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-jet-age-ticket-wallet-hero.webp"
+    },
+    {
+      "id": "challenger-densa",
+      "label": "Web japonesa de alta densidad",
+      "verdict": "declined",
+      "lineage": "Portales japoneses contemporáneos con módulos apretados",
+      "thesis": "Decenas de módulos con filetes finos llenan cada píxel.",
+      "palette": ["#FFFFFF", "#111111", "#D7261E", "#C9CDD2"],
+      "materials": ["módulos con filete fino", "pestañas rojas"],
+      "viewport": "Mosaico de módulos densos alrededor del contenido.",
+      "case": "Pierde en ambos ejes: tapa el mapa y se acerca al portal de cajas que marcaste como equivocado.",
+      "kept": "Un índice denso de verdad, sin tarjetas infladas.",
+      "risk": "Ruido visual en un celular.",
+      "hero": "https://impeccable.style/worlds/cards/japanese-high-density-web-hero.webp"
+    },
+    {
+      "id": "challenger-acetato",
+      "label": "Manual con pestañas de acetato",
+      "verdict": "declined",
+      "lineage": "Manuales de software en caja con separadores de colores",
+      "thesis": "Hojas de acetato sobre separadores de color, con pestañas proporcionales al contenido.",
+      "palette": ["#E5E8E3", "#E8A317", "#2F8F5B", "#3B4DB8"],
+      "materials": ["acetato lechoso", "separadores de color pleno"],
+      "viewport": "Una hoja de manual con pestañas escalonadas en el borde.",
+      "case": "Pierde en ambos ejes: los manuales en caja no son el mundo del jugador y las capas complican el mapa.",
+      "kept": "Pestañas con alto proporcional a lo que contienen.",
+      "risk": "Se siente de oficina.",
+      "hero": "https://impeccable.style/worlds/cards/rw-manual-acetate-tab-board-hero.webp"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code" },
+  "canon": true,
+  "canonCard": {
+    "label": "El estándar de la categoría",
+    "thesis": "Lo que hacen los mapas de juegos conocidos, bien ejecutado: mapa oscuro, panel de filtros con casillas e íconos de colores.",
+    "palette": ["#14161A", "#23262D", "#E8EAED", "#F5A623"],
+    "materials": ["interfaz oscura plana", "casillas por categoría"],
+    "viewport": "Mapa oscuro a pantalla completa con un botón de filtros que abre un panel con casillas por categoría.",
+    "risk": "Se ve igual que GTA Town y los demás mapas, por diseño."
+  },
+  "steer": true
+}

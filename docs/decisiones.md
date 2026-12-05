@@ -1,0 +1,265 @@
+# Registro de decisiones
+
+Estados posibles: propuesta, aceptada, cambiada, pospuesta (con etapa y prueba), pendiente de ti. Cuando una decisión cambia, el motivo queda en su historial.
+
+Las marcas [verificar] señalan datos que dependen de precios, límites o términos que cambian con el tiempo. Las revisiones de Codex (`docs/revisiones/codex-01.md` y `codex-02.md`) confirmaron o corrigieron las anteriores; las que quedan son nuevas.
+
+## Estado tras la revisión 02
+
+| Decisión | Estado |
+|---|---|
+| D-01 Next.js en Vercel | aceptada |
+| D-02 Fuente del mapa base | aceptada por ti: póster, con el riesgo conocido |
+| D-03 Iconografía | aceptada con ajuste |
+| D-04 Leaflet y agrupación | cambiada; se confirma midiendo en la Etapa 2 |
+| D-05 Teselas | cambiada |
+| D-06 Categorías en el código | aceptada con ajuste; falta definir qué cuenta como encontrado |
+| D-07 Coordenadas | marco aceptado; precisión pendiente de una tabla de controles |
+| D-08 Lectura desde la CDN | cambiada |
+| D-09 Escrituras por el servidor | cambiada |
+| D-10 Credencial del Admin SDK | pospuesta a una prueba en la Etapa 1 |
+| D-11 Límite de frecuencia | cambiada |
+| D-12 Bots | aceptada |
+| D-13 Moderación | cambiada |
+| D-14 Autenticación | aceptada con ajuste |
+| D-15 Búsqueda | aceptada con ajuste |
+| D-16 Licencias y textos legales | propuesta; país y audiencia definidos |
+| D-17 Nombre | aceptada: Leonidario |
+| D-18 Datos semilla | cambiada en la revisión 02: registro de identidad propio |
+| D-19 Sin imágenes al inicio | aceptada con ajuste |
+| D-20 Planes y costos | cambiada |
+| D-21 Zonas | propuesta; Codex la sostiene; pendiente de ti |
+
+---
+
+## D-01. Next.js en Vercel
+
+- Estado: aceptada
+- Decisión: Next.js con App Router y TypeScript estricto, desplegado en Vercel con la dirección gratuita `leonidario.vercel.app`. El visor del mapa se carga solo en el navegador y separado del resto; la autenticación se carga cuando alguien abre un flujo de cuenta. El peso real se mide en la Etapa 2.
+- Por qué: el mapa corre en el navegador, pero el resto del sitio aprovecha el servidor: páginas por punto para buscadores, rutas para las escrituras, imágenes para redes y un preview por cada PR.
+- Historial: 5 dic 2026, aceptada en la revisión 01. Codex no encontró motivo para cambiar de framework y pidió aislar el visor y medir.
+
+## D-02. Fuente del mapa base
+
+- Estado: aceptada por ti el 5 dic 2026
+- Decidido: el póster oficial (versión imprimible, 5775 x 7900 px) es el mapa base de la v1, registrado en `mapa/FUENTES.md` con su huella. Lo eliges sabiendo el riesgo que confirmó la revisión 02: los términos de Take-Two reservan los derechos sobre el arte y la política de Rockstar permite pedir que se retire, así que puede tocar cambiar el mapa base con poco aviso. Los puntos no dependen de la imagen (D-07), así que cambiarla no los mueve.
+- Antecedentes revisados el 5 dic 2026, antes de confirmar:
+  - **Qué reclama Take-Two:** filtraciones y material previo al lanzamiento; ports y versiones jugables (en noviembre de 2026, GitHub bajó el port "Leonida" con sus 3.007 copias); mapas llevados a otro motor para jugarlos (el mapa de GTA 6 rehecho en GTA 5); y código obtenido por ingeniería inversa (re3 y reVC en 2021).
+  - **Mapas guía:** no se encontró ningún reclamo contra un mapa guía de coleccionables por usar el mapa oficial. Los de GTA 5 y Red Dead Redemption 2 llevan años en línea, y GTA Town sigue en línea con más de 9.000 lugares de GTA 6.
+  - **La política de Rockstar:** tolera el uso de fans sin fines comerciales que no arruine la historia a propósito, retira filtraciones, spoilers y contenido llevado a otros motores, y se reserva el derecho de pedir que se retire cualquier cosa. Rockstar publicó el póster como descarga gratuita para quienes no quieren descubrir el mapa jugando.
+  - **Consecuencias para Leonidario:**
+    - Nunca monetizar con el material de Rockstar.
+    - Ocultar por defecto lo que menciona misiones o la historia (D-18).
+    - Dejar el arte de Rockstar fuera del repositorio de código y alojar las teselas aparte (D-05). Cuando Take-Two reclama en GitHub, se bajan repositorios enteros con todas sus copias; así un reclamo solo bajaría el mapa.
+- Plan B si llega un reclamo: dibujar un mapa propio con los vectores abiertos de Open GTA 6 Map (tierra, superficies, calles y vías de tren, CC BY 4.0). La geometría se trazó sobre mapas de Rockstar, así que el riesgo baja pero no desaparece.
+- Descartadas: las teselas de Open GTA 6 Map. Su README dice que se dibujan desde sus datos, pero su script `scripts/tiles/ingame.ts` las saca del mapa del juego recoloreado: el mismo problema que el póster. Las teselas de gtadb.org siguen descartadas por incompletas; la revisión 02 notó que esa evaluación no anotó qué revisión del repositorio se miró, así que si vuelven a considerarse hay que evaluarlas de nuevo.
+- Evaluación previa (se conserva como historia): en la Etapa 0 se evaluaron tres fuentes en este orden, y se elige por legibilidad al zoom máximo, precisión y condiciones de uso:
+  1. El póster oficial "Leonida Map & Cover Art Poster" que Rockstar publica en su página de arte de GTA VI.
+  2. Las teselas de GTA VI del repositorio de gtadb.org, publicadas con CC BY 4.0.
+  3. Capturas propias del mapa del juego, solo si las dos primeras no sirven (`docs/mapa-base.md`).
+  La fuente elegida queda registrada en `mapa/FUENTES.md` con URL, fecha, licencia o condiciones y versión.
+- Por qué: si una fuente ya publicada sirve, te ahorra la captura y la unión, que es el trabajo manual más largo antes del lanzamiento.
+- Riesgo: las tres fuentes son arte de Rockstar o derivan de él. Ni la descarga gratuita, ni la licencia de gtadb.org, ni el aviso de sitio de fans equivalen a un permiso de Rockstar. Es el mismo riesgo que corren los demás mapas de fans; se mitiga con el aviso y un contacto para reclamos.
+- Quién: Claude descarga y evalúa las fuentes 1 y 2. Tú haces la prueba de capturas solo si hace falta.
+- Evaluación parcial (5 dic 2026): el repositorio de gtadb.org tiene varias teselaciones de GTA VI hechas por la comunidad. La más completa, `maps/tiles/6/day`, llega hasta el zoom 3 (unos 6.656 por 5.376 píxeles), tiene huecos en tierra y cambios de color entre bloques de distintos autores. Las otras (por ejemplo la combinada `yanis,18,...`) son todavía más parciales. Sirve como mapa de prueba, no como mapa definitivo.
+- Póster oficial (5 dic 2026): lo descargaste de rockstargames.com/VI/downloads (`mapa/fuentes/Leonida_Map_Poster.jpg`, 2805 por 3840 px). Es un mapa geográfico limpio y de una sola pieza: carreteras, condados, ciudades, escudos de ruta y una cuadrícula de referencia propia (A a M, 1 a 9). Recortado a su marco queda en 2611 por 3647 px. El prototipo ya lo usa, cortado con `diseno/herramientas/teselar-poster.ps1`. La página ofrece cuatro opciones, todas rotuladas 2805 x 3840, pero la "Printable" del mapa es en realidad un ZIP con un JPG de 5775 x 7900 px a 300 dpi en CMYK (perfil GRACoL 2013). Convertido a sRGB con ese perfil (los colores calzan con la versión web) y cortado con el mismo script, da cinco niveles de zoom nítidos (0 a 4) sin mover los puntos, porque el marco de referencia es fijo. Está en `mapa/fuentes/imprimible/`. Para más detalle que el zoom 4 harían falta capturas propias de zonas puntuales. Propuesta: el póster es la fuente de la versión 1, con el mismo riesgo de propiedad intelectual descrito arriba.
+- Historial: 5 dic 2026, se agrega quién lo hace y la opción de una versión 1 parcial. 5 dic 2026, cambiada en la revisión 01: Codex encontró el póster oficial y advirtió que ni el permiso de otro cartógrafo ni un mapa vectorial derivado eliminan los derechos de Rockstar. Se agregan las teselas de gtadb.org como segunda fuente. 5 dic 2026, revisión 02: Codex pidió no cerrar la elección sin el riesgo escrito y detectó que las teselas de Open GTA 6 Map vienen del mapa del juego. Aceptada por ti: póster como base de la v1.
+
+## D-03. Iconografía propia con lenguaje de juego
+
+- Estado: aceptada con ajuste
+- Decisión: marco propio (una forma simple con el color de su grupo, legible a 24 px) con un glifo en silueta adentro, tomado de una sola librería con licencia abierta: game-icons.net, que usa CC BY 3.0 en general y CC0 en algunos íconos. Antes de elegir todos los glifos se prueba una selección chica sobre el mapa real. Cada archivo queda registrado con autor, URL, licencia y cambios hechos, y la página de atribuciones se genera desde ese registro. Sin sprites del juego ni el logo de GTA VI.
+- Quién: tú eliges marco, colores y glifos (`DESIGN.md`). Claude arma el sprite, el registro y la página de atribuciones.
+- Historial: 5 dic 2026, cambia de set dibujado a mano a marco propio con glifos de licencia abierta (el proyecto lo lleva una persona). 5 dic 2026, aceptada en la revisión 01 con dos ajustes de Codex: prueba de legibilidad antes de elegir y registro de licencia por archivo.
+
+## D-04. Leaflet en CRS.Simple con agrupación
+
+- Estado: cambiada; se confirma con la medición de la Etapa 2
+- Decisión: Leaflet (con react-leaflet) en CRS.Simple, con Leaflet.markercluster para agrupar. Markercluster agrupa en el espacio de píxeles del propio mapa, así que funciona con CRS.Simple, y permite quitar y agregar marcadores cuando cambian los filtros. Supercluster queda como alternativa solo si la medición lo pide, y en ese caso con un adaptador de coordenadas explícito.
+- Medición en la Etapa 2: con el total de puntos esperado y también con muchos puntos concentrados en una zona; se mide desplazamiento, zoom, cambio de filtros y selección.
+- Historial: 5 dic 2026, cambiada en la revisión 01. Codex señaló que Supercluster espera longitud y latitud con proyección Mercator, así que con coordenadas planas agrupa mal, y que su índice hay que reconstruirlo al filtrar.
+
+## D-05. Teselas: generación y alojamiento
+
+- Estado: cambiada
+- Decisión:
+  - Generación: libvips con disposición de Google y sufijo WebP explícito (`vips dzsave maestra.png teselas --layout google --suffix .webp[Q=80]`). Esa disposición escribe `{z}/{y}/{x}`, así que la plantilla de Leaflet usa ese orden. El relleno que agrega libvips para completar la pirámide se registra en la calibración (D-07). El script fija la versión de libvips y sus opciones.
+  - Inventario: antes de publicar, el script cuenta archivos y bytes por nivel de zoom.
+  - Alojamiento fuera de Vercel. El plan Hobby incluye un millón de solicitudes a la CDN por mes, y cada visita al mapa descarga decenas de teselas. Con 50 teselas por visita, ese cupo se acaba en unas 20.000 visitas al mes, sin contar el resto del sitio. Opción preferida: Cloudflare Pages en un subdominio gratuito `*.pages.dev`, que no cobra las solicitudes a archivos estáticos y admite hasta 20.000 archivos por sitio, de hasta 25 MiB cada uno (confirmado en la revisión 02). Las 838 teselas actuales (unos 9 MB) caben de sobra. Alternativa: GitHub Pages (`*.github.io`), con un tope de 1 GB por sitio y un límite blando de 100 GB de transferencia al mes (confirmado en la revisión 02).
+  - El script de teselas genera en una carpeta nueva y solo reemplaza la anterior al terminar bien, guardándola como `.anterior`; no acepta destinos fuera de una carpeta `teselas` (ajuste de la revisión 02). El prototipo usa JPEG en orden `z/x/y`; al pasar a producción se fija el formato y se comprueba orientación y escala.
+  - Las teselas viven en una carpeta aparte, fuera del repositorio de la aplicación, y se publican con un script.
+- Descartado por ahora: Cloudflare R2, porque en producción pide un dominio propio y no vamos a comprar uno.
+- Historial: 5 dic 2026, cambiada en la revisión 01. Codex corrigió el comando de libvips (orden z/y/x, JPEG por defecto, relleno del lienzo) y confirmó los cupos de Hobby. Por el cupo de solicitudes, las teselas salen de Vercel.
+
+## D-06. Categorías definidas en el código
+
+- Estado: aceptada con ajuste
+- Decisión: la taxonomía vive en un archivo TypeScript versionado, con dos niveles: grupo y categoría. Cada categoría tiene un identificador estable que no depende de su nombre visible. Una categoría que deja de usarse se marca como retirada en vez de borrarse. Una prueba en CI comprueba que todo punto, importación y filtro apunte a una categoría existente.
+- Primera versión (5 dic 2026): `diseno/herramientas/taxonomia.json`, armada desde los datos abiertos (`docs/fuentes-de-datos.md`). Tiene 5 grupos (Coleccionables, Actividades, Crimen, Otros y Lugares) y 53 categorías con id estable, nombre en español y glifo. Lugares es el único grupo que no cuenta para el álbum: sirve para ubicarse. Al pasar a la Etapa 1 se mueve a TypeScript, como dice la decisión.
+- Pendiente de ti: revisar nombres y agrupación. Tres casos a mirar: "Otros" junta los contenedores Scoop, los secretos y los hallazgos sueltos; las cajas amarillas cuentan como coleccionables; los refugios están en Lugares.
+- Pendiente de ti antes de cerrar la Etapa 2 (revisión 02): qué cuenta como "encontrado" en las categorías que no son fijas. "Vehículos destacados" mezcla vehículos que aparecen y pedidos de vehículos, y "Eventos aleatorios" incluye encuentros que dependen de condiciones. Estar en el mapa no prueba que cada punto sea algo que se pueda conseguir siempre.
+- Glifos: el crédito ahora enlaza la licencia CC BY 3.0, dice qué se cambió (solo la silueta, sin el fondo) y lista cada glifo con título, autor y enlace (ajuste de la revisión 02).
+- Historial: 5 dic 2026, aceptada en la revisión 01 con el ajuste de Codex sobre identificadores estables y categorías retiradas. 5 dic 2026, primera taxonomía armada desde los datos abiertos. 5 dic 2026, revisión 02: se sostiene; falta definir qué cuenta como encontrado y completar el crédito de los glifos (hecho).
+
+## D-07. Coordenadas en un marco de referencia fijo
+
+- Estado: marco aceptado; la precisión queda pendiente de una tabla de controles
+- Decisión: los puntos se guardan en un marco de referencia que no depende de ninguna imagen.
+  - Si los datos de gtadb.org resultan consistentes en la Etapa 0, ese marco son las coordenadas del mundo del juego que usa gtadb.org (`ig_coordinates`). Eso además permite importar sus datos sin convertirlos. Si no, el marco es la imagen maestra v1, congelada para siempre.
+  - Cada imagen del mapa base guarda su calibración contra ese marco: origen, ejes, extensión, dimensiones, relleno, la transformación y los puntos de control usados. Cambiar de imagen significa recalibrar la imagen; los puntos no se mueven.
+  - Cada calibración se valida con puntos de control independientes repartidos por todo el mapa y una tolerancia escrita.
+  - Los originales y las calibraciones anteriores se conservan para poder volver atrás.
+  - Los identificadores de los puntos no cambian nunca, así el progreso de cada persona sigue sirviendo. Cuando dos puntos se unen, el id que desaparece queda como alias del que queda (D-18).
+- Resultado de la Etapa 0 (5 dic 2026): los datos de gtadb.org son consistentes, así que el marco son las coordenadas del juego. La conversión a las unidades de Open GTA 6 Map está documentada y coincide en 1.020 lugares compartidos (error mediano de 0,05 unidades). La calibración del póster v1 sale de superponer la tierra que Open GTA 6 Map trazó sobre ese mismo póster. Los 25 escudos de carretera, que no se usaron para calibrar, sirven de controles: los 8 revisados a ojo caen sobre los escudos impresos. Detalle en `docs/fuentes-de-datos.md`.
+- Lo que falta (revisión 02): eso prueba que los datos calzan con el póster, no que calcen con el juego. Los escudos salen del mismo póster que se usó para trazar la tierra, y los lugares compartidos no son medidas independientes: Open GTA 6 Map los tomó de gtadb. Además, la mediana esconde casos grandes: 84 lugares difieren más de 1 unidad entre las dos fuentes, y `L835` ("Giant Fish Building") difiere 23 unidades. Antes de dar la precisión por buena hace falta:
+  1. Una tabla de controles con posición esperada, observada y error, repartidos por las seis zonas, islas y extremos incluidos.
+  2. Una tolerancia fijada antes de medir, también en píxeles del zoom máximo.
+  3. Revisar los casos que difieren entre fuentes.
+  El registro de archivos y huellas ya está en `mapa/FUENTES.md`. El prototipo guarda las posiciones ya convertidas al póster; desde la Etapa 1 la base guarda coordenadas del juego.
+- Historial: 5 dic 2026, cambiada en la revisión 01. Codex advirtió que una imagen armada con capturas puede tener deformaciones locales que una transformación afín no corrige, y que 4 controles no prueban la precisión del resto. Se pasa a un marco fijo independiente de la imagen y a validar cada calibración. 5 dic 2026, póster v1 calibrado. 5 dic 2026, revisión 02: el marco se sostiene; la precisión no está demostrada y falta la tabla de controles.
+
+## D-08. Lectura desde la CDN con índice por región
+
+- Estado: cambiada
+- Decisión:
+  - El mapa carga un JSON compacto desde una ruta de Next.js con caché declarada de forma explícita: encabezados de CDN con vida corta y `stale-while-revalidate`, más `revalidateTag` cuando cambia algo público. La vida corta funciona como red de seguridad: si una invalidación falla, el dato se corrige solo al vencer.
+  - La ruta lee los documentos `indice/{region}`, no la colección `pois`. Cada regeneración cuesta tantas lecturas como particiones haya, aunque la CDN expulse la respuesta antes de tiempo.
+  - Un único módulo aplica todo cambio público: aprobar, editar, verificar, ocultar, restaurar, mover, revertir y, desde la Etapa 4, autopublicar. En una sola transacción actualiza `pois`, la partición del índice y la auditoría. Si la transacción falla, el panel muestra el error y nada cambia.
+  - Las particiones se excluyen de los índices de Firestore. Un script reconstruye todas las particiones desde `pois` si alguna vez se desincronizan.
+  - Contrato público: el índice lleva id, slug, categoría, coordenadas, título, verificado, spoiler y versión del esquema. La descripción y las instrucciones se sirven en `/punto/[slug]`, regenerada por punto (una lectura por regeneración). Las rutas privadas (mis aportes, colas de moderación) nunca pasan por la caché pública y se paginan.
+  - Presupuesto de tamaño: si el JSON pasa de 1 MB se parte o se recorta. Vercel limita a 2 MB cada entrada de su caché de datos y a 4,5 MB cada respuesta.
+- Alternativa en reserva: publicar archivos versionados con un manifiesto en almacenamiento de objetos, si las mediciones lo piden.
+- Descartado: el estado separado entre "aprobado" y "publicado" que propuso Codex. La publicación ocurre en la misma transacción que la aprobación, así que no hay un estado intermedio que recuperar; lo único que puede atrasarse es la caché, y su vida corta acota ese atraso.
+- Historial: 5 dic 2026, cambiada en la revisión 01. Codex mostró que la caché no estaba definida, que la CDN puede expulsar respuestas, que una invalidación puede fallar después de confirmar la transacción y que faltaban transiciones (ocultar, revertir, mover). La contención por partición queda vigilada: con una persona moderando, las escrituras por partición quedan muy por debajo del límite de Firestore.
+
+## D-09. Las escrituras pasan solo por el servidor
+
+- Estado: cambiada
+- Decisión:
+  - El navegador no lee ni escribe Firestore; las reglas niegan todo acceso del cliente. El Admin SDK se salta esas reglas, así que no protegen las rutas: cada ruta comprueba por su cuenta identidad, permiso, propiedad y sanción.
+  - Sin cookies de sesión. El panel de moderación se dibuja en el navegador y llama a la API con el token de Firebase en el encabezado `Authorization`. Así no hay superficie de CSRF.
+  - El rol y la sanción viven en `usuarios/{uid}` y se leen en cada escritura, en lugar de usar custom claims. Un cambio de rol o una sanción aplica en la siguiente solicitud. En operaciones sensibles se verifica además que el token no esté revocado.
+  - El servidor asigna autor, nivel de confianza, estado y fechas. Nada de eso llega desde el navegador.
+  - Ciclo de privilegios: el primer moderador (tú) se crea con un script local que usa el Admin SDK. Quitar un rol o sancionar se hace desde el panel.
+  - Las pruebas llaman a las rutas directamente y comprueban que las denegaciones funcionan; proteger las páginas no basta.
+- Historial: 5 dic 2026, cambiada en la revisión 01. Codex advirtió que el Admin SDK omite las reglas, que las cookies de sesión necesitan protección CSRF y revisar la revocación, y que los custom claims tardan en reflejar una sanción. Se quitan las cookies y los claims para simplificar.
+
+## D-10. Credencial del Admin SDK sin llave JSON
+
+- Estado: pospuesta a una prueba en la Etapa 1
+- Decisión: la federación OIDC de Vercel con Workload Identity Federation de Google Cloud sigue como opción preferida. En la Etapa 1 se prueba el flujo completo: lectura y escritura en Firestore, verificación de tokens, revisión de revocación y renovación de credenciales. Si falla o resulta frágil, se usa una llave JSON de una cuenta de servicio con los permisos mínimos.
+- Regla fija: los previews usan solo el proyecto de desarrollo y nunca tienen credenciales de producción.
+- Historial: 5 dic 2026, pospuesta en la revisión 01. Codex confirmó que la federación está documentada pero no probada para todo el flujo de Firebase Admin, y corrigió que una llave filtrada da los permisos de su cuenta de servicio, no necesariamente acceso total.
+
+## D-11. Límite de frecuencia e interruptor de escrituras
+
+- Estado: cambiada
+- Decisión:
+  - Un documento `limites/{uid}` con contadores por operación (aportes, votos, reportes, ediciones). Cada operación tiene un tope diario, que se reinicia a medianoche UTC, y uno de ventana corta contra ráfagas.
+  - Cada solicitud de escritura lleva una clave de idempotencia generada en el navegador. Un reintento con la misma clave no duplica nada.
+  - Un interruptor en `config/sitio` cierra todas las escrituras sin afectar la lectura pública. Otro suspende la autopublicación (D-13).
+  - No se agrega Redis sin medir antes, ni un contador global que reciba cada solicitud.
+- Historial: 5 dic 2026, cambiada en la revisión 01. Codex señaló que un contador diario no frena ráfagas, que faltaban límites para votos, reportes y ediciones, y que hacía falta una forma de cerrar las escrituras.
+
+## D-12. Protección contra bots
+
+- Estado: aceptada
+- Decisión: BotID Basic, incluido gratis en Hobby, en las rutas de escritura, como una capa más. No reemplaza límites, permisos ni moderación: no frena el abuso manual ni las cuentas múltiples.
+- Historial: 5 dic 2026, aceptada en la revisión 01. Codex confirmó que Hobby incluye BotID Basic y no Deep Analysis.
+
+## D-13. Moderación
+
+- Estado: cambiada
+- Decisión:
+  - Etapa 3: todo aporte pasa por la cola. Antes del lanzamiento el volumen va a ser bajo, y así nada se publica sin que lo veas. Los reportes pasan al frente de la cola; no ocultan nada por sí solos.
+  - Etapa 4: primero llegan el historial, la reversión, las ediciones sugeridas y las sanciones completas. Con eso funcionando se abre la autopublicación, como un permiso que tú das y quitas a cada usuario. El contador de aprobados sugiere a quién dárselo, pero no lo otorga solo. La autopublicación tiene un tope de volumen por usuario y un interruptor global (D-11).
+  - Plan de desborde: si el aporte pendiente más antiguo supera un plazo que tú defines, se cierran los aportes de usuarios nuevos. Si la cola sigue creciendo, se cierran todos con el interruptor de D-11.
+  - Se mide el tiempo diario de moderación y la antigüedad de los pendientes.
+- Historial: 5 dic 2026, cambiada a moderación por confianza (el proyecto lo lleva una persona). 5 dic 2026, cambiada en la revisión 01. Codex mostró que la autopublicación se abría antes de que existieran la reversión y las sanciones, que ocultar por número de reportes permite esconder puntos legítimos con cuentas coordinadas, y que N aportes buenos no garantizan la conducta posterior.
+
+## D-14. Autenticación con Google primero
+
+- Estado: aceptada con ajuste
+- Decisión: Firebase Auth con Google. Al crear la cuenta se pide un alias público; nunca se publican el nombre ni la foto de Google. Si más adelante llega Discord, se vincula a la misma cuenta (mismo UID, nivel y progreso) mediante tokens personalizados.
+- Historial: 5 dic 2026, aceptada en la revisión 01 con el ajuste del alias. Codex confirmó que Discord no es un proveedor nativo de Firebase Auth.
+
+## D-15. Búsqueda en el navegador
+
+- Estado: aceptada con ajuste
+- Decisión: búsqueda local sobre título, categoría, región y alias del punto, ignorando acentos y mayúsculas. Se empieza sin librería; MiniSearch u otra se agrega solo si la medición de la Etapa 2 lo justifica.
+- Historial: 5 dic 2026, aceptada en la revisión 01 con el ajuste de Codex: delimitar los campos y medir antes de sumar una librería.
+
+## D-16. Licencias y textos legales
+
+- Estado: propuesta; país y audiencia definidos
+- Definido el 5 dic 2026: el sitio se publica desde Chile y apunta a hispanohablantes de España y Latinoamérica, con textos en español neutro. La ley de datos del responsable es la chilena: la Ley 19.628 vigente y, desde el 15 de octubre de 2027, las modificaciones principales de la Ley 21.719 (fecha fijada por la Ley 21.855, publicada el 23 de noviembre de 2026; confirmado en la revisión 02 con el texto consolidado de la BCN).
+- Propuesta:
+  - Licencias separadas. Código: MIT. Datos de la comunidad: CC BY-SA 4.0, que también cubre el derecho sui generis sobre bases de datos. Datos importados: su licencia de origen con su atribución (gtadb.org usa CC BY 4.0). Íconos: la licencia de cada glifo.
+  - Cada aporte guarda qué versión de la licencia aceptó quien lo envió.
+  - Borrado de cuenta desde la Etapa 3, aunque sea manual. Se borran los datos personales de la cuenta, los votos y los reportes. Los aportes quedan firmados como "usuario eliminado". Los datos personales escritos dentro de un aporte se quitan a pedido.
+  - Edad mínima según el país. España fija 14 años para consentir el tratamiento de datos, y eso no resuelve por sí solo la capacidad para aceptar términos.
+  - Aviso visible de sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two Interactive, y contacto para reclamos de derechos.
+- Datos importados y aportes (revisión 02): los datos CC BY 4.0 pueden convivir con aportes CC BY-SA 4.0. Hay que mantener sus atribuciones y distinguir lo importado de lo aportado; juntar todo en un archivo no vuelve BY-SA lo que es BY. Tampoco convierte el código MIT ni el arte ajeno en material BY-SA.
+- Historial: 5 dic 2026, revisión 01: falta información. Codex confirmó que CC BY-SA 4.0 cubre los derechos sobre bases de datos, que ODbL no es obligatoria y que no hay una edad única para España y Latinoamérica. 5 dic 2026, revisión 02: confirmada la fecha de la Ley 21.719 y la convivencia de CC BY con CC BY-SA.
+
+## D-17. Nombre y dirección
+
+- Estado: aceptada
+- Decisión: el sitio se llama Leonidario y se publica en `leonidario.vercel.app`, sin comprar dominio por ahora. El título de cada página lleva lo que la gente busca, por ejemplo "Mapa interactivo de GTA 6 en español | Leonidario".
+- Comprobado el 5 dic 2026: `leonidario.vercel.app` está libre y una búsqueda web no encontró otros usos del nombre. No se buscó en registros de marcas. Los usuarios en redes se revisan cuando haga falta abrirlas.
+- Riesgo aceptado: el nombre parte de Leonida, un nombre creado por Rockstar. Lo elegiste así para que el sitio se reconozca.
+- Descartados: Radar Leonida, Atlas de Leonida, Mapa Leonida y Bitácora Leonida, porque ya los usan otros sitios de GTA 6.
+- Historial: 5 dic 2026, se agregan criterios y lista corta. 5 dic 2026, aceptada: elegiste Leonidario y publicar en vercel.app en vez de github.io, porque GitHub Pages solo sirve archivos estáticos y el plan necesita un servidor.
+
+## D-18. Datos semilla
+
+- Estado: cambiada en la revisión 02
+- Decisión: la semilla combina datos con licencia compatible y datos propios.
+  - Importable: los landmarks de GTA VI de gtadb.org (CC BY 4.0), obtenidos con `git` desde su repositorio, como ellos piden, y no desde su sitio en vivo. Atribución: "GTA VI Landmarks Data (CC BY 4.0), https://map.gtadb.org". Qué tan útiles son para el mapa se evalúa en la Etapa 0.
+  - No importable: los datos de GTA Town, que usan una licencia propia que prohíbe republicarlos como conjunto.
+  - Toda importación registra fuente, licencia, fecha e identificador de origen. Se puede repetir sin duplicar puntos ni pisar las correcciones hechas en Leonidario.
+  - Lo que no venga de una fuente abierta lo cargas tú. El alcance útil para el lanzamiento se define en la Etapa 0 (por ejemplo, una región completa en ciertas categorías).
+- Hecho en el prototipo (5 dic 2026): se importaron 9.471 puntos. Vienen de Open GTA 6 Map (CC BY 4.0), gtadb.org (CC BY 4.0), Leonida Secrets (CC BY 4.0) y gta6map (dominio público). Cada punto guarda su fuente y su id de origen. Se descartaron tres fuentes, por coordenadas esquemáticas, por precisión de región o por no traer coordenadas, y los 3.215 lugares sin nombre de gtadb. El detalle y los comandos están en `docs/fuentes-de-datos.md`.
+- Arreglado tras la revisión 02 (5 dic 2026):
+  - El importador guarda alias: cuando descarta un lugar por ser el mismo que otro, el id descartado apunta al que quedó (358 alias, incluidos `L348 → fence-007` y `L2413 → ammu-nation-023`). Un enlace o un progreso con el id viejo lleva al punto correcto.
+  - El prototipo ya no borra del progreso los ids que no están en los datos actuales: no los cuenta, pero los conserva por si vuelven.
+- Cambio de la revisión 02 para la Etapa 2: un registro de identidad propio de Leonidario. Conservar los ids de origen no basta: un punto puede cambiar de identidad sin que ninguna fuente renombre nada, por ejemplo si una ubicación nueva absorbe por nombre y distancia a un lugar ya publicado. El registro guarda:
+  - Por cada entidad: sus referencias de origen (fuente, id, revisión del repositorio), alias y redirecciones de fusiones.
+  - Los puntos retirados, para que un progreso o un enlace viejo siga teniendo sentido.
+  - Las correcciones de Leonidario, separadas de lo importado, para que una actualización no las pise.
+  Cada actualización produce una comparación revisable: altas, cambios, retiradas y fusiones. Además:
+  - Las coincidencias por nombre y distancia no prueban identidad. Hay 40 pares de la misma categoría en coordenadas idénticas (por ejemplo, máquinas de arcade distintas), así que nada se fusiona solo por posición.
+  - La exclusión de gta6map debe comparar contra lo que quedó, no contra todo gtadb.
+  - Se conservan las URLs de evidencia de cada fuente (`source_urls`) y su nivel de confianza.
+  - Los 31 puntos sin verificar no prueban que los demás estén verificados en el juego.
+  - Las condiciones (horario, avance de la historia) y los spoilers se clasifican al importar, no después. Primer paso hecho el 5 dic 2026: el importador marca como contenido de misiones los 97 puntos cuyo nombre, tipo o nota menciona misiones, capítulos o la historia (búsqueda de palabras en inglés). El sitio los oculta por defecto y se muestran con el interruptor "Misiones". Falta revisarlos a mano y separar los spoilers de historia de las simples condiciones de aparición.
+  - El archivo de datos pesa 1,23 MB, más que el presupuesto de 1 MB de D-08: hay que separar textos y metadatos del resumen que se carga primero.
+- Historial: 5 dic 2026, cambiada en la revisión 01. Codex señaló que prohibir toda reutilización era demasiado amplio, porque una licencia válida la permite. Revisando a GTA Town apareció gtadb.org, que publica datos abiertos. 5 dic 2026, importadas cuatro fuentes abiertas al prototipo. 5 dic 2026, cambiada en la revisión 02: se suma el registro de identidad, y se arreglan los alias y el progreso del prototipo.
+
+## D-19. Sin imágenes de usuarios al inicio
+
+- Estado: aceptada con ajuste
+- Decisión: los aportes son texto y posición, con campos que ayudan a verificar sin capturas: tipo de ubicación (fija, o condicionada por misión, horario o versión del juego), condiciones, plataforma si cambia algo, versión del juego e instrucciones para encontrarlo. Se acepta un enlace opcional como evidencia; el servidor no lo descarga ni lo incrusta. El tipo de ubicación evita que un "No está" castigue un punto correcto que solo aparece en ciertas condiciones.
+- Dato corregido: Cloud Storage for Firebase exige el plan Blaze para buckets nuevos y también para mantener el acceso a los existentes.
+- Historial: 5 dic 2026, aceptada en la revisión 01 con los campos que propuso Codex y la distinción entre ubicaciones fijas y condicionadas.
+
+## D-20. Planes y costos
+
+- Estado: cambiada
+- Decisión:
+  - Vercel Hobby, porque el proyecto es personal y no comercial. Sin donaciones hasta resolver si los términos de Hobby las admiten. Si no las admiten, se presupuesta un plan pago antes de activarlas.
+  - Firebase en Spark mientras alcance. Spark corta al llegar a la cuota diaria y nunca factura; en Blaze, los presupuestos solo avisan y no ponen techo. Como las visitas no leen Firestore (D-08), las cuotas de Spark deberían alcanzar por bastante tiempo. Se mide.
+  - Respaldos compatibles con Spark: un script exporta Firestore a JSON con el Admin SDK. La imagen maestra, las calibraciones y las capturas se copian fuera de git. La restauración se ensaya antes de cargar datos que costaría rehacer.
+  - Antes de abrir aportes (Etapa 3) queda escrito qué hacer en dos casos. Si se acaba la cuota de Spark, se cierran las escrituras con el interruptor de D-11 y la lectura sigue. Si Vercel pausa el proyecto, hay que saber que la pausa puede durar hasta 30 días y no se levanta sola.
+  - Cupos de Hobby confirmados por Codex: 100 GB de transferencia, 10 GB de transferencia al origen y un millón de solicitudes a la CDN por mes. Por eso las teselas salen de Vercel (D-05).
+- Riesgo de fondo: un sitio sin publicidad que crece termina teniendo costos. Conviene decidir antes de que pase cómo se cubrirían.
+- Historial: 5 dic 2026, cambiada en la revisión 01. Codex corrigió que no tener ingresos no basta para Hobby (los términos piden uso personal o no comercial), que los presupuestos de Blaze no limitan el gasto y que una pausa de Vercel puede durar hasta 30 días. Por eso se vuelve a Spark y se adelantan los respaldos.
+
+## D-21. Zonas
+
+- Estado: propuesta; Codex la sostiene; pendiente de ti
+- Decisión: seis zonas, una página del álbum cada una: Vice City, Leonida Keys, Grassrivers, Mount Kalaga, Ambrosia y Port Gellhorn. Sus límites siguen los condados del póster: Lummox para Mount Kalaga, Kelly para Port Gellhorn, Leonard para Ambrosia, Vice-Dale para Vice City y Mariana para Grassrivers. Leonida Keys son las islas del sur. Los polígonos están trazados a mano en `diseno/herramientas/zonas.json` y son aproximados.
+- Por qué a mano: ninguna fuente abierta trae límites. Las regiones de GTA6Maps y de Open GTA 6 Map, usadas como etiquetas, dejaban a Leonida Keys cubriendo todo el oeste del mapa.
+- Casos dudosos: Hamlet queda en Grassrivers por estar al oeste de la ruta 35, y Capri en Port Gellhorn. Si el juego define otros límites, se corrigen los polígonos y se corre de nuevo el importador. Los ids no cambian, así que el progreso se conserva.
+- Ajuste de la revisión 02: el visor usaba una rejilla para saber qué zona estás mirando, y 52 puntos tenían una zona en los datos y otra en la rejilla. Ahora el visor usa los mismos polígonos y la misma prueba que el importador, incluida la regla para un punto sobre un borde; comprobado en los 9.471 puntos, sin diferencias. Cambiar un límite conserva el progreso, pero cambia páginas, numeración y porcentajes: cada cambio de límite se anota aquí.
+- Historial: 5 dic 2026, propuesta al importar los datos abiertos. 5 dic 2026, revisión 02: se sostiene como división editorial aproximada, no como límite oficial; se unificó la prueba de zona.

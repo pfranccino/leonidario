@@ -1,0 +1,598 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T20:22:16Z",
+  "title": "Design System: Leonidario",
+  "extensions": {
+    "colorMeta": {
+      "zona-vice-city": {
+        "role": "primary",
+        "displayName": "Coral de Vice City",
+        "canonical": "#C43A25",
+        "tonalRamp": [
+          "#1D0100",
+          "#490500",
+          "#781102",
+          "#AB1F08",
+          "#D54B35",
+          "#FA7861",
+          "#FDB7A9",
+          "#FEE9E5"
+        ]
+      },
+      "zona-leonida-keys": {
+        "role": "primary",
+        "displayName": "Turquesa de Leonida Keys",
+        "canonical": "#0A7A80",
+        "tonalRamp": [
+          "#000E0F",
+          "#032A2C",
+          "#00494D",
+          "#046B70",
+          "#2F9096",
+          "#59B5BB",
+          "#81DCE2",
+          "#C2FBFE"
+        ]
+      },
+      "zona-grassrivers": {
+        "role": "primary",
+        "displayName": "Verde de Grassrivers",
+        "canonical": "#2E7432",
+        "tonalRamp": [
+          "#001001",
+          "#022D06",
+          "#084E12",
+          "#286F2D",
+          "#4D934F",
+          "#72B973",
+          "#98E098",
+          "#CBFFCA"
+        ]
+      },
+      "zona-port-gellhorn": {
+        "role": "primary",
+        "displayName": "Ocre de Port Gellhorn",
+        "canonical": "#9C600A",
+        "tonalRamp": [
+          "#140800",
+          "#351E02",
+          "#5A3607",
+          "#825110",
+          "#AE7125",
+          "#D5954E",
+          "#FEBB74",
+          "#FEEBD7"
+        ]
+      },
+      "zona-ambrosia": {
+        "role": "primary",
+        "displayName": "Violeta de Ambrosia",
+        "canonical": "#6544AE",
+        "tonalRamp": [
+          "#0F002A",
+          "#2B045E",
+          "#48218A",
+          "#6544AE",
+          "#8769D6",
+          "#AB8EFF",
+          "#CDC1FC",
+          "#EFECFF"
+        ]
+      },
+      "zona-mount-kalaga": {
+        "role": "primary",
+        "displayName": "Pizarra de Mount Kalaga",
+        "canonical": "#3D5873",
+        "tonalRamp": [
+          "#000C1C",
+          "#0B253D",
+          "#28425C",
+          "#45607C",
+          "#6783A0",
+          "#8AA8C6",
+          "#B0CEEE",
+          "#E3F0FE"
+        ]
+      },
+      "troquel": {
+        "role": "neutral",
+        "displayName": "Blanco de troquel",
+        "canonical": "#FFFFFF"
+      },
+      "papel": {
+        "role": "neutral",
+        "displayName": "Papel blanco frío",
+        "canonical": "#F3F5F6",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#232425",
+          "#3E4041",
+          "#5C5E5F",
+          "#7F8081",
+          "#A3A5A6",
+          "#C9CBCC",
+          "#EDEFF0"
+        ]
+      },
+      "hoja": {
+        "role": "neutral",
+        "displayName": "Hoja",
+        "canonical": "#FFFFFF"
+      },
+      "hoja-2": {
+        "role": "neutral",
+        "displayName": "Hoja gris",
+        "canonical": "#E6EAED"
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta casi negra",
+        "canonical": "#14181C",
+        "tonalRamp": [
+          "#080C0F",
+          "#202529",
+          "#3C4045",
+          "#595E63",
+          "#7C8186",
+          "#A0A5AB",
+          "#C6CBD1",
+          "#E9EFF5"
+        ]
+      },
+      "tinta-2": {
+        "role": "neutral",
+        "displayName": "Tinta media",
+        "canonical": "#47515B"
+      },
+      "tinta-3": {
+        "role": "neutral",
+        "displayName": "Tinta suave",
+        "canonical": "#5C6670"
+      },
+      "linea": {
+        "role": "neutral",
+        "displayName": "Línea",
+        "canonical": "#D3D9DE"
+      },
+      "linea-fuerte": {
+        "role": "neutral",
+        "displayName": "Línea fuerte",
+        "canonical": "#7A858F"
+      },
+      "oceano": {
+        "role": "neutral",
+        "displayName": "Océano del mapa",
+        "canonical": "#01ACCA",
+        "tonalRamp": [
+          "#000E12",
+          "#022932",
+          "#084855",
+          "#12697A",
+          "#138FA7",
+          "#23B7D5",
+          "#5ADEFD",
+          "#D3F6FF"
+        ]
+      },
+      "papel-oscuro": {
+        "role": "neutral",
+        "displayName": "Grafito",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#404040",
+          "#5D5D5D",
+          "#808080",
+          "#A4A4A4",
+          "#CACACA",
+          "#EEEEEE"
+        ]
+      },
+      "hoja-oscuro": {
+        "role": "neutral",
+        "displayName": "Hoja grafito",
+        "canonical": "#1A1A1A"
+      },
+      "hoja-2-oscuro": {
+        "role": "neutral",
+        "displayName": "Hoja grafito gris",
+        "canonical": "#272727"
+      },
+      "tinta-oscuro": {
+        "role": "neutral",
+        "displayName": "Tinta clara",
+        "canonical": "#EFEFEF"
+      },
+      "tinta-2-oscuro": {
+        "role": "neutral",
+        "displayName": "Tinta clara media",
+        "canonical": "#BDBDBD"
+      },
+      "tinta-3-oscuro": {
+        "role": "neutral",
+        "displayName": "Tinta clara suave",
+        "canonical": "#9C9C9C"
+      },
+      "linea-oscuro": {
+        "role": "neutral",
+        "displayName": "Línea grafito",
+        "canonical": "#333333"
+      },
+      "linea-fuerte-oscuro": {
+        "role": "neutral",
+        "displayName": "Línea fuerte grafito",
+        "canonical": "#747474"
+      },
+      "zona-texto-vice-city-oscuro": {
+        "role": "primary",
+        "displayName": "Coral claro (texto en oscuro, reservado)",
+        "canonical": "#FF8A75",
+        "tonalRamp": [
+          "#1E0100",
+          "#480702",
+          "#771507",
+          "#9F3323",
+          "#C85946",
+          "#F27E6A",
+          "#FFB6A7",
+          "#FEE9E5"
+        ]
+      },
+      "zona-texto-leonida-keys-oscuro": {
+        "role": "primary",
+        "displayName": "Turquesa claro (texto en oscuro, reservado)",
+        "canonical": "#4FC7CD",
+        "tonalRamp": [
+          "#000E0F",
+          "#022A2C",
+          "#09494C",
+          "#146A6E",
+          "#179197",
+          "#3DB8BE",
+          "#6AE0E5",
+          "#C0FBFE"
+        ]
+      },
+      "zona-texto-grassrivers-oscuro": {
+        "role": "primary",
+        "displayName": "Verde claro (texto en oscuro, reservado)",
+        "canonical": "#7BC67F",
+        "tonalRamp": [
+          "#001001",
+          "#032D09",
+          "#004E12",
+          "#236F2D",
+          "#4A934F",
+          "#6FB973",
+          "#94E098",
+          "#CCFECD"
+        ]
+      },
+      "zona-texto-port-gellhorn-oscuro": {
+        "role": "primary",
+        "displayName": "Ocre claro (texto en oscuro, reservado)",
+        "canonical": "#E3A548",
+        "tonalRamp": [
+          "#130900",
+          "#332002",
+          "#563908",
+          "#7F5300",
+          "#AA7417",
+          "#D49738",
+          "#FDBD62",
+          "#FEEBD4"
+        ]
+      },
+      "zona-texto-ambrosia-oscuro": {
+        "role": "primary",
+        "displayName": "Violeta claro (texto en oscuro, reservado)",
+        "canonical": "#B59BF2",
+        "tonalRamp": [
+          "#110028",
+          "#2D0957",
+          "#482C78",
+          "#664B9B",
+          "#896EC1",
+          "#AD93E9",
+          "#D0BFFF",
+          "#F0EBFE"
+        ]
+      },
+      "zona-texto-mount-kalaga-oscuro": {
+        "role": "primary",
+        "displayName": "Pizarra claro (texto en oscuro, reservado)",
+        "canonical": "#9DB6D1",
+        "tonalRamp": [
+          "#000B1D",
+          "#11253A",
+          "#2C4258",
+          "#496078",
+          "#6B839C",
+          "#8FA7C2",
+          "#B4CEE9",
+          "#E3F0FF"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display condensada",
+        "purpose": "Nombre de zona y contador en la banda; 44 px desde 960 px. Mayúsculas."
+      },
+      "headline": {
+        "displayName": "Título de diálogo",
+        "purpose": "Títulos de búsqueda y acerca de. Mayúsculas."
+      },
+      "marca": {
+        "displayName": "Marca en texto",
+        "purpose": "Leonidario en la barra superior. No hay logo."
+      },
+      "numero": {
+        "displayName": "Número de lámina",
+        "purpose": "Número impreso de cada lámina, con cifras tabulares."
+      },
+      "pestana": {
+        "displayName": "Pestaña de zona",
+        "purpose": "Nombre corto de zona en las pestañas. Mayúsculas."
+      },
+      "title": {
+        "displayName": "Nombre del punto",
+        "purpose": "Nombre del punto en la ficha."
+      },
+      "body": {
+        "displayName": "Texto",
+        "purpose": "Descripciones y texto corrido, hasta 60 a 62 caracteres por línea."
+      },
+      "accion": {
+        "displayName": "Acción",
+        "purpose": "Texto de botones."
+      },
+      "label": {
+        "displayName": "Etiqueta",
+        "purpose": "Filtros, metadatos, avisos; de 13 a 15 px según el lugar."
+      },
+      "nombre-lamina": {
+        "displayName": "Nombre de lámina",
+        "purpose": "Nombre bajo cada casillero, dos líneas como máximo."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lamina",
+        "value": "0 1px 1px rgb(20 24 28 / 0.18), 0 3px 8px rgb(20 24 28 / 0.14)",
+        "purpose": "Lámina pegada, avisos, controles del mapa. En oscuro: 0 1px 1px rgb(0 0 0 / 0.4), 0 3px 10px rgb(0 0 0 / 0.35)."
+      },
+      {
+        "name": "hoja",
+        "value": "0 -8px 28px rgb(20 24 28 / 0.18)",
+        "purpose": "Página inferior sobre el mapa en el celular. En oscuro con negro al 0,5. Sin sombra en escritorio."
+      },
+      {
+        "name": "dialogo",
+        "value": "0 24px 60px rgb(10 12 14 / 0.32)",
+        "purpose": "Diálogos, sobre un fondo de rgb(10 12 14 / 0.55)."
+      },
+      {
+        "name": "accion-principal",
+        "value": "0 1px 2px rgb(20 24 28 / 0.2), 0 4px 10px rgb(20 24 28 / 0.14)",
+        "purpose": "El único botón que se levanta."
+      },
+      {
+        "name": "pin",
+        "value": "0 1px 3px rgb(0 0 0 / 0.38)",
+        "purpose": "Mini láminas del mapa sobre las teselas."
+      },
+      {
+        "name": "pegar-alto",
+        "value": "0 16px 32px rgb(0 0 0 / 0.28)",
+        "purpose": "Solo en el primer cuadro de Pegar, cuando la lámina cae."
+      }
+    ],
+    "motion": [
+      {
+        "name": "sale",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Salida exponencial de todo movimiento con significado."
+      },
+      {
+        "name": "dur",
+        "value": "320ms",
+        "purpose": "Pegar, deslizamiento de la hoja inferior, cambio de color de la banda, relleno del avance."
+      },
+      {
+        "name": "pegar",
+        "value": "320ms sale: scale(1.12) rotate(6deg) a scale(0.985) en 70 % a scale(1) con giro propio",
+        "purpose": "Interacción firma al marcar encontrado."
+      },
+      {
+        "name": "brillo",
+        "value": "520ms ease-out, retraso 120ms",
+        "purpose": "Barrido de brillo sobre la lámina recién pegada."
+      },
+      {
+        "name": "salta",
+        "value": "300ms sale, desde scale(1.3)",
+        "purpose": "El contador sube al pegar."
+      },
+      {
+        "name": "cambio-de-pagina",
+        "value": "280ms sale, desde translateX(22px) y opacidad 0.35",
+        "purpose": "La página cambia al pasar a otra zona."
+      },
+      {
+        "name": "hover",
+        "value": "150ms ease",
+        "purpose": "Cambios de fondo, borde y color en hover."
+      },
+      {
+        "name": "aviso",
+        "value": "200ms, subiendo 8px",
+        "purpose": "Entrada del aviso breve."
+      },
+      {
+        "name": "movimiento-reducido",
+        "value": "0.01ms",
+        "purpose": "Con prefers-reduced-motion todo cambio es instantáneo."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "escritorio",
+        "value": "960px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "La única acción con acento, en el color de la zona actual: La encontré, a todo el ancho en la ficha.",
+      "html": "<button class=\"ds-boton-principal\" type=\"button\"><svg viewBox=\"0 0 256 256\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z\"/></svg>La encontré</button>",
+      "css": ".ds-boton-principal { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; border-radius: var(--radio, 6px); background: var(--z, #C43A25); color: #FFFFFF; font-family: var(--f-texto, 'Sofia Sans', system-ui, sans-serif); font-size: 16px; font-weight: 700; line-height: 1.2; box-shadow: 0 1px 2px rgb(20 24 28 / 0.2), 0 4px 10px rgb(20 24 28 / 0.14); transition: background-color 150ms ease, transform 100ms ease; cursor: pointer; } .ds-boton-principal:hover { background: color-mix(in srgb, var(--z, #C43A25) 86%, #000000); } .ds-boton-principal:active { transform: translateY(1px); } .ds-boton-principal:focus-visible { outline: 3px solid var(--foco, #14181C); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acciones sin acento: Despegar, Ver más, Reintentar y Borrar mi progreso.",
+      "html": "<button class=\"ds-boton-secundario\" type=\"button\">Despegar</button>",
+      "css": ".ds-boton-secundario { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 1px solid var(--linea, #D3D9DE); border-radius: var(--radio, 6px); background: var(--hoja-2, #E6EAED); color: var(--tinta, #14181C); font-family: var(--f-texto, 'Sofia Sans', system-ui, sans-serif); font-size: 16px; font-weight: 700; line-height: 1.2; transition: border-color 150ms ease, transform 100ms ease; cursor: pointer; } .ds-boton-secundario:hover { border-color: var(--linea-fuerte, #7A858F); } .ds-boton-secundario:active { transform: translateY(1px); } .ds-boton-secundario:focus-visible { outline: 3px solid var(--foco, #14181C); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón de ícono",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "Buscar, cambiar tema y cerrar: 44 por 44 px sin fondo.",
+      "html": "<button class=\"ds-boton-icono\" type=\"button\" aria-label=\"Buscar en Leonida\"><svg viewBox=\"0 0 256 256\" width=\"22\" height=\"22\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z\"/></svg></button>",
+      "css": ".ds-boton-icono { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radio, 6px); background: none; color: var(--tinta, #14181C); transition: background-color 150ms ease; cursor: pointer; } .ds-boton-icono:hover { background: var(--hoja-2, #E6EAED); } .ds-boton-icono:active { transform: translateY(1px); } .ds-boton-icono:focus-visible { outline: 3px solid var(--foco, #14181C); outline-offset: 2px; }"
+    },
+    {
+      "name": "Pestañas de zona",
+      "kind": "chip",
+      "refersTo": "zone-tab",
+      "description": "El borde de página del álbum: cada pestaña lleva la muestra de su zona; la activa se rellena con ese color.",
+      "html": "<div class=\"ds-zonas\"><button class=\"ds-zona-tab\" type=\"button\" aria-pressed=\"true\" style=\"--z:#C43A25\">Vice City <span class=\"ds-zona-tab-cuenta\">6/14</span></button><button class=\"ds-zona-tab\" type=\"button\" aria-pressed=\"false\" style=\"--z:#0A7A80\">Keys <span class=\"ds-zona-tab-cuenta\">2/8</span></button><button class=\"ds-zona-tab\" type=\"button\" aria-pressed=\"false\" style=\"--z:#6544AE\">Ambrosia <span class=\"ds-zona-tab-cuenta\">3/10</span></button></div>",
+      "css": ".ds-zonas { display: flex; gap: 6px; flex-wrap: wrap; } .ds-zona-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 10px; border: 0; border-radius: var(--radio-lamina, 3px); background: var(--hoja-2, #E6EAED); color: var(--tinta-2, #47515B); font-family: var(--f-cond, 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif); font-weight: 800; font-size: 19px; text-transform: uppercase; letter-spacing: 0.01em; white-space: nowrap; transition: background-color 150ms ease, color 150ms ease; cursor: pointer; } .ds-zona-tab::before { content: ''; width: 10px; height: 13px; flex: none; border-radius: 2px; background: var(--z); } .ds-zona-tab-cuenta { font-family: var(--f-texto, 'Sofia Sans', system-ui, sans-serif); font-weight: 600; font-size: 13px; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; } .ds-zona-tab:hover { color: var(--tinta, #14181C); } .ds-zona-tab[aria-pressed='true'] { background: var(--z); color: #FFFFFF; } .ds-zona-tab[aria-pressed='true']::before { background: #FFFFFF; } .ds-zona-tab:focus-visible { outline: 3px solid var(--foco, #14181C); outline-offset: 2px; }"
+    },
+    {
+      "name": "Filtro por grupo",
+      "kind": "chip",
+      "refersTo": "filter-toggle",
+      "description": "Interruptor sin caja para cada uno de los cinco grupos, con la cuenta de la zona. Visible en tinta; oculto en tinta suave, con el glifo cruzado y el nombre tachado. Lugares empieza oculto. El glifo es provisional (D-03); aquí se muestra un hueco en su lugar.",
+      "html": "<div class=\"ds-filtros\"><button class=\"ds-filtro\" type=\"button\" aria-pressed=\"true\"><span class=\"ds-filtro-icono\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\" fill=\"currentColor\"/></svg></span><span class=\"ds-filtro-nombre\">Coleccionables</span> <span class=\"ds-filtro-cuenta\">3/994</span></button><button class=\"ds-filtro\" type=\"button\" aria-pressed=\"false\"><span class=\"ds-filtro-icono\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\" fill=\"currentColor\"/></svg></span><span class=\"ds-filtro-nombre\">Lugares</span> <span class=\"ds-filtro-cuenta\">2134</span></button></div>",
+      "css": ".ds-filtros { display: flex; gap: 6px; flex-wrap: wrap; } .ds-filtro { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--radio, 6px); background: none; color: var(--tinta, #14181C); font-family: var(--f-texto, 'Sofia Sans', system-ui, sans-serif); font-size: 14px; font-weight: 600; white-space: nowrap; transition: background-color 150ms ease, color 150ms ease; cursor: pointer; } .ds-filtro-icono { position: relative; display: inline-grid; } .ds-filtro-cuenta { font-size: 13px; color: var(--tinta-2, #47515B); font-variant-numeric: tabular-nums; } .ds-filtro:hover { background: var(--hoja-2, #E6EAED); } .ds-filtro:hover .ds-filtro-nombre { text-decoration-line: underline; text-underline-offset: 3px; } .ds-filtro[aria-pressed='false'], .ds-filtro[aria-pressed='false'] .ds-filtro-cuenta { color: var(--tinta-3, #5C6670); } .ds-filtro[aria-pressed='false'] .ds-filtro-icono::after { content: ''; position: absolute; left: -3px; right: -3px; top: 50%; height: 2px; background: currentColor; transform: rotate(-40deg); border-radius: 1px; } .ds-filtro[aria-pressed='false'] .ds-filtro-nombre { text-decoration: line-through; text-decoration-thickness: 1.5px; } .ds-filtro:focus-visible { outline: 3px solid var(--foco, #14181C); outline-offset: 2px; }"
+    },
+    {
+      "name": "Banda de zona",
+      "kind": "card",
+      "refersTo": "zone-band",
+      "description": "Cabecera de la página: nombre y contador en condensada blanca sobre el color de la zona, avance y frase.",
+      "html": "<header class=\"ds-banda\" style=\"--z:#C43A25\"><div class=\"ds-banda-fila\"><h2 class=\"ds-zona-nombre\">Vice City</h2><p class=\"ds-contador\"><span class=\"ds-contador-num\">7</span><span class=\"ds-contador-total\"> de 14</span></p></div><div class=\"ds-avance\"><span class=\"ds-avance-relleno\" style=\"--avance:0.5\"></span></div><p class=\"ds-banda-frase\">Te faltan 7.</p></header>",
+      "css": ".ds-banda { padding: 20px 16px 10px; background: var(--z, #C43A25); color: #FFFFFF; border-radius: 12px 12px 0 0; transition: background-color 320ms cubic-bezier(0.16, 1, 0.3, 1); font-family: var(--f-texto, 'Sofia Sans', system-ui, sans-serif); } .ds-banda-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .ds-zona-nombre { margin: 0; font-family: var(--f-cond, 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif); font-weight: 900; font-size: 34px; line-height: 0.95; letter-spacing: 0.005em; text-transform: uppercase; } .ds-contador { margin: 0; font-family: var(--f-cond, 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif); line-height: 0.95; font-variant-numeric: tabular-nums lining-nums; } .ds-contador-num { font-weight: 900; font-size: 34px; } .ds-contador-total { font-weight: 800; font-size: 21px; } .ds-avance { height: 6px; margin-top: 8px; border-radius: 1px; background: rgb(255 255 255 / 0.3); overflow: hidden; } .ds-avance-relleno { display: block; height: 100%; background: #FFFFFF; transform: scaleX(var(--avance, 0)); transform-origin: left center; } .ds-banda-frase { margin: 6px 0 0; font-size: 15px; font-weight: 600; line-height: 1.3; }"
+    },
+    {
+      "name": "Índice de la página",
+      "kind": "custom",
+      "refersTo": "category-index",
+      "description": "Una fila por categoría bajo el nombre de su grupo, con glifo, nombre, cuenta y una línea del color de la zona que crece con lo pegado. Abierta, muestra sus casilleros y el mapa muestra solo esa categoría. El glifo es provisional (D-03).",
+      "html": "<div class=\"ds-indice\" style=\"--z:#C43A25;--zt:#C43A25\"><h3 class=\"ds-indice-grupo\">Coleccionables</h3><ul class=\"ds-secciones\"><li class=\"ds-seccion\"><button class=\"ds-seccion-cabeza\" type=\"button\" aria-expanded=\"false\" style=\"--avance:0.1\"><span class=\"ds-filtro-icono\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\" fill=\"currentColor\"/></svg></span><span class=\"ds-seccion-nombre\">Flamencos de cocaína</span><span class=\"ds-seccion-cuenta\">3/29</span><svg viewBox=\"0 0 256 256\" width=\"18\" height=\"18\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M216.49,168.49a12,12,0,0,1-17,0L128,97,56.49,168.49a12,12,0,0,1-17-17l80-80a12,12,0,0,1,17,0l80,80A12,12,0,0,1,216.49,168.49Z\"/></svg></button></li><li class=\"ds-seccion ds-es-abierta\"><button class=\"ds-seccion-cabeza\" type=\"button\" aria-expanded=\"true\" style=\"--avance:0.5\"><span class=\"ds-filtro-icono\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\" fill=\"currentColor\"/></svg></span><span class=\"ds-seccion-nombre\">Tesoros</span><span class=\"ds-seccion-cuenta\">21/42</span><svg viewBox=\"0 0 256 256\" width=\"18\" height=\"18\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M216.49,168.49a12,12,0,0,1-17,0L128,97,56.49,168.49a12,12,0,0,1-17-17l80-80a12,12,0,0,1,17,0l80,80A12,12,0,0,1,216.49,168.49Z\"/></svg></button></li><li class=\"ds-seccion ds-es-completa\"><button class=\"ds-seccion-cabeza\" type=\"button\" aria-expanded=\"false\" style=\"--avance:1\"><span class=\"ds-filtro-icono\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\" fill=\"currentColor\"/></svg></span><span class=\"ds-seccion-nombre\">Murales 1010</span><span class=\"ds-seccion-cuenta\">5/5</span><svg viewBox=\"0 0 256 256\" width=\"18\" height=\"18\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M216.49,168.49a12,12,0,0,1-17,0L128,97,56.49,168.49a12,12,0,0,1-17-17l80-80a12,12,0,0,1,17,0l80,80A12,12,0,0,1,216.49,168.49Z\"/></svg></button></li></ul></div>",
+      "css": ".ds-indice { width: 360px; padding: 0 8px; font-family: var(--f-texto, 'Sofia Sans', system-ui, sans-serif); color: var(--tinta, #14181C); } .ds-indice-grupo { margin: 8px 0 2px; font-family: var(--f-cond, 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif); font-weight: 800; font-size: 17px; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.01em; color: var(--tinta-2, #47515B); } .ds-secciones { list-style: none; margin: 0; padding: 0; } .ds-seccion + .ds-seccion { border-top: 1px solid var(--linea, #D3D9DE); } .ds-seccion-cabeza { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 20px; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 6px 2px 8px; border: 0; border-radius: 3px; background: none; text-align: left; color: inherit; font: inherit; cursor: pointer; } .ds-seccion-cabeza .ds-filtro-icono svg { color: var(--tinta-2, #47515B); } .ds-seccion-nombre { font-weight: 700; font-size: 15px; line-height: 1.25; } .ds-seccion-cuenta { font-family: var(--f-cond, 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif); font-weight: 800; font-size: 19px; line-height: 1; font-variant-numeric: tabular-nums lining-nums; color: var(--tinta-2, #47515B); } .ds-seccion-cabeza > svg { color: var(--tinta-3, #5C6670); transform: rotate(180deg); transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-seccion-cabeza[aria-expanded='true'] > svg { transform: none; } .ds-seccion-cabeza::after { content: ''; position: absolute; left: 38px; right: 2px; bottom: 2px; height: 3px; border-radius: 1px; background: var(--z); transform: scaleX(var(--avance, 0)); transform-origin: left center; transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-seccion-cabeza:hover { background: var(--hoja-2, #E6EAED); } .ds-seccion-cabeza:hover .ds-seccion-nombre { text-decoration: underline; text-underline-offset: 3px; } .ds-seccion-cabeza:active { transform: translateY(1px); } .ds-seccion-cabeza:focus-visible { outline: 3px solid var(--foco, #14181C); outline-offset: 2px; } .ds-es-abierta .ds-seccion-nombre, .ds-es-abierta .ds-filtro-icono svg, .ds-es-completa .ds-filtro-icono svg, .ds-es-completa .ds-seccion-cuenta { color: var(--zt); } .ds-filtro-icono { display: inline-grid; } @media (prefers-reduced-motion: reduce) { .ds-seccion-cabeza > svg, .ds-seccion-cabeza::after { transition: none; } }"
+    },
+    {
+      "name": "Casillero vacío, lámina pegada y lugar",
+      "kind": "custom",
+      "refersTo": "sticker-empty",
+      "description": "Componente firma. Vacío: marco discontinuo gris, solo significa te falta. Pegada: color pleno de la zona, margen blanco de troquel, giro propio, sombra y brillo. La tercera lleva la marca sin verificar. Lugar: borde sólido fino y sin número, porque no se colecciona. La lámina muestra el nombre corto. El glifo de categoría (provisional, D-03) no se incluye.",
+      "html": "<ol class=\"ds-casilleros\"><li><span class=\"ds-lamina\"><span class=\"ds-lamina-num\">02</span><span></span><span class=\"ds-lamina-nombre\">Balcony</span></span></li><li><span class=\"ds-lamina ds-es-pegada\" style=\"--z:#C43A25;--giro:1.6deg\"><span class=\"ds-lamina-num\">03</span><span></span><span class=\"ds-lamina-nombre\">Gas station roof</span></span></li><li><span class=\"ds-lamina\"><span class=\"ds-marca-dudosa\" aria-hidden=\"true\"><svg viewBox=\"0 0 256 256\" width=\"13\" height=\"13\"><path fill=\"currentColor\" d=\"M144,180a16,16,0,1,1-16-16A16,16,0,0,1,144,180Zm92-52A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128ZM128,64c-24.26,0-44,17.94-44,40v4a12,12,0,0,0,24,0v-4c0-8.82,9-16,20-16s20,7.18,20,16-9,16-20,16a12,12,0,0,0-12,12v8a12,12,0,0,0,23.73,2.56C158.31,137.88,172,122.37,172,104,172,81.94,152.26,64,128,64Z\"/></svg></span><span class=\"ds-lamina-num\">08</span><span></span><span class=\"ds-lamina-nombre\">Capri #5</span></span></li><li><span class=\"ds-lamina ds-es-lugar\"><span class=\"ds-lamina-num\"></span><span></span><span class=\"ds-lamina-nombre\">Lifeguard Tower</span></span></li></ol>",
+      "css": ".ds-casilleros { list-style: none; margin: 0; padding: 8px; display: grid; grid-template-columns: repeat(4, 96px); gap: 12px 8px; } .ds-lamina { position: relative; display: grid; grid-template-rows: auto 1fr auto; aspect-ratio: 3 / 4; padding: 6px 6px 7px; border: 1.5px dashed var(--linea-fuerte, #7A858F); border-radius: var(--radio-lamina, 3px); background: var(--hoja-2, #E6EAED); color: var(--tinta-2, #47515B); font-family: var(--f-texto, 'Sofia Sans', system-ui, sans-serif); transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease; } .ds-lamina:hover { border-color: var(--tinta-2, #47515B); } .ds-lamina-num { font-family: var(--f-cond, 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif); font-weight: 900; font-size: 21px; line-height: 1; font-variant-numeric: tabular-nums lining-nums; } .ds-lamina-nombre { font-size: 12.5px; font-weight: 600; line-height: 1.2; } .ds-lamina.ds-es-pegada { border: 3px solid #FFFFFF; padding: 5px 5px 6px; background: var(--z, #C43A25); color: #FFFFFF; transform: rotate(var(--giro, -1.5deg)); box-shadow: 0 1px 1px rgb(20 24 28 / 0.18), 0 3px 8px rgb(20 24 28 / 0.14); } .ds-lamina.ds-es-pegada::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.26) 46%, transparent 60%) no-repeat; background-size: 260% 100%; background-position: 100% 0; transition: background-position 520ms ease-out; } .ds-lamina.ds-es-pegada:hover { transform: rotate(var(--giro, -1.5deg)) translateY(-2px); border-color: #FFFFFF; } .ds-lamina.ds-es-pegada:hover::after { background-position: -60% 0; } .ds-marca-dudosa { position: absolute; top: -7px; right: -7px; z-index: 1; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--tinta, #14181C); color: var(--hoja, #FFFFFF); box-shadow: 0 0 0 2px var(--hoja, #FFFFFF); } .ds-lamina.ds-es-lugar { border: 1.5px solid var(--linea, #D3D9DE); background: var(--hoja, #FFFFFF); } .ds-lamina.ds-es-lugar:hover { border-color: var(--tinta-2, #47515B); } @media (prefers-reduced-motion: reduce) { .ds-lamina, .ds-lamina::after { transition: none; } }"
+    },
+    {
+      "name": "Pin y pila del mapa",
+      "kind": "custom",
+      "refersTo": "map-pin-empty",
+      "description": "Mini lámina sobre las teselas. Vacía: papel blanco con borde sólido de la zona. Pegada: relleno de la zona con borde blanco. La pila junta láminas cercanas con su cantidad y una lámina girada detrás; si todas están pegadas, se ve pegada. No cambia con el tema.",
+      "html": "<div class=\"ds-pines\"><button class=\"ds-pin\" type=\"button\" aria-label=\"Balcony, te falta\"><span class=\"ds-mini\" style=\"--z:#6544AE\"></span></button><button class=\"ds-pin\" type=\"button\" aria-label=\"Gas station roof, pegada\"><span class=\"ds-mini ds-mini-pegada\" style=\"--z:#C43A25;--giro:1.6deg\"></span></button><button class=\"ds-pila-pin\" type=\"button\"><span class=\"ds-pila\" style=\"--z:#C43A25;--tam:38px\">64<span class=\"ds-oculto\"> puntos juntos. Acercar</span></span></button><button class=\"ds-pila-pin\" type=\"button\"><span class=\"ds-pila ds-pila-completa\" style=\"--z:#0A7A80;--tam:32px\">4<span class=\"ds-oculto\"> puntos juntos, todos pegados. Acercar</span></span></button></div>",
+      "css": ".ds-pines { display: flex; gap: 16px; padding: 16px; background: #01ACCA; } .ds-pin { display: grid; place-items: center; padding: 0; background: none; border: 0; cursor: pointer; } .ds-mini { display: block; width: 26px; height: 32px; border: 2px solid var(--z); border-radius: 3px; background: #FFFFFF; box-shadow: 0 1px 3px rgb(0 0 0 / 0.38); transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-mini-pegada { border-color: #FFFFFF; background: var(--z); } .ds-pin:hover .ds-mini { transform: scale(1.12) rotate(var(--giro, 0deg)); } .ds-pin:focus-visible { outline: none; } .ds-pin:focus-visible .ds-mini { outline: 3px solid #14181C; outline-offset: 3px; } .ds-pines { align-items: center; } .ds-pila-pin { display: grid; place-items: center; padding: 6px; background: none; border: 0; cursor: pointer; } .ds-pila { position: relative; display: grid; place-items: center; width: var(--tam); height: calc(var(--tam) * 1.18); border: 2px solid var(--z); border-radius: 3px; background: #FFFFFF; color: var(--z); box-shadow: 0 1px 3px rgb(0 0 0 / 0.38); font-family: var(--f-cond, 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif); font-weight: 900; font-size: 17px; line-height: 1; font-variant-numeric: tabular-nums lining-nums; transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-pila::before { content: ''; position: absolute; inset: -2px; z-index: -1; border: 2px solid var(--z); border-radius: inherit; background: #FFFFFF; transform: translate(4px, -3px) rotate(7deg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); } .ds-pila-completa, .ds-pila-completa::before { border-color: #FFFFFF; background: var(--z); color: #FFFFFF; } .ds-pila-pin:hover .ds-pila { transform: translateY(-2px); } .ds-pila-pin:focus-visible { outline: none; } .ds-pila-pin:focus-visible .ds-pila { outline: 3px solid #14181C; outline-offset: 3px; } .ds-oculto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } @media (prefers-reduced-motion: reduce) { .ds-mini, .ds-pila { transition: none; } }"
+    },
+    {
+      "name": "Campo de búsqueda",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Campo sobre papel con borde de línea fuerte; al enfocar, contorno de foco y borde de tinta.",
+      "html": "<label class=\"ds-campo-etiqueta\" for=\"ds-buscar\">Nombre, categoría o zona</label><input class=\"ds-campo\" id=\"ds-buscar\" type=\"search\" placeholder=\"Por ejemplo: flamenco, Fleeca, Key Lento\">",
+      "css": ".ds-campo-etiqueta { display: block; margin: 0 0 6px; font-family: var(--f-texto, 'Sofia Sans', system-ui, sans-serif); font-size: 14px; font-weight: 600; color: var(--tinta-2, #47515B); } .ds-campo { width: 100%; min-height: 50px; padding: 0 14px; border: 1.5px solid var(--linea-fuerte, #7A858F); border-radius: var(--radio, 6px); background: var(--papel, #F3F5F6); color: var(--tinta, #14181C); caret-color: var(--tinta, #14181C); font-family: var(--f-texto, 'Sofia Sans', system-ui, sans-serif); font-size: 17px; } .ds-campo::placeholder { color: var(--tinta-3, #5C6670); } .ds-campo:focus-visible { outline: 3px solid var(--foco, #14181C); outline-offset: 1px; border-color: var(--tinta, #14181C); }"
+    },
+    {
+      "name": "Aviso breve",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Confirmación corta en tinta, por ejemplo al pegar una lámina.",
+      "html": "<div class=\"ds-aviso\" role=\"status\">Pegada. Una menos.</div>",
+      "css": ".ds-aviso { display: inline-block; max-width: calc(100vw - 32px); padding: 10px 14px; background: var(--tinta, #14181C); color: var(--hoja, #FFFFFF); border-radius: var(--radio, 6px); box-shadow: 0 1px 1px rgb(20 24 28 / 0.18), 0 3px 8px rgb(20 24 28 / 0.14); font-family: var(--f-texto, 'Sofia Sans', system-ui, sans-serif); font-size: 15px; font-weight: 600; line-height: 1.3; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Álbum de láminas de Leonida",
+    "overview": "Leonida es un álbum por completar. El mapa muestra dónde están las láminas y la página de la zona actual dice cuáles tienes y cuáles te faltan. El papel es blanco frío y la tinta casi negra; de noche, el mismo álbum pasa a papel grafito neutro. Cada región tiene su color de página, y ese color solo aparece en lo que pertenece a la región: su banda, sus láminas, su pestaña y la acción principal mientras estás en ella.\n\nLa densidad es la de una página de álbum: cuadrícula de casilleros de cuatro columnas, números grandes en condensada negra y nombres cortos debajo. Lo vacío se dibuja con un marco fino discontinuo; lo conseguido es una lámina de color pleno con margen blanco de troquel, algo inclinada, con brillo de papel couché. La interacción firma es **Pegar**: al marcar un punto como encontrado, la lámina cae, se asienta torcida a su manera y el contador sube.\n\nEl mapa manda. En el celular la página es una hoja inferior que se asoma sobre el mapa; en escritorio el álbum se abre, con la página a la izquierda y el mapa a la derecha. Rechazos confirmados por el dueño (PRODUCT.md): imitar el estilo de Rockstar o de la web oficial del juego, parecer una app genérica de mapas, tapar el mapa, parecer un portal gamer de cajas, y el estándar de la categoría (visor oscuro con panel lateral de casillas por categoría).\n\nDial: ENERGY 2 / RHYTHM 1 / MOTION 2. Energía media porque la banda de zona habla fuerte y el resto se calla; ritmo uniforme a propósito, porque una página de álbum es una cuadrícula pareja; movimiento medio, con transiciones que cuentan algo y nada en bucle.",
+    "keyCharacteristics": [
+      "Papel neutro frío en claro, grafito neutro en oscuro: el color lo ponen las zonas.",
+      "Un solo acento a la vez, el color de la zona donde estás.",
+      "Dos estados de lámina que se leen sin texto: marco discontinuo gris (te falta) y lámina pegada de color pleno (la tienes).",
+      "Condensada negra para nombres y números; Sofia Sans para todo lo demás.",
+      "Movimiento solo donde cuenta algo: pegar, cambiar de página, subir el contador."
+    ],
+    "rules": [
+      {
+        "name": "The Dónde Estás Rule",
+        "body": "El color de zona es el único acento y significa \"dónde estás\". Solo vive en la banda, las láminas, la pestaña y la acción principal de esa zona; nunca en fondos, bordes decorativos ni ilustración.",
+        "section": "colors"
+      },
+      {
+        "name": "The Blanco Sobre Zona Rule",
+        "body": "Sobre un relleno de zona solo va blanco de troquel. Un color de zona nuevo entra al sistema solo si el blanco encima pasa 4,5.",
+        "section": "colors"
+      },
+      {
+        "name": "The Número Impreso Rule",
+        "body": "Todo número que cuenta (lámina, contador, pestaña, filtro) usa cifras tabulares, para que el contador no baile al subir.",
+        "section": "typography"
+      },
+      {
+        "name": "The Condensada Solo Para Nombrar Rule",
+        "body": "La condensada nombra (zona, marca, título, número); nunca lleva párrafos ni etiquetas largas.",
+        "section": "typography"
+      },
+      {
+        "name": "The Solo Lo Pegado Pesa Rule",
+        "body": "El casillero vacío nunca lleva sombra; la sombra de lámina se gana al pegar.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Discontinuo Es Hueco Rule",
+        "body": "El borde discontinuo significa solo \"aquí falta algo\". Una etiqueta, un aviso o un botón llevan borde sólido.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** usar el color de la zona actual como único acento, solo en su banda, sus láminas, su pestaña y la acción principal.",
+      "**Do** poner solo blanco de troquel sobre un relleno de zona y exigir 4,5 de contraste a cualquier zona nueva.",
+      "**Do** dibujar lo que falta con el marco discontinuo de 1,5 px en línea fuerte, y lo conseguido como lámina pegada de color pleno con margen blanco, giro propio y sombra de lámina.",
+      "**Do** usar una sola marca \"sin verificar\" (círculo de tinta con signo de pregunta) en la cuadrícula, el mapa y la ficha.",
+      "**Do** escribir nombres y números en Sofia Sans Extra Condensed negra con cifras tabulares, y todo lo demás en Sofia Sans.",
+      "**Do** mantener cada objetivo táctil en 44 px o más y la acción principal a todo el ancho en el celular.",
+      "**Do** respetar `prefers-reduced-motion`: Pegar y el cambio de página pasan a instantáneos.",
+      "**Do** autoalojar las fuentes en producción; el prototipo las carga desde Google Fonts solo para probar."
+    ],
+    "donts": [
+      "**Don't** usar el color de una zona como decoración, fondo general o acento de marca fuera de su zona.",
+      "**Don't** usar borde discontinuo en etiquetas, avisos o botones: el discontinuo significa solo \"aquí falta algo\".",
+      "**Don't** poner sombra a un casillero vacío ni a superficies planas de interfaz.",
+      "**Don't** usar sprites, logos ni tipografía del juego, ni imitar el estilo de Rockstar o de la web oficial.",
+      "**Don't** crear ni reemplazar el logo: \"Leonidario\" va escrito en texto hasta que el dueño pida otra cosa.",
+      "**Don't** tapar el mapa con paneles fijos en el celular: la página es una hoja que se asoma.",
+      "**Don't** usar rayas largas ni emojis en los textos de la interfaz."
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "open-gta6-map",
+  "commit": "a1eda8d82b21e452be02196f0f26a7b120d72d6d",
+  "fetchedAt": "2026-11-30T09:31:27.604Z",
+  "files": {
+    "locations.json": {
+      "bytes": 2048012,
+      "sha256": "289628eedbf72f6139df570fc96071fbf2102149bd23920d6a2783789e3a1631"
+    },
+    "places.json": {
+      "bytes": 272169,
+      "sha256": "aeb79b2fd5f89cda1dcdf8c9fe78a459cbae6744729f402ea77cd19f27f60f0a"
+    },
+    "categories.json": {
+      "bytes": 8239,
+      "sha256": "edde77e27eb61a0f07f4a6dbfba78890eb4e674071317b641a32098b2273ef38"
+    },
+    "labels.json": {
+      "bytes": 653,
+      "sha256": "9e2ee3295d7c901ec16ea16323181a1a887cdf815161f367f821674575c9d780"
+    },
+    "districts.json": {
+      "bytes": 73277,
+      "sha256": "087020dd1f64b2c466b92e98c46997cc68e25a731c960d5d62c834955e3e13a5"
+    }
+  }
+}
