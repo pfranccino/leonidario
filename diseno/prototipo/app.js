@@ -14,7 +14,8 @@ const GIROS = [-2.2, 1.6, -1.1, 2.4, -1.7, 0.9];
 const giro = (p) => `${GIROS[p.numero % GIROS.length]}deg`;
 const marcaDudosa = (p) => (p.sinVerificar ? `<span class="marca-dudosa" aria-hidden="true">${icono('question')}</span>` : '');
 const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)');
-const escritorio = matchMedia('(min-width: 960px)');
+// Página al lado del mapa: en escritorio y con el celular acostado, donde una hoja inferior taparía todo el mapa.
+const escritorio = matchMedia('(min-width: 960px), (orientation: landscape) and (max-height: 600px) and (min-width: 600px)');
 const POR_TANDA = 48; // casilleros que se dibujan de una vez en una categoría grande
 
 document.querySelectorAll('[data-icono]').forEach((el) => { el.outerHTML = icono(el.dataset.icono); });
@@ -80,8 +81,6 @@ function prepararDatos(d) {
     const clave = `${p.zona}|${p.cat}`;
     if (!porZonaCat.has(clave)) porZonaCat.set(clave, []);
     porZonaCat.get(clave).push(p);
-    const cat = catPorId(p.cat);
-    p.buscable = normalizar(`${p.nombre} ${cat.nombre} ${zonaPorId(p.zona).nombre} ${p.area} ${p.tipo || ''}`);
   }
 }
 
@@ -212,10 +211,9 @@ const teselas = L.tileLayer(URL_TESELAS, {
   noWrap: true,
   // Una tesela que no carga queda transparente sobre el color del mar.
   errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
-  attribution: 'Mapa: póster de Leonida, Rockstar Games',
+  attribution: 'Mapa: Rockstar Games · <a href="#acerca" data-abre="acerca">fuentes y créditos</a>',
 }).addTo(mapa);
 // Va después de la capa del póster para que el crédito del mapa quede primero.
-mapa.attributionControl.addAttribution('Datos abiertos: <a href="#acerca" data-abre="acerca">ver fuentes</a>');
 
 const estadoMapa = $('#mapa-estado');
 let teselasCargadas = 0;
@@ -282,13 +280,14 @@ pilas.on('clusterclick', (ev) => {
   const pila = ev.layer;
   const tapa = alturaTapada();
   const destino = mapa.getBoundsZoom(pila.getBounds(), false, L.point(80, 80 + tapa));
-  if (mapa.getZoom() >= mapa.getMaxZoom() || destino <= mapa.getZoom()) {
+  const tope = mapa.getMaxZoom() - 0.5; // más cerca, las letras del póster tapan todo
+  if (mapa.getZoom() >= tope || destino <= mapa.getZoom()) {
     pila.spiderfy();
   } else {
     mapa.fitBounds(pila.getBounds(), {
       paddingTopLeft: [40, 40],
       paddingBottomRight: [40, 40 + tapa],
-      maxZoom: mapa.getMaxZoom(),
+      maxZoom: tope,
       animate: !movimientoReducido.matches,
     });
   }
@@ -769,13 +768,13 @@ const asa = $('#asa');
 
 function alturasHoja() {
   const alto = window.innerHeight;
-  return { minima: 118, asomada: Math.max(320, alto * 0.42), abierta: alto - 52 - 16 };
+  return { minima: 118, asomada: Math.max(320, alto * 0.46), abierta: alto - 52 - 16 };
 }
 
 function ponerHoja(nombre) {
   estado.hoja = nombre;
   album.dataset.hoja = nombre;
-  document.body.dataset.hoja = nombre;
+  document.body.dataset.hoja = escritorio.matches ? 'al-lado' : nombre;
   pagina.inert = !escritorio.matches && nombre === 'minima';
   asa.setAttribute('aria-expanded', String(nombre !== 'minima'));
   asa.setAttribute('aria-label', nombre === 'abierta' ? 'Achicar la página del álbum' : 'Abrir la página completa del álbum');
@@ -847,6 +846,9 @@ function buscar() {
     resumen.textContent = PUNTOS.length ? `Escribe para buscar entre ${cifra(PUNTOS.length)} puntos de toda Leonida.` : 'Los puntos todavía no cargan.';
     resultados.innerHTML = '';
     return;
+  }
+  if (PUNTOS.length && PUNTOS[0].buscable === undefined) {
+    for (const p of PUNTOS) p.buscable = normalizar(`${p.nombre} ${catPorId(p.cat).nombre} ${zonaPorId(p.zona).nombre} ${p.area} ${p.tipo || ''}`);
   }
   const palabras = q.split(/\s+/);
   const coinciden = PUNTOS.filter((p) => palabras.every((w) => p.buscable.includes(w)));

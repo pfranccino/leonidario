@@ -186,7 +186,7 @@ button { font: inherit; color: inherit; }
 
 .album {
   --alto-minima: 118px;
-  --alto-asomada: max(320px, 42dvh);
+  --alto-asomada: max(320px, 46dvh);
   --alto-abierta: calc(100dvh - var(--barra-alto) - env(safe-area-inset-top) - 16px);
   --alto-visible: var(--alto-asomada);
   /* Por encima de los controles de Leaflet (1000) y por debajo de la barra (1200). */
@@ -217,7 +217,7 @@ button { font: inherit; color: inherit; }
 
 .banda {
   flex: none;
-  padding: 20px 16px 10px;
+  padding: 18px 16px 8px;
   background: var(--z);
   color: #FFFFFF;
   border-radius: 12px 12px 0 0;
@@ -258,7 +258,7 @@ button { font: inherit; color: inherit; }
   flex: 1; min-height: 0;
   overflow-y: auto; overscroll-behavior: contain;
   /* La parte de la hoja que queda bajo el borde se suma como relleno, para llegar a la última fila. */
-  padding: 10px 16px calc(24px + env(safe-area-inset-bottom) + var(--alto-abierta) - var(--alto-visible));
+  padding: 8px 16px calc(24px + env(safe-area-inset-bottom) + var(--alto-abierta) - var(--alto-visible));
 }
 /* Con una ficha abierta, las pestañas y los filtros no aportan y la banda se reduce a una línea. */
 .pagina.con-ficha .zonas, .pagina.con-ficha .filtros { display: none; }
@@ -297,7 +297,7 @@ button { font: inherit; color: inherit; }
 
 /* Filtros por categoría */
 
-.filtros { margin-top: 8px; }
+.filtros { margin-top: 4px; }
 
 /* Interruptores sin caja: el mismo glifo que llevan las láminas, el nombre y el avance.
    Visible en tinta; oculto en gris, con el glifo cruzado y el nombre tachado. */
@@ -327,7 +327,7 @@ button { font: inherit; color: inherit; }
    La línea de abajo es el avance de esa categoría en el color de la zona. */
 
 .indice-grupo {
-  margin: 18px 0 2px;
+  margin: 14px 0 2px;
   font-family: var(--f-cond); font-weight: 800; font-size: 17px; line-height: 1.1;
   text-transform: uppercase; letter-spacing: 0.01em; color: var(--tinta-2);
 }
@@ -595,6 +595,7 @@ button { font: inherit; color: inherit; }
   font-size: 12px; line-height: 1.5;
 }
 .leaflet-control-attribution a { color: var(--tinta); }
+.leaflet-control-attribution a[data-abre] { display: inline-block; padding: 14px 8px; margin: -14px -8px; }
 
 /* Aviso breve */
 
@@ -667,6 +668,26 @@ button { font: inherit; color: inherit; }
   body[data-hoja='abierta'] .leaflet-control-container { visibility: hidden; }
   /* Los créditos no pasan por debajo de los botones de zoom: si no caben, bajan de línea. */
   .leaflet-control-attribution.leaflet-control { max-width: calc(100vw - 84px); }
+}
+
+/* Celular acostado: la hoja inferior taparía todo el mapa, así que la página va al lado, más angosta. */
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 600px) and (max-width: 959px) {
+  .escenario { display: grid; grid-template-columns: calc(320px + env(safe-area-inset-left)) minmax(0, 1fr); }
+  .mapa-marco { position: relative; grid-column: 2; }
+  .album {
+    --alto-visible: var(--alto-abierta);
+    position: relative; grid-column: 1; grid-row: 1;
+    height: auto !important; transform: none !important; border-radius: 0;
+    box-shadow: none; border-right: 1px solid var(--linea);
+    padding-left: env(safe-area-inset-left);
+  }
+  .asa { display: none; }
+  .banda { border-radius: 0; padding: 12px 16px 8px; }
+  .zona-nombre, .contador-num { font-size: 28px; }
+  .banda-frase { font-size: 14px; }
+  .pagina { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .aviso-toast { bottom: 16px; left: calc(320px + env(safe-area-inset-left) + (100vw - 320px - env(safe-area-inset-left)) / 2); }
+  .barra { padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(4px + env(safe-area-inset-right)); }
 }
 
 @media (min-width: 960px) {

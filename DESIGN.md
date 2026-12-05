@@ -283,11 +283,13 @@ Los rellenos de zona no cambian en modo oscuro: el blanco encima sigue pasando A
 
 ## Layout
 
-Celular primero. Barra superior fija de 52 px (más el área segura). Debajo, el mapa a pantalla completa y, encima, la página del álbum como hoja inferior con tres alturas: mínima (118 px), asomada (el mayor entre 320 px y 42 % del alto) y abierta (todo el alto menos la barra y 16 px). La hoja tiene un alto fijo y solo se desliza entre estados. **Por qué:** el mapa manda y la hoja asomada deja la banda, las pestañas y la primera fila de casilleros al alcance del pulgar.
+Celular primero. Barra superior fija de 52 px (más el área segura). Debajo, el mapa a pantalla completa y, encima, la página del álbum como hoja inferior con tres alturas: mínima (118 px), asomada (el mayor entre 320 px y 46 % del alto) y abierta (todo el alto menos la barra y 16 px). La hoja tiene un alto fijo y solo se desliza entre estados. **Por qué:** el mapa manda y la hoja asomada deja la banda, las pestañas, los grupos y unas tres categorías del índice al alcance del pulgar (medido en un teléfono de 390 x 844).
 
 La página usa un margen lateral de 16 px. Las pestañas y los filtros son filas que se desplazan en horizontal en el celular. Los casilleros van en cuatro columnas con 12 px entre filas y 8 px entre columnas. **Por qué:** con cinco columnas el nombre de cada lámina queda por debajo de lo legible.
 
 En la ficha de un punto, la lámina grande (84 px; 104 px en escritorio) va a la izquierda y los datos a la derecha; la acción principal ocupa todo el ancho y va antes de la descripción, para alcanzarla con la hoja asomada.
+
+Con el celular acostado (alto de 600 px o menos y ancho de 600 px o más), la página va al lado del mapa en una columna de 320 px, con la banda más compacta. **Por qué:** acostado, una hoja inferior tapaba todo el mapa.
 
 Desde 960 px el álbum se abre: la página ocupa una columna fija de 440 px a la izquierda y el mapa el resto. Las seis pestañas y los cinco grupos se ven sin desplazar, en varias filas.
 

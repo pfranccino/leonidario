@@ -22,6 +22,10 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha256-YU3qCpj/P06tdPBJGPax0bm6Q1wltfwjsho5TR4+TYc=" crossorigin="">
   <link rel="stylesheet" href="estilos.css">
+  <!-- Los puntos se piden ya, sin esperar a que cargue Leaflet: con mala señal ahorra más de un segundo. -->
+  <link rel="preload" href="datos/leonida.json" as="fetch" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://leonidario-teselas.paul-ayala023.workers.dev">
 </head>
 <body>
   <a class="saltar" href="#album">Ir a la página del álbum</a>
