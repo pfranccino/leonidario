@@ -295,6 +295,8 @@ button { font: inherit; color: inherit; }
    en una tira que se desliza de lado, ordenados por cercanía a lo que muestra el mapa. */
 .faltan { margin: 0 -16px 4px; }
 .faltan-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; }
+/* La tira se desliza de borde a borde, pero arranca y termina con el margen de la página. */
+.faltan-lista { scroll-padding-inline: 16px; }
 .faltan-titulo {
   margin: 0; font-family: var(--f-cond); font-weight: 800; font-size: 19px; line-height: 1;
   letter-spacing: 0.01em; text-transform: uppercase;
@@ -553,7 +555,14 @@ button { font: inherit; color: inherit; }
   box-shadow: var(--sombra-lamina);
 }
 .lamina.es-tapada .ico { width: 34px; height: 34px; }
-.ficha-tapada-texto { margin: 14px 0 0; max-width: 60ch; font-size: 15px; line-height: 1.45; color: var(--tinta-2); }
+/* En la lámina boca abajo primero se lee el motivo: el botón va después del texto, sin quedar fijo. */
+.ficha-acciones.ficha-acciones--en-linea { position: static; margin-bottom: 0; padding-bottom: 12px; border-top: 0; }
+.ficha-tapada-texto { margin: 6px 0 8px; max-width: 60ch; font-size: 15px; line-height: 1.45; color: var(--tinta-2); }
+/* Despegar es la excepción, no la regla: un botón de texto chico junto al estado, lejos del pulgar. */
+.ficha-despegar {
+  min-height: 44px; margin: -12px 0; padding: 0 6px; border: 0; background: none;
+  color: var(--tinta); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
 
 /* La nota viene de la fuente y en su idioma: una línea de 1 px y su título la separan del texto del sitio. */
 .ficha-nota { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--linea); }
@@ -566,8 +575,11 @@ button { font: inherit; color: inherit; }
    El relleno inferior de .pagina ya descuenta la parte escondida de la hoja, así que basta con bottom: 0. */
 .ficha-acciones {
   position: sticky; z-index: 1;
-  bottom: 0;
-  margin-inline: -16px; padding: 10px 16px 12px;
+  /* Llega hasta el borde visible: el relleno inferior de .pagina (24 px más el área segura) queda cubierto
+     por la franja y el contenido no asoma por debajo. */
+  bottom: calc(-24px - env(safe-area-inset-bottom));
+  margin-inline: -16px; padding: 10px 16px calc(12px + 24px + env(safe-area-inset-bottom));
+  margin-bottom: calc(-24px - env(safe-area-inset-bottom));
   background: var(--hoja); border-top: 1px solid var(--linea);
 }
 
@@ -621,21 +633,31 @@ button { font: inherit; color: inherit; }
 .pila {
   position: relative; display: grid; place-items: center;
   width: var(--tam); height: calc(var(--tam) * 1.18);
+  padding-bottom: 6px;
   border: 2px solid var(--z); border-radius: var(--radio-lamina);
-  background: #FFFFFF; color: var(--z);
+  background: #FFFFFF; color: #14181C;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.38);
-  font-family: var(--f-cond); font-weight: 900; font-size: 17px; line-height: 1;
+  /* Sofia Sans, no la condensada: la condensada es el número de una lámina; esto es una cantidad. */
+  font-family: var(--f-texto); font-weight: 700; font-size: 14px; line-height: 1;
   font-variant-numeric: tabular-nums lining-nums;
   transition: transform 180ms var(--sale);
 }
-.pila::before {
+/* Dos láminas asoman detrás, giradas a lados distintos: se lee como montón. */
+.pila::before, .pila::after {
   content: ''; position: absolute; inset: -2px; z-index: -1;
   border: 2px solid var(--z); border-radius: inherit; background: #FFFFFF;
-  transform: translate(4px, -3px) rotate(7deg);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
 }
+.pila::before { transform: translate(4px, -3px) rotate(7deg); }
+.pila::after { transform: translate(-3px, -2px) rotate(-5deg); }
+/* Cuánto del montón ya está pegado. */
+.pila-avance {
+  position: absolute; left: 4px; right: 4px; bottom: 4px; height: 4px; border-radius: 1px;
+  background: linear-gradient(to right, var(--z) calc(var(--avance, 0) * 100%), #D3D9DE 0);
+}
 .pila.es-completa { border-color: #FFFFFF; background: var(--z); color: #FFFFFF; }
-.pila.es-completa::before { border-color: #FFFFFF; background: var(--z); }
+.pila.es-completa::before, .pila.es-completa::after { border-color: #FFFFFF; background: var(--z); }
+.pila.es-completa .pila-avance { background: #FFFFFF; }
 .pila-pin:hover .pila { transform: translateY(-2px); }
 .pila-pin:focus-visible .pila { outline: 3px solid var(--tinta); outline-offset: 3px; }
 

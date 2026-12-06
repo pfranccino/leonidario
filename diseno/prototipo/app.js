@@ -428,7 +428,9 @@ function iconoPila(pila) {
   return L.divIcon({
     className: 'pila-pin',
     iconSize: [Math.max(44, tam + 10), Math.max(44, tam + 10)], // área táctil de 44 px como mínimo
-    html: `<span class="pila${completa ? ' es-completa' : ''}" data-zona="${zona}" style="--tam:${tam}px">${cifra(n)}<span class="visualmente-oculto"> puntos juntos${completa ? ', todos pegados' : ''}. Acercar</span></span>`,
+    // Un montón de láminas, no una lámina: el número va en texto normal (cuántos puntos hay) y la franja de
+    // abajo muestra cuánto de ese montón ya está pegado, en el color de la zona.
+    html: `<span class="pila${completa ? ' es-completa' : ''}" data-zona="${zona}" style="--tam:${tam}px;--avance:${marcables ? pegadas / marcables : 0}">${cifra(n)}<span class="pila-avance" aria-hidden="true"></span><span class="visualmente-oculto"> puntos juntos${marcables ? `, ${pegadas} de ${marcables} láminas pegadas` : ''}. Acercar</span></span>`,
   });
 }
 
@@ -725,24 +727,37 @@ function renderIndice() {
 // Las láminas que faltan en la zona, de la más cercana a la más lejana de lo que estás mirando.
 // Respeta los grupos ocultos, las misiones y la categoría abierta, igual que el mapa.
 const MAX_FALTAN = 24;
+function pendientesDe(zonaId) {
+  const grupos = GRUPOS.filter((g) => g.marcable && !estado.ocultos.has(g.id));
+  return grupos.flatMap((g) => CATEGORIAS.filter((c) => c.grupo === g.id && (!estado.seccion || c.id === estado.seccion)))
+    .flatMap((c) => puntosDe(zonaId, c.id))
+    .filter((p) => !estado.encontrados.has(p.id));
+}
+const porCercania = (lista, lat, lng) => lista
+  .map((p) => [(p.latlng[0] - lat) ** 2 + (p.latlng[1] - lng) ** 2, p])
+  .sort((a, b) => a[0] - b[0]).map(([, p]) => p);
+// La lámina que falta más cerca de la que acabas de abrir, en la misma zona y con los mismos filtros.
+function siguientePendiente(p) {
+  return porCercania(pendientesDe(p.zona).filter((q) => q.id !== p.id), p.latlng[0], p.latlng[1])[0] || null;
+}
 function renderFaltan() {
+  if (!PUNTOS.length) return; // el mapa se mueve antes de que lleguen los puntos
   const lista = $('#faltan-lista');
   lista.classList.remove('cargando');
   const zona = zonaPorId(estado.zona);
-  const grupos = GRUPOS.filter((g) => g.marcable && !estado.ocultos.has(g.id));
-  const pendientes = grupos.flatMap((g) => CATEGORIAS.filter((c) => c.grupo === g.id && (!estado.seccion || c.id === estado.seccion)))
-    .flatMap((c) => puntosDe(zona.id, c.id))
-    .filter((p) => !estado.encontrados.has(p.id));
+  const pendientes = pendientesDe(zona.id);
   const total = pendientes.length;
   if (total === 0) {
     lista.innerHTML = '';
     $('#faltan-titulo').textContent = 'No te falta nada a la vista';
     return;
   }
+  // "Cerca" solo es verdad si el mapa muestra esta zona; si muestra otra, el título nombra la zona de la página.
   const c = PUNTOS.length ? centroVisible() : null;
-  const dist = (p) => (c ? (p.latlng[0] - c.lat) ** 2 + (p.latlng[1] - c.lng) ** 2 : 0);
-  const cerca = pendientes.map((p) => [dist(p), p]).sort((a, b) => a[0] - b[0]).slice(0, MAX_FALTAN).map(([, p]) => p);
-  $('#faltan-titulo').textContent = total > MAX_FALTAN ? 'Te faltan cerca' : `Te ${total === 1 ? 'falta' : 'faltan'} ${cifra(total)} aquí`;
+  const mapaEnOtra = c && POLIGONOS.length && zonaEn(c).id !== zona.id;
+  const cerca = (c ? porCercania(pendientes, c.lat, c.lng) : pendientes).slice(0, MAX_FALTAN);
+  $('#faltan-titulo').textContent = mapaEnOtra ? `Te faltan en ${zona.nombre}`
+    : total > MAX_FALTAN ? 'Te faltan cerca' : `Te ${total === 1 ? 'falta' : 'faltan'} ${cifra(total)} aquí`;
   lista.innerHTML = cerca.map((p) => `<li><button class="casillero" type="button" data-punto="${esc(p.id)}" aria-label="${esc(etiquetaCasillero(p))}">${htmlLamina(p)}</button></li>`).join('');
 }
 
@@ -766,12 +781,20 @@ function renderPagina({ cambiaZona = false, saltar = false } = {}) {
   pintarIrZona();
 }
 
+function mostrarPestana(id) {
+  // Solo desplaza la fila de pestañas, sin mover la página.
+  const tab = $(`.zona-tab[data-zona="${id}"]`);
+  const fila = $('#zonas-lista');
+  if (tab && fila) fila.scrollLeft = Math.max(0, tab.offsetLeft - fila.offsetLeft - 16);
+}
+
 function cambiarZona(id, { mover }) {
   const anterior = estado.punto;
   estado.zona = id;
   estado.punto = null;
   estado.mostrar = POR_TANDA;
   renderPagina({ cambiaZona: true });
+  mostrarPestana(id);
   if (anterior) { sincronizarMarcadores(); actualizarPin(porId.get(anterior)); }
   actualizarURL();
   if (mover) volarA(zonaPorId(id).centro, 2.5);
@@ -801,11 +824,20 @@ function renderFichaTapada(p) {
       <span class="lamina lamina--grande es-tapada" aria-hidden="true">${icono('question')}</span>
       <div>
         <h2 class="ficha-nombre" id="ficha-nombre" tabindex="-1">Lámina con contenido de misiones</h2>
+        <p class="ficha-tapada-texto">Su nombre o su nota hablan de misiones o de la historia. Si todavía no llegas ahí, mejor no mirar.</p>
         <dl class="ficha-datos"><div><dt>Categoría</dt><dd>${esc(cat.nombre)}</dd></div><div><dt>Zona</dt><dd>${esc(zona.nombre)}</dd></div></dl>
       </div>
     </div>
-    <p class="ficha-tapada-texto">Su nombre o su nota hablan de misiones o de la historia. Si todavía no llegas ahí, mejor no mirar.</p>
-    <div class="ficha-acciones"><button class="boton boton-secundario" type="button" data-accion="revelar">Ver esta lámina igual</button></div>`;
+    <div class="ficha-acciones ficha-acciones--en-linea"><button class="boton boton-secundario" type="button" data-accion="revelar">Ver esta lámina igual</button></div>`;
+}
+
+// Con la lámina pegada, en el lugar de "La encontré" queda la siguiente que falta cerca: un toque de más
+// abre otra lámina en vez de despegar la que acabas de pegar.
+function htmlTrasPegar(p) {
+  const siguiente = siguientePendiente(p);
+  if (!siguiente) return '<button class="boton boton-secundario" type="button" data-accion="volver">Volver a la página</button>';
+  return `<button class="boton boton-principal" type="button" data-accion="siguiente" data-punto-siguiente="${esc(siguiente.id)}">
+    Siguiente que te falta cerca</button>`;
 }
 
 function renderFicha(p) {
@@ -821,7 +853,7 @@ function renderFicha(p) {
     p.tipo && p.tipo !== cat.nombre ? ['Tipo', esc(p.tipo)] : null,
     p.area ? ['Sector', esc(p.area)] : null,
     inspirado ? ['Inspirado en', esc(inspirado)] : null,
-    marcable && pegada ? ['En tu álbum', 'Pegada'] : null,
+    marcable && pegada ? ['En tu álbum', `Pegada <button class="ficha-despegar" type="button" data-accion="despegar">Despegar</button>`] : null,
     p.sinVerificar ? ['Sin verificar', 'nadie lo ha confirmado todavía'] : null,
     p.mision ? ['Misiones', 'su nota menciona misiones o la historia'] : null,
     ['Fuente', `<a href="${enlaceSeguro(p.fuente.url)}" target="_blank" rel="noopener">${esc(p.fuente.nombre)}</a>`],
@@ -838,8 +870,7 @@ function renderFicha(p) {
         <dl class="ficha-datos">${datos.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join('')}</dl>
       </div>
     </div>
-    ${marcable ? `<div class="ficha-acciones">${pegada
-      ? `<button class="boton boton-secundario" type="button" data-accion="despegar">${icono('arrow-counter-clockwise')} Despegar</button>`
+    ${marcable ? `<div class="ficha-acciones">${pegada ? htmlTrasPegar(p)
       : `<button class="boton boton-principal" type="button" data-accion="pegar">${icono('check')} La encontré</button>`}</div>`
       : '<p class="ficha-lugar">Es un lugar del mapa, no una lámina: no cuenta para tu álbum.</p>'}
     ${p.texto ? `<div class="ficha-nota"><p class="ficha-nota-titulo">Nota de ${esc(p.fuente.nombre)}, en inglés</p><p lang="en">${esc(p.texto)}</p></div>` : ''}`;
@@ -893,7 +924,7 @@ function pegar(p) {
   renderPagina({ saltar: true });
   animar($('.ficha .lamina--grande'), 'pegando');
   actualizarPin(p, { pegando: true });
-  $('[data-accion="despegar"]')?.focus({ preventScroll: true });
+  $('.ficha-acciones .boton')?.focus({ preventScroll: true });
   const zona = zonaPorId(p.zona);
   const enZona = cuentas(deZona(p.zona));
   const enCat = cuentas(puntosDe(p.zona, p.cat));
@@ -1008,6 +1039,7 @@ pagina.addEventListener('click', (ev) => {
     if (accion.dataset.accion === 'despegar') despegar(p);
     if (accion.dataset.accion === 'compartir') compartir(p);
     if (accion.dataset.accion === 'revelar') revelar(p);
+    if (accion.dataset.accion === 'siguiente') elegir(accion.dataset.puntoSiguiente);
   }
 });
 
