@@ -92,3 +92,31 @@ Esta ronda reemplaza los pasos 1 y 2 de arriba y mantiene las reglas y el format
    - El mapa de la wiki de Weird Gloop.
    - Capturas propias del mapa del juego.
 6. Escribe todo en `docs/revisiones/codex-02.md`.
+
+---
+
+## Ronda 03 (6 dic 2026): debate de tres vueltas sobre D-22
+
+Tema único: D-22, progreso guardado en la cuenta, y su excepción a D-09. Mantiene las reglas de arriba (solo lectura, sin código) y cambia el formato: es un debate entre Codex y Claude, tres vueltas de Codex con una respuesta de Claude entre cada una.
+
+Lanzamiento de la vuelta N (1, 2 o 3):
+
+```
+codex exec --skip-git-repo-check -s read-only -c 'web_search="live"' -o docs/revisiones/codex-03-vN.md "Sigue las instrucciones de docs/revision-codex.md, ronda 03, vuelta N. Estás en solo lectura: entrega tu vuelta completa como mensaje final."
+```
+
+Material: `PLAN.md` (arquitectura, Etapa 3 y modelo de datos), D-09, D-16, D-18, D-20 y D-22 en `docs/decisiones.md`, y el progreso del prototipo en `diseno/prototipo/app.js` (`cargarProgreso`, `guardarProgreso`, `resolver`).
+
+Vuelta 1. Ataca D-22. Para cada punto da veredicto (se sostiene, cambiar, falta información), la objeción más fuerte y la alternativa. Busca en especial:
+- Si abrir `progreso/{uid}` al cliente debilita D-09 y qué deben validar las reglas para que no se abuse (tamaño, campos, frecuencia, ids basura).
+- Si el formato de fechas firmadas une bien dos teléfonos: relojes desfasados, marcas sin conexión, una lámina quitada y pegada varias veces, la primera subida sin fechas.
+- Ruta del servidor contra escritura directa, y persistencia del SDK contra cola propia en `localStorage`, juzgadas por el mantenimiento para una persona.
+- Cuotas y límites de Spark y de Firestore (lecturas, escrituras, almacenamiento, campos por documento, tamaño), con enlaces oficiales.
+- Si la Etapa 3 es el lugar correcto y qué falta para cumplir su criterio de salida.
+Formato: `# Ronda 03, vuelta 1`, con secciones numeradas `## 1. <tema>`.
+
+Vuelta 2. Lee `codex-03-v1.md` y la respuesta de Claude en `codex-03-respuesta-1.md`. Por cada punto: si la respuesta te convence, dilo en una línea; si no, contesta el argumento con evidencia. Agrega solo problemas nuevos que la respuesta haya creado. Formato: `# Ronda 03, vuelta 2`, con la misma numeración.
+
+Vuelta 3. Lee todo lo anterior y `codex-03-respuesta-2.md`. Cierra cada punto con una de tres posiciones: acuerdo, desacuerdo que queda para que decida el dueño del proyecto (con las dos posturas en una línea cada una) o falta una prueba (cuál y en qué etapa). Termina con el texto que propones para D-22. Formato: `# Ronda 03, vuelta 3`.
+
+Claude escribe cada respuesta en `docs/revisiones/codex-03-respuesta-N.md`, con la misma numeración: acepta, rechaza con argumento o pide evidencia. Después de la vuelta 3, Claude actualiza D-22 y deja los desacuerdos para que los decidas tú.

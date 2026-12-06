@@ -29,6 +29,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 | D-19 Sin imágenes al inicio | aceptada con ajuste |
 | D-20 Planes y costos | cambiada |
 | D-21 Zonas | propuesta; Codex la sostiene; pendiente de ti |
+| D-22 Progreso en la cuenta | propuesta revisada tras el debate de la ronda 03; pendiente de ti |
 
 ---
 
@@ -143,6 +144,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   - El servidor asigna autor, nivel de confianza, estado y fechas. Nada de eso llega desde el navegador.
   - Ciclo de privilegios: el primer moderador (tú) se crea con un script local que usa el Admin SDK. Quitar un rol o sancionar se hace desde el panel.
   - Las pruebas llaman a las rutas directamente y comprueban que las denegaciones funcionan; proteger las páginas no basta.
+  - El progreso personal (D-22) también pasa por rutas del servidor. En la ronda 03 se propuso y se descartó abrirle al navegador su propio documento.
 - Historial: 5 dic 2026, cambiada en la revisión 01. Codex advirtió que el Admin SDK omite las reglas, que las cookies de sesión necesitan protección CSRF y revisar la revocación, y que los custom claims tardan en reflejar una sanción. Se quitan las cookies y los claims para simplificar.
 
 ## D-10. Credencial del Admin SDK sin llave JSON
@@ -181,7 +183,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 ## D-14. Autenticación con Google primero
 
 - Estado: aceptada con ajuste
-- Decisión: Firebase Auth con Google. Al crear la cuenta se pide un alias público; nunca se publican el nombre ni la foto de Google. Si más adelante llega Discord, se vincula a la misma cuenta (mismo UID, nivel y progreso) mediante tokens personalizados.
+- Decisión: Firebase Auth con Google. La cuenta se crea al iniciar sesión y el alias público se pide antes del primer aporte (D-22); nunca se publican el nombre ni la foto de Google. Si más adelante llega Discord, se vincula a la misma cuenta (mismo UID, nivel y progreso) mediante tokens personalizados.
 - Historial: 5 dic 2026, aceptada en la revisión 01 con el ajuste del alias. Codex confirmó que Discord no es un proveedor nativo de Firebase Auth.
 
 ## D-15. Búsqueda en el navegador
@@ -251,7 +253,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   - Vercel Hobby, porque el proyecto es personal y no comercial. Sin donaciones hasta resolver si los términos de Hobby las admiten. Si no las admiten, se presupuesta un plan pago antes de activarlas.
   - Firebase en Spark mientras alcance. Spark corta al llegar a la cuota diaria y nunca factura; en Blaze, los presupuestos solo avisan y no ponen techo. Como las visitas no leen Firestore (D-08), las cuotas de Spark deberían alcanzar por bastante tiempo. Se mide.
   - Respaldos compatibles con Spark: un script exporta Firestore a JSON con el Admin SDK. La imagen maestra, las calibraciones y las capturas se copian fuera de git. La restauración se ensaya antes de cargar datos que costaría rehacer.
-  - Antes de abrir aportes (Etapa 3) queda escrito qué hacer en dos casos. Si se acaba la cuota de Spark, se cierran las escrituras con el interruptor de D-11 y la lectura sigue. Si Vercel pausa el proyecto, hay que saber que la pausa puede durar hasta 30 días y no se levanta sola.
+  - Antes de abrir aportes (Etapa 3) queda escrito qué hacer en dos casos. Si se acaba la cuota de Spark, se cierran las escrituras con el interruptor de D-11 y la copia pública en la CDN sigue sirviéndose, pero su regeneración y la sincronización del progreso pueden fallar hasta que se renueve la cuota. Si Vercel pausa el proyecto, hay que saber que la pausa puede durar hasta 30 días y no se levanta sola.
   - Cupos de Hobby confirmados por Codex: 100 GB de transferencia, 10 GB de transferencia al origen y un millón de solicitudes a la CDN por mes. Por eso las teselas salen de Vercel (D-05).
 - Riesgo de fondo: un sitio sin publicidad que crece termina teniendo costos. Conviene decidir antes de que pase cómo se cubrirían.
 - Historial: 5 dic 2026, cambiada en la revisión 01. Codex corrigió que no tener ingresos no basta para Hobby (los términos piden uso personal o no comercial), que los presupuestos de Blaze no limitan el gasto y que una pausa de Vercel puede durar hasta 30 días. Por eso se vuelve a Spark y se adelantan los respaldos.
@@ -264,3 +266,30 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Casos dudosos: Hamlet queda en Grassrivers por estar al oeste de la ruta 35, y Capri en Port Gellhorn. Si el juego define otros límites, se corrigen los polígonos y se corre de nuevo el importador. Los ids no cambian, así que el progreso se conserva.
 - Ajuste de la revisión 02: el visor usaba una rejilla para saber qué zona estás mirando, y 52 puntos tenían una zona en los datos y otra en la rejilla. Ahora el visor usa los mismos polígonos y la misma prueba que el importador, incluida la regla para un punto sobre un borde; comprobado en los 9.471 puntos, sin diferencias. Cambiar un límite conserva el progreso, pero cambia páginas, numeración y porcentajes: cada cambio de límite se anota aquí.
 - Historial: 5 dic 2026, propuesta al importar los datos abiertos. 5 dic 2026, revisión 02: se sostiene como división editorial aproximada, no como límite oficial; se unificó la prueba de zona.
+
+## D-22. Progreso guardado en la cuenta
+
+- Estado: propuesta revisada tras el debate de la ronda 03 (`docs/revisiones/codex-03-*.md`). Sin desacuerdos de producto; falta tu visto bueno y las pruebas listadas abajo antes de habilitar la sincronización.
+- Decisión de producto:
+  - El progreso se guarda en la cuenta desde el inicio de la Etapa 3, antes de los aportes. No hay exportación ni importación a archivo: lo descartaste el 6 dic 2026 porque el respaldo debe ser la cuenta.
+  - La cuenta recupera los cambios que el servidor confirmó. Los que todavía no llegaron al servidor dependen del navegador, y el sitio muestra cuántos hay pendientes.
+  - Sin cuenta, el progreso sigue en `localStorage`, con un aviso de que vive en ese navegador.
+  - Conflictos: si dos dispositivos cambiaron la misma lámina sin verse, el servidor conserva su estado y el sitio le pregunta a la persona si la deja pegada o la quita. Cerrar el aviso conserva el estado del servidor. Propuesta tuya del 6 dic 2026; Codex retiró su postura de que ganara quitar.
+  - La cuenta se crea al iniciar sesión. El alias público se exige para aportar, no para guardar progreso (cambia D-14).
+  - Las sanciones comunitarias no impiden guardar progreso, porque es privado. Hay un bloqueo aparte por abuso de recursos.
+- Acceso: se mantiene D-09. El navegador no toca Firestore; usa `GET /api/progreso` (estado completo) y `POST /api/progreso` (lote de cambios), con el token en `Authorization`. La ruta valida propiedad, formato, cantidad y bytes del lote, ids contra el registro histórico de D-18 y frecuencia, y respeta el interruptor de D-11 con una demora de hasta 60 segundos por su caché.
+- Protocolo:
+  - Por punto, el servidor guarda estado y revisión. Cada operación lleva id, estado deseado, revisión base y época del álbum. Los relojes de los dispositivos no deciden nada.
+  - Revisión base igual a la actual: se aplica. Estado pedido igual al actual: se confirma sin subir la revisión. Estados distintos con revisión vieja: conflicto, se pregunta. La elección de la persona vuelve a pasar por la misma comparación.
+  - El navegador guarda un solo cambio sin enviar por punto. Un cambio posterior a uno enviado espera detrás, y solo usa como base la revisión que confirmó su propia operación.
+  - Cada dispositivo tiene como máximo un lote sin confirmar, con secuencia y contenido fijos. El servidor guarda, en la misma transacción, la última secuencia procesada y su resultado, así que un reintento recibe la misma respuesta y nunca se ejecuta dos veces. Hasta diez dispositivos por cuenta; un número retirado no se reutiliza en la misma época, y un dispositivo retirado descarga el estado antes de resolver sus pendientes.
+  - La cola local es propia, separada por UID, y todas las pestañas la modifican dentro de un bloqueo de Web Locks, releyendo el registro local al entrar. Estado, pendientes, lote enviado y conflictos se guardan juntos.
+  - Descarga completa al iniciar sesión, al abrir con sesión, al volver al primer plano y al volver la red. Envíos agrupados cada 30 segundos como mínimo, con espera creciente ante fallos, y un intento al ocultar la página que no se da por seguro.
+- Migración y reinicio:
+  - El progreso anónimo se vincula una sola vez, a la primera cuenta que inicia sesión en ese navegador. El array antiguo aporta pegadas solo donde la cuenta no tiene estado; una ausencia no es una retirada. Una migración sin época no repuebla un álbum reiniciado. La copia local se conserva hasta la confirmación.
+  - Alias (D-18): el registro entrega destinos finales; las revisiones de identidades distintas nunca se comparan. Una fusión conserva ambos estados en la cuenta hasta que la persona elige, incluso si se pierde una respuesta, y la elección se aplica sobre la identidad final.
+  - Reiniciar el álbum es "reiniciar si la época es E": sube la época una vez y vacía los estados. Lo pendiente de épocas anteriores no se aplica. El bloqueo por abuso y la barrera de borrado sobreviven al reinicio.
+- Borrado de cuenta: primero una marca `borrando` que toda transacción de progreso comprueba, después revocar tokens, borrar el usuario de Auth y por último los datos. Sin progreso previo, crear uno exige que `usuarios/{uid}` exista y esté activo. El procedimiento se puede retomar tras un fallo, y la restauración de respaldos excluye los UIDs borrados.
+- Formato y costos: el formato físico (JSON legible o binario compacto con versión) se elige al inicio de la Etapa 3, midiendo documentos chicos, medianos y completos con revisiones, dispositivos y resultados guardados. El campo de progreso queda fuera de los índices. Si es binario, el respaldo lo exporta decodificado y la restauración se prueba. Cuotas de Spark confirmadas por Codex: 50.000 lecturas, 20.000 escrituras y 20.000 borrados por día; 1 GiB almacenado; 10 GiB de transferencia al mes; 1 MiB por documento. Cada lectura o transacción trae el documento completo de Firestore a Vercel, así que la transferencia puede ser el techo. No se promete una cantidad de usuarios hasta medirla.
+- Pruebas antes de habilitar la sincronización: un módulo puro del protocolo con pruebas de propiedades (un cambio confirmado solo deja de regir por una acción posterior válida, una resolución o un reinicio; un reintento no tiene efecto nuevo; se respeta el orden local; una época vieja no modifica la actual; ninguna cuenta toca el progreso de otra), más pruebas de integración de conflictos, migración, alias, reinicio, varias pestañas, respuestas perdidas, dispositivos retirados y borrado concurrente. La lista completa está en `codex-03-v1.md` (punto 9), `codex-03-v2.md` (punto 9) y `codex-03-respuesta-2.md`.
+- Historial: 6 dic 2026, propuesta con escritura directa desde el navegador y fechas del teléfono. Ese mismo día, en el debate de tres vueltas con Codex, cambió a rutas del servidor, revisiones por punto, secuencias por dispositivo, épocas, barrera de borrado y consulta a la persona en los conflictos.

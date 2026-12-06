@@ -60,12 +60,14 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 - [ ] Tú: cargar en la planilla semilla los puntos que no vengan de datos abiertos.
 - [ ] Tú y Claude: fijar el protocolo de medición y medir en tu celular.
 - [ ] Codex: revisión de la etapa.
-
-- [ ] Claude: aviso de que el progreso vive en el navegador, y exportar e importar el progreso como archivo (adelanto de la migración de la Etapa 4).
+- [ ] Claude: aviso de que el progreso vive en ese navegador.
+- [ ] Claude: formato local del progreso versionado (D-22): pegadas, quitadas, cambios pendientes, migración del array del prototipo y fallos de almacenamiento visibles.
+- [ ] Claude: registro de identidad con destinos finales de alias y lista histórica de ids (D-18, lo necesita D-22).
 
 ## Etapas 3 a 6
 
-Pendiente para la Etapa 4: migrar el progreso del navegador a la cuenta sin perder nada (`PLAN.md`, Etapa 4).
-
+- [x] Claude y Codex: debate de tres vueltas sobre D-22 (progreso en la cuenta), en `docs/revisiones/codex-03-*.md`.
+- [ ] Tú: aprobar D-22 después del debate.
+- Etapa 3, antes de los aportes: progreso sincronizado con la cuenta, sin exportación a archivo (`PLAN.md`, Etapa 3; D-22). Al empezar: comparar formatos midiendo su costo, y escribir el protocolo como módulo puro con sus pruebas antes de habilitarlo.
 
 Se detallan al cerrar la Etapa 2, con lo aprendido hasta ahí. El alcance de cada una está en `PLAN.md`.

@@ -40,10 +40,10 @@ Navegador (Next.js en leonidario.vercel.app)
                 ▼
 Firebase (plan Spark)
   ├─ Auth: Google
-  └─ Firestore: puntos, índice por región, aportes, usuarios, configuración
+  └─ Firestore: puntos, índice por región, aportes, usuarios, progreso, configuración
 ```
 
-Las visitas nunca leen Firestore. El mapa carga un JSON servido por la CDN de Vercel, que se regenera cuando cambia algo público, y cada regeneración cuesta unas pocas lecturas (D-08). Las teselas, que son la mayor parte de las descargas, salen de un hosting estático aparte para no gastar el cupo de solicitudes de Vercel (D-05).
+Las visitas sin cuenta nunca leen Firestore. Quien inicia sesión sincroniza su progreso por las rutas del servidor: una lectura cada vez que descarga su estado y una lectura más una escritura por cada lote de cambios (D-22). El mapa carga un JSON servido por la CDN de Vercel, que se regenera cuando cambia algo público, y cada regeneración cuesta unas pocas lecturas (D-08). Las teselas, que son la mayor parte de las descargas, salen de un hosting estático aparte para no gastar el cupo de solicitudes de Vercel (D-05).
 
 ## Etapas
 
@@ -94,7 +94,7 @@ Depende de: Etapa 1 y los puntos de la Etapa 0 indicados para esta etapa.
 - Enlaces compartidos: la URL guarda filtros, punto seleccionado, centro y zoom, con una versión del formato. Un filtro desconocido se ignora y un punto retirado muestra un aviso en vez de fallar.
 - Spoilers ocultos por defecto. Mientras están ocultos no aparecen en el mapa, la búsqueda ni los conteos. Un enlace a un punto con spoiler muestra un aviso antes de abrir la ficha, y su imagen para redes no revela el contenido.
 - Ficha del punto y página `/punto/[slug]`, según el contrato público de D-08.
-- Progreso personal (encontrados) guardado en el navegador, por identificador estable, con avance por zona y por categoría: cuánto llevas y qué te falta donde estás.
+- Progreso personal (encontrados) guardado en el navegador, por identificador estable, con avance por zona y por categoría: cuánto llevas y qué te falta donde estás. Desde el principio con el formato local versionado de D-22, que distingue pegadas, quitadas y cambios pendientes, y que muestra los fallos de almacenamiento en vez de esconderlos.
 - Importación de la semilla (D-18): las fuentes abiertas y tu planilla, repetible sin duplicar, con un registro de identidad propio (alias, fusiones y retirados) y las correcciones separadas de lo importado.
 - Estados de carga, vacío y error en el mapa, los filtros, la búsqueda y la lista.
 
@@ -104,7 +104,16 @@ Criterio de salida: una medición documentada con un protocolo fijado antes de m
 
 Depende de: Etapa 2, D-16 resuelta y el procedimiento de costos de D-20 escrito.
 
-- Inicio de sesión con Google y alias público obligatorio (D-14).
+- Inicio de sesión con Google. La cuenta se crea al entrar; el alias público se pide antes del primer aporte (D-14).
+- Progreso sincronizado con la cuenta (D-22). Es lo primero que se construye con la cuenta, antes de los aportes. Hasta aquí el progreso vive solo en el navegador (`localStorage`) y se pierde si la persona borra los datos del sitio o cambia de navegador o de teléfono. No hay exportación a archivo: el respaldo es la cuenta.
+  - Al iniciar sesión por primera vez, el progreso del navegador sube a la cuenta sin pasos extra.
+  - Si la cuenta ya tiene progreso (por ejemplo, de otro teléfono), se unen los dos sin perder información y respetando las láminas quitadas.
+  - Si dos teléfonos cambiaron la misma lámina sin verse, el sitio pregunta si queda pegada o se quita.
+  - Los ids que hoy no están en los datos se conservan y los alias se resuelven (D-18), igual que en el prototipo.
+  - Sin conexión se sigue marcando en el navegador, y los cambios suben al volver la red. El sitio muestra cuántos cambios faltan por confirmar.
+  - Sin cuenta, todo sigue como antes, con un aviso de que el progreso vive en ese navegador y que iniciar sesión lo guarda.
+  - Borrar la cuenta borra también su progreso (D-16), sin que una sincronización en curso lo vuelva a crear.
+  - Antes de habilitarlo: elegir el formato midiendo su costo y pasar las pruebas del protocolo listadas en D-22.
 - Flujo de propuesta: mantener presionado el mapa o usar "Proponer un punto aquí", elegir categoría, título, descripción, tipo de ubicación, condiciones e instrucciones (D-19), y marcar si es spoiler. Antes de enviar, el sitio muestra puntos cercanos de la misma categoría por si ya existe.
 - Rutas del servidor con las comprobaciones de D-09, límites por operación e idempotencia (D-11) y BotID (D-12).
 - Estados del aporte con transiciones permitidas: pendiente a aprobado o rechazado, y nada más. Un voto y un reporte como máximo por usuario y punto.
@@ -115,7 +124,7 @@ Depende de: Etapa 2, D-16 resuelta y el procedimiento de costos de D-20 escrito.
 - Borrado de cuenta, manual si hace falta (D-16).
 - Cada autor ve el estado de sus aportes, paginados.
 
-Criterio de salida: una prueba de extremo a extremo (Playwright) cubre proponer, moderar y ver el punto publicado. Pruebas que llaman a la API directamente demuestran que un usuario sin rol no puede aprobar, que un usuario sancionado no puede escribir aunque tenga un token anterior a la sanción y que un reintento no duplica un aporte.
+Criterio de salida: borrar los datos del navegador y volver a entrar con la cuenta recupera todo el progreso confirmado, y el flujo completo entre dos teléfonos no pierde ni duplica ningún cambio. Una prueba de extremo a extremo (Playwright) cubre proponer, moderar y ver el punto publicado. Pruebas que llaman a la API directamente demuestran que un usuario sin rol no puede aprobar, que un usuario sancionado no puede aportar, votar ni reportar aunque tenga un token anterior a la sanción y que un reintento no duplica un aporte.
 
 ### Etapa 4. Comunidad y confianza
 
@@ -126,16 +135,9 @@ Objetivo: que la comunidad asuma parte de la moderación sin abrir la puerta al 
 - Historial de revisiones con reversión en un paso.
 - Sanciones completas.
 - Autopublicación como permiso que das y quitas, con tope por usuario e interruptor global (D-13). Se habilita solo cuando lo anterior funciona.
-- Progreso personal sincronizado con la cuenta, con una estrategia de migración desde el navegador. Hasta la Etapa 3 el progreso vive solo en el navegador (`localStorage`) y se pierde si la persona borra el historial o los datos del sitio, cambia de navegador o de teléfono. La migración debe:
-  - Al iniciar sesión por primera vez, subir el progreso del navegador a la cuenta, sin pedir pasos extra.
-  - Si ya hay progreso en la cuenta (por ejemplo, desde otro teléfono), unir los dos sin borrar nada: una lámina pegada en cualquiera de los dos queda pegada.
-  - Conservar los ids que hoy no están en los datos y resolver los alias (D-18), igual que hace el prototipo.
-  - Seguir funcionando sin cuenta: el navegador queda como copia local y se sincroniza al volver la conexión.
-  - Mientras no exista la cuenta, avisar en el sitio que el progreso vive en ese navegador y ofrecer exportarlo e importarlo como archivo (adelanto posible en la Etapa 2).
-  Criterio: borrar los datos del navegador y volver a entrar con la cuenta recupera todo el progreso.
 - Página de perfil con los aportes aprobados.
 
-Criterio de salida: un vandalismo de prueba se revierte en un paso; la autopublicación se suspende para todos con el interruptor; un usuario sancionado no puede escribir por ninguna ruta.
+Criterio de salida: un vandalismo de prueba se revierte en un paso; la autopublicación se suspende para todos con el interruptor; un usuario sancionado no puede escribir por ninguna ruta comunitaria (su progreso privado sigue funcionando, D-22).
 
 ### Etapa 5. Lanzamiento
 
@@ -173,6 +175,7 @@ Firestore:
 - `aportes/{clave}`: la clave es la de idempotencia (D-11). Tipo (nuevo o edición), poiId si es edición, datos propuestos, autor, estado, motivo, moderador, versión de la licencia aceptada.
 - `indice/{particion}`: resumen público de los puntos de una región, según el contrato de D-08.
 - `usuarios/{uid}`: alias, rol, nivel de confianza, permiso de autopublicación, sanción, contadores.
+- `progreso/{uid}`: estado y revisión de cada lámina, época del álbum, dispositivos con su última secuencia y resultado, bloqueo por abuso y marca de borrado. Formato físico por decidir al inicio de la Etapa 3, fuera de los índices. Solo lo leen y escriben las rutas del servidor (D-22).
 - `limites/{uid}`, `config/sitio` (interruptores), `reportes/{id}`, `auditoria/{id}`.
 
 En el código, versionado en git: categorías con su ícono y color, polígonos de regiones, versiones del mapa base con su calibración.
@@ -189,7 +192,7 @@ En el código, versionado en git: categorías con su ícono y color, polígonos 
 | La cola de moderación se satura | Plan de desborde con plazo y cierre de aportes (D-13) |
 | Una sola persona: cansancio o abandono | Alcance recortado por etapa, tareas repetitivas automatizadas, código y datos abiertos para que alguien más pueda seguir (D-16) |
 | Pérdida de datos | Respaldo y restauración ensayados desde la Etapa 1 (D-20) |
-| Una persona pierde su progreso al borrar el historial o cambiar de teléfono | Aviso en el sitio, exportar e importar el progreso como archivo, y en la Etapa 4 la migración del navegador a la cuenta |
+| Una persona pierde su progreso al borrar el historial o cambiar de teléfono | Aviso en el sitio y, desde la Etapa 3, progreso guardado en la cuenta (D-22) |
 | La fuente del mapa base no sirve o hay que retirarla | Póster elegido; plan B, mapa propio desde vectores abiertos (D-02) |
 
 ## Cómo trabajamos con Codex
