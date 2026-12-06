@@ -249,11 +249,11 @@ Los rellenos de zona no cambian en modo oscuro: el blanco encima sigue pasando A
 - **Grafito** (`papel-oscuro`, `hoja-oscuro`, `hoja-2-oscuro`): mismos papeles que en claro, en grafito neutro.
 - **Tinta clara** (`tinta-oscuro` 15,14, `tinta-2-oscuro` 9,26, `tinta-3-oscuro` 6,34, todas sobre `hoja-oscuro`).
 - **Líneas** (`linea-oscuro`, `linea-fuerte-oscuro`): el discontinuo de "te falta" da 3,2 sobre `hoja-2-oscuro`.
-- **Tonos de zona como texto** (`zona-texto-*-oscuro`): versiones claras de cada región para usar el color como texto sobre grafito, 7,41 a 8,61 sobre `hoja-oscuro`. En claro el tono de texto es el mismo relleno. Están definidos (`--zt`) pero ningún componente del prototipo los usa todavía; quedan reservados para el primer texto en color de zona.
+- **Tonos de zona como texto** (`zona-texto-*-oscuro`): versiones claras de cada región para usar el color como texto sobre grafito, 7,41 a 8,61 sobre `hoja-oscuro`. En claro el tono de texto es el mismo relleno. Están definidos (`--zt`) y los usan las categorías abiertas y completas del índice.
 - Las teselas del mapa se atenúan (brillo 0,8, saturación 0,9) para no deslumbrar junto al grafito.
 
 ### Named Rules
-**The Dónde Estás Rule.** El color de zona es el único acento y significa "dónde estás". Solo vive en la banda, las láminas, la pestaña y la acción principal de esa zona; nunca en fondos, bordes decorativos ni ilustración.
+**The Dónde Estás Rule.** En la página, el color de zona es el único acento y significa "dónde estás": solo vive en la banda, las láminas, la pestaña activa y la acción principal de esa zona, nunca en fondos, bordes decorativos ni ilustración. En el mapa el color cumple otra función: cada pin y cada pila llevan el color de la zona a la que pertenecen, así que conviven varios. Las pestañas inactivas muestran el color de su zona en pequeño para que se reconozcan.
 
 **The Blanco Sobre Zona Rule.** Sobre un relleno de zona solo va blanco de troquel. Un color de zona nuevo entra al sistema solo si el blanco encima pasa 4,5.
 
@@ -283,7 +283,7 @@ Los rellenos de zona no cambian en modo oscuro: el blanco encima sigue pasando A
 
 ## Layout
 
-Celular primero. Barra superior fija de 52 px (más el área segura). Debajo, el mapa a pantalla completa y, encima, la página del álbum como hoja inferior con tres alturas: mínima (118 px), asomada (el mayor entre 320 px y 46 % del alto) y abierta (todo el alto menos la barra y 16 px). La hoja tiene un alto fijo y solo se desliza entre estados. **Por qué:** el mapa manda y la hoja asomada deja la banda, las pestañas, los grupos y unas tres categorías del índice al alcance del pulgar (medido en un teléfono de 390 x 844).
+Celular primero. Barra superior fija de 52 px (más el área segura). Debajo, el mapa a pantalla completa y, encima, la página del álbum como hoja inferior con tres alturas: mínima (118 px), asomada (el mayor entre 320 px y 46 % del alto) y abierta (todo el alto menos la barra y 16 px). La hoja tiene un alto fijo y solo se desliza entre estados. **Por qué:** el mapa manda y la hoja asomada deja la banda, las pestañas, los grupos y unas tres categorías del índice al alcance del pulgar (medido en un teléfono de 390 x 844). Pendiente tras la ronda 04: tocar el asa debe recorrer los tres estados sin arrastrar, la altura asomada no debe pasar de la mitad del alto útil, y con poco espacio la hoja usa menos estados sin esconder el cierre ni el campo activo (`docs/etapa2-visor.md`).
 
 La página usa un margen lateral de 16 px. Las pestañas y los filtros son filas que se desplazan en horizontal en el celular. Los casilleros van en cuatro columnas con 12 px entre filas y 8 px entre columnas. **Por qué:** con cinco columnas el nombre de cada lámina queda por debajo de lo legible.
 
@@ -293,7 +293,7 @@ Con el celular acostado (alto de 600 px o menos y ancho de 600 px o más), la p�
 
 Desde 960 px el álbum se abre: la página ocupa una columna fija de 440 px a la izquierda y el mapa el resto. Las seis pestañas y los cinco grupos se ven sin desplazar, en varias filas.
 
-Ritmo de espacio observado: 4, 6, 8, 12, 16, 20 y 24 px. Todo objetivo táctil mide al menos 44 px; el botón de texto, 48 px.
+Ritmo de espacio observado: 4, 6, 8, 12, 16, 20 y 24 px. Requisito: todo objetivo táctil efectivo mide al menos 44 × 44 px, contando la separación; el botón de texto, 48 px. El prototipo todavía no lo cumple en las pilas del mapa (Lighthouse, ronda 04).
 
 ## Elevation & Depth
 

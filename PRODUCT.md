@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Decidido en `docs/decisiones.md`: Next.js (App Router, TypeScript estricto) en Vercel, publicado en `leonidario.vercel.app` (D-01, D-17); Firebase Auth y Firestore en plan Spark (D-09, D-20); Leaflet en CRS.Simple con Leaflet.markercluster (D-04); teselas en Cloudflare Pages (D-05). Todavía no hay código: el diseño se prototipa antes de la Etapa 1.
+Decidido en `docs/decisiones.md`: Next.js (App Router, TypeScript estricto) en Vercel, publicado en `leonidario.vercel.app` (D-01, D-17); Firebase Auth y Firestore en plan Spark (D-09, D-20); Leaflet en CRS.Simple con Leaflet.markercluster (D-04); teselas en archivos estáticos de Cloudflare Workers (D-05). Hay un prototipo publicado en `leonidario.vercel.app` (HTML y JavaScript sin framework, en `diseno/prototipo/`) con 9.471 puntos de fuentes abiertas; la aplicación definitiva en Next.js empieza en la Etapa 1.
 
 ## Users
 
@@ -32,7 +32,7 @@ Se consulta en medio de una partida, en sesiones cortas e interrumpidas, con la 
 
 ## Capabilities and Constraints
 
-- Mapa con filtros (grupo, categoría, región, verificados, encontrados, spoilers), búsqueda, ficha del punto, progreso personal (en el navegador; sincronizado con la cuenta en la Etapa 4) y enlaces que guardan el estado del mapa.
+- Mapa con filtros (grupo, categoría, región, verificados, encontrados, spoilers), búsqueda, ficha del punto, progreso personal (en el navegador; sincronizado con la cuenta en la Etapa 3, D-22) y enlaces que guardan el estado del mapa.
 - Regiones de Leonida: Vice City, Leonida Keys, Grassrivers, Port Gellhorn, Ambrosia, Mount Kalaga.
 - Aportes con cuenta de Google y alias público; al inicio todo pasa por moderación.
 - Por definir: taxonomía de categorías (D-06), fuente del mapa base (D-02), glifos de los íconos (D-03, marco propio con glifos de game-icons.net).
@@ -41,7 +41,7 @@ Se consulta en medio de una partida, en sesiones cortas e interrumpidas, con la 
 
 ## Brand Commitments
 
-- Nombre: Leonidario, escrito en texto. No hay logo todavía y no se crea uno sin pedirlo.
+- Nombre: Leonidario, escrito en texto. El 6 dic 2026 el dueño aprobó usar la "L" de la marca, en su tipografía, como ícono de pestaña: es el primer logo y no se amplía a otros usos sin pedirlo.
 - Voz: español neutro, tuteo, con humor de GTA (guiños e ironía ligera) sin perder claridad.
 - Sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two Interactive.
 - Se sentiría equivocado: imitar el estilo de Rockstar o de la web oficial del juego; parecer una app genérica de mapas; una interfaz que tape el mapa; parecer un portal de noticias gamer lleno de cajas.
@@ -49,7 +49,7 @@ Se consulta en medio de una partida, en sesiones cortas e interrumpidas, con la 
 
 ## Evidence on Hand
 
-- No hay puntos cargados, capturas, logo, usuarios ni testimonios. No se inventan cifras de usuarios, puntos ni opiniones.
+- El prototipo tiene 9.471 puntos importados de fuentes abiertas (D-18). No hay capturas, logo, usuarios ni testimonios. No se inventan cifras de usuarios, puntos ni opiniones.
 - Datos abiertos disponibles: landmarks de GTA VI de gtadb.org (CC BY 4.0), por evaluar (D-18).
 - Póster oficial "Leonida Map & Cover Art Poster" de Rockstar; sus condiciones de reutilización no están verificadas (D-02).
 

@@ -32,7 +32,7 @@ De ahí salen dos reglas:
 ```
 Navegador (Next.js en leonidario.vercel.app)
   ├─ Mapa: Leaflet en CRS.Simple
-  ├─ Teselas: Cloudflare Pages (*.pages.dev), fuera de Vercel
+  ├─ Teselas: archivos estáticos de Cloudflare Workers (*.workers.dev), fuera de Vercel
   ├─ Lee:  JSON compacto de puntos, cacheado en la CDN de Vercel
   └─ Escribe: rutas del servidor, con el token de Firebase en el encabezado
                 │  comprueban identidad, rol y sanción en cada solicitud,
@@ -85,7 +85,7 @@ Criterio de salida: un PR de prueba pasa CI y su preview funciona; una prueba de
 Depende de: Etapa 1 y los puntos de la Etapa 0 indicados para esta etapa.
 
 - Visor construido primero sobre una imagen de prueba.
-- Imagen maestra, calibración contra el marco de referencia (D-07) y teselas publicadas en Cloudflare Pages (D-05, `docs/mapa-base.md`).
+- Imagen maestra, calibración contra el marco de referencia (D-07) y teselas publicadas en Cloudflare con rutas versionadas y caché inmutable (D-05, `docs/mapa-base.md`).
 - Leaflet en CRS.Simple con Leaflet.markercluster (D-04).
 - Polígonos de las regiones (Vice City, Leonida Keys, Grassrivers, Port Gellhorn, Ambrosia, Mount Kalaga) para asignar la región de cada punto de forma automática.
 - Íconos de `DESIGN.md` (D-03), o marcadores geométricos rotulados como provisorios.
@@ -98,7 +98,9 @@ Depende de: Etapa 1 y los puntos de la Etapa 0 indicados para esta etapa.
 - Importación de la semilla (D-18): las fuentes abiertas y tu planilla, repetible sin duplicar, con un registro de identidad propio (alias, fusiones y retirados) y las correcciones separadas de lo importado.
 - Estados de carga, vacío y error en el mapa, los filtros, la búsqueda y la lista.
 
-Criterio de salida: una medición documentada con un protocolo fijado antes de medir. El protocolo define dispositivo (tu celular), navegador, red simulada, caché fría y caliente, cantidad y distribución de puntos, operaciones medidas y límites aceptables. Además, un enlace compartido reproduce la vista exacta y un enlace viejo no rompe nada.
+Los requisitos de rendimiento, diseño y accesibilidad del visor, con su protocolo de medición y sus metas numéricas, están en `docs/etapa2-visor.md` (ronda 04 con Codex).
+
+Criterio de salida: el protocolo de `docs/etapa2-visor.md` corrido en tu celular y en laboratorio, con las metas cumplidas o rebajadas por escrito con su motivo; las pruebas de Playwright con perfiles de teléfono pasando en CI; la revisión de accesibilidad registrada. Además, un enlace compartido reproduce la vista exacta y un enlace viejo no rompe nada. Queda dicho que la comprensión del álbum por alguien nuevo no se comprueba antes del lanzamiento.
 
 ### Etapa 3. Cuentas y aportes
 
@@ -147,8 +149,9 @@ Objetivo: que los buscadores encuentren el sitio y que se sepa cuánto tráfico 
 - Páginas legales publicadas y un contacto para reclamos de derechos.
 - Revisión de accesibilidad. El trabajo viene desde la Etapa 2; aquí se audita.
 - Rendimiento medido en celular con Lighthouse y Speed Insights.
-- Analítica sin cookies (Vercel Web Analytics) o ninguna.
-- Cálculo de capacidad: con los tamaños medidos de teselas, JSON y páginas, cuántas visitas caben en los cupos de Hobby y de Cloudflare Pages. No se hacen pruebas de carga contra Vercel, porque sus términos las prohíben sin autorización.
+- Analítica sin cookies (Vercel Web Analytics) o ninguna. Medir acciones como "pegó la primera lámina" necesita eventos personalizados, que en Vercel requieren un plan pago: queda opcional y sin cambiar de plan por eso.
+- Recorrido cognitivo de Codex y revisión de diseño con impeccable antes de lanzar (`docs/etapa2-visor.md`).
+- Cálculo de capacidad: con los tamaños medidos de teselas, JSON y páginas, cuántas visitas caben en los cupos de Hobby y de Cloudflare. No se hacen pruebas de carga contra Vercel, porque sus términos las prohíben sin autorización.
 - Si el volumen lo pide, uno o dos moderadores voluntarios. El panel ya maneja roles, así que sumarlos no requiere código.
 
 Criterio de salida: checklist de lanzamiento completo y el cálculo de capacidad escrito.

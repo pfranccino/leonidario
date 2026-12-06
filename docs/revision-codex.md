@@ -120,3 +120,35 @@ Vuelta 2. Lee `codex-03-v1.md` y la respuesta de Claude en `codex-03-respuesta-1
 Vuelta 3. Lee todo lo anterior y `codex-03-respuesta-2.md`. Cierra cada punto con una de tres posiciones: acuerdo, desacuerdo que queda para que decida el dueño del proyecto (con las dos posturas en una línea cada una) o falta una prueba (cuál y en qué etapa). Termina con el texto que propones para D-22. Formato: `# Ronda 03, vuelta 3`.
 
 Claude escribe cada respuesta en `docs/revisiones/codex-03-respuesta-N.md`, con la misma numeración: acepta, rechaza con argumento o pide evidencia. Después de la vuelta 3, Claude actualiza D-22 y deja los desacuerdos para que los decidas tú.
+
+---
+
+## Ronda 04 (6 dic 2026): debate de cuatro vueltas sobre rendimiento en celular y diseño
+
+Dos temas antes de empezar la Etapa 1: el rendimiento del prototipo en celular y las decisiones de diseño. Mantiene las reglas de siempre (solo lectura, sin código) y el formato de debate de la ronda 03, ahora con cuatro vueltas de Codex y una respuesta de Claude entre cada una.
+
+Lanzamiento de la vuelta N (1 a 4):
+
+```
+codex exec --skip-git-repo-check -s read-only -c 'web_search="live"' -o docs/revisiones/codex-04-vN.md "Sigue las instrucciones de docs/revision-codex.md, ronda 04, vuelta N. Estás en solo lectura: entrega tu vuelta completa como mensaje final."
+```
+
+Material:
+- Mediciones: `docs/revisiones/datos-04-rendimiento-movil.md` (Lighthouse móvil, tres corridas, encabezados de caché). No puedes medir desde el modo de solo lectura: razona sobre estos datos y sobre el código, y di qué medición falta cuando un argumento la necesite.
+- Diseño: `PRODUCT.md`, `DESIGN.md`, D-03, D-04, D-06, D-08, D-15 y D-21 en `docs/decisiones.md`, y la Etapa 2 de `PLAN.md`.
+- Código: `diseno/prototipo/` (`index.html`, `estilos.css`, `app.js`, `iconos.js`) y el formato de `datos/leonida.json`.
+
+Contexto: la Etapa 2 rehace el visor en Next.js (D-01), así que separa lo que hay que arreglar en el prototipo publicado de lo que debe quedar como requisito del visor nuevo. Leonidario compite como herramienta de progreso en el celular: la gente juega en consola y consulta en el teléfono (`PLAN.md`, contexto).
+
+Vuelta 1. Ataca las dos áreas. Para cada punto: veredicto (se sostiene, cambiar, falta información), la objeción más fuerte, la alternativa y la evidencia (dato medido, línea de código o enlace oficial).
+- Rendimiento: el LCP de 7 s y por qué (scripts que bloquean, `leonida.json` de 1,2 MB, fuentes externas, teselas), el costo de pintar y agrupar 9.471 puntos en un teléfono de gama media, la caché (`max-age=0` en datos y teselas), y si el límite de 1 MB de D-08 y el reparto del JSON alcanzan. Propón metas numéricas para el protocolo de medición de la Etapa 2.
+- Diseño: si `DESIGN.md` y el prototipo sirven a quien juega con el teléfono en una mano (alcance del pulgar, objetivos táctiles, panel inferior, marcar con un toque, legibilidad con poca luz), la dirección "Álbum de láminas", la taxonomía y las zonas tal como se ven, la accesibilidad (las fallas de Lighthouse incluidas), y contradicciones entre `DESIGN.md`, `PRODUCT.md` y el prototipo.
+Formato: `# Ronda 04, vuelta 1`, con secciones numeradas `## 1. <tema>`, primero rendimiento y después diseño.
+
+Vuelta 2. Lee `codex-04-v1.md` y `codex-04-respuesta-1.md`. Por cada punto: si la respuesta te convence, una línea; si no, contesta con evidencia. Agrega solo problemas nuevos que la respuesta haya creado. Misma numeración.
+
+Vuelta 3. Lee todo lo anterior y `codex-04-respuesta-2.md`. Igual que la vuelta 2, y además ordena por prioridad lo que sigue abierto: qué bloquea la Etapa 2, qué se arregla en el prototipo ya y qué puede esperar.
+
+Vuelta 4. Lee todo lo anterior y `codex-04-respuesta-3.md`. Cierra cada punto con una de tres posiciones: acuerdo, desacuerdo para que decida el dueño del proyecto (las dos posturas en una línea cada una) o falta una medición (cuál, con qué protocolo y en qué etapa). Termina con dos listas: los cambios al prototipo publicado y los requisitos de rendimiento y diseño del visor de la Etapa 2, con sus metas numéricas.
+
+Claude escribe cada respuesta en `docs/revisiones/codex-04-respuesta-N.md`, con la misma numeración. Después de la vuelta 4, Claude actualiza `PLAN.md`, `DESIGN.md`, `docs/decisiones.md` y `docs/tareas.md`, y deja los desacuerdos para que los decidas tú.

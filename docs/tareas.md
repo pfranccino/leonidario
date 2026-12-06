@@ -34,6 +34,22 @@ Dueños: Tú, Claude, Codex. Marca con [x] lo que esté hecho. Dentro de cada et
 - [ ] Tú: decidir qué cuenta como encontrado en las categorías que no son fijas, como vehículos que aparecen o eventos aleatorios (D-06).
 - [ ] Claude y tú: tabla de controles de precisión (D-07). Claude elige unos 20 puntos repartidos por las seis zonas y fija la tolerancia antes de medir; tú confirmas en el juego dónde están.
 
+## Correcciones al prototipo publicado (ronda 04)
+
+Acordadas con Codex en `docs/revisiones/codex-04-*.md`. Van en paralelo a la Etapa 1. Cada una se marca hecha solo con su comprobación.
+
+- [ ] Claude: progreso. Avisar los fallos de escritura mientras haya cambios sin guardar; recuperar un progreso ilegible sin pisar el original ni anunciar una copia que no se pudo hacer; advertir antes de recargar con marcas sin guardar. Comprobar lectura rechazada, JSON roto, estructura inválida, copia rechazada y recuperación posterior.
+- [ ] Claude: spoilers. Un enlace a un punto de misión pide permiso antes de abrir la ficha; ocultar misiones retira la selección; los conteos de búsqueda y del interruptor no cuentan misiones ocultas.
+- [ ] Claude: accesibilidad. Nombre accesible igual al texto visible en pestañas, filtros e índice, con la explicación en `aria-describedby`; foco conservado al redibujar; pilas con objetivo efectivo de 44 × 44 px. Repetir la auditoría.
+- [ ] Claude: hoja inferior. El asa recorre `asomada` → `abierta` → `minima` y anuncia la acción siguiente; `pointercancel` y pérdida de captura cierran el gesto; geometría en un solo cálculo con áreas seguras y `visualViewport`; mapa con al menos 50 % del alto útil; modo compacto cuando falta espacio. Comprobar 320 × 568, 360 × 640 y 390 × 844, vertical, horizontal y con teclado.
+- [ ] Claude: carga. Leaflet (BSD-2-Clause) y Markercluster (MIT) desde el mismo origen con sus licencias y `defer`; fuentes en el mismo origen; mapa con la vista final antes de procesar los puntos, sin recentrar. Traza antes y después y tres corridas de Lighthouse con el mismo perfil, publicando todos los resultados.
+- [ ] Claude: caché. JSON con versión en el nombre y teselas en `/v1/`, con caché inmutable; HTML y `version.json` revalidables, con aviso de versión nueva ("Hay una versión nueva del mapa." y un botón "Recargar" que, si hay marcas sin guardar, avisa antes de recargar). Comprobar que una pestaña de v1 sigue funcionando después de publicar v2 y v3.
+- [ ] Tú: volver a subir las teselas bajo `/v1/` con su archivo `_headers` (Claude prepara la carpeta) y confirmar en el panel de Cloudflare que no hay Worker propio (D-05).
+- [ ] Claude: álbum. Nombre completo cuando falta el corto, columnas que bajan con texto grande y favicon con la "L" de la marca (aprobado por ti el 6 dic 2026).
+- [ ] Claude: rediseño de la hoja según la crítica de impeccable y tus decisiones: hoja asomada con los pendientes de la zona, "La encontré" fija al pie, la página se queda en la zona elegida con "Ir a esta zona", aviso persistente de guardado y aviso con deshacer. Revisión de impeccable al terminar.
+- [ ] Claude: actualizar el brief de superficie y el resumen de `DESIGN.md` a la pantalla real (índice, hoja, teselas del póster, zonas por polígono).
+- [ ] Tú: decidir la regla para retirar versiones viejas de teselas y JSON (D-05, ronda 04).
+
 ## Etapa 1. Base del proyecto
 
 No espera al mapa, al diseño ni a la diferencia con GTA Town.
@@ -55,10 +71,14 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 - [ ] Claude: sprite de íconos y página de atribuciones.
 - [ ] Claude: registro de identidad e importación repetible (D-18): alias, fusiones, retirados, revisión de cada fuente, correcciones separadas de lo importado y una comparación revisable en cada actualización.
 - [ ] Claude: clasificar spoilers y condiciones (horario, avance de la historia) al importar (D-18).
-- [ ] Claude: separar textos y metadatos del resumen para quedar bajo 1 MB (D-08).
+- [ ] Claude: separar textos y metadatos del resumen para cumplir el presupuesto de D-08 (1.000.000 bytes sin comprimir y 250 KiB transferidos para el índice inicial).
 - [ ] Claude: traducir al español las notas de las fuentes, o decidir cómo hacerlo.
 - [ ] Tú: cargar en la planilla semilla los puntos que no vengan de datos abiertos.
-- [ ] Tú y Claude: fijar el protocolo de medición y medir en tu celular.
+- [ ] Tú: decidir qué cuenta como encontrado en Vehículos destacados y Eventos aleatorios (D-06). Bloquea los contadores del visor.
+- [ ] Tú y Claude: correr el protocolo de `docs/etapa2-visor.md` en tu celular al empezar la etapa (línea base) y fijar el umbral definitivo de fluidez.
+- [ ] Claude: pruebas de Playwright con perfiles de teléfono en CI y prueba de gestos en el emulador de Android (`docs/etapa2-visor.md`).
+- [ ] Tú: comprobación física en tu teléfono, con cada mano por separado.
+- [ ] Codex: recorrido cognitivo del visor, junto con la revisión de impeccable.
 - [ ] Codex: revisión de la etapa.
 - [ ] Claude: aviso de que el progreso vive en ese navegador.
 - [ ] Claude: formato local del progreso versionado (D-22): pegadas, quitadas, cambios pendientes, migración del array del prototipo y fallos de almacenamiento visibles.
