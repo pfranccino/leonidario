@@ -98,3 +98,19 @@ Fases del LCP (corrida 2): antes, TTFB 454 ms, demora de carga 854 ms, carga 3.5
 Lo que mejoró: el primer contenido aparece 1 s antes y el bloqueo del hilo principal baja a la tercera parte.
 
 Lo que no mejoró: el LCP sigue siendo una tesela y queda entre 5,3 y 7,1 s. Las teselas se piden a los 141 ms, antes que los puntos, pero en la red simulada comparten el ancho de banda con los 337 KB del JSON y su descarga tarda unos 3 s. Para bajarlo hay que achicar el índice inicial (presupuesto de D-08, visor de la Etapa 2) o medir si conviene pedir los puntos con menor prioridad que las teselas.
+
+## Sitio publicado después de las correcciones (6 dic 2026)
+
+`leonidario.vercel.app`, versión `9924cc75c2-v1`, mismo perfil de Lighthouse 12.8.2 que la primera medición (RTT 150 ms, 1,6 Mbps, CPU ×4, caché fría).
+
+| Corrida | Rendimiento | Accesibilidad | Buenas prácticas | SEO | FCP | LCP | TBT | CLS | Speed Index | Peso |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 76 | 96 | 96 | 100 | 1,40 s | 6,19 s | 128 ms | 0 | 2,56 s | 794 KiB |
+| 2 | 74 | 96 | 96 | 100 | 1,37 s | 7,00 s | 152 ms | 0 | 2,63 s | 794 KiB |
+| 3 | 76 | 96 | 96 | 100 | 1,37 s | 6,17 s | 132 ms | 0 | 2,55 s | 793 KiB |
+
+Contra la primera medición: rendimiento de 64 a 67 a 74 a 76, FCP de 2,9 a 1,4 s, TBT de 220 a 300 ms a 128 a 152 ms y CLS a 0. Buenas prácticas sube de 93 a 96 (ya no hay 404 del favicon). El LCP sigue entre 6,2 y 7 s, por la razón ya descrita.
+
+Auditorías que siguen fallando: `target-size` (pilas recortadas por los bordes del mapa o tapadas por la barra, el asa o el zoom) e `image-size-responsive` (teselas con menos resolución que la pantalla; la comparación de nitidez queda para la Etapa 2).
+
+Encabezados comprobados con curl: datos versionados, `vendor/` y `fuentes/` con `max-age=31536000, immutable`; `version.json` con `no-cache`; teselas `/v1/` en Cloudflare con caché inmutable y las de la raíz con un día. La versión anterior de los datos (`datos/leonida.json`) sigue publicada para las pestañas viejas.
