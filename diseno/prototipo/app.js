@@ -90,22 +90,145 @@ const CLAVE_PROGRESO = 'leonidario:encontrados';
 // Ids guardados que hoy no están en los datos. No se cuentan, pero tampoco se borran:
 // si el punto vuelve en una actualización, el progreso sigue ahí.
 let progresoSinPunto = [];
+
+// El progreso guardado nunca se pisa sin que la persona lo sepa.
+// modo 'normal': se lee y se escribe. 'sin-acceso': el navegador no deja leer, así que tampoco
+// se escribe (se borraría lo que no pudimos ver). 'protegido': lo guardado no se puede leer ni
+// copiar, y queda intacto hasta que la persona elige empezar de cero.
+const almacen = { modo: 'normal', fallo: false, pendiente: false, respaldo: false, confirmarCero: null };
+
+function leerGuardado() {
+  let texto;
+  try { texto = localStorage.getItem(CLAVE_PROGRESO); } catch (e) { return { motivo: 'sin-acceso' }; }
+  if (texto === null) return { ids: [] };
+  let valor;
+  try { valor = JSON.parse(texto); } catch (e) { return { motivo: 'ilegible', texto }; }
+  if (!Array.isArray(valor) || !valor.every((id) => typeof id === 'string')) return { motivo: 'ilegible', texto };
+  return { ids: valor };
+}
+
+// Suma ids al progreso en memoria. Los que hoy no están en los datos se conservan aparte.
+function repartir(ids, encontrados) {
+  const nuevos = [];
+  for (const id of ids) {
+    const real = resolver(id);
+    if (porId.has(real)) {
+      if (!encontrados.has(real)) { encontrados.add(real); nuevos.push(real); }
+    } else if (!progresoSinPunto.includes(id)) progresoSinPunto.push(id);
+  }
+  return nuevos;
+}
+
+// Copia el texto ilegible con otra clave antes de reemplazarlo. Devuelve si la copia quedó guardada.
+function respaldarIlegible(texto) {
+  try {
+    localStorage.setItem(`${CLAVE_PROGRESO}:respaldo-${new Date().toISOString()}`, texto);
+    return true;
+  } catch (e) { return false; }
+}
+
 function cargarProgreso() {
-  let guardado = [];
-  try { guardado = JSON.parse(localStorage.getItem(CLAVE_PROGRESO) || '[]'); } catch (e) { /* dato dañado o sin almacenamiento */ }
-  if (!Array.isArray(guardado)) guardado = [];
   const encontrados = new Set();
   progresoSinPunto = [];
-  for (const id of guardado) {
-    if (typeof id !== 'string') continue;
-    if (porId.has(resolver(id))) encontrados.add(resolver(id));
-    else progresoSinPunto.push(id);
-  }
+  const leido = leerGuardado();
+  if (leido.ids) repartir(leido.ids, encontrados);
+  else if (leido.motivo === 'sin-acceso') almacen.modo = 'sin-acceso';
+  else if (respaldarIlegible(leido.texto)) almacen.respaldo = true;
+  else almacen.modo = 'protegido';
   return encontrados;
 }
+
 function guardarProgreso() {
-  try { localStorage.setItem(CLAVE_PROGRESO, JSON.stringify([...progresoSinPunto, ...estado.encontrados])); } catch (e) { /* modo privado */ }
+  if (almacen.modo !== 'normal') {
+    almacen.pendiente = true;
+  } else {
+    try {
+      localStorage.setItem(CLAVE_PROGRESO, JSON.stringify([...progresoSinPunto, ...estado.encontrados]));
+      almacen.fallo = false;
+      almacen.pendiente = false;
+    } catch (e) {
+      almacen.fallo = true;
+      almacen.pendiente = true;
+    }
+  }
+  pintarAvisoGuardado();
 }
+
+// Vuelve a intentar sin recargar, para no perder lo marcado en esta página.
+function reintentarGuardado() {
+  if (almacen.modo !== 'normal') {
+    const leido = leerGuardado();
+    if (leido.motivo === 'sin-acceso') return avisar('El navegador sigue sin dejarnos guardar.');
+    if (leido.motivo === 'ilegible') {
+      if (!respaldarIlegible(leido.texto)) return avisar('Todavía no pudimos hacer la copia. Tu progreso guardado sigue intacto.');
+      almacen.respaldo = true;
+    } else {
+      // Ahora sí se puede leer: se une lo guardado con lo marcado en esta página.
+      repartir(leido.ids, estado.encontrados).forEach((id) => actualizarPin(porId.get(id)));
+    }
+    almacen.modo = 'normal';
+  }
+  guardarProgreso();
+  if (almacen.fallo) return avisar('Todavía no pudimos guardar. Tus cambios siguen en esta página.');
+  renderPagina();
+  avisar('Listo. Tu progreso quedó guardado.');
+}
+
+// Solo en modo protegido: reemplaza lo guardado que no se pudo leer. Pide un segundo toque.
+function empezarDeCero(boton) {
+  if (!almacen.confirmarCero) {
+    boton.textContent = 'Toca otra vez para reemplazarlo';
+    almacen.confirmarCero = setTimeout(() => { almacen.confirmarCero = null; pintarAvisoGuardado(); }, 5000);
+    return;
+  }
+  clearTimeout(almacen.confirmarCero);
+  almacen.confirmarCero = null;
+  almacen.modo = 'normal';
+  guardarProgreso();
+  if (!almacen.fallo) avisar('Empezamos de cero. Lo que marques se guarda desde ahora.');
+}
+
+const avisoGuardado = $('#aviso-guardado');
+function pintarAvisoGuardado() {
+  let texto = '';
+  let acciones = '';
+  const reintentar = `<button class="boton boton-secundario" type="button" data-guardado="reintentar">${icono('arrow-clockwise')} Volver a intentar</button>`;
+  if (almacen.modo === 'protegido') {
+    texto = 'No pudimos leer tu progreso guardado ni hacer una copia, así que lo dejamos como estaba. Lo que marques ahora no se va a guardar.';
+    acciones = `${reintentar}<button class="boton boton-secundario" type="button" data-guardado="cero">Empezar de cero</button>`;
+  } else if (almacen.modo === 'sin-acceso') {
+    texto = 'Este navegador no nos deja leer ni guardar tu progreso. Puedes marcar láminas, pero se pierden al recargar o cerrar la página.';
+    acciones = reintentar;
+  } else if (almacen.fallo) {
+    texto = 'No pudimos guardar tu progreso en este navegador. Hay cambios sin guardar que pueden perderse al recargar o cerrar esta página.';
+    acciones = reintentar;
+  } else if (almacen.respaldo) {
+    texto = 'No pudimos leer tu progreso guardado. Guardamos una copia del original y empezamos de cero.';
+    acciones = '<button class="boton boton-secundario" type="button" data-guardado="entendido">Entendido</button>';
+  }
+  const estaba = !avisoGuardado.hidden;
+  avisoGuardado.hidden = !texto;
+  if (!texto) { avisoGuardado.innerHTML = ''; return; }
+  avisoGuardado.innerHTML = `${icono('warning')}<p>${texto}</p><div class="aviso-guardado-acciones">${acciones}</div>`;
+  // Si la hoja estaba casi cerrada, sube para que el aviso se vea.
+  if (!estaba && estado.hoja === 'minima') ponerHoja('asomada');
+}
+
+avisoGuardado.addEventListener('click', (e) => {
+  const boton = e.target.closest('[data-guardado]');
+  if (!boton) return;
+  const accion = boton.dataset.guardado;
+  if (accion === 'reintentar') reintentarGuardado();
+  else if (accion === 'cero') empezarDeCero(boton);
+  else if (accion === 'entendido') { almacen.respaldo = false; pintarAvisoGuardado(); album.focus(); }
+});
+
+// Con cambios sin guardar, el navegador pregunta antes de recargar o cerrar.
+addEventListener('beforeunload', (e) => {
+  if (!almacen.pendiente) return;
+  e.preventDefault();
+  e.returnValue = '';
+});
 
 function leerPreferencia(clave) {
   try { return localStorage.getItem(clave); } catch (e) { return null; }
@@ -938,7 +1061,7 @@ botonBorrar.addEventListener('click', () => {
   renderPagina();
   pegadas.forEach((id) => actualizarPin(porId.get(id)));
   $('#acerca').close();
-  avisar('Progreso borrado. Álbum en blanco otra vez.');
+  avisar(almacen.pendiente ? 'Álbum en blanco en esta página, pero no pudimos guardarlo.' : 'Progreso borrado. Álbum en blanco otra vez.');
 });
 
 /* Tema */
@@ -992,6 +1115,9 @@ async function iniciar() {
   }
   prepararDatos(datos);
   estado.encontrados = cargarProgreso();
+  // Con la copia hecha, se reemplaza lo ilegible por un progreso válido para no copiarlo en cada visita.
+  if (almacen.respaldo) guardarProgreso();
+  else pintarAvisoGuardado();
   renderFuentes();
 
   const params = new URLSearchParams(location.search);
