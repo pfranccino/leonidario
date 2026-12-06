@@ -354,7 +354,8 @@ mapa.attributionControl.setPosition('topleft');
 
 // Dónde están las teselas del póster. Son arte de Rockstar y no van en el repositorio (D-02, D-05):
 // viven en Cloudflare (Workers, archivos estáticos). Para usar teselas generadas en local: 'teselas/v1/{z}/{x}/{y}.jpg'.
-const URL_TESELAS = 'https://leonidario-teselas.paul-ayala023.workers.dev/{z}/{x}/{y}.jpg';
+// Cada versión de las teselas vive en su carpeta (/v1/) y se guarda un año en el teléfono (D-05).
+const URL_TESELAS = 'https://leonidario-teselas.paul-ayala023.workers.dev/v1/{z}/{x}/{y}.jpg';
 
 const teselas = L.tileLayer(URL_TESELAS, {
   minZoom: 0,
@@ -1269,6 +1270,29 @@ function actualizarURL() {
   history.replaceState(null, '', u);
 }
 
+/* Versión publicada */
+
+// La ruta de los datos lleva su huella en el nombre (versionar.py) y sale de la precarga de index.html,
+// así hay un solo lugar que la dice.
+const URL_DATOS = document.querySelector('link[rel="preload"][as="fetch"]').getAttribute('href');
+const VERSION = document.querySelector('meta[name="leonidario-version"]')?.content || '';
+
+// Al volver a la pestaña, si se publicó otra versión, se ofrece recargar. Con cambios sin guardar,
+// el navegador pregunta antes (beforeunload).
+let ultimaConsulta = 0;
+async function buscarVersionNueva() {
+  if (!VERSION || Date.now() - ultimaConsulta < 5 * 60 * 1000) return;
+  ultimaConsulta = Date.now();
+  try {
+    const r = await fetch('version.json', { cache: 'no-store' });
+    const { version } = await r.json();
+    if (version && version !== VERSION) {
+      avisar('Hay una versión nueva del mapa.', { accion: { texto: 'Recargar', hacer: () => location.reload() } });
+    }
+  } catch (e) { /* sin red: se vuelve a intentar la próxima vez */ }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') buscarVersionNueva(); });
+
 /* Inicio */
 
 ponerHoja('asomada');
@@ -1292,7 +1316,7 @@ async function iniciar() {
   vacio.innerHTML = '<p>Ordenando las láminas de Leonida.</p>';
   let datos;
   try {
-    const r = await fetch('datos/leonida.json');
+    const r = await fetch(URL_DATOS);
     if (!r.ok) throw new Error(String(r.status));
     datos = await r.json();
   } catch (e) {

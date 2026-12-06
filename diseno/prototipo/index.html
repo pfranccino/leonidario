@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Leonidario: mapa de GTA 6 en español (prototipo)</title>
+  <meta name="leonidario-version" content="f815d12ff6-v1">
   <meta name="description" content="Prototipo de Leonidario: el mapa de Leonida como un álbum por completar, con puntos reunidos de proyectos abiertos de la comunidad.">
   <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
@@ -19,13 +20,13 @@
   <!-- Todo sale del mismo sitio (D-05, ronda 04): sin esperar conexiones a Google Fonts ni a unpkg.
        Leaflet (BSD-2-Clause) y Leaflet.markercluster (MIT) están copiados en vendor/ con sus licencias;
        las fuentes Sofia Sans (OFL) en fuentes/. -->
-  <link rel="preload" href="fuentes/sofia-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fuentes/sofia-sans-extra-condensed-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
+  <link rel="preload" href="fuentes/sofia-sans-v20-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fuentes/sofia-sans-extra-condensed-v6-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
+  <link rel="stylesheet" href="vendor/markercluster-1.5.3/MarkerCluster.css">
   <link rel="stylesheet" href="estilos.css">
   <!-- Los puntos se piden ya, sin esperar a que cargue Leaflet: con mala señal ahorra más de un segundo. -->
-  <link rel="preload" href="datos/leonida.json" as="fetch" crossorigin>
+  <link rel="preload" href="datos/leonida-1d3851289a.json" as="fetch" crossorigin>
   <link rel="preconnect" href="https://leonidario-teselas.paul-ayala023.workers.dev">
 </head>
 <body>
@@ -137,8 +138,8 @@
     <button class="boton boton-secundario" type="button" id="reiniciar">Borrar mi progreso</button>
   </dialog>
 
-  <script src="vendor/leaflet/leaflet.js" defer></script>
-  <script src="vendor/markercluster/leaflet.markercluster.js" defer></script>
+  <script src="vendor/leaflet-1.9.4/leaflet.js" defer></script>
+  <script src="vendor/markercluster-1.5.3/leaflet.markercluster.js" defer></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
