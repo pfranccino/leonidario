@@ -269,6 +269,15 @@ function etiquetaPunto(p) {
   return `${cat.nombre}, número ${dos(p.numero)}: ${p.nombre}. ${pegada ? 'Pegada' : 'Te falta'}${dudoso}.`;
 }
 
+// En un casillero el nombre accesible empieza con lo que se ve (número y nombre corto) y sigue con el detalle.
+function etiquetaCasillero(p) {
+  const cat = catPorId(p.cat);
+  const visible = `${esMarcable(p) ? `${dos(p.numero)} ` : ''}${p.corto || p.nombre}`;
+  const dudoso = p.sinVerificar ? ', sin verificar' : '';
+  if (!esMarcable(p)) return `${visible}. ${cat.nombre}${dudoso}.`;
+  return `${visible}. ${cat.nombre}, ${estado.encontrados.has(p.id) ? 'pegada' : 'te falta'}${dudoso}.`;
+}
+
 let temporizadorToast;
 let accionToast = null;
 // Un aviso con acción (Deshacer) no se va con el tiempo: queda hasta que la persona hace otra cosa,
@@ -390,7 +399,8 @@ const pilas = L.markerClusterGroup({
   spiderfyOnMaxZoom: false,
   animate: !movimientoReducido.matches,
   // Lejos se agrupa más para que el mapa no se llene de pilas; cerca, menos para ver cada lámina.
-  maxClusterRadius: (z) => (z >= 4 ? 30 : z >= 3 ? 44 : z >= 2 ? 72 : 96),
+  // Ningún radio baja de 48 px: así dos pilas no se enciman y cada una conserva su área táctil de 44 px.
+  maxClusterRadius: (z) => (z >= 4 ? 48 : z >= 3 ? 52 : z >= 2 ? 72 : 96),
   spiderLegPolylineOptions: { weight: 1.5, color: '#14181C', opacity: 0.6 },
   iconCreateFunction: iconoPila,
 });
@@ -415,7 +425,7 @@ function iconoPila(pila) {
   const tam = n < 10 ? 32 : n < 100 ? 38 : n < 1000 ? 44 : 50;
   return L.divIcon({
     className: 'pila-pin',
-    iconSize: [tam + 10, tam + 10],
+    iconSize: [Math.max(44, tam + 10), Math.max(44, tam + 10)], // área táctil de 44 px como mínimo
     html: `<span class="pila${completa ? ' es-completa' : ''}" data-zona="${zona}" style="--tam:${tam}px">${cifra(n)}<span class="visualmente-oculto"> puntos juntos${completa ? ', todos pegados' : ''}. Acercar</span></span>`,
   });
 }
@@ -582,8 +592,11 @@ function pintarIrZona() {
   $('#ir-zona-texto').textContent = `Ir a ${otra.nombre}`;
 }
 irZona.addEventListener('click', () => {
-  cambiarZona(irZona.dataset.zona, { mover: false });
+  const id = irZona.dataset.zona;
+  cambiarZona(id, { mover: false });
   pintarIrZona();
+  // El botón desaparece: el foco pasa a la pestaña de la zona nueva.
+  $(`.zona-tab[data-zona="${id}"]`)?.focus({ preventScroll: true });
 });
 mapa.on('moveend', () => {
   if (vueloEnCurso) return;
@@ -611,8 +624,10 @@ function renderBanda({ saltar = false } = {}) {
 function renderZonas() {
   $('#zonas-lista').innerHTML = ZONAS.map((z) => {
     const { total, pegadas } = cuentas(deZona(z.id));
+    // El nombre accesible es lo que se ve ("Keys 0/652"); el detalle va en la descripción.
     return `<li><button class="zona-tab" type="button" data-zona="${z.id}" aria-pressed="${z.id === estado.zona}"
-      aria-label="${esc(z.nombre)}, ${pegadas} de ${total} pegadas"><span>${esc(z.corto)}</span><span class="zona-tab-cuenta">${cifra(pegadas)}/${cifra(total)}</span></button></li>`;
+      aria-describedby="desc-zona-${z.id}"><span>${esc(z.corto)}</span> <span class="zona-tab-cuenta">${cifra(pegadas)}/${cifra(total)}</span></button>
+      <span id="desc-zona-${z.id}" hidden>${esc(z.nombre)}: ${cifra(pegadas)} de ${cifra(total)} láminas pegadas.</span></li>`;
   }).join('');
 }
 
@@ -624,9 +639,9 @@ function renderFiltros() {
     const visible = !estado.ocultos.has(g.id);
     const cuenta = g.marcable ? `${cifra(pegadas)}/${cifra(total)}` : cifra(todos);
     const leida = g.marcable ? `${pegadas} de ${total} pegadas en esta zona` : `${todos} en esta zona, no cuentan para el álbum`;
-    return `<li><button class="filtro" type="button" data-grupo="${g.id}" aria-pressed="${visible}"
-      aria-label="${esc(g.nombre)}, ${leida}. ${visible ? 'Visibles' : 'Ocultos'}">
-      <span class="filtro-icono">${glifoGrupo(g.id)}</span><span class="filtro-nombre">${esc(g.nombre)}</span><span class="filtro-cuenta">${cuenta}</span></button></li>`;
+    return `<li><button class="filtro" type="button" data-grupo="${g.id}" aria-pressed="${visible}" aria-describedby="desc-grupo-${g.id}">
+      <span class="filtro-icono">${glifoGrupo(g.id)}</span><span class="filtro-nombre">${esc(g.nombre)}</span> <span class="filtro-cuenta">${cuenta}</span></button>
+      <span id="desc-grupo-${g.id}" hidden>${leida}. ${visible ? 'Se ven en el mapa y en la página.' : 'Ocultos en el mapa y en la página.'}</span></li>`;
   }).join('') + htmlInterruptorMisiones();
 }
 
@@ -635,9 +650,9 @@ function htmlInterruptorMisiones() {
   const enZona = CATEGORIAS.flatMap((c) => todosDe(estado.zona, c.id)).filter((p) => p.mision).length;
   const cuenta = estado.misiones ? `<span class="filtro-cuenta">${cifra(enZona)}</span>` : '';
   const estadoTexto = estado.misiones ? `Visibles, ${enZona} en esta zona` : 'Ocultas para no arruinarte la historia';
-  return `<li><button class="filtro filtro--misiones" type="button" data-misiones aria-pressed="${estado.misiones}"
-    aria-label="Contenido de misiones. ${estadoTexto}">
-    <span class="filtro-nombre">Misiones</span>${cuenta}</button></li>`;
+  return `<li><button class="filtro filtro--misiones" type="button" data-misiones aria-pressed="${estado.misiones}" aria-describedby="desc-misiones">
+    <span class="filtro-nombre">Misiones</span> ${cuenta}</button>
+    <span id="desc-misiones" hidden>Contenido de misiones: ${estadoTexto}.</span></li>`;
 }
 
 function htmlLamina(p, { grande = false } = {}) {
@@ -649,7 +664,7 @@ function htmlLamina(p, { grande = false } = {}) {
   if (p.sinVerificar) clases.push('es-dudosa');
   const num = marcable ? `<span class="lamina-num">${dos(p.numero)}</span>` : '<span class="lamina-num" aria-hidden="true"></span>';
   const nombre = grande ? '' : `<span class="lamina-nombre">${esc(p.corto)}</span>`;
-  return `<span class="${clases.join(' ')}" data-zona="${p.zona}" style="--giro:${giro(p)}"${grande ? ' aria-hidden="true"' : ''}>${num}${glifo(p.cat)}${nombre}${marcaDudosa(p)}</span>`;
+  return `<span class="${clases.join(' ')}" data-zona="${p.zona}" style="--giro:${giro(p)}"${grande ? ' aria-hidden="true"' : ''}>${num} ${glifo(p.cat)}${nombre}${marcaDudosa(p)}</span>`;
 }
 
 function htmlCasilleros(cat, zona) {
@@ -660,7 +675,7 @@ function htmlCasilleros(cat, zona) {
   }
   const visibles = puntos.slice(0, estado.mostrar);
   const resto = puntos.length - visibles.length;
-  const casillas = visibles.map((p) => `<li><button class="casillero" type="button" data-punto="${esc(p.id)}" aria-label="${esc(etiquetaPunto(p))}"
+  const casillas = visibles.map((p) => `<li><button class="casillero" type="button" data-punto="${esc(p.id)}" aria-label="${esc(etiquetaCasillero(p))}"
       ${estado.punto === p.id ? 'aria-current="true"' : ''}>${htmlLamina(p)}</button></li>`).join('');
   return `<p class="seccion-nota">El mapa muestra solo esta categoría.</p>
     <ol class="casilleros">${casillas}</ol>
@@ -681,9 +696,10 @@ function renderIndice() {
       const leida = g.marcable ? `${pegadas} de ${total} pegadas` : `${todos} lugares`;
       return `<li class="seccion${abierta ? ' es-abierta' : ''}${completa ? ' es-completa' : ''}">
         <button class="seccion-cabeza" type="button" data-seccion="${c.id}" aria-expanded="${abierta}" aria-controls="seccion-${c.id}"
-          aria-label="${esc(c.nombre)}, ${leida}" style="--avance:${g.marcable && total ? pegadas / total : 0}">
-          ${glifo(c.id)}<span class="seccion-nombre">${esc(c.nombre)}</span><span class="seccion-cuenta">${cuenta}</span>${icono('caret-up')}
+          aria-describedby="desc-cat-${c.id}" style="--avance:${g.marcable && total ? pegadas / total : 0}">
+          ${glifo(c.id)}<span class="seccion-nombre">${esc(c.nombre)}</span> <span class="seccion-cuenta">${cuenta}</span>${icono('caret-up')}
         </button>
+        <span id="desc-cat-${c.id}" hidden>${leida}.</span>
         <div class="seccion-cuerpo" id="seccion-${c.id}"${abierta ? '' : ' hidden'}>${abierta ? htmlCasilleros(c, zona) : ''}</div>
       </li>`;
     }).join('');
@@ -724,7 +740,7 @@ function renderFaltan() {
   const dist = (p) => (c ? (p.latlng[0] - c.lat) ** 2 + (p.latlng[1] - c.lng) ** 2 : 0);
   const cerca = pendientes.map((p) => [dist(p), p]).sort((a, b) => a[0] - b[0]).slice(0, MAX_FALTAN).map(([, p]) => p);
   $('#faltan-titulo').textContent = total > MAX_FALTAN ? 'Te faltan cerca' : `Te ${total === 1 ? 'falta' : 'faltan'} ${cifra(total)} aquí`;
-  lista.innerHTML = cerca.map((p) => `<li><button class="casillero" type="button" data-punto="${esc(p.id)}" aria-label="${esc(etiquetaPunto(p))}">${htmlLamina(p)}</button></li>`).join('');
+  lista.innerHTML = cerca.map((p) => `<li><button class="casillero" type="button" data-punto="${esc(p.id)}" aria-label="${esc(etiquetaCasillero(p))}">${htmlLamina(p)}</button></li>`).join('');
 }
 
 function renderPagina({ cambiaZona = false, saltar = false } = {}) {
@@ -914,7 +930,12 @@ async function compartir(p) {
 
 pagina.addEventListener('click', (ev) => {
   const zonaTab = ev.target.closest('.zona-tab');
-  if (zonaTab) { cambiarZona(zonaTab.dataset.zona, { mover: true }); return; }
+  if (zonaTab) {
+    const id = zonaTab.dataset.zona;
+    cambiarZona(id, { mover: true });
+    $(`.zona-tab[data-zona="${id}"]`)?.focus({ preventScroll: true });
+    return;
+  }
 
   const filtro = ev.target.closest('[data-grupo]');
   if (filtro) {
