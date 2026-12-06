@@ -69,7 +69,8 @@ function prepararDatos(d) {
     latlng: [lat, lng],
     nombre,
     // En la lámina va el nombre sin el tipo repetido; si el nombre es genérico, el sector (o nada).
-    corto: corto === -1 ? nombre : corto,
+    // Sin nombre corto (se repetía en la categoría), la lámina muestra el nombre completo: es lo que permite reconocerla.
+    corto: corto === -1 || !corto ? nombre : corto,
     tipo: t >= 0 ? d.tipos[t] : null,
     texto: x >= 0 ? d.textos[x] : '',
     area,

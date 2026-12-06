@@ -285,7 +285,7 @@ Los rellenos de zona no cambian en modo oscuro: el blanco encima sigue pasando A
 
 Celular primero. Barra superior fija de 52 px (más el área segura). Debajo, el mapa a pantalla completa y, encima, la página del álbum como hoja inferior con tres alturas, calculadas en un solo lugar a partir del alto que de verdad se ve (descuenta teclado, barras del navegador y área segura): mínima (118 px), asomada (la mitad del alto útil) y abierta (todo el alto útil menos 16 px). Si no caben tres alturas distintas, la hoja usa solo mínima y abierta. La hoja tiene un alto fijo y solo se desliza entre estados. Tocar el asa recorre asomada, abierta y mínima, y su nombre accesible dice qué hará el próximo toque; arrastrarla lleva a la altura más cercana. **Por qué:** el mapa manda y conserva al menos la mitad de la pantalla; la hoja asomada deja a la vista la banda y la tira "Te faltan cerca" (medido en 390 × 844, 360 × 640 y 320 × 568). En pantallas de 700 px de alto o menos, la frase de la banda se esconde con la hoja asomada para que la tira quepa.
 
-La página usa un margen lateral de 16 px. Las pestañas y los filtros son filas que se desplazan en horizontal en el celular. Los casilleros van en cuatro columnas con 12 px entre filas y 8 px entre columnas. **Por qué:** con cinco columnas el nombre de cada lámina queda por debajo de lo legible.
+La página usa un margen lateral de 16 px. Las pestañas y los filtros son filas que se desplazan en horizontal en el celular. Los casilleros van en columnas de al menos 76 px (4,75 rem si el texto se agranda), con 12 px entre filas y 8 px entre columnas: cuatro en un celular y en la columna de escritorio, tres en la columna angosta del celular acostado y dos con el texto al 200 %. **Por qué:** con cinco columnas el nombre de cada lámina queda por debajo de lo legible, y con texto grande cuatro columnas lo cortan.
 
 En la ficha de un punto, la lámina grande (84 px; 104 px en escritorio) va a la izquierda y los datos a la derecha. La acción principal ocupa todo el ancho y queda pegada al borde visible de la hoja, sobre una franja de hoja con línea superior, aunque los datos sean largos. **Por qué:** es la acción más repetida y tiene que estar bajo el pulgar en cualquier altura de la hoja.
 
@@ -362,7 +362,7 @@ Tres estados, legibles sin texto.
 - **Seleccionada:** contorno de tinta de 3 px separado 3 px.
 - **Boca abajo:** el dorso de una lámina de misión que la persona todavía no eligió ver: relleno de tinta, borde sólido de hoja de 3 px, sombra de lámina y solo un signo de pregunta de 34 px. Su ficha muestra categoría y zona, nunca el nombre, la nota ni la ubicación en el mapa, y ofrece "Ver esta lámina igual". **Por qué:** la lámina existe (borde sólido, sombra), así que no es un hueco discontinuo; está de espaldas hasta que la das vuelta.
 - **Lugar:** hoja con borde sólido de 1,5 px en línea y sin número. Un lugar ayuda a ubicarse pero no se colecciona, así que no lleva el discontinuo de "te falta" ni puede pegarse; su ficha lo dice en una línea.
-- **Nombre corto:** la lámina muestra el nombre sin el tipo repetido ("Capri #5" en vez de "Cocaine Flamingo: Capri #5"). Si el nombre se repite en muchas láminas de la categoría, muestra el sector o nada. La ficha muestra el nombre completo.
+- **Nombre corto:** la lámina muestra el nombre sin el tipo repetido ("Capri #5" en vez de "Cocaine Flamingo: Capri #5"). Si el nombre se repite en muchas láminas de la categoría, muestra el sector; si no hay sector, el nombre completo, porque es lo que permite reconocerla. La ficha muestra el nombre completo.
 
 ### Pegar (interacción firma)
 Al marcar encontrado, la lámina cae desde una escala de 1,12 con 6 grados de giro y sombra alta, rebota a 0,985 y se asienta en su giro propio en 320 ms con salida exponencial (`cubic-bezier(0.16, 1, 0.3, 1)`). Un barrido de brillo de 520 ms la cruza 120 ms después y el contador salta desde 1,3 en 300 ms. Pasa a la vez en la página, la ficha y el pin del mapa. **Por qué:** el gesto que el usuario repite más es el que recibe la recompensa.
@@ -392,7 +392,7 @@ Láminas cercanas agrupadas: una mini lámina blanca con borde de 2 px del color
 - **Don't** usar borde discontinuo en etiquetas, avisos o botones: el discontinuo significa solo "aquí falta algo".
 - **Don't** poner sombra a un casillero vacío ni a superficies planas de interfaz.
 - **Don't** usar sprites, logos ni tipografía del juego, ni imitar el estilo de Rockstar o de la web oficial.
-- **Don't** crear ni reemplazar el logo: "Leonidario" va escrito en texto hasta que el dueño pida otra cosa.
+- **Don't** crear ni reemplazar el logo: "Leonidario" va escrito en texto. La única excepción, aprobada por el dueño el 6 dic 2026, es el ícono de pestaña: la "L" de la marca (Sofia Sans Extra Condensed 900) en blanco sobre una lámina de tinta con margen de troquel (`favicon.svg` y `favicon.ico`). No se usa en otros lugares sin pedirlo.
 - **Don't** tapar el mapa con paneles fijos en el celular: la página es una hoja que se asoma.
 - **Don't** usar rayas largas ni emojis en los textos de la interfaz.
 
