@@ -275,8 +275,29 @@ button { font: inherit; color: inherit; }
   /* La parte de la hoja que queda bajo el borde se suma como relleno, para llegar a la última fila. */
   padding: 8px 16px calc(24px + env(safe-area-inset-bottom) + var(--alto-abierta) - var(--alto-visible));
 }
-/* Con una ficha abierta, las pestañas y los filtros no aportan y la banda se reduce a una línea. */
-.pagina.con-ficha .zonas, .pagina.con-ficha .filtros { display: none; }
+/* Con una ficha abierta, las pestañas, los filtros y la tira de pendientes no aportan y la banda se reduce a una línea. */
+.pagina.con-ficha .zonas, .pagina.con-ficha .filtros, .pagina.con-ficha .faltan { display: none; }
+
+/* Te faltan cerca: lo primero que se ve con la hoja asomada. Los mismos casilleros vacíos de la página,
+   en una tira que se desliza de lado, ordenados por cercanía a lo que muestra el mapa. */
+.faltan { margin: 0 -16px 4px; }
+.faltan-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; }
+.faltan-titulo {
+  margin: 0; font-family: var(--f-cond); font-weight: 800; font-size: 19px; line-height: 1;
+  letter-spacing: 0.01em; text-transform: uppercase;
+}
+.faltan-ver {
+  min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--tinta);
+  font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
+.faltan-lista {
+  list-style: none; margin: 4px 0 0; padding: 6px 16px 10px;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 76px; gap: 8px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
+}
+.faltan-lista::-webkit-scrollbar { display: none; }
+.faltan-lista li { scroll-snap-align: start; }
+.faltan-lista:empty { display: none; }
 .album[data-vista='ficha'] .avance, .album[data-vista='ficha'] .banda-frase { display: none; }
 .album[data-vista='ficha'] .banda { padding-bottom: 12px; }
 .pagina.cambia { animation: hoja 280ms var(--sale); }
@@ -523,6 +544,14 @@ button { font: inherit; color: inherit; }
 
 /* La acción va antes de la descripción y a todo el ancho: con la hoja asomada se alcanza con el pulgar. */
 .ficha-acciones { display: grid; margin-top: 14px; }
+/* La acción de la ficha queda pegada al borde visible de la hoja, aunque el contenido sea largo.
+   El relleno inferior de .pagina ya descuenta la parte escondida de la hoja, así que basta con bottom: 0. */
+.ficha-acciones {
+  position: sticky; z-index: 1;
+  bottom: 0;
+  margin-inline: -16px; padding: 10px 16px 12px;
+  background: var(--hoja); border-top: 1px solid var(--linea);
+}
 
 /* Botones */
 
@@ -636,6 +665,30 @@ button { font: inherit; color: inherit; }
   transition: opacity 200ms ease, transform 200ms var(--sale);
 }
 .aviso-toast.visible { opacity: 1; transform: translate(-50%, 0); }
+.aviso-toast.con-accion { display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 14px; pointer-events: auto; }
+.aviso-toast-accion {
+  min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radio);
+  background: none; color: var(--hoja); font-size: 15px; font-weight: 800;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.aviso-toast-accion:focus-visible { outline: 2px solid var(--hoja); outline-offset: -4px; }
+/* Con el botón "Ir a otra zona" a la vista, el aviso sube para no taparlo. */
+body[data-ir-zona] .aviso-toast { bottom: calc(var(--alto-hoja, 40dvh) + 68px); }
+
+/* Ir a la zona que muestra el mapa: la página no cambia sola, la persona decide.
+   Lleva una muestra del color de la zona de destino, igual que las pestañas. */
+.ir-zona {
+  position: absolute; left: 50%; z-index: 1050;
+  bottom: calc(var(--alto-hoja, 40dvh) + 12px); transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 16px 0 12px; border: 1px solid var(--linea); border-radius: var(--radio);
+  background: var(--hoja); color: var(--tinta); box-shadow: var(--sombra-lamina);
+  font-size: 15px; font-weight: 700; white-space: nowrap;
+  transition: bottom var(--dur) var(--sale);
+}
+.ir-zona[hidden] { display: none; }
+.ir-zona-color { width: 12px; height: 12px; border-radius: 2px; background: var(--z); }
+.ir-zona:hover { border-color: var(--linea-fuerte); }
 
 /* Diálogos */
 
@@ -689,6 +742,10 @@ button { font: inherit; color: inherit; }
 /* Escritorio: el álbum abierto, página a la izquierda y mapa a la derecha */
 
 /* En el celular, con la página abierta del todo, los controles del mapa no deben asomar cortados. */
+@media (max-width: 959px) and (max-height: 700px) {
+  .album[data-hoja='asomada'] .banda-frase { display: none; }
+}
+
 @media (max-width: 959px) {
   body[data-hoja='abierta'] .leaflet-control-container { visibility: hidden; }
   /* Los créditos no pasan por debajo de los botones de zoom: si no caben, bajan de línea. */
@@ -712,6 +769,8 @@ button { font: inherit; color: inherit; }
   .banda-frase { font-size: 14px; }
   .pagina { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
   .aviso-toast { bottom: 16px; left: calc(320px + env(safe-area-inset-left) + (100vw - 320px - env(safe-area-inset-left)) / 2); }
+  .ir-zona { bottom: 16px; }
+  body[data-ir-zona] .aviso-toast { bottom: 72px; }
   .barra { padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(4px + env(safe-area-inset-right)); }
 }
 
@@ -737,6 +796,8 @@ button { font: inherit; color: inherit; }
   .lamina--grande .lamina-num { font-size: 30px; }
   .lamina--grande .glifo { width: 50px; height: 50px; }
   .aviso-toast { bottom: 24px; left: calc(440px + (100vw - 440px) / 2); }
+  .ir-zona { bottom: 24px; }
+  body[data-ir-zona] .aviso-toast { bottom: 80px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

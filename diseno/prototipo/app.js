@@ -252,7 +252,7 @@ const estado = {
 
 function frase(pegadas, total) {
   const faltan = total - pegadas;
-  if (total === 0) return 'Página en blanco. Nadie ha marcado nada aquí todavía.';
+  if (total === 0) return 'Página en blanco: no hay láminas aquí con estos filtros.';
   if (faltan === 0) return 'Página completa. Ni la policía te sigue el ritmo.';
   if (pegadas === 0) return `Página en blanco. Hay ${cifra(total)} láminas por encontrar.`;
   if (faltan === 1) return 'Te falta 1. No lo arruines ahora.';
@@ -270,12 +270,30 @@ function etiquetaPunto(p) {
 }
 
 let temporizadorToast;
-function avisar(mensaje) {
-  toast.textContent = mensaje;
-  toast.classList.add('visible');
+let accionToast = null;
+// Un aviso con acción (Deshacer) no se va con el tiempo: queda hasta que la persona hace otra cosa,
+// para que alcance a usarlo aunque estuviera mirando la tele.
+function avisar(mensaje, { accion = null } = {}) {
   clearTimeout(temporizadorToast);
-  temporizadorToast = setTimeout(() => toast.classList.remove('visible'), 2600);
+  accionToast = accion;
+  toast.innerHTML = `<span>${esc(mensaje)}</span>${accion ? `<button class="aviso-toast-accion" type="button">${esc(accion.texto)}</button>` : ''}`;
+  toast.classList.toggle('con-accion', Boolean(accion));
+  toast.classList.add('visible');
+  if (!accion) temporizadorToast = setTimeout(() => toast.classList.remove('visible'), 2600);
 }
+function cerrarToastConAccion() {
+  if (!accionToast) return;
+  accionToast = null;
+  toast.classList.remove('visible', 'con-accion');
+}
+toast.addEventListener('click', (ev) => {
+  if (!ev.target.closest('.aviso-toast-accion') || !accionToast) return;
+  const { hacer } = accionToast;
+  cerrarToastConAccion();
+  hacer();
+});
+// Cualquier toque fuera del aviso cuenta como "otra cosa".
+document.addEventListener('pointerdown', (ev) => { if (!toast.contains(ev.target)) cerrarToastConAccion(); }, true);
 
 function animar(el, clase) {
   if (!el || movimientoReducido.matches) return;
@@ -551,11 +569,26 @@ function zonaEn(ll) {
   return ZONAS[mejor];
 }
 
-// La página del álbum sigue a la zona que estás mirando, salvo con una ficha abierta.
+// La página se queda en la zona que elegiste: mover el mapa no la cambia sola.
+// Si el mapa muestra otra zona, aparece un botón para ir a ella.
+const irZona = $('#ir-zona');
+function pintarIrZona() {
+  const z = POLIGONOS.length && !estado.punto ? zonaEn(centroVisible()) : null;
+  const otra = z && z.id !== estado.zona ? z : null;
+  irZona.hidden = !otra;
+  document.body.toggleAttribute('data-ir-zona', Boolean(otra));
+  if (!otra) return;
+  irZona.dataset.zona = otra.id;
+  $('#ir-zona-texto').textContent = `Ir a ${otra.nombre}`;
+}
+irZona.addEventListener('click', () => {
+  cambiarZona(irZona.dataset.zona, { mover: false });
+  pintarIrZona();
+});
 mapa.on('moveend', () => {
-  if (!POLIGONOS.length || vueloEnCurso || estado.punto) return;
-  const z = zonaEn(centroVisible());
-  if (z && z.id !== estado.zona) cambiarZona(z.id, { mover: false });
+  if (vueloEnCurso) return;
+  pintarIrZona();
+  if (estado.hoja !== 'minima' && !estado.punto) renderFaltan();
 });
 mapa.on('zoomend', () => {
   $('#mapa').classList.toggle('mapa--lejos', mapa.getZoom() < 2);
@@ -664,15 +697,39 @@ function renderIndice() {
       <button class="boton boton-secundario" type="button" data-mostrar-todo>Mostrar los cinco grupos</button>`;
   } else if (!bloques) {
     vacio.hidden = false;
-    vacio.innerHTML = `<p>Esta página está en blanco. Nadie ha marcado nada en ${esc(zona.nombre)} con estos grupos.</p>`;
+    vacio.innerHTML = `<p>Esta página está en blanco: no hay láminas en ${esc(zona.nombre)} con estos grupos.</p>`;
   } else {
     vacio.hidden = true;
     vacio.innerHTML = '';
   }
 }
 
+// Las láminas que faltan en la zona, de la más cercana a la más lejana de lo que estás mirando.
+// Respeta los grupos ocultos, las misiones y la categoría abierta, igual que el mapa.
+const MAX_FALTAN = 24;
+function renderFaltan() {
+  const lista = $('#faltan-lista');
+  const zona = zonaPorId(estado.zona);
+  const grupos = GRUPOS.filter((g) => g.marcable && !estado.ocultos.has(g.id));
+  const pendientes = grupos.flatMap((g) => CATEGORIAS.filter((c) => c.grupo === g.id && (!estado.seccion || c.id === estado.seccion)))
+    .flatMap((c) => puntosDe(zona.id, c.id))
+    .filter((p) => !estado.encontrados.has(p.id));
+  const total = pendientes.length;
+  if (total === 0) {
+    lista.innerHTML = '';
+    $('#faltan-titulo').textContent = 'No te falta nada a la vista';
+    return;
+  }
+  const c = PUNTOS.length ? centroVisible() : null;
+  const dist = (p) => (c ? (p.latlng[0] - c.lat) ** 2 + (p.latlng[1] - c.lng) ** 2 : 0);
+  const cerca = pendientes.map((p) => [dist(p), p]).sort((a, b) => a[0] - b[0]).slice(0, MAX_FALTAN).map(([, p]) => p);
+  $('#faltan-titulo').textContent = total > MAX_FALTAN ? 'Te faltan cerca' : `Te ${total === 1 ? 'falta' : 'faltan'} ${cifra(total)} aquí`;
+  lista.innerHTML = cerca.map((p) => `<li><button class="casillero" type="button" data-punto="${esc(p.id)}" aria-label="${esc(etiquetaPunto(p))}">${htmlLamina(p)}</button></li>`).join('');
+}
+
 function renderPagina({ cambiaZona = false, saltar = false } = {}) {
   renderBanda({ saltar });
+  if (!estado.punto) renderFaltan();
   renderZonas();
   renderFiltros();
   pagina.classList.toggle('con-ficha', Boolean(estado.punto));
@@ -687,6 +744,7 @@ function renderPagina({ cambiaZona = false, saltar = false } = {}) {
     renderIndice();
   }
   if (cambiaZona) animar(pagina, 'cambia');
+  pintarIrZona();
 }
 
 function cambiarZona(id, { mover }) {
@@ -822,16 +880,16 @@ function pegar(p) {
   const enCat = cuentas(puntosDe(p.zona, p.cat));
   if (enZona.pegadas === enZona.total) avisar(`Página de ${zona.nombre} completa. Ni la policía te sigue el ritmo.`);
   else if (enCat.pegadas === enCat.total) avisar(`${catPorId(p.cat).nombre} de ${zona.nombre}: completo. Siguiente.`);
-  else avisar('Pegada. Una menos.');
+  else avisar('Pegada. Una menos.', { accion: { texto: 'Deshacer', hacer: () => despegar(p, { deshaciendo: true }) } });
 }
 
-function despegar(p) {
+function despegar(p, { deshaciendo = false } = {}) {
   estado.encontrados.delete(p.id);
   guardarProgreso();
   renderPagina();
   actualizarPin(p);
   $('[data-accion="pegar"]')?.focus({ preventScroll: true });
-  avisar('Despegada. Pasa en las mejores familias.');
+  avisar(deshaciendo ? 'Listo, la despegamos.' : 'Despegada. Pasa en las mejores familias.');
 }
 
 async function compartir(p) {
@@ -938,21 +996,50 @@ document.addEventListener('keydown', (ev) => {
 const ESTADOS_HOJA = ['minima', 'asomada', 'abierta'];
 const asa = $('#asa');
 
+// Un solo cálculo de las tres alturas, para CSS y JS. Parte del alto que de verdad se ve
+// (visualViewport descuenta el teclado) menos la barra y el área segura de arriba.
+// Asomada deja al mapa al menos la mitad. Si no caben tres alturas distintas, la hoja usa dos.
+const MINIMA = 118;
 function alturasHoja() {
-  const alto = window.innerHeight;
-  return { minima: 118, asomada: Math.max(320, alto * 0.46), abierta: alto - 52 - 16 };
+  const visible = window.visualViewport?.height ?? window.innerHeight;
+  const util = Math.max(0, visible - $('.escenario').getBoundingClientRect().top);
+  const abierta = Math.max(util - 16, 44);
+  const minima = Math.min(MINIMA, abierta);
+  const asomada = Math.min(Math.round(util / 2), abierta);
+  const compacta = asomada - minima < 60 || abierta - asomada < 60;
+  return { minima, asomada: compacta ? abierta : asomada, abierta, compacta };
+}
+function aplicarAlturas() {
+  const a = alturasHoja();
+  album.style.setProperty('--alto-minima', `${a.minima}px`);
+  album.style.setProperty('--alto-asomada', `${a.asomada}px`);
+  album.style.setProperty('--alto-abierta', `${a.abierta}px`);
+  return a;
+}
+
+// Tocar el asa recorre asomada → abierta → mínima → asomada. Su nombre dice qué hará el próximo toque.
+const SIGUIENTE = { asomada: 'abierta', abierta: 'minima', minima: 'asomada' };
+const NOMBRE_ASA = { abierta: 'Abrir la página completa', minima: 'Minimizar la página', asomada: 'Mostrar la página' };
+function siguienteHoja(nombre) {
+  const siguiente = SIGUIENTE[nombre];
+  return alturasHoja().compacta && siguiente === 'asomada' ? 'abierta' : siguiente;
 }
 
 function ponerHoja(nombre) {
+  const a = aplicarAlturas();
+  if (a.compacta && nombre === 'asomada') nombre = 'abierta';
   estado.hoja = nombre;
   album.dataset.hoja = nombre;
   document.body.dataset.hoja = escritorio.matches ? 'al-lado' : nombre;
   pagina.inert = !escritorio.matches && nombre === 'minima';
   asa.setAttribute('aria-expanded', String(nombre !== 'minima'));
-  asa.setAttribute('aria-label', nombre === 'abierta' ? 'Achicar la página del álbum' : 'Abrir la página completa del álbum');
-  const h = alturasHoja()[nombre];
-  document.documentElement.style.setProperty('--alto-hoja', `${h}px`);
+  asa.setAttribute('aria-label', NOMBRE_ASA[siguienteHoja(nombre)]);
+  document.documentElement.style.setProperty('--alto-hoja', `${a[nombre]}px`);
 }
+// El teclado, la rotación y las barras del navegador cambian el alto útil.
+const reacomodar = () => { if (!escritorio.matches) ponerHoja(estado.hoja); };
+window.visualViewport?.addEventListener('resize', reacomodar);
+window.addEventListener('resize', reacomodar);
 
 let arrastre = null;
 let huboArrastre = false;
@@ -985,9 +1072,26 @@ asa.addEventListener('pointerup', () => {
   const cercano = ESTADOS_HOJA.reduce((a, b) => (Math.abs(alturas[b] - h) < Math.abs(alturas[a] - h) ? b : a));
   ponerHoja(cercano);
 });
+// Si el sistema cancela el gesto (una llamada, un gesto del navegador), la hoja vuelve a donde estaba.
+function cancelarArrastre() {
+  if (!arrastre) return;
+  arrastre = null;
+  huboArrastre = false;
+  album.classList.remove('arrastrando');
+  album.style.transform = '';
+}
+asa.addEventListener('pointercancel', cancelarArrastre);
+asa.addEventListener('lostpointercapture', cancelarArrastre);
 asa.addEventListener('click', () => {
   if (huboArrastre) { huboArrastre = false; return; }
-  ponerHoja(estado.hoja === 'abierta' ? 'asomada' : 'abierta');
+  ponerHoja(siguienteHoja(estado.hoja));
+});
+
+// "Ver por categoría" abre la hoja y lleva al índice.
+$('#faltan-ver').addEventListener('click', () => {
+  ponerHoja('abierta');
+  pagina.scrollTo({ top: $('#zonas').offsetTop - 8, behavior: movimientoReducido.matches ? 'auto' : 'smooth' });
+  $('#zonas').focus({ preventScroll: true });
 });
 
 // Con mouse, la rueda vertical desplaza en horizontal las filas de pestañas y filtros.

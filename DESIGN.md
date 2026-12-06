@@ -200,13 +200,13 @@ Registrado a partir del prototipo terminado (`diseno/prototipo/`, revisión fina
 
 Leonida es un álbum por completar. El mapa muestra dónde están las láminas y la página de la zona actual dice cuáles tienes y cuáles te faltan. El papel es blanco frío y la tinta casi negra; de noche, el mismo álbum pasa a papel grafito neutro. Cada región tiene su color de página, y ese color solo aparece en lo que pertenece a la región: su banda, sus láminas, su pestaña y la acción principal mientras estás en ella.
 
-La densidad es la de una página de álbum: cuadrícula de casilleros de cuatro columnas, números grandes en condensada negra y nombres cortos debajo. Lo vacío se dibuja con un marco fino discontinuo; lo conseguido es una lámina de color pleno con margen blanco de troquel, algo inclinada, con brillo de papel couché. La interacción firma es **Pegar**: al marcar un punto como encontrado, la lámina cae, se asienta torcida a su manera y el contador sube.
+La densidad es la de una página de álbum: con la hoja asomada, una tira de casilleros vacíos con lo que te falta cerca de donde miras; más abajo, el índice de categorías, y dentro de cada una, la cuadrícula de casilleros de cuatro columnas, con números grandes en condensada negra y nombres cortos. Lo vacío se dibuja con un marco fino discontinuo; lo conseguido es una lámina de color pleno con margen blanco de troquel, algo inclinada, con brillo de papel couché. La interacción firma es **Pegar**: al marcar un punto como encontrado, la lámina cae, se asienta torcida a su manera y el contador sube.
 
 El mapa manda. En el celular la página es una hoja inferior que se asoma sobre el mapa; en escritorio el álbum se abre, con la página a la izquierda y el mapa a la derecha. Rechazos confirmados por el dueño (PRODUCT.md): imitar el estilo de Rockstar o de la web oficial del juego, parecer una app genérica de mapas, tapar el mapa, parecer un portal gamer de cajas, y el estándar de la categoría (visor oscuro con panel lateral de casillas por categoría).
 
 **Key Characteristics:**
 - Papel neutro frío en claro, grafito neutro en oscuro: el color lo ponen las zonas.
-- Un solo acento a la vez, el color de la zona donde estás.
+- Un solo acento a la vez, el color de la zona de la página. La página se queda en la zona que elegiste; mover el mapa no la cambia.
 - Dos estados de lámina que se leen sin texto: marco discontinuo gris (te falta) y lámina pegada de color pleno (la tienes).
 - Condensada negra para nombres y números; Sofia Sans para todo lo demás.
 - Movimiento solo donde cuenta algo: pegar, cambiar de página, subir el contador.
@@ -283,17 +283,19 @@ Los rellenos de zona no cambian en modo oscuro: el blanco encima sigue pasando A
 
 ## Layout
 
-Celular primero. Barra superior fija de 52 px (más el área segura). Debajo, el mapa a pantalla completa y, encima, la página del álbum como hoja inferior con tres alturas: mínima (118 px), asomada (el mayor entre 320 px y 46 % del alto) y abierta (todo el alto menos la barra y 16 px). La hoja tiene un alto fijo y solo se desliza entre estados. **Por qué:** el mapa manda y la hoja asomada deja la banda, las pestañas, los grupos y unas tres categorías del índice al alcance del pulgar (medido en un teléfono de 390 x 844). Pendiente tras la ronda 04: tocar el asa debe recorrer los tres estados sin arrastrar, la altura asomada no debe pasar de la mitad del alto útil, y con poco espacio la hoja usa menos estados sin esconder el cierre ni el campo activo (`docs/etapa2-visor.md`).
+Celular primero. Barra superior fija de 52 px (más el área segura). Debajo, el mapa a pantalla completa y, encima, la página del álbum como hoja inferior con tres alturas, calculadas en un solo lugar a partir del alto que de verdad se ve (descuenta teclado, barras del navegador y área segura): mínima (118 px), asomada (la mitad del alto útil) y abierta (todo el alto útil menos 16 px). Si no caben tres alturas distintas, la hoja usa solo mínima y abierta. La hoja tiene un alto fijo y solo se desliza entre estados. Tocar el asa recorre asomada, abierta y mínima, y su nombre accesible dice qué hará el próximo toque; arrastrarla lleva a la altura más cercana. **Por qué:** el mapa manda y conserva al menos la mitad de la pantalla; la hoja asomada deja a la vista la banda y la tira "Te faltan cerca" (medido en 390 × 844, 360 × 640 y 320 × 568). En pantallas de 700 px de alto o menos, la frase de la banda se esconde con la hoja asomada para que la tira quepa.
 
 La página usa un margen lateral de 16 px. Las pestañas y los filtros son filas que se desplazan en horizontal en el celular. Los casilleros van en cuatro columnas con 12 px entre filas y 8 px entre columnas. **Por qué:** con cinco columnas el nombre de cada lámina queda por debajo de lo legible.
 
-En la ficha de un punto, la lámina grande (84 px; 104 px en escritorio) va a la izquierda y los datos a la derecha; la acción principal ocupa todo el ancho y va antes de la descripción, para alcanzarla con la hoja asomada.
+En la ficha de un punto, la lámina grande (84 px; 104 px en escritorio) va a la izquierda y los datos a la derecha. La acción principal ocupa todo el ancho y queda pegada al borde visible de la hoja, sobre una franja de hoja con línea superior, aunque los datos sean largos. **Por qué:** es la acción más repetida y tiene que estar bajo el pulgar en cualquier altura de la hoja.
 
 Con el celular acostado (alto de 600 px o menos y ancho de 600 px o más), la página va al lado del mapa en una columna de 320 px, con la banda más compacta. **Por qué:** acostado, una hoja inferior tapaba todo el mapa.
 
 Desde 960 px el álbum se abre: la página ocupa una columna fija de 440 px a la izquierda y el mapa el resto. Las seis pestañas y los cinco grupos se ven sin desplazar, en varias filas.
 
 Ritmo de espacio observado: 4, 6, 8, 12, 16, 20 y 24 px. Requisito: todo objetivo táctil efectivo mide al menos 44 × 44 px, contando la separación; el botón de texto, 48 px. El prototipo todavía no lo cumple en las pilas del mapa (Lighthouse, ronda 04).
+
+**La página se queda en su zona.** Mover el mapa no cambia la página: si el centro del mapa cae en otra zona, aparece sobre el borde de la hoja un botón "Ir a {zona}" con una muestra del color de esa zona. La página cambia solo cuando la persona toca una pestaña, ese botón o abre un punto de otra zona. **Por qué:** la página sigue al personaje, no al dedo, y el acento siempre significa la zona de la página.
 
 ## Elevation & Depth
 
@@ -336,7 +338,10 @@ Botones firmes y planos, con una sola acción de color por pantalla.
 - **Banda de zona:** cabecera de la página con el relleno de la zona, nombre y contador en display blanco, barra de avance de 6 px (blanco sobre blanco al 30 %) y una frase de 15 px. En la ficha se reduce a una línea.
 - **Página del álbum:** hoja con esquinas superiores de 12 px y sombra de hoja en el celular; columna plana con línea derecha en escritorio.
 - **Diálogo:** hasta 560 px de ancho, radio de 12 px, sombra de diálogo, título en headline.
-- **Aviso breve:** tinta con texto de hoja, radio de 6 px, sombra de lámina; aparece subiendo 8 px en 200 ms.
+- **Aviso breve:** tinta con texto de hoja, radio de 6 px, sombra de lámina; aparece subiendo 8 px en 200 ms y se va a los 2,6 s. Con una acción ("Deshacer" al pegar) lleva un botón de texto subrayado de 44 px y no se va con el tiempo: queda hasta que la persona toca otra cosa. **Por qué:** quien juega mira la tele; un deshacer que se va solo no alcanza a usarse.
+- **Aviso de guardado:** franja bajo la banda en hoja gris, con línea inferior, ícono de advertencia de 22 px y texto de 15 px en 600; debajo, botones secundarios de 44 px ("Volver a intentar", "Empezar de cero", "Entendido"). Queda mientras el progreso corra riesgo y, si la hoja estaba en mínima, la sube a asomada. Neutro, no en color de zona, porque no habla de dónde estás sino de tu progreso.
+- **Te faltan cerca:** con la hoja asomada, lo primero bajo la banda. Título en condensada 800 de 19 px en mayúsculas ("Te faltan cerca", o "Te faltan N aquí" si son pocos) y un enlace "Ver por categoría" que abre la hoja en el índice. Debajo, una tira que se desliza de lado con hasta 24 casilleros vacíos de 76 px, los mismos de la página, ordenados por cercanía al centro del mapa y con los mismos filtros que el mapa. **Por qué:** responde la pregunta de quien juega, "qué me falta aquí", sin abrir nada, y con el lenguaje del álbum, no con una lista de casillas.
+- **Ir a otra zona:** botón de hoja con borde de línea, radio de 6 px, sombra de lámina y una muestra de 12 px del color de la zona de destino, centrado sobre el borde de la hoja. Si hay un aviso breve, el aviso sube para no taparlo.
 
 - **Índice de la página:** una fila de 50 px por categoría con puntos en la zona, agrupadas bajo el nombre del grupo en condensada 800 de 17 px. Cada fila lleva glifo de 24 px, nombre en 700 de 15 px, la cuenta en condensada 800 de 19 px y un indicador que gira al abrir. Una línea de 3 px del color de la zona, abajo, crece con lo pegado de esa categoría. Abierta, el nombre y el glifo toman el texto de la zona y debajo aparecen sus casilleros, de a 48 con un botón "Ver más". Una sola categoría abierta a la vez, y el mapa muestra solo esa. **Por qué:** es el índice de un álbum: cada categoría es su sección y la línea muestra el avance sin abrirla.
 - **Nota de la fuente:** texto de la fuente en su idioma (`lang` marcado), con un título de 13 px que dice de dónde viene y en qué idioma, separada arriba por una línea de 1 px. **Por qué:** separa lo que escribió otra persona de los textos del sitio con el mismo recurso que el resto de la interfaz: tono y línea fina.
@@ -355,6 +360,7 @@ Tres estados, legibles sin texto.
 - **Lámina pegada:** relleno pleno de la zona, margen blanco de troquel de 3 px, número, glifo y nombre en blanco, inclinación propia, sombra de lámina y un brillo diagonal blanco al 26 %. En hover sube 2 px. **Por qué:** es una figurita real pegada, se distingue del hueco por color, borde, giro y sombra a la vez.
 - **Sin verificar:** una sola marca, un círculo de tinta de 20 px con signo de pregunta en la esquina superior derecha, con anillo de hoja de 2 px. La misma marca en la cuadrícula, el mapa y la ficha. **Por qué:** una sola señal aprendida una vez vale en todas partes.
 - **Seleccionada:** contorno de tinta de 3 px separado 3 px.
+- **Boca abajo:** el dorso de una lámina de misión que la persona todavía no eligió ver: relleno de tinta, borde sólido de hoja de 3 px, sombra de lámina y solo un signo de pregunta de 34 px. Su ficha muestra categoría y zona, nunca el nombre, la nota ni la ubicación en el mapa, y ofrece "Ver esta lámina igual". **Por qué:** la lámina existe (borde sólido, sombra), así que no es un hueco discontinuo; está de espaldas hasta que la das vuelta.
 - **Lugar:** hoja con borde sólido de 1,5 px en línea y sin número. Un lugar ayuda a ubicarse pero no se colecciona, así que no lleva el discontinuo de "te falta" ni puede pegarse; su ficha lo dice en una línea.
 - **Nombre corto:** la lámina muestra el nombre sin el tipo repetido ("Capri #5" en vez de "Cocaine Flamingo: Capri #5"). Si el nombre se repite en muchas láminas de la categoría, muestra el sector o nada. La ficha muestra el nombre completo.
 
@@ -372,12 +378,12 @@ Láminas cercanas agrupadas: una mini lámina blanca con borde de 2 px del color
 ## Do's and Don'ts
 
 ### Do:
-- **Do** usar el color de la zona actual como único acento, solo en su banda, sus láminas, su pestaña y la acción principal.
+- **Do** usar el color de la zona de la página como único acento, solo en su banda, sus láminas, su pestaña y la acción principal, y dejar que la página cambie de zona solo cuando la persona lo pide.
 - **Do** poner solo blanco de troquel sobre un relleno de zona y exigir 4,5 de contraste a cualquier zona nueva.
 - **Do** dibujar lo que falta con el marco discontinuo de 1,5 px en línea fuerte, y lo conseguido como lámina pegada de color pleno con margen blanco, giro propio y sombra de lámina.
 - **Do** usar una sola marca "sin verificar" (círculo de tinta con signo de pregunta) en la cuadrícula, el mapa y la ficha.
 - **Do** escribir nombres y números en Sofia Sans Extra Condensed negra con cifras tabulares, y todo lo demás en Sofia Sans.
-- **Do** mantener cada objetivo táctil en 44 px o más y la acción principal a todo el ancho en el celular.
+- **Do** mantener cada objetivo táctil en 44 px o más (pendiente en las pilas del mapa) y la acción principal a todo el ancho, pegada al borde visible de la hoja en el celular.
 - **Do** respetar `prefers-reduced-motion`: Pegar y el cambio de página pasan a instantáneos.
 - **Do** autoalojar las fuentes en producción; el prototipo las carga desde Google Fonts solo para probar.
 

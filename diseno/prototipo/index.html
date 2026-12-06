@@ -47,6 +47,7 @@
     <div class="mapa-marco">
       <div id="mapa" class="mapa" aria-label="Mapa de Leonida. Usa las flechas para moverte y más o menos para acercar."></div>
       <div class="mapa-estado" id="mapa-estado" role="status"><span id="mapa-estado-texto">Desplegando el mapa</span></div>
+      <button class="ir-zona" type="button" id="ir-zona" hidden><span class="ir-zona-color" aria-hidden="true"></span><span id="ir-zona-texto"></span></button>
     </div>
 
     <section class="album" id="album" aria-labelledby="zona-nombre" data-hoja="asomada" tabindex="-1">
@@ -66,7 +67,15 @@
       <div class="aviso-guardado" id="aviso-guardado" role="alert" hidden></div>
 
       <div class="pagina" id="pagina">
-        <nav class="zonas" aria-label="Zonas de Leonida">
+        <section class="faltan" id="faltan" aria-labelledby="faltan-titulo">
+          <div class="faltan-cabeza">
+            <h2 class="faltan-titulo" id="faltan-titulo">Te faltan cerca</h2>
+            <button class="faltan-ver" type="button" id="faltan-ver">Ver por categoría</button>
+          </div>
+          <ol class="faltan-lista" id="faltan-lista"></ol>
+        </section>
+
+        <nav class="zonas" id="zonas" aria-label="Zonas de Leonida" tabindex="-1">
           <ul class="zonas-lista" id="zonas-lista"></ul>
         </nav>
 
