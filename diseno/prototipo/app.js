@@ -725,6 +725,7 @@ function renderIndice() {
 const MAX_FALTAN = 24;
 function renderFaltan() {
   const lista = $('#faltan-lista');
+  lista.classList.remove('cargando');
   const zona = zonaPorId(estado.zona);
   const grupos = GRUPOS.filter((g) => g.marcable && !estado.ocultos.has(g.id));
   const pendientes = grupos.flatMap((g) => CATEGORIAS.filter((c) => c.grupo === g.id && (!estado.seccion || c.id === estado.seccion)))
@@ -1271,7 +1272,20 @@ function actualizarURL() {
 /* Inicio */
 
 ponerHoja('asomada');
-mapa.setView([-228, 229], 2, { animate: false });
+// La vista inicial se fija ya, con la zona del enlace, para que las teselas que se piden ahora sean las
+// definitivas y no haya que recentrar cuando llegan los puntos. Son los centros de datos/leonida.json;
+// si el JSON trae otro, iniciar() recentra.
+const CENTROS = {
+  'vice-city': [-233.69, 234.12], 'leonida-keys': [-383.49, 186.06], grassrivers: [-318.64, 153.19],
+  'mount-kalaga': [-86.33, 172.27], ambrosia: [-157.47, 216.71], 'port-gellhorn': [-172.59, 102.31],
+};
+const zonaDelEnlace = new URLSearchParams(location.search).get('zona');
+const centroInicial = CENTROS[zonaDelEnlace] || CENTROS[estado.zona];
+function verZona(centro) {
+  mapa.setView(centro, 2, { animate: false });
+  mapa.panBy([0, alturaTapada() / 2], { animate: false });
+}
+verZona(centroInicial);
 
 async function iniciar() {
   vacio.hidden = false;
@@ -1306,8 +1320,8 @@ async function iniciar() {
   sincronizarMarcadores();
   renderPagina();
   const zona = zonaPorId(estado.zona);
-  mapa.setView(zona.centro, 2, { animate: false });
-  mapa.panBy([0, alturaTapada() / 2], { animate: false });
+  const igual = (a, b) => Math.abs(a[0] - b[0]) < 0.01 && Math.abs(a[1] - b[1]) < 0.01;
+  if (!igual(zona.centro, centroInicial)) verZona(zona.centro);
   $('#mapa').classList.toggle('mapa--lejos', mapa.getZoom() < 2);
   if (puntoInicial && porId.has(resolver(puntoInicial))) elegir(puntoInicial, { enfocar: false });
   // Un enlace a una categoría la deja a la vista aunque esté más abajo en el índice.

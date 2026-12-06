@@ -1,5 +1,18 @@
 /* Leonidario, prototipo de la pantalla del mapa. Mundo visual: álbum de láminas. */
 
+/* Sofia Sans y Sofia Sans Extra Condensed (OFL, fuentes/), solo el juego latino, que cubre el español.
+   Son fuentes variables: un archivo por familia sirve todos los pesos. */
+@font-face {
+  font-family: 'Sofia Sans'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url('fuentes/sofia-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed'; font-style: normal; font-weight: 700 900; font-display: swap;
+  src: url('fuentes/sofia-sans-extra-condensed-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   color-scheme: light;
   /* Papel blanco frío del álbum: neutro para que el color lo pongan las zonas. */
@@ -297,7 +310,9 @@ button { font: inherit; color: inherit; }
 }
 .faltan-lista::-webkit-scrollbar { display: none; }
 .faltan-lista li { scroll-snap-align: start; }
-.faltan-lista:empty { display: none; }
+/* Mientras llegan los puntos la tira guarda su alto, para que la página no salte al llenarse. */
+.faltan-lista.cargando { min-height: 119px; }
+.faltan-lista:empty:not(.cargando) { display: none; }
 .album[data-vista='ficha'] .avance, .album[data-vista='ficha'] .banda-frase { display: none; }
 .album[data-vista='ficha'] .banda { padding-bottom: 12px; }
 .pagina.cambia { animation: hoja 280ms var(--sale); }
@@ -311,6 +326,8 @@ button { font: inherit; color: inherit; }
   overflow-x: auto; scrollbar-width: none;
 }
 .zonas-lista::-webkit-scrollbar, .filtros-lista::-webkit-scrollbar { display: none; }
+/* Las filas guardan su alto (control de 44 px y 4 px de margen) antes de que lleguen los datos, para que la página no salte. */
+.zonas-lista, .filtros-lista { min-height: 48px; }
 
 .zona-tab {
   display: inline-flex; align-items: center; gap: 8px;

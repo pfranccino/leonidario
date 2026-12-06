@@ -75,3 +75,26 @@ Medidos con `curl -I`:
 - Celular real, red real y caché caliente.
 - Fluidez al mover el mapa y hacer zoom con los 9.471 puntos (FPS, tiempo de agrupación).
 - Memoria.
+
+## Después de las correcciones de carga del prototipo (6 dic 2026)
+
+Cambios medidos: Leaflet, Markercluster y las fuentes servidos desde el mismo sitio, scripts diferidos, fuentes precargadas, vista final del mapa fijada antes de cargar los puntos (sin recentrar) y alto reservado para las filas que llegan con los datos.
+
+Cómo se midió: las dos versiones servidas en local con `serve` 14 (gzip), mismo perfil de Lighthouse 12.8.2 que arriba (RTT 150 ms, 1,6 Mbps, CPU ×4, caché fría). "Antes" es el commit `800ae2a` y "después" el commit de este cambio. Las teselas salen en ambos casos de Cloudflare. No es la medición del sitio publicado: un servidor local no reproduce la CDN de Vercel ni Brotli.
+
+| Corrida | Puntaje | FCP | LCP | TBT | CLS | Speed Index | Peso |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Antes 1 | 71 | 2,67 s | 5,57 s | 186 ms | 0,083 | 2,67 s | 777 KiB |
+| Antes 2 | 69 | 2,67 s | 7,51 s | 173 ms | 0,003 | 2,67 s | 779 KiB |
+| Antes 3 | 71 | 2,74 s | 7,22 s | 129 ms | 0,000 | 2,74 s | 779 KiB |
+| Después 1 | 76 | 1,62 s | 7,06 s | 51 ms | 0,037 | 1,93 s | 781 KiB |
+| Después 2 | 76 | 1,62 s | 6,91 s | 54 ms | 0,000 | 1,90 s | 781 KiB |
+| Después 3 | 76 | 1,61 s | 6,91 s | 61 ms | 0,000 | 1,88 s | 781 KiB |
+| Después 4 | 80 | 1,62 s | 5,26 s | 74 ms | 0,037 | 1,92 s | 780 KiB |
+| Después 5 | 76 | 1,62 s | 6,91 s | 53 ms | 0,000 | 1,82 s | 781 KiB |
+
+Fases del LCP (corrida 2): antes, TTFB 454 ms, demora de carga 854 ms, carga 3.565 ms y demora de render 2.638 ms; después, 454, 735, 3.148 y 2.571 ms. Los recursos que bloquean el render bajan de seis (ahorro estimado 1.680 ms) a las tres hojas de estilo locales (300 ms).
+
+Lo que mejoró: el primer contenido aparece 1 s antes y el bloqueo del hilo principal baja a la tercera parte.
+
+Lo que no mejoró: el LCP sigue siendo una tesela y queda entre 5,3 y 7,1 s. Las teselas se piden a los 141 ms, antes que los puntos, pero en la red simulada comparten el ancho de banda con los 337 KB del JSON y su descarga tarda unos 3 s. Para bajarlo hay que achicar el índice inicial (presupuesto de D-08, visor de la Etapa 2) o medir si conviene pedir los puntos con menor prioridad que las teselas.
