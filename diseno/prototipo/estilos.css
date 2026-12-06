@@ -506,6 +506,16 @@ button { font: inherit; color: inherit; }
 
 .ficha-lugar { margin: 14px 0 0; font-size: 14px; color: var(--tinta-2); }
 
+/* Lámina boca abajo: el dorso en tinta, sin número ni glifo. Borde sólido, porque no es un hueco
+   ("te falta") sino una lámina que existe y todavía no quieres ver. */
+.lamina.es-tapada {
+  place-items: center; grid-template-rows: 1fr;
+  border: 3px solid var(--hoja); background: var(--tinta); color: var(--hoja);
+  box-shadow: var(--sombra-lamina);
+}
+.lamina.es-tapada .ico { width: 34px; height: 34px; }
+.ficha-tapada-texto { margin: 14px 0 0; max-width: 60ch; font-size: 15px; line-height: 1.45; color: var(--tinta-2); }
+
 /* La nota viene de la fuente y en su idioma: una línea de 1 px y su título la separan del texto del sitio. */
 .ficha-nota { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--linea); }
 .ficha-nota-titulo { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--tinta-2); }

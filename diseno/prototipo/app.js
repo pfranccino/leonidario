@@ -45,6 +45,8 @@ const grupoPorId = (id) => GRUPOS.find((g) => g.id === id);
 const esMarcable = (p) => grupoPorId(catPorId(p.cat).grupo).marcable;
 // Lo que menciona misiones o la historia se ve solo si la persona lo pide (interruptor "Misiones").
 const aLaVista = (p) => estado.misiones || !p.mision;
+// Un punto de misión abierto por enlace o búsqueda queda boca abajo hasta que la persona decide verlo.
+const tapado = (p) => p.mision && !estado.misiones && !estado.revelados.has(p.id);
 const todosDe = (zona, cat) => porZonaCat.get(`${zona}|${cat}`) || [];
 const puntosDe = (zona, cat) => todosDe(zona, cat).filter(aLaVista);
 // Un id viejo (un lugar que se unió con otro) lleva al punto que quedó.
@@ -242,6 +244,7 @@ const estado = {
   ocultos: new Set(['lugares']), // grupos ocultos: los lugares no son láminas y abren en segundo plano
   misiones: leerPreferencia('leonidario:misiones') === 'visibles',
   encontrados: new Set(),
+  revelados: new Set(), // misiones que la persona eligió ver una por una, solo en esta visita
   hoja: 'asomada',
 };
 
@@ -479,7 +482,7 @@ function sincronizarMarcadores() {
   }
   if (quitar.length) pilas.removeLayers(quitar);
   if (agregar.length) pilas.addLayers(agregar);
-  if (estado.punto && pinSuelto !== estado.punto) {
+  if (estado.punto && pinSuelto !== estado.punto && !tapado(porId.get(estado.punto))) {
     marcador(porId.get(estado.punto)).addTo(mapa);
     pinSuelto = estado.punto;
   }
@@ -595,11 +598,13 @@ function renderFiltros() {
 }
 
 function htmlInterruptorMisiones() {
+  // Mientras están ocultas no se dice cuántas hay: el número también cuenta algo de la historia.
   const enZona = CATEGORIAS.flatMap((c) => todosDe(estado.zona, c.id)).filter((p) => p.mision).length;
-  const estadoTexto = estado.misiones ? 'Visibles' : 'Ocultas para no arruinarte la historia';
+  const cuenta = estado.misiones ? `<span class="filtro-cuenta">${cifra(enZona)}</span>` : '';
+  const estadoTexto = estado.misiones ? `Visibles, ${enZona} en esta zona` : 'Ocultas para no arruinarte la historia';
   return `<li><button class="filtro filtro--misiones" type="button" data-misiones aria-pressed="${estado.misiones}"
-    aria-label="Contenido de misiones, ${enZona} en esta zona. ${estadoTexto}">
-    <span class="filtro-nombre">Misiones</span><span class="filtro-cuenta">${cifra(enZona)}</span></button></li>`;
+    aria-label="Contenido de misiones. ${estadoTexto}">
+    <span class="filtro-nombre">Misiones</span>${cuenta}</button></li>`;
 }
 
 function htmlLamina(p, { grande = false } = {}) {
@@ -706,7 +711,28 @@ function abrirSeccion(id) {
 
 /* Ficha */
 
+// Lámina boca abajo: se ve la categoría y la zona, nunca el nombre ni la nota, hasta que la persona decide.
+function renderFichaTapada(p) {
+  const zona = zonaPorId(p.zona);
+  const cat = catPorId(p.cat);
+  ficha.dataset.zona = p.zona;
+  ficha.innerHTML = `
+    <div class="ficha-cabeza">
+      <button class="ficha-volver" type="button" data-accion="volver">${icono('arrow-left')} Página de ${esc(zona.nombre)}</button>
+    </div>
+    <div class="ficha-cuerpo">
+      <span class="lamina lamina--grande es-tapada" aria-hidden="true">${icono('question')}</span>
+      <div>
+        <h2 class="ficha-nombre" id="ficha-nombre" tabindex="-1">Lámina con contenido de misiones</h2>
+        <dl class="ficha-datos"><div><dt>Categoría</dt><dd>${esc(cat.nombre)}</dd></div><div><dt>Zona</dt><dd>${esc(zona.nombre)}</dd></div></dl>
+      </div>
+    </div>
+    <p class="ficha-tapada-texto">Su nombre o su nota hablan de misiones o de la historia. Si todavía no llegas ahí, mejor no mirar.</p>
+    <div class="ficha-acciones"><button class="boton boton-secundario" type="button" data-accion="revelar">Ver esta lámina igual</button></div>`;
+}
+
 function renderFicha(p) {
+  if (tapado(p)) return renderFichaTapada(p);
   const zona = zonaPorId(p.zona);
   const cat = catPorId(p.cat);
   const marcable = esMarcable(p);
@@ -754,10 +780,22 @@ function elegir(id, { enfocar = true } = {}) {
   pagina.scrollTop = 0;
   sincronizarMarcadores();
   if (anterior && anterior !== id) actualizarPin(porId.get(anterior));
-  actualizarPin(p);
-  volarA(p.latlng, Math.max(mapa.getZoom(), 3));
+  // Boca abajo tampoco se muestra dónde está: la ubicación también puede contar la historia.
+  if (!tapado(p)) {
+    actualizarPin(p);
+    volarA(p.latlng, Math.max(mapa.getZoom(), 3));
+  }
   actualizarURL();
   if (enfocar) $('#ficha-nombre')?.focus({ preventScroll: true });
+}
+
+function revelar(p) {
+  estado.revelados.add(p.id);
+  renderPagina();
+  sincronizarMarcadores();
+  actualizarPin(p);
+  volarA(p.latlng, Math.max(mapa.getZoom(), 3));
+  $('#ficha-nombre')?.focus({ preventScroll: true });
 }
 
 function cerrarFicha() {
@@ -839,6 +877,16 @@ pagina.addEventListener('click', (ev) => {
     estado.misiones = !estado.misiones;
     try { localStorage.setItem('leonidario:misiones', estado.misiones ? 'visibles' : 'ocultas'); } catch (e) { /* modo privado */ }
     estado.mostrar = POR_TANDA;
+    // Al ocultarlas, también se cierra una ficha de misión abierta y se olvidan las vistas una por una.
+    if (!estado.misiones) {
+      estado.revelados.clear();
+      const abierto = estado.punto && porId.get(estado.punto);
+      if (abierto && abierto.mision) {
+        estado.punto = null;
+        actualizarPin(abierto);
+        actualizarURL();
+      }
+    }
     sincronizarMarcadores();
     renderPagina();
     $('[data-misiones]')?.focus({ preventScroll: true });
@@ -877,6 +925,7 @@ pagina.addEventListener('click', (ev) => {
     if (accion.dataset.accion === 'pegar') pegar(p);
     if (accion.dataset.accion === 'despegar') despegar(p);
     if (accion.dataset.accion === 'compartir') compartir(p);
+    if (accion.dataset.accion === 'revelar') revelar(p);
   }
 });
 
@@ -976,13 +1025,13 @@ function buscar() {
   const palabras = q.split(/\s+/);
   const coinciden = PUNTOS.filter((p) => palabras.every((w) => p.buscable.includes(w)));
   const hallados = coinciden.filter(aLaVista);
-  const ocultas = coinciden.length - hallados.length;
-  const notaOcultas = ocultas ? ` Hay ${cifra(ocultas)} más con contenido de misiones, ${ocultas === 1 ? 'oculto' : 'ocultos'}.` : '';
+  // Con las misiones ocultas no se dice si hay coincidencias entre ellas: eso también cuenta algo.
+  const notaOcultas = estado.misiones ? '' : ' Las misiones están ocultas.';
   // Primero los nombres que empiezan con lo escrito, después las láminas, al final los lugares.
   const orden = (p) => (normalizar(p.nombre).startsWith(q) ? 0 : 2) + (esMarcable(p) ? 0 : 1);
   hallados.sort((a, b) => orden(a) - orden(b));
-  if (hallados.length === 0 && ocultas > 0) resumen.textContent = `Solo hay ${cifra(ocultas)} con contenido de misiones, y ${ocultas === 1 ? 'está oculto. Actívalo' : 'están ocultos. Actívalos'} con el interruptor "Misiones" de la página.`;
-  else if (hallados.length === 0) resumen.textContent = 'Nada con ese nombre. Prueba con otra palabra.';
+  if (hallados.length === 0) resumen.textContent = estado.misiones ? 'Nada con ese nombre. Prueba con otra palabra.'
+    : 'Nada con ese nombre. Si buscas algo de una misión, actívalas con el interruptor "Misiones" de la página.';
   else if (hallados.length > MAX_RESULTADOS) resumen.textContent = `${cifra(hallados.length)} resultados. Te muestro los primeros ${MAX_RESULTADOS}: escribe más para afinar.${notaOcultas}`;
   else resumen.textContent = `${cifra(hallados.length)} ${hallados.length === 1 ? 'resultado' : 'resultados'}.${notaOcultas}`;
   resultados.innerHTML = hallados.slice(0, MAX_RESULTADOS).map((p) => {
