@@ -31,7 +31,7 @@ Dueños: Tú, Claude, Codex. Marca con [x] lo que esté hecho. Dentro de cada et
 - [x] Claude: registro del mapa base y de los datos con sus huellas (`mapa/FUENTES.md`).
 - [x] Claude: publicar el código, el plan y las decisiones en GitHub (`pfranccino/leonidario`) sin el arte de Rockstar.
 - [x] Tú y Claude: publicar el prototipo en `leonidario.vercel.app`, con el mapa servido desde Cloudflare.
-- [ ] Tú: decidir qué cuenta como encontrado en las categorías que no son fijas (D-06). Vehículos destacados, decidido el 7 dic 2026: cuando lo vendes o lo guardas en el garaje. Falta Eventos aleatorios.
+- [x] Tú: decidir qué cuenta como encontrado en las categorías que no son fijas (D-06), 7 dic 2026: un vehículo destacado al venderlo o guardarlo en el garaje; un evento aleatorio al completarlo (por ahora).
 - [ ] Claude y tú: tabla de controles de precisión (D-07). Claude elige unos 20 puntos repartidos por las seis zonas y fija la tolerancia antes de medir; tú confirmas en el juego dónde están.
 
 ## Correcciones al prototipo publicado (ronda 04)
@@ -90,7 +90,7 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 - [ ] Claude: separar textos y metadatos del resumen para cumplir el presupuesto de D-08 (1.000.000 bytes sin comprimir y 250 KiB transferidos para el índice inicial).
 - [ ] Claude: traducir al español las notas de las fuentes, o decidir cómo hacerlo.
 - [ ] Tú: cargar en la planilla semilla los puntos que no vengan de datos abiertos.
-- [ ] Tú: decidir qué cuenta como encontrado en Eventos aleatorios (D-06). Vehículos destacados ya está. Bloquea los contadores del visor.
+- [x] Tú: decidir qué cuenta como encontrado en Vehículos destacados y Eventos aleatorios (D-06), 7 dic 2026.
 - [ ] Tú y Claude: correr el protocolo de `docs/etapa2-visor.md` en tu celular al empezar la etapa (línea base) y fijar el umbral definitivo de fluidez.
 - [ ] Claude: pruebas de Playwright con perfiles de teléfono en CI y prueba de gestos en el emulador de Android (`docs/etapa2-visor.md`).
 - [ ] Tú: comprobación física en tu teléfono, con cada mano por separado.
