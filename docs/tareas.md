@@ -13,7 +13,7 @@ Dueños: Tú, Claude, Codex. Marca con [x] lo que esté hecho. Dentro de cada et
 - [x] Tú: elegir la dirección visual en la página de decisión de impeccable (Álbum de láminas).
 - [x] Claude: prototipo de la pantalla del mapa con la dirección elegida (`diseno/prototipo/`).
 - [x] Claude: revisión final de impeccable y `DESIGN.md` escrito a partir del prototipo.
-- [ ] Tú: probar el prototipo en tu celular y decir qué cambiarías.
+- [x] Tú: probar el prototipo en tu celular y decir qué cambiarías (7 dic 2026: está bien, sin cambios).
 - [x] Claude: evaluar las teselas de gtadb.org como mapa base (D-02): incompletas, sirven solo de prueba.
 - [x] Tú: descargar el póster oficial a `mapa/fuentes/`.
 - [x] Claude: evaluar el póster oficial como mapa base (D-02): mapa limpio de una pieza, ya en el prototipo.
@@ -31,7 +31,7 @@ Dueños: Tú, Claude, Codex. Marca con [x] lo que esté hecho. Dentro de cada et
 - [x] Claude: registro del mapa base y de los datos con sus huellas (`mapa/FUENTES.md`).
 - [x] Claude: publicar el código, el plan y las decisiones en GitHub (`pfranccino/leonidario`) sin el arte de Rockstar.
 - [x] Tú y Claude: publicar el prototipo en `leonidario.vercel.app`, con el mapa servido desde Cloudflare.
-- [ ] Tú: decidir qué cuenta como encontrado en las categorías que no son fijas, como vehículos que aparecen o eventos aleatorios (D-06).
+- [x] Tú: decidir qué cuenta como encontrado en las categorías que no son fijas (D-06), 7 dic 2026: un vehículo destacado al venderlo o guardarlo en el garaje; un evento aleatorio al completarlo (por ahora).
 - [ ] Claude y tú: tabla de controles de precisión (D-07). Claude elige unos 20 puntos repartidos por las seis zonas y fija la tolerancia antes de medir; tú confirmas en el juego dónde están.
 
 ## Correcciones al prototipo publicado (ronda 04)
@@ -63,32 +63,34 @@ Acordadas con Codex en `docs/revisiones/codex-04-*.md`. Van en paralelo a la Eta
 
 No espera al mapa, al diseño ni a la diferencia con GTA Town.
 
-- [ ] Tú: crear cuentas en GitHub, Vercel y Firebase (dos proyectos en plan Spark: desarrollo y producción).
+- [x] Tú: crear cuentas en GitHub, Vercel y Firebase (dos proyectos en plan Spark: desarrollo y producción).
 - [x] Tú: aprobar D-01 (Astro con condición, ronda 05), el 7 dic 2026.
 - [x] Tú y Claude: proyecto `leonidario-dev` en Firebase (7 dic 2026), Firestore en us-east4 cerca de las funciones de Vercel, Google como proveedor de Authentication.
 - [x] Claude: prueba de publicación de D-01 (7 dic 2026). Pasó 25 de 25 en tres corridas seguidas, en el proyecto de Vercel `leonidario-prueba` (`docs/revisiones/datos-05-publicacion.md`). `firebase-admin` queda fijado en 13 porque la 14 no carga en Vercel.
-- [ ] Tú: crear `leonidario-prod` en Firebase cuando lo pida la Etapa 1, con Firestore en us-east4 igual que desarrollo.
+- [x] Claude: crear el proyecto `leonidario-prod` en Firebase (7 dic 2026).
+- [x] Tú: Firestore de `leonidario-prod` (7 dic 2026): Estándar, us-east4, modo de producción (todo cerrado), comprobado con la CLI. Google activado en Authentication.
 - [ ] Claude: borrar el proyecto de Vercel `leonidario-prueba` cuando ya no haga falta repetir la prueba.
-- [ ] Claude: proyecto Astro, CI, reglas de Firestore cerradas y sus pruebas.
-- [ ] Claude: prueba de credenciales del Admin SDK (D-10).
-- [ ] Claude: script del primer moderador y script de respaldo, con la restauración ensayada.
+- [x] Claude: proyecto Astro en `sitio/`, CI y reglas de Firestore cerradas con sus pruebas (PR #1, 7 dic 2026). La CI pasó completa, con las reglas probadas contra el emulador para cada colección del plan, sin sesión, con sesión y como moderador. Incluye la regla fija de D-10 como código: vistas previas y local rechazan credenciales que no sean de desarrollo.
+- [x] Claude: prueba de credenciales del Admin SDK (D-10), cerrada el 7 dic 2026 con llave JSON de permisos mínimos (`sitio-servidor`) en vez de OIDC. Probada desplegada: Firestore, verificación y revocación de tokens, y rechazo de la llave de desarrollo en producción.
+- [x] Claude: scripts del primer moderador, respaldo y restauración (`sitio/scripts/`), probados contra los emuladores en la CI. Ensayo real en `leonidario-dev` el 7 dic 2026: 15 documentos respaldados, base vaciada, restaurada e igual a la original en 21 s (`npm run ensayo-respaldo`).
+- [ ] Tú y Claude: correr el script del primer moderador con tu cuenta, cuando exista el inicio de sesión en el sitio (la cuenta tiene que haber entrado una vez).
 - [x] Tú: conectar el repositorio a Vercel con el nombre `leonidario` (7 dic 2026). Cada push a `main` publica en producción. La carpeta del proyecto es `diseno/prototipo` mientras no exista la aplicación definitiva; cuando exista, se cambia junto con el primer push que la traiga.
-- [ ] Claude: primer PR de prueba con su preview funcionando.
-- [ ] Codex: revisión del código base.
+- [x] Claude: primer PR de prueba con su preview funcionando (PR #1, proyecto de Vercel `leonidario-sitio` con raíz en `sitio/`).
+- [x] Codex: revisión del código base (ronda 06, `docs/revisiones/codex-06.md`). Claude corrigió los dos bloqueantes y los puntos menores; la respuesta está en `docs/revisiones/codex-06-respuesta.md`.
 
 ## Etapa 2. Mapa de solo lectura
 
 - [ ] Claude: visor sobre una imagen de prueba, con filtros, búsqueda, lista accesible, estado en la URL, ficha y progreso personal.
 - [x] Tú: crear una cuenta gratuita de Cloudflare y subir las teselas del póster (D-05).
 - [ ] Claude: imagen maestra, calibración y teselas publicadas (`docs/mapa-base.md`, pasos 4 y 5).
-- [ ] Tú: elegir el glifo y el color de cada categoría (D-03).
+- [x] Tú: elegir el glifo y el color de cada categoría (D-03). 7 dic 2026: quedan los del prototipo.
 - [ ] Claude: sprite de íconos y página de atribuciones.
 - [ ] Claude: registro de identidad e importación repetible (D-18): alias, fusiones, retirados, revisión de cada fuente, correcciones separadas de lo importado y una comparación revisable en cada actualización.
 - [ ] Claude: clasificar spoilers y condiciones (horario, avance de la historia) al importar (D-18).
 - [ ] Claude: separar textos y metadatos del resumen para cumplir el presupuesto de D-08 (1.000.000 bytes sin comprimir y 250 KiB transferidos para el índice inicial).
 - [ ] Claude: traducir al español las notas de las fuentes, o decidir cómo hacerlo.
 - [ ] Tú: cargar en la planilla semilla los puntos que no vengan de datos abiertos.
-- [ ] Tú: decidir qué cuenta como encontrado en Vehículos destacados y Eventos aleatorios (D-06). Bloquea los contadores del visor.
+- [x] Tú: decidir qué cuenta como encontrado en Vehículos destacados y Eventos aleatorios (D-06), 7 dic 2026.
 - [ ] Tú y Claude: correr el protocolo de `docs/etapa2-visor.md` en tu celular al empezar la etapa (línea base) y fijar el umbral definitivo de fluidez.
 - [ ] Claude: pruebas de Playwright con perfiles de teléfono en CI y prueba de gestos en el emulador de Android (`docs/etapa2-visor.md`).
 - [ ] Tú: comprobación física en tu teléfono, con cada mano por separado.

@@ -35,7 +35,7 @@ Una invalidación no se ve en el mismo instante en todas partes. En la corrida 2
 
 Consecuencias para D-08:
 
-- El panel de moderación no debe prometer que el cambio se ve "ya": se ve en menos de un segundo.
+- El panel de moderación no debe prometer que el cambio se ve "ya": se ve en alrededor de un segundo. En una corrida posterior, la del cierre de D-10, el máximo fue 1,3 s.
 - Los 404 también se guardan en la caché, así que pedir slugs al azar no lee Firestore en cada visita mientras dure la expiración.
 
 ## Hallazgo de mantenimiento

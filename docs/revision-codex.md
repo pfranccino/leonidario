@@ -179,3 +179,21 @@ Cambio del 7 dic 2026: el dueño del proyecto pidió decidir por las necesidades
 Vuelta 2, la última. Lee `codex-05-v1.md` y `codex-05-respuesta-1.md`. Juzga la propuesta solo con los cinco criterios de negocio de la respuesta: mapa en el celular, páginas para buscadores, publicar lo aprobado, mantenimiento por una persona y llegar a tiempo. No pidas mediciones de rendimiento nuevas. Para cada criterio, di si estás de acuerdo con la tabla o corrígela, con evidencia oficial cuando dependa de una función o de un cambio de versión. Después juzga la condición de salida: si la prueba propuesta es suficiente para cubrir el riesgo de Astro y qué le falta. Cierra con una de tres posiciones (acuerdo con Astro con condición, acuerdo con Next.js o desacuerdo que decide el dueño, con las dos posturas en una línea cada una) y con el texto que propones para D-01. Formato: `# Ronda 05, vuelta 2 (final)`.
 
 Después de la vuelta 2, Claude actualiza D-01 y las decisiones afectadas, y deja los desacuerdos para que decidas tú.
+
+## Ronda 06 (7 dic 2026): revisión del código base de la Etapa 1
+
+Una sola vuelta, en solo lectura, sobre el PR #1 (`git diff main...etapa1/base`): el sitio Astro en `sitio/`, las reglas de Firestore, la guarda de credenciales, los scripts de primer moderador, respaldo y restauración, sus pruebas y la CI.
+
+```
+codex exec -s read-only -c 'web_search="live"' -o docs/revisiones/codex-06.md "Sigue las instrucciones de docs/revision-codex.md, ronda 06. Estás en solo lectura: entrega la revisión completa como mensaje final."
+```
+
+Busca, en este orden:
+
+1. Errores que dejen leer o escribir Firestore desde el cliente, o que permitan usar credenciales de producción fuera de producción (D-09, D-10).
+2. Errores del respaldo y la restauración que pierdan o cambien datos sin avisar: tipos no cubiertos, documentos o subcolecciones que no se recorren, lotes, restauración encima de datos (D-20).
+3. Errores del primer moderador: carreras, más de un moderador, auditoría incompleta (D-09).
+4. Huecos de las pruebas: qué caso importante no está probado.
+5. Configuración: CI, versiones fijadas, Node, ISR, lo que se suba por error a git o a Vercel.
+
+Reglas: no edites archivos. Cada hallazgo con archivo y línea, el escenario concreto que falla y la corrección que propones. Separa lo que bloquea integrar el PR de lo que puede esperar. Si algo está bien, una línea. Formato: `# Revisión Codex 06`, con secciones "Bloquea", "Puede esperar" y "Bien".

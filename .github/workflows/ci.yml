@@ -1,0 +1,41 @@
+# CI del sitio (Etapa 1): lint, formato, tipos, pruebas unitarias, reglas de Firestore contra el emulador
+# y compilación. Corre en cada PR y en cada push a main. Solo mira sitio/: el prototipo no tiene CI.
+name: CI
+
+on:
+  pull_request:
+    paths: ['sitio/**', '.github/workflows/ci.yml']
+  push:
+    branches: [main]
+    paths: ['sitio/**', '.github/workflows/ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  sitio:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sitio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: sitio/.nvmrc
+          cache: npm
+          cache-dependency-path: sitio/package-lock.json
+      # El emulador de Firestore de firebase-tools 15 pide Java 21 o más nuevo.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run formato
+      - run: npm run check
+      - run: npm test
+      - run: npm run test:reglas
+      - run: npm run build
+        env:
+          ISR_TOKEN: solo-para-compilar-en-ci-no-es-secreto

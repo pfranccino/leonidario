@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// D-09: el navegador no lee ni escribe Firestore. Todo pasa por las rutas del servidor con el Admin SDK,
+// que se salta estas reglas; por eso cada ruta comprueba identidad, permiso, propiedad y sanción por su
+// cuenta. Estas reglas cierran el acceso directo del cliente, con o sin sesión.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}
