@@ -56,7 +56,7 @@ Acordadas con Codex en `docs/revisiones/codex-04-*.md`. Van en paralelo a la Eta
 - [x] Claude: mudanza desde `leonidario.vercel.app` con el progreso, aviso al llegar, etiqueta `canonical` y script de Analytics (comprobado con 9 casos en Chromium y WebKit a 390 × 844: progreso vacío, uno, tres, todos los puntos con y sin compresión, unión con progreso existente, progreso ilegible, enlace a un punto y vista previa que no se muda).
 - [x] Claude: cambiar los dominios en Vercel (`leonidario.app` sin redirección, `www.leonidario.app` con 308 hacia ella) y después publicar el prototipo (7 dic 2026, con tu autorización). Comprobado en el sitio publicado, en Chromium y WebKit: un enlace viejo a `leonidario.vercel.app` con 3 láminas marcadas llega a `leonidario.app` con las 3 y el aviso.
 - [x] Claude: rollback del 7 dic 2026. El primer push con el repositorio conectado publicó la raíz del repositorio, que no tiene `index.html`, y el sitio dio 404 unos minutos. Se volvió a la publicación anterior y la carpeta del proyecto pasó a `diseno/prototipo`.
-- [ ] Claude: comprobar en el panel de Analytics que mover el mapa no cuente como página vista.
+- [x] Claude: comprobar que mover el mapa no cuente como página vista (7 dic 2026, en el sitio publicado: abrir la página envía un evento `view`; cambiar tres veces de zona, abrir una lámina y arrastrar el mapa no envía ninguno más). El script ignora los navegadores automatizados, así que la prueba tuvo que hacerse pasar por un Chrome de Android.
 - [ ] Claude: autorizar `leonidario.app` en Firebase Auth cuando lleguen las cuentas (Etapa 1).
 
 ## Etapa 1. Base del proyecto
