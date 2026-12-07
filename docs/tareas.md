@@ -63,17 +63,19 @@ Acordadas con Codex en `docs/revisiones/codex-04-*.md`. Van en paralelo a la Eta
 
 No espera al mapa, al diseño ni a la diferencia con GTA Town.
 
-- [ ] Tú: crear cuentas en GitHub, Vercel y Firebase (dos proyectos en plan Spark: desarrollo y producción).
+- [x] Tú: crear cuentas en GitHub, Vercel y Firebase (dos proyectos en plan Spark: desarrollo y producción).
 - [x] Tú: aprobar D-01 (Astro con condición, ronda 05), el 7 dic 2026.
 - [x] Tú y Claude: proyecto `leonidario-dev` en Firebase (7 dic 2026), Firestore en us-east4 cerca de las funciones de Vercel, Google como proveedor de Authentication.
 - [x] Claude: prueba de publicación de D-01 (7 dic 2026). Pasó 25 de 25 en tres corridas seguidas, en el proyecto de Vercel `leonidario-prueba` (`docs/revisiones/datos-05-publicacion.md`). `firebase-admin` queda fijado en 13 porque la 14 no carga en Vercel.
-- [ ] Tú: crear `leonidario-prod` en Firebase cuando lo pida la Etapa 1, con Firestore en us-east4 igual que desarrollo.
+- [x] Claude: crear el proyecto `leonidario-prod` en Firebase (7 dic 2026).
+- [ ] Tú: en `leonidario-prod`, crear Firestore (Estándar, us-east4, modo de producción) y activar Google en Authentication. La CLI no puede activar la API de Firestore y publicar en producción quedó bloqueado por permisos.
 - [ ] Claude: borrar el proyecto de Vercel `leonidario-prueba` cuando ya no haga falta repetir la prueba.
-- [ ] Claude: proyecto Astro, CI, reglas de Firestore cerradas y sus pruebas.
+- [x] Claude: proyecto Astro en `sitio/`, CI y reglas de Firestore cerradas con sus pruebas (PR #1, 7 dic 2026). La CI pasó completa, con las reglas probadas contra el emulador para cada colección del plan, sin sesión, con sesión y como moderador. Incluye la regla fija de D-10 como código: vistas previas y local rechazan credenciales que no sean de desarrollo.
 - [ ] Claude: prueba de credenciales del Admin SDK (D-10).
-- [ ] Claude: script del primer moderador y script de respaldo, con la restauración ensayada.
+- [x] Claude: scripts del primer moderador, respaldo y restauración (`sitio/scripts/`), probados contra los emuladores en la CI. Ensayo real en `leonidario-dev` el 7 dic 2026: 15 documentos respaldados, base vaciada, restaurada e igual a la original en 21 s (`npm run ensayo-respaldo`).
+- [ ] Tú y Claude: correr el script del primer moderador con tu cuenta, cuando exista el inicio de sesión en el sitio (la cuenta tiene que haber entrado una vez).
 - [x] Tú: conectar el repositorio a Vercel con el nombre `leonidario` (7 dic 2026). Cada push a `main` publica en producción. La carpeta del proyecto es `diseno/prototipo` mientras no exista la aplicación definitiva; cuando exista, se cambia junto con el primer push que la traiga.
-- [ ] Claude: primer PR de prueba con su preview funcionando.
+- [x] Claude: primer PR de prueba con su preview funcionando (PR #1, proyecto de Vercel `leonidario-sitio` con raíz en `sitio/`).
 - [ ] Codex: revisión del código base.
 
 ## Etapa 2. Mapa de solo lectura
