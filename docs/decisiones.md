@@ -8,7 +8,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 | Decisión | Estado |
 |---|---|
-| D-01 Astro en Vercel, con condición | propuesta (ronda 05), falta tu aprobación |
+| D-01 Astro en Vercel, con condición | aceptada con condición (ronda 05) |
 | D-02 Fuente del mapa base | aceptada por ti: póster, con el riesgo conocido |
 | D-03 Iconografía | aceptada con ajuste |
 | D-04 Leaflet y agrupación | cambiada; se confirma midiendo en la Etapa 2 |
@@ -35,7 +35,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 ## D-01. Astro en Vercel, condicionado a la prueba de publicación
 
-- Estado: propuesta tras la ronda 05, con acuerdo de Codex. Falta tu aprobación. Mientras no la des, sigue vigente Next.js y no se empieza la Etapa 1.
+- Estado: aceptada con condición el 7 dic 2026, después de la ronda 05 y con acuerdo de Codex. La adopción queda firme cuando pase la prueba de publicación descrita abajo.
 - Decisión: Astro 7 con `@astrojs/vercel` y TypeScript estricto, desplegado en Vercel y publicado en `leonidario.app` (D-17). Las versiones y la de Node quedan fijadas en el proyecto, en CI y en Vercel. Astro 7.4 pide Node 22.23.4 o más nuevo.
 - Por qué: se decidió por las necesidades del negocio, como pediste el 7 dic 2026, no por segundos de laboratorio.
   - Mapa en el celular: el visor del prototipo funciona con JavaScript del navegador, y Astro permite conservar esa organización sin agregar React. Next.js también podría alojarlo envuelto; la ventaja de Astro es aprovechar lo que existe y decidir dónde entra JavaScript.
@@ -58,7 +58,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Alternativa: si la prueba no pasa, o resolverla exige ampliar el alcance una y otra vez, se vuelve a Next.js antes de construir el resto y se valida el mismo contrato de publicación. Hay una sola implementación activa.
 - Límite: elegir Astro no certifica el rendimiento, la accesibilidad ni el plazo.
 - Retirado de la versión anterior de esta decisión, por las correcciones de Codex: que el trabajo total del hilo principal fuera igual, que Next.js cargue 134 KiB en cualquier página futura y que Astro exija menos mantenimiento. La medición queda en `docs/revisiones/datos-05-framework.md` con esas salvedades.
-- Historial: 5 dic 2026, Next.js aceptado en la revisión 01. 7 dic 2026, reabierta a pedido tuyo; ronda 05 con Codex (`docs/revisiones/codex-05-*.md`) y pruebas en la rama `prueba/d01-framework`. Ese día pediste decidir por negocio, mantenimiento y funciones, y Codex cerró en una vuelta final con acuerdo con Astro condicionado.
+- Historial: 5 dic 2026, Next.js aceptado en la revisión 01. 7 dic 2026, reabierta a pedido tuyo; ronda 05 con Codex (`docs/revisiones/codex-05-*.md`) y pruebas en la rama `prueba/d01-framework`. Ese día pediste decidir por negocio, mantenimiento y funciones, y Codex cerró en una vuelta final con acuerdo con Astro condicionado. 7 dic 2026, la aprobaste.
 ## D-02. Fuente del mapa base
 
 - Estado: aceptada por ti el 5 dic 2026
@@ -95,7 +95,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 ## D-04. Leaflet en CRS.Simple con agrupación
 
 - Estado: cambiada; se confirma con la medición de la Etapa 2
-- Decisión: Leaflet en CRS.Simple, sin react-leaflet (cambio propuesto con D-01, ronda 05: el visor sigue en TypeScript sin React, como el prototipo), con Leaflet.markercluster para agrupar. Markercluster agrupa en el espacio de píxeles del propio mapa, así que funciona con CRS.Simple, y permite quitar y agregar marcadores cuando cambian los filtros. Supercluster queda como alternativa solo si la medición lo pide, y en ese caso con un adaptador de coordenadas explícito.
+- Decisión: Leaflet en CRS.Simple, sin react-leaflet (cambio con D-01, ronda 05: el visor sigue en TypeScript sin React, como el prototipo), con Leaflet.markercluster para agrupar. Markercluster agrupa en el espacio de píxeles del propio mapa, así que funciona con CRS.Simple, y permite quitar y agregar marcadores cuando cambian los filtros. Supercluster queda como alternativa solo si la medición lo pide, y en ese caso con un adaptador de coordenadas explícito.
 - Medición en la Etapa 2: con el total de puntos esperado y también con muchos puntos concentrados en una zona; se mide desplazamiento, zoom, cambio de filtros y selección.
 - Historial: 5 dic 2026, cambiada en la revisión 01. Codex señaló que Supercluster espera longitud y latitud con proyección Mercator, así que con coordenadas planas agrupa mal, y que su índice hay que reconstruirlo al filtrar.
 

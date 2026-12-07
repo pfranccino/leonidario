@@ -30,7 +30,7 @@ De ahí salen dos reglas:
 ## Arquitectura en una vista
 
 ```
-Navegador (Astro en leonidario.app; D-01 propuesta, ronda 05)
+Navegador (Astro en leonidario.app; D-01, con condición)
   ├─ Mapa: Leaflet en CRS.Simple
   ├─ Teselas: archivos estáticos de Cloudflare Workers (*.workers.dev), fuera de Vercel
   ├─ Lee:  JSON compacto de puntos, cacheado en la CDN de Vercel
