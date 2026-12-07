@@ -174,8 +174,8 @@ Vuelta 1. Lee `PLAN.md`, `docs/decisiones.md` (en especial D-01, D-04, D-08, D-0
 
 Formato: `# Ronda 05, vuelta 1`, puntos numerados como arriba, cada uno con posición (Next.js, Astro o falta información), argumento y evidencia. Datos [verificar] de D-01: confirmado o corregido, con la fuente.
 
-Vuelta 2. Lee `codex-05-v1.md` y `codex-05-respuesta-1.md`. Por cada punto: si la respuesta te convence, una línea; si no, contesta con evidencia. Agrega solo problemas nuevos que la respuesta haya creado. Misma numeración.
+Cambio del 7 dic 2026: el dueño del proyecto pidió decidir por las necesidades del negocio, la mantenibilidad y las funciones que aporta cada framework, sin más mediciones de segundos. El debate se cierra en la vuelta 2.
 
-Vuelta 3. Lee todo lo anterior y `codex-05-respuesta-2.md`. Cierra cada punto con una de tres posiciones: acuerdo, desacuerdo que decide el dueño del proyecto (las dos posturas en una línea cada una) o falta una medición (cuál y cuándo). Termina con tu recomendación y el texto que propones para D-01.
+Vuelta 2, la última. Lee `codex-05-v1.md` y `codex-05-respuesta-1.md`. Juzga la propuesta solo con los cinco criterios de negocio de la respuesta: mapa en el celular, páginas para buscadores, publicar lo aprobado, mantenimiento por una persona y llegar a tiempo. No pidas mediciones de rendimiento nuevas. Para cada criterio, di si estás de acuerdo con la tabla o corrígela, con evidencia oficial cuando dependa de una función o de un cambio de versión. Después juzga la condición de salida: si la prueba propuesta es suficiente para cubrir el riesgo de Astro y qué le falta. Cierra con una de tres posiciones (acuerdo con Astro con condición, acuerdo con Next.js o desacuerdo que decide el dueño, con las dos posturas en una línea cada una) y con el texto que propones para D-01. Formato: `# Ronda 05, vuelta 2 (final)`.
 
-Claude escribe cada respuesta en `docs/revisiones/codex-05-respuesta-N.md`. Después de la vuelta 3, Claude actualiza D-01 y las decisiones afectadas, y deja los desacuerdos para que decidas tú.
+Después de la vuelta 2, Claude actualiza D-01 y las decisiones afectadas, y deja los desacuerdos para que decidas tú.

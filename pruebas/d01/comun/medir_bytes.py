@@ -44,7 +44,7 @@ def medir(nav, base, ruta):
         "tema": page.evaluate("document.documentElement.dataset.tema || ''"),
     }
     page.close()
-    return {"kb": {k: round(v / 1024, 1) for k, v in sorted(total.items())}, "archivos_framework": marco, "errores": errores, **extra}
+    return {"kib": {k: round(v / 1024, 1) for k, v in sorted(total.items())}, "archivos_framework": marco, "errores": errores, **extra}
 
 
 with sync_playwright() as pw:
