@@ -6,7 +6,15 @@ export default defineConfig({
   test: {
     projects: [
       { test: { name: 'unidad', include: ['pruebas/unidad/**/*.test.ts'] } },
-      { test: { name: 'emulador', include: ['pruebas/emulador/**/*.test.ts'], testTimeout: 20_000 } },
+      // Los archivos comparten el mismo emulador y cada uno lo vac�a: corren de a uno para no pisarse.
+      {
+        test: {
+          name: 'emulador',
+          include: ['pruebas/emulador/**/*.test.ts'],
+          testTimeout: 20_000,
+          fileParallelism: false,
+        },
+      },
     ],
   },
 });
