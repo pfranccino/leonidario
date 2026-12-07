@@ -1,0 +1,1 @@
+{ "projects": { "default": "leonidario-dev", "dev": "leonidario-dev", "prod": "leonidario-prod" } }

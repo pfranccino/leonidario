@@ -1,0 +1,4 @@
+dist/
+.vercel/
+.astro/
+package-lock.json
