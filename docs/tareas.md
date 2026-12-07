@@ -68,7 +68,7 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 - [x] Tú y Claude: proyecto `leonidario-dev` en Firebase (7 dic 2026), Firestore en us-east4 cerca de las funciones de Vercel, Google como proveedor de Authentication.
 - [x] Claude: prueba de publicación de D-01 (7 dic 2026). Pasó 25 de 25 en tres corridas seguidas, en el proyecto de Vercel `leonidario-prueba` (`docs/revisiones/datos-05-publicacion.md`). `firebase-admin` queda fijado en 13 porque la 14 no carga en Vercel.
 - [x] Claude: crear el proyecto `leonidario-prod` en Firebase (7 dic 2026).
-- [ ] Tú: en `leonidario-prod`, crear Firestore (Estándar, us-east4, modo de producción) y activar Google en Authentication. La CLI no puede activar la API de Firestore y publicar en producción quedó bloqueado por permisos.
+- [x] Tú: Firestore de `leonidario-prod` (7 dic 2026): Estándar, us-east4, modo de producción (todo cerrado), comprobado con la CLI. Activar Google en Authentication, si no quedó hecho.
 - [ ] Claude: borrar el proyecto de Vercel `leonidario-prueba` cuando ya no haga falta repetir la prueba.
 - [x] Claude: proyecto Astro en `sitio/`, CI y reglas de Firestore cerradas con sus pruebas (PR #1, 7 dic 2026). La CI pasó completa, con las reglas probadas contra el emulador para cada colección del plan, sin sesión, con sesión y como moderador. Incluye la regla fija de D-10 como código: vistas previas y local rechazan credenciales que no sean de desarrollo.
 - [ ] Claude: prueba de credenciales del Admin SDK (D-10).
