@@ -30,7 +30,7 @@ De ahí salen dos reglas:
 ## Arquitectura en una vista
 
 ```
-Navegador (Next.js en leonidario.app)
+Navegador (Astro en leonidario.app; D-01 propuesta, ronda 05)
   ├─ Mapa: Leaflet en CRS.Simple
   ├─ Teselas: archivos estáticos de Cloudflare Workers (*.workers.dev), fuera de Vercel
   ├─ Lee:  JSON compacto de puntos, cacheado en la CDN de Vercel
@@ -69,7 +69,8 @@ Criterio de salida: para empezar la Etapa 1 alcanza con D-01, D-09, D-14 y D-20 
 
 Depende de: lo indicado arriba. No depende del mapa, del diseño ni de la diferencia con GTA Town.
 
-- Repositorio en GitHub con Next.js (App Router, TypeScript estricto), lint y formato.
+- Primera tarea: la prueba de publicación de D-01 (ronda 05). Si no pasa, se vuelve a Next.js antes de seguir.
+- Repositorio en GitHub con Astro 7 (TypeScript estricto, Node fijado), lint y formato.
 - Dos proyectos de Firebase en Spark: desarrollo y producción. Emuladores locales de Auth y Firestore.
 - Proyecto `leonidario` en Vercel conectado al repositorio. Cada PR genera un preview que usa Firebase de desarrollo; `main` publica en producción.
 - Prueba de credenciales del Admin SDK (D-10).

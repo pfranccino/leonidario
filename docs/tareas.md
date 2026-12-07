@@ -64,10 +64,12 @@ Acordadas con Codex en `docs/revisiones/codex-04-*.md`. Van en paralelo a la Eta
 No espera al mapa, al diseño ni a la diferencia con GTA Town.
 
 - [ ] Tú: crear cuentas en GitHub, Vercel y Firebase (dos proyectos en plan Spark: desarrollo y producción).
-- [ ] Claude: proyecto Next.js, CI, reglas de Firestore cerradas y sus pruebas.
+- [ ] Tú: aprobar D-01 (Astro con condición, ronda 05).
+- [ ] Claude: prueba de publicación de D-01 en un despliegue de Vercel con Firebase de desarrollo, con los seis casos de la ronda 05. Va primero; si no pasa, se vuelve a Next.js.
+- [ ] Claude: proyecto Astro, CI, reglas de Firestore cerradas y sus pruebas.
 - [ ] Claude: prueba de credenciales del Admin SDK (D-10).
 - [ ] Claude: script del primer moderador y script de respaldo, con la restauración ensayada.
-- [x] Tú: conectar el repositorio a Vercel con el nombre `leonidario` (7 dic 2026). Cada push a `main` publica en producción. La carpeta del proyecto es `diseno/prototipo` mientras no exista la aplicación Next.js; cuando exista, se cambia junto con el primer push que la traiga.
+- [x] Tú: conectar el repositorio a Vercel con el nombre `leonidario` (7 dic 2026). Cada push a `main` publica en producción. La carpeta del proyecto es `diseno/prototipo` mientras no exista la aplicación definitiva; cuando exista, se cambia junto con el primer push que la traiga.
 - [ ] Claude: primer PR de prueba con su preview funcionando.
 - [ ] Codex: revisión del código base.
 

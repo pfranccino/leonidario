@@ -8,7 +8,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 | Decisión | Estado |
 |---|---|
-| D-01 Next.js en Vercel | reabierta (ronda 05) |
+| D-01 Astro en Vercel, con condición | propuesta (ronda 05), falta tu aprobación |
 | D-02 Fuente del mapa base | aceptada por ti: póster, con el riesgo conocido |
 | D-03 Iconografía | aceptada con ajuste |
 | D-04 Leaflet y agrupación | cambiada; se confirma midiendo en la Etapa 2 |
@@ -33,24 +33,32 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 ---
 
-## D-01. Next.js en Vercel
+## D-01. Astro en Vercel, condicionado a la prueba de publicación
 
-- Estado: reabierta el 7 dic 2026, en debate con Codex (ronda 05). Hasta que se cierre no se empieza la Etapa 1.
-- Decisión vigente: Next.js con App Router y TypeScript estricto, desplegado en Vercel y publicado en `leonidario.app` (D-17). El visor del mapa se carga solo en el navegador y separado del resto; la autenticación se carga cuando alguien abre un flujo de cuenta. El peso real se mide en la Etapa 2.
-- Por qué se eligió: el mapa corre en el navegador, pero el resto del sitio aprovecha el servidor: páginas por punto para buscadores, rutas para las escrituras, imágenes para redes y un preview por cada PR.
-- Por qué se reabre: lo pediste el 7 dic 2026 ("¿por qué Next.js y no versiones más livianas?"). Desde la decisión cambiaron dos cosas. El prototipo existe y funciona sin framework, ya ajustado en la ronda 04; con Next.js ese código pasa a React o queda envuelto. Y el mapa, que es la pantalla principal, corre entero en el navegador: Next.js le aporta poco ahí y le suma su JavaScript en el celular. La medición que pidió Codex en la ronda 01 nunca se hizo.
-- Propuesta de Claude: Astro 7 con `@astrojs/vercel`, TypeScript estricto. El visor del prototipo pasa casi tal cual y carga su JavaScript solo en la página del mapa. Las páginas por punto, categoría y región salen como HTML sin JavaScript. Las rutas de escritura corren como funciones de Vercel (`prerender = false`). El preview por PR funciona igual, porque es de Vercel y no del framework.
-- Medición (`docs/revisiones/datos-05-framework.md`), con el mismo prototipo y las mismas 9.374 páginas por punto en los dos:
-  - JavaScript del framework en cada página: Next.js 133,7 KB comprimidos, Astro 0. Una página por punto pesa 141 KiB en Next.js y 4 KiB en Astro.
-  - Mapa en Lighthouse móvil: Astro pinta antes (LCP 6,8 s contra 8,1 s) pero bloquea más (TBT 510 a 910 ms contra 180 a 380 ms), con el mismo trabajo total del hilo principal. La causa del bloqueo de Astro no está atribuida.
-  - Compilación: 41 s en Next.js y 51 s en Astro. Astro 7 pide Node 22.23.4 o más nuevo.
-- Lo que cambia en otras decisiones si se adopta Astro:
-  - D-04 dice "Leaflet (con react-leaflet)". Con Astro el visor sigue sin React, como el prototipo.
-  - D-08 regenera el JSON y `/punto/[slug]` con `revalidateTag`. En Astro haría falta otro mecanismo: ISR del adaptador de Vercel con regeneración a pedido, o encabezados de caché de la CDN con vida corta y purga por etiqueta [verificar].
-  - D-12 pone BotID en las rutas de escritura. Hay que confirmar que BotID funciona con Astro en Vercel [verificar].
-  - Etapa 5: imagen para redes generada por punto. En Next.js viene con `next/og`; en Astro sería una función propia con la misma librería de base o imágenes generadas al compilar [verificar].
-- Mantenimiento: Next.js cambia seguido entre versiones (caché, App Router, compilador) y esas actualizaciones las sigue una persona sola. Astro también publica versiones mayores seguido (pide un Node más nuevo que el de esta máquina) [verificar con el historial de cambios incompatibles de cada uno en el último año].
-- Historial: 5 dic 2026, aceptada en la revisión 01. Codex no encontró motivo para cambiar de framework y pidió aislar el visor y medir. 7 dic 2026, reabierta a pedido tuyo, con la medición de la rama `prueba/d01-framework`.
+- Estado: propuesta tras la ronda 05, con acuerdo de Codex. Falta tu aprobación. Mientras no la des, sigue vigente Next.js y no se empieza la Etapa 1.
+- Decisión: Astro 7 con `@astrojs/vercel` y TypeScript estricto, desplegado en Vercel y publicado en `leonidario.app` (D-17). Las versiones y la de Node quedan fijadas en el proyecto, en CI y en Vercel. Astro 7.4 pide Node 22.23.4 o más nuevo.
+- Por qué: se decidió por las necesidades del negocio, como pediste el 7 dic 2026, no por segundos de laboratorio.
+  - Mapa en el celular: el visor del prototipo funciona con JavaScript del navegador, y Astro permite conservar esa organización sin agregar React. Next.js también podría alojarlo envuelto; la ventaja de Astro es aprovechar lo que existe y decidir dónde entra JavaScript.
+  - Páginas para buscadores: las dos cumplen. Astro entrega HTML sin JavaScript cuando la página no lo necesita; Next.js trae más integrado (metadatos, sitemap, imágenes para redes).
+  - Publicar lo aprobado: favorece a Next.js por integración. Astro tiene un mecanismo documentado (ISR del adaptador con invalidación por URL) que hay que probar.
+  - Mantenimiento por una persona: sin ganador. Astro tuvo dos versiones mayores en 2026 (6 y 7) y Next.js se mantuvo en la 16; ninguno demuestra que exija menos trabajo.
+  - Llegar a tiempo: preferencia por Astro, porque conserva el visor, pero es una apuesta sin estimación. El resto de la Etapa 2 existe con cualquiera de los dos.
+- Visor: se adapta desde el prototipo y cumple `docs/etapa2-visor.md`. TypeScript sin React, con estado explícito y separado del almacenamiento y de la interfaz. Si los componentes simplifican el mantenimiento, se permite una sola isla que coordine todo el visor.
+- Páginas públicas: punto, categoría y región entregan contenido y metadatos en HTML. Las que cambian sin desplegar se renderizan en el servidor y se cachean. El sitemap incorpora altas y retiradas posteriores al build, porque la integración oficial de Astro solo ve rutas estáticas. Las imágenes para redes se hacen con un endpoint con `@vercel/og` en su etapa.
+- Publicación (D-08): se mantiene el módulo único de cambios públicos y su transacción. `revalidateTag` se reemplaza por invalidación por URL con expiración explícita; la caché por etiquetas de Astro, todavía experimental, no se usa al principio.
+- Seguridad: las rutas privadas, como `GET /api/progreso`, quedan fuera de la caché pública. Se mantienen D-09, D-11, D-12 y D-22.
+- Condición de salida: la primera tarea de la Etapa 1 es una prueba en un despliegue de Vercel con Firebase de desarrollo. Sin reconstruir ni desplegar, debe demostrar:
+  1. Datos que cambian sin build: nada sale de archivos incorporados al compilar.
+  2. Alta, edición, cambio de categoría o región y retirada de puntos, incluido un slug que antes daba 404, con el índice, la ficha y las agrupaciones al día.
+  3. Versiones coherentes del índice: una pestaña con la versión anterior sigue funcionando.
+  4. Recuperación por expiración después de una invalidación que falla, sin otra edición. El ISR del adaptador necesita `expiration` explícito: sin él ignora `Cache-Control`.
+  5. Lecturas públicas que no consultan Firestore en cada visita, y rutas privadas probadas con dos cuentas y sin credenciales.
+  6. El punto nuevo aparece en el sitemap y con sus metadatos sin JavaScript.
+  Las comprobaciones se hacen como un visitante normal, sin el token de revalidación. Los pasos y resultados quedan registrados.
+- Alternativa: si la prueba no pasa, o resolverla exige ampliar el alcance una y otra vez, se vuelve a Next.js antes de construir el resto y se valida el mismo contrato de publicación. Hay una sola implementación activa.
+- Límite: elegir Astro no certifica el rendimiento, la accesibilidad ni el plazo.
+- Retirado de la versión anterior de esta decisión, por las correcciones de Codex: que el trabajo total del hilo principal fuera igual, que Next.js cargue 134 KiB en cualquier página futura y que Astro exija menos mantenimiento. La medición queda en `docs/revisiones/datos-05-framework.md` con esas salvedades.
+- Historial: 5 dic 2026, Next.js aceptado en la revisión 01. 7 dic 2026, reabierta a pedido tuyo; ronda 05 con Codex (`docs/revisiones/codex-05-*.md`) y pruebas en la rama `prueba/d01-framework`. Ese día pediste decidir por negocio, mantenimiento y funciones, y Codex cerró en una vuelta final con acuerdo con Astro condicionado.
 ## D-02. Fuente del mapa base
 
 - Estado: aceptada por ti el 5 dic 2026
@@ -87,7 +95,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 ## D-04. Leaflet en CRS.Simple con agrupación
 
 - Estado: cambiada; se confirma con la medición de la Etapa 2
-- Decisión: Leaflet (con react-leaflet) en CRS.Simple, con Leaflet.markercluster para agrupar. Markercluster agrupa en el espacio de píxeles del propio mapa, así que funciona con CRS.Simple, y permite quitar y agregar marcadores cuando cambian los filtros. Supercluster queda como alternativa solo si la medición lo pide, y en ese caso con un adaptador de coordenadas explícito.
+- Decisión: Leaflet en CRS.Simple, sin react-leaflet (cambio propuesto con D-01, ronda 05: el visor sigue en TypeScript sin React, como el prototipo), con Leaflet.markercluster para agrupar. Markercluster agrupa en el espacio de píxeles del propio mapa, así que funciona con CRS.Simple, y permite quitar y agregar marcadores cuando cambian los filtros. Supercluster queda como alternativa solo si la medición lo pide, y en ese caso con un adaptador de coordenadas explícito.
 - Medición en la Etapa 2: con el total de puntos esperado y también con muchos puntos concentrados en una zona; se mide desplazamiento, zoom, cambio de filtros y selección.
 - Historial: 5 dic 2026, cambiada en la revisión 01. Codex señaló que Supercluster espera longitud y latitud con proyección Mercator, así que con coordenadas planas agrupa mal, y que su índice hay que reconstruirlo al filtrar.
 
@@ -137,7 +145,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 - Estado: cambiada
 - Decisión:
-  - El mapa carga un JSON compacto desde una ruta de Next.js con caché declarada de forma explícita: encabezados de CDN con vida corta y `stale-while-revalidate`, más `revalidateTag` cuando cambia algo público. La vida corta funciona como red de seguridad: si una invalidación falla, el dato se corrige solo al vencer.
+  - El mapa carga un JSON compacto desde una ruta de Next.js con caché declarada de forma explícita: encabezados de CDN con vida corta y `stale-while-revalidate`, más invalidación cuando cambia algo público (con Astro, ronda 05: invalidación por URL con expiración explícita, en vez de `revalidateTag`). La vida corta funciona como red de seguridad: si una invalidación falla, el dato se corrige solo al vencer.
   - La ruta lee los documentos `indice/{region}`, no la colección `pois`. Cada regeneración cuesta tantas lecturas como particiones haya, aunque la CDN expulse la respuesta antes de tiempo.
   - Un único módulo aplica todo cambio público: aprobar, editar, verificar, ocultar, restaurar, mover, revertir y, desde la Etapa 4, autopublicar. En una sola transacción actualiza `pois`, la partición del índice y la auditoría. Si la transacción falla, el panel muestra el error y nada cambia.
   - Las particiones se excluyen de los índices de Firestore. Un script reconstruye todas las particiones desde `pois` si alguna vez se desincronizan.
