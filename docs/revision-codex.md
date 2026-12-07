@@ -152,3 +152,30 @@ Vuelta 3. Lee todo lo anterior y `codex-04-respuesta-2.md`. Igual que la vuelta 
 Vuelta 4. Lee todo lo anterior y `codex-04-respuesta-3.md`. Cierra cada punto con una de tres posiciones: acuerdo, desacuerdo para que decida el dueño del proyecto (las dos posturas en una línea cada una) o falta una medición (cuál, con qué protocolo y en qué etapa). Termina con dos listas: los cambios al prototipo publicado y los requisitos de rendimiento y diseño del visor de la Etapa 2, con sus metas numéricas.
 
 Claude escribe cada respuesta en `docs/revisiones/codex-04-respuesta-N.md`, con la misma numeración. Después de la vuelta 4, Claude actualiza `PLAN.md`, `DESIGN.md`, `docs/decisiones.md` y `docs/tareas.md`, y deja los desacuerdos para que los decidas tú.
+
+## Ronda 05 (7 dic 2026): debate de tres vueltas sobre D-01, Next.js o Astro
+
+Tema único: D-01, reabierta. Mantiene las reglas de siempre (solo lectura, sin código, sin editar los documentos) y el formato de debate de la ronda 03: tres vueltas de Codex con una respuesta de Claude entre cada una.
+
+Lanzamiento de cada vuelta (cambia N):
+
+```
+codex exec -s read-only -c 'web_search="live"' -o docs/revisiones/codex-05-vN.md "Sigue las instrucciones de docs/revision-codex.md, ronda 05, vuelta N. Estás en solo lectura: entrega tu vuelta completa como mensaje final."
+```
+
+Vuelta 1. Lee `PLAN.md`, `docs/decisiones.md` (en especial D-01, D-04, D-08, D-09, D-11, D-12 y D-22), `docs/etapa2-visor.md` y `docs/revisiones/datos-05-framework.md`. Puedes leer el código de las dos pruebas en `pruebas/d01/` y el prototipo en `diseno/prototipo/`. El dueño del proyecto preguntó por qué Next.js y no algo más liviano; Claude propone Astro. Ataca la propuesta y defiende Next.js donde corresponda:
+
+1. ¿La medición es justa? Busca sesgos en cómo se armaron las pruebas (el mapa envuelto en Next.js, servidores locales distintos, gzip en vez de brotli, una sola página por punto) y di qué cambiaría el resultado.
+2. El TBT más alto del mapa en Astro: ¿qué lo explica y qué medición lo resolvería?
+3. Para cada cosa que el plan da por hecha con Next.js, di si Astro en Vercel la cubre hoy, con evidencia oficial: regeneración a pedido del JSON y de `/punto/[slug]` cuando se aprueba un cambio (D-08), BotID en rutas de escritura (D-12), imágenes para redes por punto (Etapa 5), autenticación de Firebase en rutas del servidor (D-09), preview por PR.
+4. La Etapa 2 pide un visor con estado, búsqueda accesible, lista, ficha y progreso (`docs/etapa2-visor.md`). ¿Sigue siendo razonable sin React, o el visor termina necesitando un framework de componentes? Si lo necesita, ¿cambia el peso medido?
+5. Mantenimiento para una persona sola: cambios incompatibles de Next.js y de Astro en el último año, requisitos de Node y qué tan seguido obligan a tocar código. Con fuentes.
+6. Riesgos de migrar más tarde si se elige mal ahora.
+
+Formato: `# Ronda 05, vuelta 1`, puntos numerados como arriba, cada uno con posición (Next.js, Astro o falta información), argumento y evidencia. Datos [verificar] de D-01: confirmado o corregido, con la fuente.
+
+Vuelta 2. Lee `codex-05-v1.md` y `codex-05-respuesta-1.md`. Por cada punto: si la respuesta te convence, una línea; si no, contesta con evidencia. Agrega solo problemas nuevos que la respuesta haya creado. Misma numeración.
+
+Vuelta 3. Lee todo lo anterior y `codex-05-respuesta-2.md`. Cierra cada punto con una de tres posiciones: acuerdo, desacuerdo que decide el dueño del proyecto (las dos posturas en una línea cada una) o falta una medición (cuál y cuándo). Termina con tu recomendación y el texto que propones para D-01.
+
+Claude escribe cada respuesta en `docs/revisiones/codex-05-respuesta-N.md`. Después de la vuelta 3, Claude actualiza D-01 y las decisiones afectadas, y deja los desacuerdos para que decidas tú.

@@ -1,0 +1,8 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// El mapa es el prototipo tal cual: Astro deja escribir la página completa sin cambios.
+const html = readFileSync(join(process.cwd(), '..', '..', '..', 'diseno', 'prototipo', 'index.html'), 'utf8');
+---
+<Fragment set:html={html} />

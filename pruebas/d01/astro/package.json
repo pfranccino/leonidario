@@ -1,0 +1,7 @@
+{
+  "name": "d01-astro",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "astro build" },
+  "dependencies": { "astro": "7.4.14", "@astrojs/vercel": "12.0.0" }
+}

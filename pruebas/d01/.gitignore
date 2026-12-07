@@ -1,0 +1,9 @@
+node_modules/
+.next/
+dist/
+.vercel/
+.astro/
+*/public/
+comun/puntos.json
+resultados/crudos/
+next-env.d.ts

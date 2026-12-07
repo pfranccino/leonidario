@@ -1,0 +1,27 @@
+---
+import { css, puntos, type Punto } from '../../puntos';
+
+export function getStaticPaths() {
+  return puntos.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Punto };
+---
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${p.nombre}: ${p.categoria} en ${p.zona} | Leonidario`}</title>
+    <meta name="description" content={`Dónde está ${p.nombre} (${p.categoria}) en ${p.zona}, en el mapa de GTA 6 en español.`} />
+    <style is:inline set:html={css}></style>
+  </head>
+  <body>
+    <main>
+      <p class="miga"><a href={`/?zona=${p.zonaId}`}>{p.zona}</a> · {p.categoria}</p>
+      <h1>{p.nombre}</h1>
+      <p class="datos">{[p.tipo, p.area].filter(Boolean).join(' · ')}{p.sinVerificar ? ' · Sin verificar' : ''}</p>
+      {p.texto && <p>{p.texto}</p>}
+      <a class="ver" href={`/?punto=${p.id}`}>Ver en el mapa</a>
+      <p class="fuente">Fuente: {p.fuente}, de {p.autor}. Licencia {p.licencia}.</p>
+    </main>
+  </body>
+</html>

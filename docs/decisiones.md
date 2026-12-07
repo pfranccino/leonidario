@@ -8,7 +8,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 | Decisión | Estado |
 |---|---|
-| D-01 Next.js en Vercel | aceptada |
+| D-01 Next.js en Vercel | reabierta (ronda 05) |
 | D-02 Fuente del mapa base | aceptada por ti: póster, con el riesgo conocido |
 | D-03 Iconografía | aceptada con ajuste |
 | D-04 Leaflet y agrupación | cambiada; se confirma midiendo en la Etapa 2 |
@@ -35,11 +35,22 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 ## D-01. Next.js en Vercel
 
-- Estado: aceptada
-- Decisión: Next.js con App Router y TypeScript estricto, desplegado en Vercel y publicado en `leonidario.app` (D-17). El visor del mapa se carga solo en el navegador y separado del resto; la autenticación se carga cuando alguien abre un flujo de cuenta. El peso real se mide en la Etapa 2.
-- Por qué: el mapa corre en el navegador, pero el resto del sitio aprovecha el servidor: páginas por punto para buscadores, rutas para las escrituras, imágenes para redes y un preview por cada PR.
-- Historial: 5 dic 2026, aceptada en la revisión 01. Codex no encontró motivo para cambiar de framework y pidió aislar el visor y medir.
-
+- Estado: reabierta el 7 dic 2026, en debate con Codex (ronda 05). Hasta que se cierre no se empieza la Etapa 1.
+- Decisión vigente: Next.js con App Router y TypeScript estricto, desplegado en Vercel y publicado en `leonidario.app` (D-17). El visor del mapa se carga solo en el navegador y separado del resto; la autenticación se carga cuando alguien abre un flujo de cuenta. El peso real se mide en la Etapa 2.
+- Por qué se eligió: el mapa corre en el navegador, pero el resto del sitio aprovecha el servidor: páginas por punto para buscadores, rutas para las escrituras, imágenes para redes y un preview por cada PR.
+- Por qué se reabre: lo pediste el 7 dic 2026 ("¿por qué Next.js y no versiones más livianas?"). Desde la decisión cambiaron dos cosas. El prototipo existe y funciona sin framework, ya ajustado en la ronda 04; con Next.js ese código pasa a React o queda envuelto. Y el mapa, que es la pantalla principal, corre entero en el navegador: Next.js le aporta poco ahí y le suma su JavaScript en el celular. La medición que pidió Codex en la ronda 01 nunca se hizo.
+- Propuesta de Claude: Astro 7 con `@astrojs/vercel`, TypeScript estricto. El visor del prototipo pasa casi tal cual y carga su JavaScript solo en la página del mapa. Las páginas por punto, categoría y región salen como HTML sin JavaScript. Las rutas de escritura corren como funciones de Vercel (`prerender = false`). El preview por PR funciona igual, porque es de Vercel y no del framework.
+- Medición (`docs/revisiones/datos-05-framework.md`), con el mismo prototipo y las mismas 9.374 páginas por punto en los dos:
+  - JavaScript del framework en cada página: Next.js 133,7 KB comprimidos, Astro 0. Una página por punto pesa 141 KiB en Next.js y 4 KiB en Astro.
+  - Mapa en Lighthouse móvil: Astro pinta antes (LCP 6,8 s contra 8,1 s) pero bloquea más (TBT 510 a 910 ms contra 180 a 380 ms), con el mismo trabajo total del hilo principal. La causa del bloqueo de Astro no está atribuida.
+  - Compilación: 41 s en Next.js y 51 s en Astro. Astro 7 pide Node 22.23.4 o más nuevo.
+- Lo que cambia en otras decisiones si se adopta Astro:
+  - D-04 dice "Leaflet (con react-leaflet)". Con Astro el visor sigue sin React, como el prototipo.
+  - D-08 regenera el JSON y `/punto/[slug]` con `revalidateTag`. En Astro haría falta otro mecanismo: ISR del adaptador de Vercel con regeneración a pedido, o encabezados de caché de la CDN con vida corta y purga por etiqueta [verificar].
+  - D-12 pone BotID en las rutas de escritura. Hay que confirmar que BotID funciona con Astro en Vercel [verificar].
+  - Etapa 5: imagen para redes generada por punto. En Next.js viene con `next/og`; en Astro sería una función propia con la misma librería de base o imágenes generadas al compilar [verificar].
+- Mantenimiento: Next.js cambia seguido entre versiones (caché, App Router, compilador) y esas actualizaciones las sigue una persona sola. Astro también publica versiones mayores seguido (pide un Node más nuevo que el de esta máquina) [verificar con el historial de cambios incompatibles de cada uno en el último año].
+- Historial: 5 dic 2026, aceptada en la revisión 01. Codex no encontró motivo para cambiar de framework y pidió aislar el visor y medir. 7 dic 2026, reabierta a pedido tuyo, con la medición de la rama `prueba/d01-framework`.
 ## D-02. Fuente del mapa base
 
 - Estado: aceptada por ti el 5 dic 2026

@@ -1,0 +1,7 @@
+{
+  "name": "d01-next",
+  "private": true,
+  "scripts": { "build": "next build", "start": "next start -p 4100" },
+  "dependencies": { "next": "16.5.1", "react": "19.3.1", "react-dom": "19.3.1" },
+  "devDependencies": { "typescript": "latest", "@types/react": "latest", "@types/node": "latest" }
+}
