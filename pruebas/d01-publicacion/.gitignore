@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vercel/
+.astro/
+resultados/
+
+.vercel
+.env*
+!.env.example

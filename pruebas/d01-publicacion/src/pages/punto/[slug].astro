@@ -1,0 +1,31 @@
+---
+import { generado, puntoPorSlug, ZONAS } from '../../lib/datos';
+
+const slug = Astro.params.slug ?? '';
+const { poi, redirigir } = await puntoPorSlug(slug);
+if (redirigir) return Astro.redirect(`/punto/${redirigir}`, 301);
+if (!poi) Astro.response.status = 404;
+const marca = generado();
+Astro.response.headers.set('x-generado', marca);
+const titulo = poi ? `${poi.nombre} en ${ZONAS[poi.zona] ?? poi.zona} | Leonidario` : 'Punto no encontrado | Leonidario';
+---
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    {poi && <meta name="description" content={`Dónde está ${poi.nombre} en ${ZONAS[poi.zona] ?? poi.zona}.`} />}
+    {poi && <link rel="canonical" href={`https://leonidario.app/punto/${poi.slug}`} />}
+    {!poi && <meta name="robots" content="noindex" />}
+    <meta name="generado" content={marca} />
+  </head>
+  <body>
+    {poi ? (
+      <main>
+        <p><a href={`/zona/${poi.zona}`}>{ZONAS[poi.zona] ?? poi.zona}</a></p>
+        <h1>{poi.nombre}</h1>
+        {poi.texto && <p>{poi.texto}</p>}
+      </main>
+    ) : <main><h1>Este punto no existe o fue retirado.</h1></main>}
+  </body>
+</html>

@@ -8,7 +8,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 | Decisión | Estado |
 |---|---|
-| D-01 Astro en Vercel, con condición | aceptada con condición (ronda 05) |
+| D-01 Astro en Vercel | aceptada (condición cumplida) |
 | D-02 Fuente del mapa base | aceptada por ti: póster, con el riesgo conocido |
 | D-03 Iconografía | aceptada con ajuste |
 | D-04 Leaflet y agrupación | cambiada; se confirma midiendo en la Etapa 2 |
@@ -35,7 +35,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 ## D-01. Astro en Vercel, condicionado a la prueba de publicación
 
-- Estado: aceptada con condición el 7 dic 2026, después de la ronda 05 y con acuerdo de Codex. La adopción queda firme cuando pase la prueba de publicación descrita abajo.
+- Estado: aceptada el 7 dic 2026. La condición de la ronda 05 se cumplió el mismo día: la prueba de publicación pasó 25 de 25 comprobaciones en tres corridas seguidas (`docs/revisiones/datos-05-publicacion.md`).
 - Decisión: Astro 7 con `@astrojs/vercel` y TypeScript estricto, desplegado en Vercel y publicado en `leonidario.app` (D-17). Las versiones y la de Node quedan fijadas en el proyecto, en CI y en Vercel. Astro 7.4 pide Node 22.23.4 o más nuevo.
 - Por qué: se decidió por las necesidades del negocio, como pediste el 7 dic 2026, no por segundos de laboratorio.
   - Mapa en el celular: el visor del prototipo funciona con JavaScript del navegador, y Astro permite conservar esa organización sin agregar React. Next.js también podría alojarlo envuelto; la ventaja de Astro es aprovechar lo que existe y decidir dónde entra JavaScript.
@@ -58,7 +58,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Alternativa: si la prueba no pasa, o resolverla exige ampliar el alcance una y otra vez, se vuelve a Next.js antes de construir el resto y se valida el mismo contrato de publicación. Hay una sola implementación activa.
 - Límite: elegir Astro no certifica el rendimiento, la accesibilidad ni el plazo.
 - Retirado de la versión anterior de esta decisión, por las correcciones de Codex: que el trabajo total del hilo principal fuera igual, que Next.js cargue 134 KiB en cualquier página futura y que Astro exija menos mantenimiento. La medición queda en `docs/revisiones/datos-05-framework.md` con esas salvedades.
-- Historial: 5 dic 2026, Next.js aceptado en la revisión 01. 7 dic 2026, reabierta a pedido tuyo; ronda 05 con Codex (`docs/revisiones/codex-05-*.md`) y pruebas en la rama `prueba/d01-framework`. Ese día pediste decidir por negocio, mantenimiento y funciones, y Codex cerró en una vuelta final con acuerdo con Astro condicionado. 7 dic 2026, la aprobaste.
+- Historial: 5 dic 2026, Next.js aceptado en la revisión 01. 7 dic 2026, reabierta a pedido tuyo; ronda 05 con Codex (`docs/revisiones/codex-05-*.md`) y pruebas en la rama `prueba/d01-framework`. Ese día pediste decidir por negocio, mantenimiento y funciones, y Codex cerró en una vuelta final con acuerdo con Astro condicionado. 7 dic 2026, la aprobaste. 7 dic 2026, pasó la prueba de publicación; una invalidación tarda menos de un segundo en verse.
 ## D-02. Fuente del mapa base
 
 - Estado: aceptada por ti el 5 dic 2026
@@ -145,7 +145,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 - Estado: cambiada
 - Decisión:
-  - El mapa carga un JSON compacto desde una ruta de Next.js con caché declarada de forma explícita: encabezados de CDN con vida corta y `stale-while-revalidate`, más invalidación cuando cambia algo público (con Astro, ronda 05: invalidación por URL con expiración explícita, en vez de `revalidateTag`). La vida corta funciona como red de seguridad: si una invalidación falla, el dato se corrige solo al vencer.
+  - El mapa carga un JSON compacto desde una ruta de Next.js con caché declarada de forma explícita: encabezados de CDN con vida corta y `stale-while-revalidate`, más invalidación cuando cambia algo público (con Astro, ronda 05: invalidación por URL con expiración explícita, en vez de `revalidateTag`). Probado el 7 dic 2026 (`docs/revisiones/datos-05-publicacion.md`): un cambio aprobado se ve en menos de un segundo; si la invalidación falla, se corrige solo a los 71 o 72 s con expiración de 60 s; los 404 también quedan en la caché. El panel no promete que el cambio se vea al instante. La vida corta funciona como red de seguridad: si una invalidación falla, el dato se corrige solo al vencer.
   - La ruta lee los documentos `indice/{region}`, no la colección `pois`. Cada regeneración cuesta tantas lecturas como particiones haya, aunque la CDN expulse la respuesta antes de tiempo.
   - Un único módulo aplica todo cambio público: aprobar, editar, verificar, ocultar, restaurar, mover, revertir y, desde la Etapa 4, autopublicar. En una sola transacción actualiza `pois`, la partición del índice y la auditoría. Si la transacción falla, el panel muestra el error y nada cambia.
   - Las particiones se excluyen de los índices de Firestore. Un script reconstruye todas las particiones desde `pois` si alguna vez se desincronizan.
@@ -160,6 +160,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 - Estado: cambiada
 - Decisión:
+  - Ubicación de Firestore: us-east4 (Virginia), elegida el 7 dic 2026 al crear `leonidario-dev`. Como el navegador nunca habla con Firestore, la base va cerca de las funciones de Vercel (`iad1`, Washington) y no de los usuarios. Producción usa la misma. No se puede cambiar después de crear la base.
   - El navegador no lee ni escribe Firestore; las reglas niegan todo acceso del cliente. El Admin SDK se salta esas reglas, así que no protegen las rutas: cada ruta comprueba por su cuenta identidad, permiso, propiedad y sanción.
   - Sin cookies de sesión. El panel de moderación se dibuja en el navegador y llama a la API con el token de Firebase en el encabezado `Authorization`. Así no hay superficie de CSRF.
   - El rol y la sanción viven en `usuarios/{uid}` y se leen en cada escritura, en lugar de usar custom claims. Un cambio de rol o una sanción aplica en la siguiente solicitud. En operaciones sensibles se verifica además que el token no esté revocado.

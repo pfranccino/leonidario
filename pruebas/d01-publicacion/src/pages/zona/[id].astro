@@ -1,0 +1,16 @@
+---
+import { generado, publicados, ZONAS } from '../../lib/datos';
+
+const id = Astro.params.id ?? '';
+if (!ZONAS[id]) Astro.response.status = 404;
+const puntos = ZONAS[id] ? await publicados(id) : [];
+const marca = generado();
+Astro.response.headers.set('x-generado', marca);
+---
+<html lang="es">
+  <head><meta charset="utf-8" /><title>{`${ZONAS[id] ?? 'Zona'} | Leonidario`}</title><meta name="generado" content={marca} /></head>
+  <body>
+    <h1>{ZONAS[id] ?? 'Zona no encontrada'}</h1>
+    <ul>{puntos.map((p) => <li><a href={`/punto/${p.slug}`}>{p.nombre}</a></li>)}</ul>
+  </body>
+</html>

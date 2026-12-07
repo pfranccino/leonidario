@@ -65,7 +65,10 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 
 - [ ] Tú: crear cuentas en GitHub, Vercel y Firebase (dos proyectos en plan Spark: desarrollo y producción).
 - [x] Tú: aprobar D-01 (Astro con condición, ronda 05), el 7 dic 2026.
-- [ ] Claude: prueba de publicación de D-01 en un despliegue de Vercel con Firebase de desarrollo, con los seis casos de la ronda 05. Va primero; si no pasa, se vuelve a Next.js.
+- [x] Tú y Claude: proyecto `leonidario-dev` en Firebase (7 dic 2026), Firestore en us-east4 cerca de las funciones de Vercel, Google como proveedor de Authentication.
+- [x] Claude: prueba de publicación de D-01 (7 dic 2026). Pasó 25 de 25 en tres corridas seguidas, en el proyecto de Vercel `leonidario-prueba` (`docs/revisiones/datos-05-publicacion.md`). `firebase-admin` queda fijado en 13 porque la 14 no carga en Vercel.
+- [ ] Tú: crear `leonidario-prod` en Firebase cuando lo pida la Etapa 1, con Firestore en us-east4 igual que desarrollo.
+- [ ] Claude: borrar el proyecto de Vercel `leonidario-prueba` cuando ya no haga falta repetir la prueba.
 - [ ] Claude: proyecto Astro, CI, reglas de Firestore cerradas y sus pruebas.
 - [ ] Claude: prueba de credenciales del Admin SDK (D-10).
 - [ ] Claude: script del primer moderador y script de respaldo, con la restauración ensayada.
