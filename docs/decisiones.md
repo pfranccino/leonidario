@@ -90,6 +90,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Estado: aceptada con ajuste
 - Decisión: marco propio (una forma simple con el color de su zona, legible a 24 px; corregido en la ronda 04: el color es por zona, como en `DESIGN.md` y el prototipo, no por grupo) con un glifo en silueta adentro, tomado de una sola librería con licencia abierta: game-icons.net, que usa CC BY 3.0 en general y CC0 en algunos íconos. Antes de elegir todos los glifos se prueba una selección chica sobre el mapa real. Cada archivo queda registrado con autor, URL, licencia y cambios hechos, y la página de atribuciones se genera desde ese registro. Sin sprites del juego ni el logo de GTA VI.
 - Quién: tú eliges marco, colores y glifos (`DESIGN.md`). Claude arma el sprite, el registro y la página de atribuciones.
+- Decidido por ti el 7 dic 2026: quedan los glifos del prototipo, uno por cada una de las 53 categorías (`diseno/herramientas/taxonomia.json`, iconos en `diseno/prototipo/iconos/`), y el color por zona. Se cambia uno solo si alguna vez no te gusta.
 - Historial: 5 dic 2026, cambia de set dibujado a mano a marco propio con glifos de licencia abierta (el proyecto lo lleva una persona). 5 dic 2026, aceptada en la revisión 01 con dos ajustes de Codex: prueba de legibilidad antes de elegir y registro de licencia por archivo.
 
 ## D-04. Leaflet en CRS.Simple con agrupación

@@ -83,7 +83,7 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 - [ ] Claude: visor sobre una imagen de prueba, con filtros, búsqueda, lista accesible, estado en la URL, ficha y progreso personal.
 - [x] Tú: crear una cuenta gratuita de Cloudflare y subir las teselas del póster (D-05).
 - [ ] Claude: imagen maestra, calibración y teselas publicadas (`docs/mapa-base.md`, pasos 4 y 5).
-- [ ] Tú: elegir el glifo y el color de cada categoría (D-03).
+- [x] Tú: elegir el glifo y el color de cada categoría (D-03). 7 dic 2026: quedan los del prototipo.
 - [ ] Claude: sprite de íconos y página de atribuciones.
 - [ ] Claude: registro de identidad e importación repetible (D-18): alias, fusiones, retirados, revisión de cada fuente, correcciones separadas de lo importado y una comparación revisable en cada actualización.
 - [ ] Claude: clasificar spoilers y condiciones (horario, avance de la historia) al importar (D-18).
