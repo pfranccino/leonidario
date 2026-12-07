@@ -12,7 +12,14 @@ export function argumento(nombre: string): string | undefined {
 }
 export const marca = (nombre: string) => process.argv.includes(`--${nombre}`);
 
+// Si el proceso hereda una variable de emulador, el Admin SDK se conecta al emulador aunque la llave sea
+// real, y el script anunciaría un respaldo de producción sin haberla leído (revisión Codex 06).
+const VARIABLES_DE_EMULADOR = ['FIRESTORE_EMULATOR_HOST', 'FIREBASE_AUTH_EMULATOR_HOST'];
+
 export function conectar() {
+  const heredadas = VARIABLES_DE_EMULADOR.filter((v) => process.env[v]);
+  if (heredadas.length > 0)
+    throw new Error(`Quita ${heredadas.join(' y ')}: este script trabaja con un proyecto real.`);
   const prod = marca('prod');
   if (prod && argumento('confirmar') !== PROYECTO_PROD) {
     throw new Error(`Para usar producción agrega --confirmar ${PROYECTO_PROD}`);
@@ -22,5 +29,7 @@ export function conectar() {
     : { FIREBASE_SERVICE_ACCOUNT: process.env['FIREBASE_SERVICE_ACCOUNT'] };
   const llave = leerCredencial(variables);
   const app = initializeApp({ credential: cert(llave as Parameters<typeof cert>[0]), projectId: llave.project_id });
-  return { db: getFirestore(app), auth: getAuth(app), proyecto: llave.project_id };
+  const db = getFirestore(app);
+  db.settings({ useBigInt: true }); // enteros de 64 bits sin perder precisión (respaldo.ts)
+  return { db, auth: getAuth(app), proyecto: llave.project_id };
 }

@@ -20,4 +20,4 @@ npm run dev
 | `npm run ensayo-respaldo`                          | Respalda, vacía, restaura y compara, solo en `leonidario-dev`          |
 | `npm run moderador -- --email <correo>`            | Crea el primer moderador; la cuenta tiene que haber iniciado sesión    |
 
-Por defecto todo usa `leonidario-dev`. Producción pide `--prod --confirmar leonidario-prod` y la llave en `FIREBASE_SERVICE_ACCOUNT_PROD`.
+Por defecto todo usa `leonidario-dev`, con la llave de `sitio-servidor` (D-10). Producción pide `--prod --confirmar leonidario-prod` y una llave temporal en `FIREBASE_SERVICE_ACCOUNT_PROD`, que se borra al terminar. Los scripts se niegan a correr si heredan variables del emulador. Con la aplicación abierta a escrituras, respaldar y restaurar se hace con las escrituras cerradas (D-20).

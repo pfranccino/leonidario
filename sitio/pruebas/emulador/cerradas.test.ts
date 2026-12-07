@@ -30,13 +30,16 @@ beforeEach(async () => {
   // Datos sembrados saltándose las reglas, como lo haría el Admin SDK.
   await entorno.withSecurityRulesDisabled(async (ctx) => {
     for (const c of COLECCIONES) await setDoc(doc(ctx.firestore(), c, 'ana'), { dueno: 'ana' });
+    // El rol real vive en usuarios/{uid} (D-09), no en un custom claim.
+    await setDoc(doc(ctx.firestore(), 'usuarios', 'mod'), { rol: 'moderador' });
   });
 });
 
 describe.each([
   ['sin sesión', () => entorno.unauthenticatedContext()],
   ['con sesión', () => entorno.authenticatedContext('ana')],
-  ['con sesión de moderador', () => entorno.authenticatedContext('mod', { rol: 'moderador' })],
+  ['con sesión de moderador (rol en usuarios/mod)', () => entorno.authenticatedContext('mod')],
+  ['con un custom claim de moderador', () => entorno.authenticatedContext('otro', { rol: 'moderador' })],
 ])('%s', (_nombre, contexto) => {
   it.each(COLECCIONES)('no lee ni lista %s', async (c) => {
     const db = contexto().firestore();

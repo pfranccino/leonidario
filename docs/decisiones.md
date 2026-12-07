@@ -17,7 +17,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 | D-07 Coordenadas | marco aceptado; precisión pendiente de una tabla de controles |
 | D-08 Lectura desde la CDN | cambiada |
 | D-09 Escrituras por el servidor | cambiada |
-| D-10 Credencial del Admin SDK | pospuesta a una prueba en la Etapa 1 |
+| D-10 Credencial del Admin SDK | cerrada: llave JSON con permisos mínimos |
 | D-11 Límite de frecuencia | cambiada |
 | D-12 Bots | aceptada |
 | D-13 Moderación | cambiada |
@@ -58,7 +58,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Alternativa: si la prueba no pasa, o resolverla exige ampliar el alcance una y otra vez, se vuelve a Next.js antes de construir el resto y se valida el mismo contrato de publicación. Hay una sola implementación activa.
 - Límite: elegir Astro no certifica el rendimiento, la accesibilidad ni el plazo.
 - Retirado de la versión anterior de esta decisión, por las correcciones de Codex: que el trabajo total del hilo principal fuera igual, que Next.js cargue 134 KiB en cualquier página futura y que Astro exija menos mantenimiento. La medición queda en `docs/revisiones/datos-05-framework.md` con esas salvedades.
-- Historial: 5 dic 2026, Next.js aceptado en la revisión 01. 7 dic 2026, reabierta a pedido tuyo; ronda 05 con Codex (`docs/revisiones/codex-05-*.md`) y pruebas en la rama `prueba/d01-framework`. Ese día pediste decidir por negocio, mantenimiento y funciones, y Codex cerró en una vuelta final con acuerdo con Astro condicionado. 7 dic 2026, la aprobaste. 7 dic 2026, pasó la prueba de publicación; una invalidación tarda menos de un segundo en verse.
+- Historial: 5 dic 2026, Next.js aceptado en la revisión 01. 7 dic 2026, reabierta a pedido tuyo; ronda 05 con Codex (`docs/revisiones/codex-05-*.md`) y pruebas en la rama `prueba/d01-framework`. Ese día pediste decidir por negocio, mantenimiento y funciones, y Codex cerró en una vuelta final con acuerdo con Astro condicionado. 7 dic 2026, la aprobaste. 7 dic 2026, pasó la prueba de publicación; una invalidación tarda alrededor de un segundo en verse (máximo medido: 1,3 s).
 ## D-02. Fuente del mapa base
 
 - Estado: aceptada por ti el 5 dic 2026
@@ -145,7 +145,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 - Estado: cambiada
 - Decisión:
-  - El mapa carga un JSON compacto desde una ruta de Next.js con caché declarada de forma explícita: encabezados de CDN con vida corta y `stale-while-revalidate`, más invalidación cuando cambia algo público (con Astro, ronda 05: invalidación por URL con expiración explícita, en vez de `revalidateTag`). Probado el 7 dic 2026 (`docs/revisiones/datos-05-publicacion.md`): un cambio aprobado se ve en menos de un segundo; si la invalidación falla, se corrige solo a los 71 o 72 s con expiración de 60 s; los 404 también quedan en la caché. El panel no promete que el cambio se vea al instante. La vida corta funciona como red de seguridad: si una invalidación falla, el dato se corrige solo al vencer.
+  - El mapa carga un JSON compacto desde una ruta de Next.js con caché declarada de forma explícita: encabezados de CDN con vida corta y `stale-while-revalidate`, más invalidación cuando cambia algo público (con Astro, ronda 05: invalidación por URL con expiración explícita, en vez de `revalidateTag`). Probado el 7 dic 2026 (`docs/revisiones/datos-05-publicacion.md`): un cambio aprobado se ve en alrededor de un segundo (mediana 0,2 s, máximo medido 1,3 s); si la invalidación falla, se corrige solo a los 71 o 72 s con expiración de 60 s; los 404 también quedan en la caché. El panel no promete que el cambio se vea al instante. La vida corta funciona como red de seguridad: si una invalidación falla, el dato se corrige solo al vencer.
   - La ruta lee los documentos `indice/{region}`, no la colección `pois`. Cada regeneración cuesta tantas lecturas como particiones haya, aunque la CDN expulse la respuesta antes de tiempo.
   - Un único módulo aplica todo cambio público: aprobar, editar, verificar, ocultar, restaurar, mover, revertir y, desde la Etapa 4, autopublicar. En una sola transacción actualiza `pois`, la partición del índice y la auditoría. Si la transacción falla, el panel muestra el error y nada cambia.
   - Las particiones se excluyen de los índices de Firestore. Un script reconstruye todas las particiones desde `pois` si alguna vez se desincronizan.
@@ -170,13 +170,17 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   - El progreso personal (D-22) también pasa por rutas del servidor. En la ronda 03 se propuso y se descartó abrirle al navegador su propio documento.
 - Historial: 5 dic 2026, cambiada en la revisión 01. Codex advirtió que el Admin SDK omite las reglas, que las cookies de sesión necesitan protección CSRF y revisar la revocación, y que los custom claims tardan en reflejar una sanción. Se quitan las cookies y los claims para simplificar.
 
-## D-10. Credencial del Admin SDK sin llave JSON
+## D-10. Credencial del Admin SDK: llave JSON con permisos mínimos
 
-- Estado: pospuesta a una prueba en la Etapa 1
-- Decisión: la federación OIDC de Vercel con Workload Identity Federation de Google Cloud sigue como opción preferida. En la Etapa 1 se prueba el flujo completo: lectura y escritura en Firestore, verificación de tokens, revisión de revocación y renovación de credenciales. Si falla o resulta frágil, se usa una llave JSON de una cuenta de servicio con los permisos mínimos.
-- Regla fija: los previews usan solo el proyecto de desarrollo y nunca tienen credenciales de producción.
-- Historial: 5 dic 2026, pospuesta en la revisión 01. Codex confirmó que la federación está documentada pero no probada para todo el flujo de Firebase Admin, y corrigió que una llave filtrada da los permisos de su cuenta de servicio, no necesariamente acceso total.
-
+- Estado: cerrada el 7 dic 2026, a pedido tuyo, después de probarla en un despliegue (ronda 06).
+- Decisión: las funciones de Vercel usan la llave JSON de una cuenta de servicio propia, `sitio-servidor`, una por proyecto, con solo dos permisos: `roles/datastore.user` (leer y escribir Firestore) y `roles/firebaseauth.viewer` (verificar sesiones y revisar su revocación). Nunca la cuenta de administrador de Firebase.
+  - La llave de `leonidario-dev` está en las vistas previas de Vercel y en `.env.local` (ignorado por Git). La de `leonidario-prod` está solo en el entorno de producción de Vercel, como variable sensible, y no se guarda en ningún equipo.
+  - Se rota una vez al año, o de inmediato si hay sospecha de filtración: `gcloud iam service-accounts keys create` y `delete` sobre `sitio-servidor`.
+  - Las llaves con más permisos (por ejemplo, para crear cuentas de prueba o respaldar producción desde el equipo) se crean solo para la tarea y se borran al terminar.
+- Regla fija: los previews usan solo el proyecto de desarrollo y nunca tienen credenciales de producción. Está en el código (`sitio/src/lib/credencial.ts`): local y vistas previas rechazan cualquier llave que no sea de `leonidario-dev`, y producción solo acepta la de `leonidario-prod`.
+- Por qué no OIDC: la federación de Vercel con Workload Identity Federation evita guardar llaves, pero `firebase-admin` solo le pasa a Firestore una llave o las credenciales por defecto de Google Cloud; una credencial OIDC propia la rechaza. Hacerla funcionar en Vercel exige escribir el token en un archivo en cada solicitud o dejar `firebase-admin` para Firestore. Es la fragilidad que esta decisión previó como motivo para usar la llave.
+- Prueba del 7 dic 2026, contra `leonidario-prueba` desplegado con la llave de permisos mínimos: lectura y escritura en Firestore, verificación de tokens con revisión de revocación (un token revocado responde 401 y la otra cuenta sigue funcionando), y 27 de 27 comprobaciones de la prueba de publicación. La llave de desarrollo es rechazada en producción (`PERMISSION_DENIED`). Las llaves no se renuevan solas: la renovación es la rotación anual.
+- Historial: 5 dic 2026, pospuesta en la revisión 01. Codex confirmó que la federación está documentada pero no probada para todo el flujo de Firebase Admin, y corrigió que una llave filtrada da los permisos de su cuenta de servicio, no necesariamente acceso total. 7 dic 2026, cerrada con la llave de permisos mínimos; se borró la llave de administrador descargada ese día.
 ## D-11. Límite de frecuencia e interruptor de escrituras
 
 - Estado: cambiada
@@ -277,7 +281,8 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Decisión:
   - Vercel Hobby, porque el proyecto es personal y no comercial. Sin donaciones hasta resolver si los términos de Hobby las admiten. Si no las admiten, se presupuesta un plan pago antes de activarlas.
   - Firebase en Spark mientras alcance. Spark corta al llegar a la cuota diaria y nunca factura; en Blaze, los presupuestos solo avisan y no ponen techo. Como las visitas no leen Firestore (D-08), las cuotas de Spark deberían alcanzar por bastante tiempo. Se mide.
-  - Respaldos compatibles con Spark: un script exporta Firestore a JSON con el Admin SDK. La imagen maestra, las calibraciones y las capturas se copian fuera de git. La restauración se ensaya antes de cargar datos que costaría rehacer. Hecho el 7 dic 2026 en `leonidario-dev` con `npm run ensayo-respaldo`: respaldo, base vaciada, restauración y comparación exacta. El formato guarda fechas, coordenadas, referencias, bytes y subcolecciones; los respaldos quedan en `respaldos/`, fuera de git, y hay que copiarlos fuera del equipo.
+  - Respaldos compatibles con Spark: un script exporta Firestore a JSON con el Admin SDK. La imagen maestra, las calibraciones y las capturas se copian fuera de git. La restauración se ensaya antes de cargar datos que costaría rehacer. Hecho el 7 dic 2026 en `leonidario-dev` con `npm run ensayo-respaldo -- --confirmar leonidario-dev`, corregido después de la revisión Codex 06: el respaldo se lee con enteros de 64 bits, conserva vectores, rechaza clases desconocidas, se valida completo contra la base antes de borrar, se restaura en lotes de hasta 400 documentos y 8 MiB, y la comparación final lee la base en crudo, sin pasar por el formato del respaldo.
+  - Ventana de mantenimiento (revisión Codex 06): cada documento se lee por separado, así que un respaldo con escrituras abiertas puede mezclar estados. Desde la Etapa 3, respaldar, restaurar o ensayar se hace con las escrituras cerradas por el interruptor de D-11. El formato guarda fechas, coordenadas, referencias, bytes y subcolecciones; los respaldos quedan en `respaldos/`, fuera de git, y hay que copiarlos fuera del equipo.
   - Antes de abrir aportes (Etapa 3) queda escrito qué hacer en dos casos. Si se acaba la cuota de Spark, se cierran las escrituras con el interruptor de D-11 y la copia pública en la CDN sigue sirviéndose, pero su regeneración y la sincronización del progreso pueden fallar hasta que se renueve la cuota. Si Vercel pausa el proyecto, hay que saber que la pausa puede durar hasta 30 días y no se levanta sola.
   - Cupos de Hobby confirmados por Codex: 100 GB de transferencia, 10 GB de transferencia al origen y un millón de solicitudes a la CDN por mes. Por eso las teselas salen de Vercel (D-05).
 - Riesgo de fondo: un sitio sin publicidad que crece termina teniendo costos. Conviene decidir antes de que pase cómo se cubrirían.

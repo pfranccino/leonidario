@@ -176,6 +176,14 @@ for (let i = 0; i < 3; i++) {
 }
 comprobar(5, 'dos cuentas alternadas reciben siempre su propio progreso', !cruzado);
 comprobar(5, 'el progreso nunca sale de la caché y va marcado private, no-store', !cacheado);
+// D-10: una sesión revocada deja de servir aunque el token todavía no venza. La revocación se compara por
+// segundos, así que se espera un poco antes de revocar para que el token quede claramente antes.
+await esperar(1500);
+await auth.revokeRefreshTokens('prueba-uno');
+const revocado = await get('/api/progreso', { authorization: `Bearer ${t1}` });
+comprobar(5, 'un token revocado responde 401', revocado.estado === 401, `estado ${revocado.estado}`);
+const otra = await get('/api/progreso', { authorization: `Bearer ${t2}` });
+comprobar(5, 'revocar una cuenta no afecta a la otra', otra.estado === 200 && JSON.parse(otra.cuerpo).uid === 'prueba-dos');
 for (const uid of ['prueba-uno', 'prueba-dos']) await auth.deleteUser(uid);
 
 const medidas = demoras.filter((d) => d.ms !== null).map((d) => d.ms);

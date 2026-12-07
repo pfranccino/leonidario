@@ -71,12 +71,12 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 - [x] Tú: Firestore de `leonidario-prod` (7 dic 2026): Estándar, us-east4, modo de producción (todo cerrado), comprobado con la CLI. Google activado en Authentication.
 - [ ] Claude: borrar el proyecto de Vercel `leonidario-prueba` cuando ya no haga falta repetir la prueba.
 - [x] Claude: proyecto Astro en `sitio/`, CI y reglas de Firestore cerradas con sus pruebas (PR #1, 7 dic 2026). La CI pasó completa, con las reglas probadas contra el emulador para cada colección del plan, sin sesión, con sesión y como moderador. Incluye la regla fija de D-10 como código: vistas previas y local rechazan credenciales que no sean de desarrollo.
-- [ ] Claude: prueba de credenciales del Admin SDK (D-10).
+- [x] Claude: prueba de credenciales del Admin SDK (D-10), cerrada el 7 dic 2026 con llave JSON de permisos mínimos (`sitio-servidor`) en vez de OIDC. Probada desplegada: Firestore, verificación y revocación de tokens, y rechazo de la llave de desarrollo en producción.
 - [x] Claude: scripts del primer moderador, respaldo y restauración (`sitio/scripts/`), probados contra los emuladores en la CI. Ensayo real en `leonidario-dev` el 7 dic 2026: 15 documentos respaldados, base vaciada, restaurada e igual a la original en 21 s (`npm run ensayo-respaldo`).
 - [ ] Tú y Claude: correr el script del primer moderador con tu cuenta, cuando exista el inicio de sesión en el sitio (la cuenta tiene que haber entrado una vez).
 - [x] Tú: conectar el repositorio a Vercel con el nombre `leonidario` (7 dic 2026). Cada push a `main` publica en producción. La carpeta del proyecto es `diseno/prototipo` mientras no exista la aplicación definitiva; cuando exista, se cambia junto con el primer push que la traiga.
 - [x] Claude: primer PR de prueba con su preview funcionando (PR #1, proyecto de Vercel `leonidario-sitio` con raíz en `sitio/`).
-- [ ] Codex: revisión del código base.
+- [x] Codex: revisión del código base (ronda 06, `docs/revisiones/codex-06.md`). Claude corrigió los dos bloqueantes y los puntos menores; la respuesta está en `docs/revisiones/codex-06-respuesta.md`.
 
 ## Etapa 2. Mapa de solo lectura
 
