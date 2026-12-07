@@ -5,7 +5,7 @@ Dueños: Tú, Claude, Codex. Marca con [x] lo que esté hecho. Dentro de cada et
 ## Etapa 0. Definiciones
 
 - [x] Claude: correr la revisión 01 de Codex.
-- [x] Tú: elegir el nombre (Leonidario, en `leonidario.vercel.app`).
+- [x] Tú: elegir el nombre (Leonidario, en `leonidario.app` desde el 7 dic 2026; antes `leonidario.vercel.app`).
 - [ ] Tú: dar el visto bueno a las resoluciones de las revisiones 01 y 02 (`docs/decisiones.md`).
 - [x] Tú: decidir qué hace Leonidario que GTA Town no hace (herramienta de progreso en el celular).
 - [x] Tú: país desde el que publicas y países a los que apunta (Chile; hispanohablantes, español neutro).
@@ -49,6 +49,14 @@ Acordadas con Codex en `docs/revisiones/codex-04-*.md`. Van en paralelo a la Eta
 - [x] Claude: rediseño de la hoja según la crítica de impeccable (6 dic 2026, 27 comprobaciones en Chromium; la revisión de impeccable va al final de las correcciones) y tus decisiones: hoja asomada con los pendientes de la zona, "La encontré" fija al pie, la página se queda en la zona elegida con "Ir a esta zona", aviso persistente de guardado y aviso con deshacer. Revisión de impeccable al terminar.
 - [x] Claude: actualizar el brief de superficie y el resumen de `DESIGN.md` a la pantalla real (índice, hoja, teselas del póster, zonas por polígono).
 - [ ] Tú: decidir la regla para retirar versiones viejas de teselas y JSON (D-05, ronda 04).
+
+## Dominio propio (7 dic 2026)
+
+- [x] Tú: comprar `leonidario.app` en Vercel y activar Web Analytics.
+- [x] Claude: mudanza desde `leonidario.vercel.app` con el progreso, aviso al llegar, etiqueta `canonical` y script de Analytics (comprobado con 9 casos en Chromium y WebKit a 390 × 844: progreso vacío, uno, tres, todos los puntos con y sin compresión, unión con progreso existente, progreso ilegible, enlace a un punto y vista previa que no se muda).
+- [ ] Tú y Claude: publicar el prototipo (`vercel deploy --prod` en `diseno/prototipo/`) y cambiar los dominios en Vercel: quitar la redirección de `leonidario.app` a www y hacer que `www.leonidario.app` redirija a `leonidario.app`.
+- [ ] Claude: comprobar en el panel de Analytics que mover el mapa no cuente como página vista.
+- [ ] Claude: autorizar `leonidario.app` en Firebase Auth cuando lleguen las cuentas (Etapa 1).
 
 ## Etapa 1. Base del proyecto
 

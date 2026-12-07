@@ -6,10 +6,42 @@
   <title>Leonidario: mapa de GTA 6 en español (prototipo)</title>
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta name="leonidario-version" content="9924cc75c2-v1">
+  <meta name="leonidario-version" content="6404f07b32-v1">
   <meta name="description" content="Prototipo de Leonidario: el mapa de Leonida como un álbum por completar, con puntos reunidos de proyectos abiertos de la comunidad.">
   <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://leonidario.app/">
+  <meta property="og:url" content="https://leonidario.app/">
+  <script>
+    // leonidario.vercel.app se mudó a leonidario.app (D-17), pero las publicaciones viejas apuntan acá.
+    // El progreso vive en el navegador, separado por dirección: esta página se lo lleva a la nueva en el
+    // fragmento (#traer=), que no viaja al servidor, y app.js lo une allá. Aquí no se borra nada.
+    // Solo en la dirección exacta: las vistas previas de Vercel (leonidario-xxxx.vercel.app) no se mudan.
+    (function () {
+      if (location.hostname !== 'leonidario.vercel.app') return;
+      document.documentElement.style.visibility = 'hidden';
+      var destino = 'https://leonidario.app' + location.pathname + location.search + '#traer=';
+      var datos = {};
+      try {
+        var ids = JSON.parse(localStorage.getItem('leonidario:encontrados'));
+        if (Array.isArray(ids) && ids.length) datos.e = ids;
+        var tema = localStorage.getItem('leonidario:tema');
+        if (tema) datos.t = tema;
+        var misiones = localStorage.getItem('leonidario:misiones');
+        if (misiones) datos.m = misiones;
+      } catch (e) { /* sin acceso o progreso ilegible: se muda sin datos y lo de aquí queda intacto */ }
+      var texto = JSON.stringify(datos);
+      function plano() { location.replace(destino + 'j.' + encodeURIComponent(texto)); }
+      // Con todo marcado son unos 200 KB; comprimido, una fracción.
+      if (!datos.e || typeof CompressionStream === 'undefined') return plano();
+      new Response(new Blob([texto]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()
+        .then(function (buf) {
+          var bytes = new Uint8Array(buf), bin = '';
+          for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          location.replace(destino + 'z.' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
+        }, plano);
+    })();
+  </script>
   <script>
     // Aplica el tema guardado antes de pintar, para que no parpadee.
     (function () {
@@ -30,6 +62,8 @@
   <!-- Los puntos se piden ya, sin esperar a que cargue Leaflet: con mala señal ahorra más de un segundo. -->
   <link rel="preload" href="datos/leonida-1d3851289a.json" as="fetch" crossorigin>
   <link rel="preconnect" href="https://leonidario-teselas.paul-ayala023.workers.dev">
+  <!-- Vercel Web Analytics, plan Hobby: sin cookies, 50.000 eventos al mes. -->
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
   <a class="saltar" href="#album">Ir a la página del álbum</a>

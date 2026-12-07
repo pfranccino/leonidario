@@ -1326,6 +1326,57 @@ async function buscarVersionNueva() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') buscarVersionNueva(); });
 
+/* Mudanza desde leonidario.vercel.app */
+
+// La página vieja manda el progreso y las preferencias en #traer= (ver index.html). Se quita de la
+// dirección de inmediato, antes de que actualizarURL la copie o alguien comparta el enlace.
+async function leerMudanza() {
+  const m = location.hash.match(/^#traer=([jz])\.(.*)$/);
+  if (!m) return null;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    let texto;
+    if (m[1] === 'j') texto = decodeURIComponent(m[2]);
+    else {
+      const bytes = Uint8Array.from(atob(m[2].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+      texto = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    const d = JSON.parse(texto);
+    return {
+      ids: Array.isArray(d.e) ? d.e.filter((id) => typeof id === 'string') : [],
+      tema: ['claro', 'oscuro'].includes(d.t) ? d.t : null,
+      misiones: ['visibles', 'ocultas'].includes(d.m) ? d.m : null,
+    };
+  } catch (e) {
+    return { ids: [], fallo: true };
+  }
+}
+const mudanza = leerMudanza();
+
+// Se une con lo que ya hubiera en leonidario.app, sin quitar nada. Las preferencias traídas solo
+// se usan si aquí no hay una elegida.
+function aplicarMudanza({ ids, tema, misiones, fallo }) {
+  repartir(ids, estado.encontrados);
+  if (ids.length) guardarProgreso();
+  if (tema && !leerPreferencia('leonidario:tema')) {
+    document.documentElement.dataset.tema = tema;
+    try { localStorage.setItem('leonidario:tema', tema); } catch (e) { /* modo privado */ }
+    pintarBotonTema();
+  }
+  if (misiones && !leerPreferencia('leonidario:misiones')) {
+    estado.misiones = misiones === 'visibles';
+    try { localStorage.setItem('leonidario:misiones', misiones); } catch (e) { /* modo privado */ }
+  }
+  const traidas = ids.filter((id) => porId.has(resolver(id))).length;
+  let detalle = '';
+  if (fallo) detalle = ' No pudimos traer tu progreso de la dirección anterior, pero allá sigue intacto.';
+  else if (traidas === 1) detalle = ' Trajimos tu lámina pegada.';
+  else if (traidas > 1) detalle = ` Trajimos tus ${cifra(traidas)} láminas pegadas.`;
+  avisar(`Leonidario ahora está en leonidario.app.${detalle} Guarda esta dirección.`, {
+    accion: { texto: 'Entendido', hacer: () => {} },
+  });
+}
+
 /* Inicio */
 
 ponerHoja('asomada');
@@ -1363,6 +1414,8 @@ async function iniciar() {
   // Con la copia hecha, se reemplaza lo ilegible por un progreso válido para no copiarlo en cada visita.
   if (almacen.respaldo) guardarProgreso();
   else pintarAvisoGuardado();
+  const traido = await mudanza;
+  if (traido) aplicarMudanza(traido);
   renderFuentes();
 
   const params = new URLSearchParams(location.search);

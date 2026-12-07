@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Decidido en `docs/decisiones.md`: Next.js (App Router, TypeScript estricto) en Vercel, publicado en `leonidario.vercel.app` (D-01, D-17); Firebase Auth y Firestore en plan Spark (D-09, D-20); Leaflet en CRS.Simple con Leaflet.markercluster (D-04); teselas en archivos estáticos de Cloudflare Workers (D-05). Hay un prototipo publicado en `leonidario.vercel.app` (HTML y JavaScript sin framework, en `diseno/prototipo/`) con 9.471 puntos de fuentes abiertas; la aplicación definitiva en Next.js empieza en la Etapa 1.
+Decidido en `docs/decisiones.md`: Next.js (App Router, TypeScript estricto) en Vercel, publicado en `leonidario.app` (D-01, D-17); Firebase Auth y Firestore en plan Spark (D-09, D-20); Leaflet en CRS.Simple con Leaflet.markercluster (D-04); teselas en archivos estáticos de Cloudflare Workers (D-05). Hay un prototipo publicado en `leonidario.app` (HTML y JavaScript sin framework, en `diseno/prototipo/`) con 9.471 puntos de fuentes abiertas; la aplicación definitiva en Next.js empieza en la Etapa 1.
 
 ## Users
 

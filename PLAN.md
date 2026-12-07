@@ -4,7 +4,7 @@ Versión 0.2, 5 de diciembre de 2026, después de la revisión 01 de Codex (`doc
 
 ## Qué vamos a construir
 
-Leonidario es un mapa interactivo de Leonida en español neutro, publicado en `leonidario.vercel.app`, pensado ante todo para seguir el avance desde el celular: qué hay en la zona donde está tu personaje, qué ya encontraste y qué te falta. Cualquiera puede ver los puntos y filtrarlos, y quien tenga cuenta puede proponer puntos nuevos o corregir los existentes. Al principio todo aporte pasa por moderación. El sitio no muestra publicidad, así que tiene que costar casi nada aunque reciba mucho tráfico de lectura.
+Leonidario es un mapa interactivo de Leonida en español neutro, publicado en `leonidario.app`, pensado ante todo para seguir el avance desde el celular: qué hay en la zona donde está tu personaje, qué ya encontraste y qué te falta. Cualquiera puede ver los puntos y filtrarlos, y quien tenga cuenta puede proponer puntos nuevos o corregir los existentes. Al principio todo aporte pasa por moderación. El sitio no muestra publicidad, así que tiene que costar casi nada aunque reciba mucho tráfico de lectura.
 
 ## Quién hace qué
 
@@ -30,7 +30,7 @@ De ahí salen dos reglas:
 ## Arquitectura en una vista
 
 ```
-Navegador (Next.js en leonidario.vercel.app)
+Navegador (Next.js en leonidario.app)
   ├─ Mapa: Leaflet en CRS.Simple
   ├─ Teselas: archivos estáticos de Cloudflare Workers (*.workers.dev), fuera de Vercel
   ├─ Lee:  JSON compacto de puntos, cacheado en la CDN de Vercel
