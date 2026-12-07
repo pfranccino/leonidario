@@ -55,6 +55,7 @@ Acordadas con Codex en `docs/revisiones/codex-04-*.md`. Van en paralelo a la Eta
 - [x] Tú: comprar `leonidario.app` en Vercel y activar Web Analytics.
 - [x] Claude: mudanza desde `leonidario.vercel.app` con el progreso, aviso al llegar, etiqueta `canonical` y script de Analytics (comprobado con 9 casos en Chromium y WebKit a 390 × 844: progreso vacío, uno, tres, todos los puntos con y sin compresión, unión con progreso existente, progreso ilegible, enlace a un punto y vista previa que no se muda).
 - [x] Claude: cambiar los dominios en Vercel (`leonidario.app` sin redirección, `www.leonidario.app` con 308 hacia ella) y después publicar el prototipo (7 dic 2026, con tu autorización). Comprobado en el sitio publicado, en Chromium y WebKit: un enlace viejo a `leonidario.vercel.app` con 3 láminas marcadas llega a `leonidario.app` con las 3 y el aviso.
+- [x] Claude: rollback del 7 dic 2026. El primer push con el repositorio conectado publicó la raíz del repositorio, que no tiene `index.html`, y el sitio dio 404 unos minutos. Se volvió a la publicación anterior y la carpeta del proyecto pasó a `diseno/prototipo`.
 - [ ] Claude: comprobar en el panel de Analytics que mover el mapa no cuente como página vista.
 - [ ] Claude: autorizar `leonidario.app` en Firebase Auth cuando lleguen las cuentas (Etapa 1).
 
@@ -66,7 +67,7 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 - [ ] Claude: proyecto Next.js, CI, reglas de Firestore cerradas y sus pruebas.
 - [ ] Claude: prueba de credenciales del Admin SDK (D-10).
 - [ ] Claude: script del primer moderador y script de respaldo, con la restauración ensayada.
-- [ ] Tú: conectar el repositorio a Vercel con el nombre `leonidario` (Claude te guía paso a paso).
+- [x] Tú: conectar el repositorio a Vercel con el nombre `leonidario` (7 dic 2026). Cada push a `main` publica en producción. La carpeta del proyecto es `diseno/prototipo` mientras no exista la aplicación Next.js; cuando exista, se cambia junto con el primer push que la traiga.
 - [ ] Claude: primer PR de prueba con su preview funcionando.
 - [ ] Codex: revisión del código base.
 
