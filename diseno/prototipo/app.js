@@ -386,9 +386,10 @@ mapa.attributionControl.setPrefix(false);
 mapa.attributionControl.setPosition('topleft');
 
 // Teselas de Open GTA 6 Map (CC BY 4.0, D-02): estilo "day" con el tema claro y "night" con el oscuro.
-// Por ahora se piden a su sitio; antes de publicar se decide si se copian a Cloudflare (D-05).
-// Las teselas de mar abierto no existen: el 404 deja ver el fondo del mapa, que es el color de su agua profunda.
-const URL_TESELAS = 'https://fbritoferreira.github.io/gta6/tiles/{estilo}/{z}/{z},{y},{x}.webp';
+// Copiadas a Cloudflare bajo /v3/ (D-05), con caché de un año; su sitio solo las guarda 10 minutos.
+// Las comas del nombre van como %2C: con la coma literal Cloudflare responde con una redirección, una vuelta
+// más por tesela. Las teselas de mar abierto no existen: el 404 deja ver el fondo, el color de su agua profunda.
+const URL_TESELAS = 'https://leonidario-teselas.paul-ayala023.workers.dev/v3/{estilo}/{z}/{z}%2C{y}%2C{x}.webp';
 const estiloTeselas = () => (document.documentElement.dataset.tema === 'oscuro' ? 'night' : 'day');
 
 const teselas = L.tileLayer(URL_TESELAS, {
@@ -410,13 +411,19 @@ const teselas = L.tileLayer(URL_TESELAS, {
   errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
   attribution: 'Mapa: Open GTA 6 Map · <a href="#acerca" data-abre="acerca">fuentes y créditos</a>',
 }).addTo(mapa);
+// Vuelve a pedir todas las teselas. No usa teselas.redraw(): en Leaflet 1.9 no redondea un zoom fraccionario
+// (1,5) y pide un nivel que no existe. Quitar y volver a agregar la capa pasa por el camino que sí redondea.
+function recargarTeselas() {
+  mapa.removeLayer(teselas);
+  teselas.addTo(mapa);
+}
 // El tema cambia desde el botón, desde la preferencia guardada o al traer datos de otro dominio:
 // se escucha el atributo en vez de tocar cada lugar.
 new MutationObserver(() => {
   const estilo = estiloTeselas();
   if (estilo === teselas.options.estilo) return;
   teselas.options.estilo = estilo;
-  teselas.redraw();
+  recargarTeselas();
 }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
 
 const estadoMapa = $('#mapa-estado');
@@ -434,7 +441,7 @@ function revisarCarga() {
     <button class="boton boton-secundario" type="button" id="reintentar">${icono('arrow-clockwise')} Reintentar</button>`;
   $('#reintentar').addEventListener('click', () => {
     estadoMapa.innerHTML = '<span>Desplegando el mapa</span>';
-    teselas.redraw();
+    recargarTeselas();
     setTimeout(revisarCarga, 8000);
   });
 }
