@@ -24,7 +24,7 @@
   --tinta-3: #5C6670;
   --linea: #D3D9DE;
   --linea-fuerte: #7A858F;
-  --oceano: #01ACCA; /* el mar del póster, para que los bordes del mapa no se noten */
+  --oceano: #015A90; /* el agua profunda de las teselas "day": las de mar abierto no existen y se ve este fondo */
   --foco: #14181C;
 
   /* Color de página de cada zona. Blanco encima pasa AA (5,1 a 7,4). */
@@ -82,6 +82,7 @@
 
   --sombra-lamina: 0 1px 1px rgb(0 0 0 / 0.4), 0 3px 10px rgb(0 0 0 / 0.35);
   --sombra-hoja: 0 -8px 28px rgb(0 0 0 / 0.5);
+  --oceano: #09182C; /* el agua profunda de las teselas "night" */
 }
 
 [data-zona='vice-city'] { --z: var(--z-vice-city); --zt: var(--zt-vice-city); }
@@ -672,7 +673,19 @@ button { font: inherit; color: inherit; }
 /* Ajustes de Leaflet al mundo del álbum */
 
 .leaflet-container { font-family: var(--f-texto); background: var(--oceano); }
-:root[data-tema='oscuro'] .leaflet-tile-pane { filter: brightness(0.8) saturate(0.9); }
+/* Nombres sobre el mapa (las teselas no traen texto): letra condensada en mayúsculas, con un halo del color de la
+   tierra para leerse sobre calles. Leaflet ubica el elemento con transform, así que el centrado va en el texto. */
+.rotulo { display: none; width: 0; height: 0; pointer-events: none; }
+.rotulo span {
+  display: block; width: max-content; transform: translate(-50%, -50%); font-family: var(--f-cond); font-weight: 800; text-transform: uppercase; line-height: 1;
+  color: #4A5560; letter-spacing: 0.06em; white-space: nowrap;
+  paint-order: stroke; -webkit-text-stroke: 3px rgb(255 255 255 / 0.9);
+}
+.rotulo--1 span { font-size: 17px; letter-spacing: 0.1em; color: #3A444E; }
+.rotulo--2 span { font-size: 12.5px; }
+.mapa--rotulos-1 .rotulo--1, .mapa--rotulos-2 .rotulo--2 { display: block; }
+:root[data-tema='oscuro'] .rotulo span { color: #C9D3DF; -webkit-text-stroke-color: rgb(9 24 44 / 0.9); }
+:root[data-tema='oscuro'] .rotulo--1 span { color: #E2E8EF; }
 
 .leaflet-control-zoom.leaflet-bar { border: 1px solid var(--linea); border-radius: var(--radio); box-shadow: var(--sombra-lamina); overflow: hidden; }
 .leaflet-control-zoom.leaflet-bar a {
