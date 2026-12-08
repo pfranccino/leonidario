@@ -11,6 +11,7 @@ import datetime
 import json
 import math
 import re
+import statistics
 import sys
 import unicodedata
 from pathlib import Path
@@ -412,6 +413,32 @@ for p in puntos:
                          (1 if p["dudoso"] else 0) | (2 if p["mision"] else 0), p["real"],
                          -1 if p["corto"] == p["nombre"] else p["corto"]])
 
+# Nombres sobre el mapa: las teselas no traen texto. Nivel 1: los distritos de labels.json.
+# Nivel 2: barrios y lugares grandes, sacados del "area" de places.json ("Little Cuba, Vice City"),
+# en la mediana de sus lugares. Las áreas que empiezan con una calle usan la parte que sigue; los condados y
+# "Leonida" se dejan fuera porque la mediana de unos pocos lugares no dice dónde está un condado.
+CALLE = re.compile(r"\b(St|Ave|Blvd|Dr|Cir|Rd|Ln|Way|Ct|Pl|Pkwy|Hwy|Route \w+)$")
+distritos = cargar("fbritoferreira__gta6/public__data__labels.json")
+nombres_distrito = {d["name"] for d in distritos}
+rotulos = [[d["name"], *a_mapa(d["x"], d["y"]), 1] for d in distritos]
+por_area = collections.defaultdict(list)
+for p in places:
+    partes = [s.strip() for s in (p.get("area") or "").split(",") if s.strip()]
+    while partes and CALLE.search(partes[0]):
+        partes = partes[1:]
+    if not partes:
+        continue
+    # Una misma área escrita de dos formas en la fuente.
+    nombre = {"Decor District": "Vice Decor District"}.get(partes[0], partes[0])
+    # "Prison" es un sustantivo común, no un nombre que sirva para ubicarse.
+    if nombre in nombres_distrito or nombre == "Prison" or nombre == "Leonida" or nombre.endswith(" County"):
+        continue
+    por_area[nombre].append((p["x"], p["y"]))
+for nombre, xy in sorted(por_area.items()):
+    if len(xy) < 3:
+        continue
+    rotulos.append([nombre, *a_mapa(statistics.median(x for x, _ in xy), statistics.median(y for _, y in xy)), 2])
+
 salida = {
     "generado": datetime.date.today().isoformat(),
     "formato": "puntos: [id, categoría, zona, número, lat, lng, nombre, tipo, texto, área, fuente, marcas (1 sin verificar, 2 contenido de misiones), equivalente real, nombre corto o -1 si es el mismo]",
@@ -420,6 +447,7 @@ salida = {
     "categorias": [{k: c[k] for k in ("id", "nombre", "grupo", "glifo")} for c in tax["categorias"]],
     "zonas": ZONAS,
     "poligonos": poligonos_salida,
+    "rotulos": rotulos,
     "alias": alias,
     "tipos": tipos,
     "textos": textos,
@@ -441,4 +469,5 @@ print("nombres cortos distintos del nombre:", sum(1 for p in puntos if p["corto"
 print("quitados:", dict(quitados))
 print("alias guardados:", len(alias), "| same_as:", {k: v for k, v in alias.items() if k in ("L348", "L2413")})
 print("tipos sin traducir:", dict(tipos_sin_traducir.most_common(20)))
+print("rótulos:", len(rotulos), [r[0] for r in rotulos if r[3] == 2])
 print("centros:", {z["sigla"]: z["centro"] for z in ZONAS})
