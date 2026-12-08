@@ -3,8 +3,13 @@ import { UI, CATEGORIA, GRUPO } from './iconos.js';
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icono = (n) => `<svg class="ico" viewBox="0 0 256 256" aria-hidden="true" focusable="false">${UI[n]}</svg>`;
-const glifo = (c) => `<svg class="glifo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="${CATEGORIA[c]}"/></svg>`;
-const glifoGrupo = (g) => `<svg class="glifo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="${GRUPO[g]}"/></svg>`;
+// Los glifos se dibujan una sola vez en la página y cada pin los referencia con <use>. Si cada pin trajera
+// su trazado completo (hasta 5 KB), el navegador volvería a leerlo en cada pin, cada vez que cambia el zoom.
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${
+  Object.entries(CATEGORIA).map(([id, d]) => `<symbol id="glifo-c-${id}" viewBox="0 0 512 512"><path d="${d}"/></symbol>`).join('')
+}${Object.entries(GRUPO).map(([id, d]) => `<symbol id="glifo-g-${id}" viewBox="0 0 512 512"><path d="${d}"/></symbol>`).join('')}</svg>`);
+const glifo = (c) => `<svg class="glifo" aria-hidden="true" focusable="false"><use href="#glifo-c-${c}"/></svg>`;
+const glifoGrupo = (g) => `<svg class="glifo" aria-hidden="true" focusable="false"><use href="#glifo-g-${g}"/></svg>`;
 const dos = (n) => String(n).padStart(2, '0');
 const numero = new Intl.NumberFormat('es');
 const cifra = (n) => numero.format(n);
@@ -350,6 +355,16 @@ new ZoomHaciaLoVisible({
   zoomInTitle: 'Acercar',
   zoomOutTitle: 'Alejar',
 }).addTo(mapa);
+// El zoom mínimo depende de la pantalla: alejado del todo, el póster entero llena el ancho o el alto
+// del mapa. Con un mínimo fijo en 0 quedaba chico, flotando en el mar.
+function ajustarZoomMinimo() {
+  const tam = mapa.getSize();
+  if (!tam.x || !tam.y) return;
+  const z = 3 + Math.log2(Math.min(tam.x / ANCHO, tam.y / ALTO)); // ANCHO y ALTO son píxeles del zoom 3
+  mapa.setMinZoom(Math.min(Math.max(0, z), 2));
+}
+ajustarZoomMinimo();
+mapa.on('resize', ajustarZoomMinimo);
 mapa.attributionControl.setPrefix(false);
 mapa.attributionControl.setPosition('topleft');
 
@@ -364,6 +379,10 @@ const teselas = L.tileLayer(URL_TESELAS, {
   maxZoom: 4,
   bounds: limites,
   noWrap: true,
+  // En el celular Leaflet espera a que sueltes el dedo para pedir teselas; aquí las pide mientras arrastras
+  // y guarda más alrededor de lo visible, para que al moverte no aparezcan cuadros vacíos.
+  updateWhenIdle: false,
+  keepBuffer: 4,
   // Una tesela que no carga queda transparente sobre el color del mar.
   errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
   attribution: 'Mapa: Rockstar Games · <a href="#acerca" data-abre="acerca">fuentes y créditos</a>',
@@ -390,6 +409,47 @@ function revisarCarga() {
   });
 }
 setTimeout(revisarCarga, 10000);
+
+// Con el mapa quieto, baja en silencio las teselas del nivel siguiente para lo que se ve. Al acercar, el
+// póster nítido ya está en el teléfono (se guarda un año, D-05) y no queda un rato borroso esperando la red.
+// Dos niveles, porque un pellizco suele saltar más de uno: unas 50 teselas por vista, ~0,5 MB la primera vez.
+// No se hace con el ahorro de datos activado.
+const yaPedidas = new Set();
+let anticipo = null;
+function anticiparTeselas() {
+  clearTimeout(anticipo);
+  if (navigator.connection?.saveData) return;
+  anticipo = setTimeout(() => {
+    const z = mapa.getZoom();
+    const tope = teselas.options.maxNativeZoom;
+    const actual = Math.round(z);
+    const niveles = [actual + 1, actual + 2].filter((n) => n <= tope);
+    // Solo la parte del mapa que no tapa la hoja: es la que vas a acercar.
+    const tam0 = mapa.getSize();
+    const vista = L.latLngBounds(mapa.containerPointToLatLng([0, 0]), mapa.containerPointToLatLng([tam0.x, tam0.y - alturaTapada()]));
+    const tam = teselas.getTileSize();
+    for (const n of niveles) {
+      const a = mapa.project(vista.getNorthWest(), n).unscaleBy(tam).floor();
+      const b = mapa.project(vista.getSouthEast(), n).unscaleBy(tam).floor();
+      for (let x = a.x; x <= b.x; x++) {
+        for (let y = a.y; y <= b.y; y++) {
+          const coords = L.point(x, y);
+          coords.z = n;
+          if (!teselas._isValidTile(coords)) continue;
+          // getTileUrl usaría el nivel que se ve ahora, no el de coords.
+          const url = L.Util.template(URL_TESELAS, { x, y, z: n });
+          if (yaPedidas.has(url)) continue;
+          yaPedidas.add(url);
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = url;
+        }
+      }
+    }
+  }, 400);
+}
+mapa.on('moveend', anticiparTeselas);
+mapa.on('movestart', () => clearTimeout(anticipo));
 
 /* Pines y pilas */
 
