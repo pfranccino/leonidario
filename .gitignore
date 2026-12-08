@@ -2,6 +2,8 @@
 # El póster se baja de rockstargames.com/VI y las teselas se generan en local (ver README) o viven en Cloudflare Pages.
 mapa/fuentes/*.jpg
 mapa/fuentes/imprimible/
+# Teselas "day" de gtadb.org: el mapa oficial de Rockstar (D-23). Se copian con git sparse-checkout.
+mapa/fuentes/gtadb/
 diseno/prototipo/teselas/
 mapa/teselas-*/
 # Comparaciones y capturas de revisión que muestran el póster o mapas derivados del juego.

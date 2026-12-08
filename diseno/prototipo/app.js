@@ -332,14 +332,15 @@ const ANCHO = 2611;
 const ALTO = 3647;
 const limites = L.latLngBounds([[-ALTO / 8, 0], [0, ANCHO / 8]]);
 
-// Las teselas de Open GTA 6 Map están en sus propias unidades (1024 por lado). Este sistema de coordenadas pasa
-// el marco de los puntos a esas unidades con mapa/calibracion_ogm.json (lng = ax·x + bx; lat = −(ay·y + by)),
-// así los puntos no se mueven. En el zoom z, una unidad de Open GTA 6 Map mide 2^z px, como en su visor.
+// Las teselas (gtadb.org, igual que Open GTA 6 Map) usan las coordenadas del juego: 1024 unidades por lado en el
+// zoom 0, una unidad = 32 m. Este sistema de coordenadas pasa el marco de los puntos a esas unidades con
+// mapa/calibracion_ogm.json (lng = ax·x + bx; lat = −(ay·y + by)), la inversa exacta de la importación: los
+// puntos no se mueven. En el zoom z, una unidad mide 2^z px.
 const CAL = { ax: 0.7200007934700862, bx: -123.61465168388148, ay: 0.7270032539678729, by: -125.77362746627247 };
 const crs = L.extend({}, L.CRS.Simple, {
   transformation: new L.Transformation(1 / CAL.ax, -CAL.bx / CAL.ax, -1 / CAL.ay, -CAL.by / CAL.ay),
 });
-// Una unidad de Open GTA 6 Map mide 0,72 de las del marco: el mismo encuadre queda medio zoom más abajo.
+// Una unidad del juego/32 mide 0,72 de las del marco: el mismo encuadre queda medio zoom más abajo.
 // zoomComo(z) da el zoom que muestra lo mismo que el zoom z del marco anterior; así se leen los números de abajo.
 const DESFASE_ZOOM = Math.log2(Math.sqrt(CAL.ax * CAL.ay));
 const zoomComo = (z) => z + DESFASE_ZOOM;
@@ -347,9 +348,8 @@ const zoomComo = (z) => z + DESFASE_ZOOM;
 const mapa = L.map('mapa', {
   crs,
   minZoom: 0,
-  // Las teselas llegan al zoom 5 con imágenes de 1024 px en huecos de 256. En el 7 un teléfono de pantalla densa
-  // ya estira la imagen al doble y se ve borrosa; el 6 queda 1:1.
-  maxZoom: 6,
+  // El mapa llega al zoom 6 (2 px por metro, la resolución original); el 7 amplía para apuntar a un punto exacto.
+  maxZoom: 7,
   zoomSnap: 0.5,
   zoomDelta: 0.5,
   maxBounds: limites.pad(0.12),
@@ -385,72 +385,95 @@ mapa.on('resize', ajustarZoomMinimo);
 mapa.attributionControl.setPrefix(false);
 mapa.attributionControl.setPosition('topleft');
 
-// Teselas de Open GTA 6 Map (CC BY 4.0, D-02): estilo "day" con el tema claro y "night" con el oscuro.
-// Copiadas a Cloudflare bajo /v3/ (D-05), con caché de un año; su sitio solo las guarda 10 minutos.
-// Las comas del nombre van como %2C: con la coma literal Cloudflare responde con una redirección, una vuelta
-// más por tesela. Las teselas de mar abierto no existen: el 404 deja ver el fondo, el color de su agua profunda.
-const URL_TESELAS = 'https://leonidario-teselas.paul-ayala023.workers.dev/v3/{estilo}/{z}/{z}%2C{y}%2C{x}.webp';
-const estiloTeselas = () => (document.documentElement.dataset.tema === 'oscuro' ? 'night' : 'day');
+// Teselas: el mapa oficial de Rockstar en las teselas "day" de gtadb.org (CC BY 4.0 para su trabajo), agrupadas
+// de a 4 × 4 en imágenes de 1024 px y servidas desde Cloudflare bajo /v4/ con caché de un año (D-23, D-05).
+// Cada imagen ocupa 1024 px en su zoom: en el zoom 6 es 2 px por metro, la resolución del original; en el 7 se
+// amplía. inventario.json lista las imágenes que existen: las demás son mar y no se piden, así que una imagen que
+// falla no se confunde con el mar (revisión Codex 07, punto 7).
+const BASE_TESELAS = 'https://leonidario-teselas.paul-ayala023.workers.dev/v4/';
+const URL_TESELAS = `${BASE_TESELAS}{z}/{x}/{y}.webp`;
+let inventario = null; // Set de "z/x/y" con las imágenes que existen
+const hayImagen = (z, x, y) => Boolean(inventario?.has(`${z}/${x}/${y}`));
+// Una imagen que no cargó se ve rayada en gris: nunca como mar ni como terreno vacío.
+const IMAGEN_FALLIDA = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#8C9399"/><path d="M-16 16L16-16M0 64L64 0M48 80L80 48" stroke="#A9AFB4" stroke-width="12"/></svg>')}`;
 
-const teselas = L.tileLayer(URL_TESELAS, {
-  estilo: estiloTeselas(),
+const CapaTeselas = L.TileLayer.extend({
+  _isValidTile(coords) {
+    return hayImagen(coords.z, coords.x, coords.y) && L.TileLayer.prototype._isValidTile.call(this, coords);
+  },
+});
+const teselas = new CapaTeselas(URL_TESELAS, {
+  tileSize: 1024,
   minZoom: 0,
-  maxNativeZoom: 5,
-  maxZoom: 6,
+  maxNativeZoom: 6,
+  maxZoom: 7,
   bounds: limites,
   noWrap: true,
   // En el celular Leaflet espera a que sueltes el dedo para pedir teselas; aquí las pide mientras arrastras.
-  // keepBuffer queda en el valor normal: cada tesela es una imagen de 1024 px (unos 4 MB ya decodificada),
-  // y guardar más anillos fuera de la vista llena la memoria de un teléfono.
   updateWhenIdle: false,
-  // Durante un pellizco no pide los niveles intermedios: con imágenes de 1024 px, bajar teselas que nadie alcanza
-  // a ver le quita la red a las del nivel donde termina el gesto.
+  // Durante un pellizco no pide los niveles intermedios: bajar imágenes que nadie alcanza a ver le quita la red
+  // a las del nivel donde termina el gesto.
   updateWhenZooming: false,
-  keepBuffer: 2,
-  // Una tesela que no carga queda transparente sobre el color del mar.
-  errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
-  attribution: 'Mapa: Open GTA 6 Map · <a href="#acerca" data-abre="acerca">fuentes y créditos</a>',
-}).addTo(mapa);
+  // Un solo anillo fuera de la vista: con imágenes de 1024 px (unos 4 MB cada una ya decodificada), cada anillo
+  // extra es mucho mapa y mucha memoria en un teléfono.
+  keepBuffer: 1,
+  errorTileUrl: IMAGEN_FALLIDA,
+  attribution: 'Mapa: gtadb.org · <a href="#acerca" data-abre="acerca">fuentes y créditos</a>',
+});
 // Vuelve a pedir todas las teselas. No usa teselas.redraw(): en Leaflet 1.9 no redondea un zoom fraccionario
 // (1,5) y pide un nivel que no existe. Quitar y volver a agregar la capa pasa por el camino que sí redondea.
 function recargarTeselas() {
-  mapa.removeLayer(teselas);
+  if (mapa.hasLayer(teselas)) mapa.removeLayer(teselas);
   teselas.addTo(mapa);
 }
-// El tema cambia desde el botón, desde la preferencia guardada o al traer datos de otro dominio:
-// se escucha el atributo en vez de tocar cada lugar.
-new MutationObserver(() => {
-  const estilo = estiloTeselas();
-  if (estilo === teselas.options.estilo) return;
-  teselas.options.estilo = estilo;
-  recargarTeselas();
-}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
 
 const estadoMapa = $('#mapa-estado');
 let teselasCargadas = 0;
-teselas.on('tileload', (ev) => {
-  // La imagen transparente que reemplaza a una tesela fallida no cuenta como mapa cargado.
-  if (ev.tile.src.startsWith('data:')) return;
+let teselasFallidas = 0;
+teselas.on('tileload', () => {
   teselasCargadas += 1;
-  if (teselasCargadas === 1) estadoMapa.hidden = true;
+  if (!teselasFallidas) estadoMapa.hidden = true;
 });
-function revisarCarga() {
-  if (teselasCargadas > 0) return;
+teselas.on('tileerror', () => {
+  teselasFallidas += 1;
+  avisarFalla('No pudimos cargar una parte del mapa: se ve rayada. Revisa tu conexión.');
+});
+function avisarFalla(mensaje) {
   estadoMapa.hidden = false;
-  estadoMapa.innerHTML = `<span>No pudimos cargar el mapa. Revisa tu conexión.</span>
+  estadoMapa.innerHTML = `<span>${mensaje}</span>
     <button class="boton boton-secundario" type="button" id="reintentar">${icono('arrow-clockwise')} Reintentar</button>`;
   $('#reintentar').addEventListener('click', () => {
     estadoMapa.innerHTML = '<span>Desplegando el mapa</span>';
-    recargarTeselas();
+    teselasFallidas = 0;
+    ponerTeselas();
     setTimeout(revisarCarga, 8000);
   });
 }
+function revisarCarga() {
+  if (teselasCargadas > 0 || teselasFallidas) return;
+  avisarFalla('No pudimos cargar el mapa. Revisa tu conexión.');
+}
+async function cargarInventario() {
+  const r = await fetch(`${BASE_TESELAS}inventario.json`);
+  if (!r.ok) throw new Error(String(r.status));
+  const { niveles } = await r.json();
+  const todas = new Set();
+  for (const [z, columnas] of Object.entries(niveles)) {
+    for (const [x, filas] of Object.entries(columnas)) for (const y of filas) todas.add(`${z}/${x}/${y}`);
+  }
+  inventario = todas;
+}
+// Sin inventario no se sabe qué es mar: la capa se agrega cuando llega.
+function ponerTeselas() {
+  if (inventario) { recargarTeselas(); return; }
+  cargarInventario().then(recargarTeselas).catch(() => avisarFalla('No pudimos cargar el mapa. Revisa tu conexión.'));
+}
+ponerTeselas();
 setTimeout(revisarCarga, 10000);
 
 // Con el mapa quieto, baja en silencio las teselas del nivel siguiente para lo que se ve. Al acercar, el
 // mapa nítido ya está en el teléfono (se guarda un año, D-05) y no queda un rato borroso esperando la red.
-// Un nivel: las imágenes tienen cuatro veces la densidad del hueco, así que la tesela anterior agrandada al doble
-// todavía se ve nítida mientras llega la siguiente. Unas 10 a 15 teselas por vista, ~0,4 MB la primera vez.
+// Un nivel: con imágenes de 1024 px, la parte visible del nivel siguiente son 2 a 4 imágenes (~60 KB cada una).
 // No se hace con el ahorro de datos activado.
 const yaPedidas = new Set();
 let anticipo = null;
@@ -473,9 +496,9 @@ function anticiparTeselas() {
         for (let y = a.y; y <= b.y; y++) {
           const coords = L.point(x, y);
           coords.z = n;
-          if (!teselas._isValidTile(coords)) continue;
+          if (!teselas._isValidTile(coords)) continue; // fuera del mapa o mar: no existe
           // getTileUrl usaría el nivel que se ve ahora, no el de coords.
-          const url = L.Util.template(URL_TESELAS, { x, y, z: n, estilo: teselas.options.estilo });
+          const url = L.Util.template(URL_TESELAS, { x, y, z: n });
           if (yaPedidas.has(url)) continue;
           yaPedidas.add(url);
           const img = new Image();
