@@ -429,28 +429,57 @@ function recargarTeselas() {
 
 const estadoMapa = $('#mapa-estado');
 let teselasCargadas = 0;
-let teselasFallidas = 0;
-teselas.on('tileload', () => {
+const fallidas = new Map(); // "z/x/y" → intentos fallidos de esa imagen
+const claveDe = (c) => `${c.z}/${c.x}/${c.y}`;
+const REINTENTOS = 2;
+const quedanFallidas = () => [...fallidas.values()].some((n) => n > REINTENTOS);
+teselas.on('tileload', (ev) => {
   teselasCargadas += 1;
-  if (!teselasFallidas) estadoMapa.hidden = true;
+  if (ev.tile.src.startsWith('data:')) return; // es la imagen rayada de una falla, no la del mapa
+  fallidas.delete(claveDe(ev.coords));
+  if (!quedanFallidas()) estadoMapa.hidden = true;
 });
-teselas.on('tileerror', () => {
-  teselasFallidas += 1;
-  avisarFalla('No pudimos cargar una parte del mapa: se ve rayada. Revisa tu conexión.');
+teselas.on('tileerror', (ev) => {
+  // Leaflet avisa el error antes de mirar si la imagen sigue en el mapa. Una imagen que ya se quitó (el mapa se
+  // reacomodó mientras bajaba) no cuenta: en WebKit, cancelarla puede llegar como error.
+  const vigente = teselas._tiles[teselas._tileCoordsToKey(ev.coords)];
+  if (!vigente || vigente.el !== ev.tile) return;
+  const clave = claveDe(ev.coords);
+  const intentos = (fallidas.get(clave) || 0) + 1;
+  fallidas.set(clave, intentos);
+  // Una falla momentánea de la red móvil se arregla sola: se reintenta antes de avisar.
+  if (intentos <= REINTENTOS) {
+    setTimeout(() => {
+      if (ev.tile.isConnected) ev.tile.src = L.Util.template(URL_TESELAS, ev.coords);
+    }, intentos * 1500);
+    return;
+  }
+  diagnosticar(clave).then((detalle) => {
+    if (fallidas.get(clave) > REINTENTOS) avisarFalla(`No pudimos cargar una parte del mapa: se ve rayada. Revisa tu conexión. <small>(${detalle})</small>`);
+  });
 });
+// Qué respondió el servidor por la imagen que falló: con eso se sabe si es la red, un archivo que falta o un bloqueo.
+async function diagnosticar(clave) {
+  try {
+    const r = await fetch(`${BASE_TESELAS}${clave}.webp`, { cache: 'no-store' });
+    return `imagen ${clave}: HTTP ${r.status}`;
+  } catch (e) {
+    return `imagen ${clave}: sin respuesta`;
+  }
+}
 function avisarFalla(mensaje) {
   estadoMapa.hidden = false;
   estadoMapa.innerHTML = `<span>${mensaje}</span>
     <button class="boton boton-secundario" type="button" id="reintentar">${icono('arrow-clockwise')} Reintentar</button>`;
   $('#reintentar').addEventListener('click', () => {
     estadoMapa.innerHTML = '<span>Desplegando el mapa</span>';
-    teselasFallidas = 0;
+    fallidas.clear();
     ponerTeselas();
     setTimeout(revisarCarga, 8000);
   });
 }
 function revisarCarga() {
-  if (teselasCargadas > 0 || teselasFallidas) return;
+  if (teselasCargadas > 0 || quedanFallidas()) return;
   avisarFalla('No pudimos cargar el mapa. Revisa tu conexión.');
 }
 async function cargarInventario() {
