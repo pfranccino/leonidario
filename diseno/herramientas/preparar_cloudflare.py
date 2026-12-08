@@ -3,7 +3,8 @@
 Cloudflare no conserva los archivos de un despliegue anterior: cada subida tiene que traer todo lo que una
 página abierta pueda pedir (D-05, ronda 04). Por eso la carpeta lleva:
   - v1/{z}/{x}/{y}.jpg: el póster (D-02, reemplazado el 8 dic 2026).
-  - v2/{z}/{x}/{y}.webp: el mapa propio, de dibujar_mapa.py. Las teselas de solo mar no existen.
+  - v3/{estilo}/{z}/{z},{y},{x}.webp: Open GTA 6 Map (D-02).
+  - v4/{z}/{x}/{y}.webp e inventario.json: las teselas "day" de gtadb agrupadas de a 4 × 4 (D-23).
   - {z}/{x}/{y}.jpg: las teselas de v1 en la raíz, para las pestañas abiertas con la primera versión del
     prototipo, que todavía las pide ahí.
   - _headers: la política de caché.
@@ -44,9 +45,11 @@ for nombre in versiones:
     reglas.append(f"""
 # Teselas versionadas: el contenido de una URL nunca cambia. Cloudflare suma los encabezados de todas
 # las reglas que coinciden; "! Cache-Control" quita el de la regla anterior antes de poner el propio.
+# CORS abierto: el visor lee inventario.json con fetch desde leonidario.app (las imágenes no lo necesitan).
 /{nombre}/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
 """)
 (nueva / "_headers").write_text("".join(reglas), encoding="utf-8")
 
