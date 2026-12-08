@@ -24,7 +24,7 @@
   --tinta-3: #5C6670;
   --linea: #D3D9DE;
   --linea-fuerte: #7A858F;
-  --oceano: #015A90; /* el agua profunda de las teselas "day": las de mar abierto no existen y se ve este fondo */
+  --oceano: #2F90B0; /* el mar con que gtadb rellena sus teselas: donde no hay imagen se ve este fondo */
   --foco: #14181C;
 
   /* Color de página de cada zona. Blanco encima pasa AA (5,1 a 7,4). */
@@ -82,7 +82,7 @@
 
   --sombra-lamina: 0 1px 1px rgb(0 0 0 / 0.4), 0 3px 10px rgb(0 0 0 / 0.35);
   --sombra-hoja: 0 -8px 28px rgb(0 0 0 / 0.5);
-  --oceano: #09182C; /* el agua profunda de las teselas "night" */
+  --oceano: #224D5B; /* el mar de gtadb (#2F90B0) con el filtro oscuro de las teselas, medido en el navegador */
 }
 
 [data-zona='vice-city'] { --z: var(--z-vice-city); --zt: var(--zt-vice-city); }
@@ -684,6 +684,9 @@ button { font: inherit; color: inherit; }
 .rotulo--1 span { font-size: 17px; letter-spacing: 0.1em; color: #3A444E; }
 .rotulo--2 span { font-size: 12.5px; }
 .mapa--rotulos-1 .rotulo--1, .mapa--rotulos-2 .rotulo--2 { display: block; }
+/* gtadb no tiene versión de noche: en oscuro las teselas se oscurecen. Si cambia el filtro, hay que medir de nuevo
+   el color del mar con ese filtro y ponerlo en --oceano del tema oscuro. */
+:root[data-tema='oscuro'] .leaflet-tile-pane { filter: brightness(0.55) saturate(0.8); }
 :root[data-tema='oscuro'] .rotulo span { color: #C9D3DF; -webkit-text-stroke-color: rgb(9 24 44 / 0.9); }
 :root[data-tema='oscuro'] .rotulo--1 span { color: #E2E8EF; }
 
