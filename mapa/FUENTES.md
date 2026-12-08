@@ -18,6 +18,10 @@ Teselas del prototipo (`diseno/prototipo/teselas/v1/`, 838 archivos JPEG, zoom 0
 - **Referencia del zoom 3:** 2611 x 3647 px. Cada zoom z mide eso por 2^(z-3).
 - **Relleno de los bordes:** color del mar del póster.
 
+### Teselas "day" de gtadb.org (8 dic 2026, D-23)
+
+Desde el 8 dic 2026 el mapa base son las teselas "day" de gtadb.org: el mapa oficial de Rockstar cortado en teselas de 256 px, zoom 0 a 6 (2 px por metro en el 6). gtadb publica sus archivos con CC BY 4.0 (`LICENSE-DATA`, huella ``f57c3b2b463de67d2540b575a23c543719b11179ac332e2f78b7c3b2db0717ee``); el dibujo es de Rockstar. Copia con `git sparse-checkout` en `mapa/fuentes/gtadb/` (fuera del repositorio), commit `a361c4dc5552a7946f305715b2bea71b09895929` (8 dic 2026): 31.022 teselas, 162 MB. Las huellas SHA-256 de las 26.621 usadas quedan en `mapa/evaluacion/huellas-gtadb-day.txt`; huella de esa lista: `0c9ced4ee91bfcbfb1629496e1fb143e2eaf14c8de0fecda51dec262ae61107f`. Agrupadas con `diseno/herramientas/agrupar_teselas_gtadb.py` en `mapa/teselas-gtadb/v4/` (1.674 imágenes, 44 MB) y publicadas en Cloudflare bajo `/v4/` (D-05). Falta un respaldo de la copia fuera de esta PC (D-20).
+
 ### Teselas de Open GTA 6 Map (8 dic 2026)
 
 Desde el 8 dic 2026 el prototipo local usa las teselas Day y Night de Open GTA 6 Map (CC BY 4.0), no el póster (D-02): `https://fbritoferreira.github.io/gta6/tiles/{day,night}/{z}/{z},{y},{x}.webp`, zoom 0 a 5, imágenes de 1024 px en huecos de 256, en unidades de Open GTA 6 Map (1024 por lado en el zoom 0). Copiadas el 8 dic 2026 con `diseno/herramientas/copiar_teselas_ogm.py` a `mapa/teselas-ogm/` (fuera del repositorio): 12.412 archivos, 137,4 MB. Las huellas SHA-256 de cada una quedan en `mapa/evaluacion/huellas-teselas-ogm.txt`; la huella de esa lista es `f7305f94944862a144347479c5a5a9e5e64c07345d8c6e8e5a37f95c9fd628fb`. Publicadas en Cloudflare bajo `/v3/` (D-05).
