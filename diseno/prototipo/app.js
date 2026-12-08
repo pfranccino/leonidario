@@ -326,15 +326,30 @@ const deZona = (zona) => CATEGORIAS.flatMap((c) => puntosDe(zona, c.id));
 
 /* Mapa */
 
-const ANCHO = 2611; // píxeles del zoom 3: el recorte del póster oficial a su resolución nativa
+// El marco de los puntos: píxeles del zoom 3 del primer mapa base (el póster recortado), divididos por 8. Los
+// datos guardan lat y lng en este marco (D-07), así que no cambia aunque cambie la imagen del mapa.
+const ANCHO = 2611;
 const ALTO = 3647;
 const limites = L.latLngBounds([[-ALTO / 8, 0], [0, ANCHO / 8]]);
 
+// Las teselas de Open GTA 6 Map están en sus propias unidades (1024 por lado). Este sistema de coordenadas pasa
+// el marco de los puntos a esas unidades con mapa/calibracion_ogm.json (lng = ax·x + bx; lat = −(ay·y + by)),
+// así los puntos no se mueven. En el zoom z, una unidad de Open GTA 6 Map mide 2^z px, como en su visor.
+const CAL = { ax: 0.7200007934700862, bx: -123.61465168388148, ay: 0.7270032539678729, by: -125.77362746627247 };
+const crs = L.extend({}, L.CRS.Simple, {
+  transformation: new L.Transformation(1 / CAL.ax, -CAL.bx / CAL.ax, -1 / CAL.ay, -CAL.by / CAL.ay),
+});
+// Una unidad de Open GTA 6 Map mide 0,72 de las del marco: el mismo encuadre queda medio zoom más abajo.
+// zoomComo(z) da el zoom que muestra lo mismo que el zoom z del marco anterior; así se leen los números de abajo.
+const DESFASE_ZOOM = Math.log2(Math.sqrt(CAL.ax * CAL.ay));
+const zoomComo = (z) => z + DESFASE_ZOOM;
+
 const mapa = L.map('mapa', {
-  crs: L.CRS.Simple,
+  crs,
   minZoom: 0,
-  // Tope en la resolución nativa del póster imprimible: un nivel más solo estiraría la imagen.
-  maxZoom: 4,
+  // Las teselas llegan al zoom 5 con imágenes de 1024 px en huecos de 256. En el 7 un teléfono de pantalla densa
+  // ya estira la imagen al doble y se ve borrosa; el 6 queda 1:1.
+  maxZoom: 6,
   zoomSnap: 0.5,
   zoomDelta: 0.5,
   maxBounds: limites.pad(0.12),
@@ -355,39 +370,54 @@ new ZoomHaciaLoVisible({
   zoomInTitle: 'Acercar',
   zoomOutTitle: 'Alejar',
 }).addTo(mapa);
-// El zoom mínimo depende de la pantalla: alejado del todo, el póster entero llena el ancho o el alto
-// del mapa. Con un mínimo fijo en 0 quedaba chico, flotando en el mar.
+// El zoom mínimo depende de la pantalla: alejado del todo, Leonida entera llena el ancho o el alto
+// del mapa. Con un mínimo fijo en 0 quedaba chica, flotando en el mar.
 function ajustarZoomMinimo() {
   const tam = mapa.getSize();
   if (!tam.x || !tam.y) return;
-  const z = 3 + Math.log2(Math.min(tam.x / ANCHO, tam.y / ALTO)); // ANCHO y ALTO son píxeles del zoom 3
-  mapa.setMinZoom(Math.min(Math.max(0, z), 2));
+  const a = mapa.project(limites.getNorthWest(), 0);
+  const b = mapa.project(limites.getSouthEast(), 0);
+  const z = Math.log2(Math.min(tam.x / Math.abs(b.x - a.x), tam.y / Math.abs(b.y - a.y)));
+  mapa.setMinZoom(Math.min(Math.max(0, z), zoomComo(2)));
 }
 ajustarZoomMinimo();
 mapa.on('resize', ajustarZoomMinimo);
 mapa.attributionControl.setPrefix(false);
 mapa.attributionControl.setPosition('topleft');
 
-// Dónde están las teselas del póster. Son arte de Rockstar y no van en el repositorio (D-02, D-05):
-// viven en Cloudflare (Workers, archivos estáticos). Para usar teselas generadas en local: 'teselas/v1/{z}/{x}/{y}.jpg'.
-// Cada versión de las teselas vive en su carpeta (/v1/) y se guarda un año en el teléfono (D-05).
-const URL_TESELAS = 'https://leonidario-teselas.paul-ayala023.workers.dev/v1/{z}/{x}/{y}.jpg';
+// Teselas de Open GTA 6 Map (CC BY 4.0, D-02): estilo "day" con el tema claro y "night" con el oscuro.
+// Por ahora se piden a su sitio; antes de publicar se decide si se copian a Cloudflare (D-05).
+// Las teselas de mar abierto no existen: el 404 deja ver el fondo del mapa, que es el color de su agua profunda.
+const URL_TESELAS = 'https://fbritoferreira.github.io/gta6/tiles/{estilo}/{z}/{z},{y},{x}.webp';
+const estiloTeselas = () => (document.documentElement.dataset.tema === 'oscuro' ? 'night' : 'day');
 
 const teselas = L.tileLayer(URL_TESELAS, {
+  estilo: estiloTeselas(),
   minZoom: 0,
-  maxNativeZoom: 4,
-  maxZoom: 4,
+  maxNativeZoom: 5,
+  maxZoom: 6,
   bounds: limites,
   noWrap: true,
-  // En el celular Leaflet espera a que sueltes el dedo para pedir teselas; aquí las pide mientras arrastras
-  // y guarda más alrededor de lo visible, para que al moverte no aparezcan cuadros vacíos.
+  // En el celular Leaflet espera a que sueltes el dedo para pedir teselas; aquí las pide mientras arrastras.
+  // keepBuffer queda en el valor normal: cada tesela es una imagen de 1024 px (unos 4 MB ya decodificada),
+  // y guardar más anillos fuera de la vista llena la memoria de un teléfono.
   updateWhenIdle: false,
-  keepBuffer: 4,
+  // Durante un pellizco no pide los niveles intermedios: con imágenes de 1024 px, bajar teselas que nadie alcanza
+  // a ver le quita la red a las del nivel donde termina el gesto.
+  updateWhenZooming: false,
+  keepBuffer: 2,
   // Una tesela que no carga queda transparente sobre el color del mar.
   errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
-  attribution: 'Mapa: Rockstar Games · <a href="#acerca" data-abre="acerca">fuentes y créditos</a>',
+  attribution: 'Mapa: Open GTA 6 Map · <a href="#acerca" data-abre="acerca">fuentes y créditos</a>',
 }).addTo(mapa);
-// Va después de la capa del póster para que el crédito del mapa quede primero.
+// El tema cambia desde el botón, desde la preferencia guardada o al traer datos de otro dominio:
+// se escucha el atributo en vez de tocar cada lugar.
+new MutationObserver(() => {
+  const estilo = estiloTeselas();
+  if (estilo === teselas.options.estilo) return;
+  teselas.options.estilo = estilo;
+  teselas.redraw();
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
 
 const estadoMapa = $('#mapa-estado');
 let teselasCargadas = 0;
@@ -411,8 +441,9 @@ function revisarCarga() {
 setTimeout(revisarCarga, 10000);
 
 // Con el mapa quieto, baja en silencio las teselas del nivel siguiente para lo que se ve. Al acercar, el
-// póster nítido ya está en el teléfono (se guarda un año, D-05) y no queda un rato borroso esperando la red.
-// Dos niveles, porque un pellizco suele saltar más de uno: unas 50 teselas por vista, ~0,5 MB la primera vez.
+// mapa nítido ya está en el teléfono (se guarda un año, D-05) y no queda un rato borroso esperando la red.
+// Un nivel: las imágenes tienen cuatro veces la densidad del hueco, así que la tesela anterior agrandada al doble
+// todavía se ve nítida mientras llega la siguiente. Unas 10 a 15 teselas por vista, ~0,4 MB la primera vez.
 // No se hace con el ahorro de datos activado.
 const yaPedidas = new Set();
 let anticipo = null;
@@ -423,7 +454,7 @@ function anticiparTeselas() {
     const z = mapa.getZoom();
     const tope = teselas.options.maxNativeZoom;
     const actual = Math.round(z);
-    const niveles = [actual + 1, actual + 2].filter((n) => n <= tope);
+    const niveles = [actual + 1].filter((n) => n <= tope);
     // Solo la parte del mapa que no tapa la hoja: es la que vas a acercar.
     const tam0 = mapa.getSize();
     const vista = L.latLngBounds(mapa.containerPointToLatLng([0, 0]), mapa.containerPointToLatLng([tam0.x, tam0.y - alturaTapada()]));
@@ -437,7 +468,7 @@ function anticiparTeselas() {
           coords.z = n;
           if (!teselas._isValidTile(coords)) continue;
           // getTileUrl usaría el nivel que se ve ahora, no el de coords.
-          const url = L.Util.template(URL_TESELAS, { x, y, z: n });
+          const url = L.Util.template(URL_TESELAS, { x, y, z: n, estilo: teselas.options.estilo });
           if (yaPedidas.has(url)) continue;
           yaPedidas.add(url);
           const img = new Image();
@@ -462,7 +493,7 @@ const pilas = L.markerClusterGroup({
   animate: !movimientoReducido.matches,
   // Lejos se agrupa más para que el mapa no se llene de pilas; cerca, menos para ver cada lámina.
   // Ningún radio baja de 48 px: así dos pilas no se enciman y cada una conserva su área táctil de 44 px.
-  maxClusterRadius: (z) => (z >= 4 ? 48 : z >= 3 ? 52 : z >= 2 ? 72 : 96),
+  maxClusterRadius: (z) => (z >= zoomComo(4) ? 48 : z >= zoomComo(3) ? 52 : z >= zoomComo(2) ? 72 : 96),
   spiderLegPolylineOptions: { weight: 1.5, color: '#14181C', opacity: 0.6 },
   iconCreateFunction: iconoPila,
 });
@@ -498,7 +529,7 @@ pilas.on('clusterclick', (ev) => {
   const pila = ev.layer;
   const tapa = alturaTapada();
   const destino = mapa.getBoundsZoom(pila.getBounds(), false, L.point(80, 80 + tapa));
-  const tope = mapa.getMaxZoom() - 0.5; // más cerca, las letras del póster tapan todo
+  const tope = mapa.getMaxZoom();
   if (mapa.getZoom() >= tope || destino <= mapa.getZoom()) {
     pila.spiderfy();
   } else {
@@ -668,8 +699,33 @@ mapa.on('moveend', () => {
   if (estado.hoja !== 'minima' && !estado.punto) renderFaltan();
 });
 mapa.on('zoomend', () => {
-  $('#mapa').classList.toggle('mapa--lejos', mapa.getZoom() < 2);
+  $('#mapa').classList.toggle('mapa--lejos', mapa.getZoom() < zoomComo(2));
+  pintarNivelRotulos();
 });
+
+// Nombres sobre el mapa: el mapa propio no lleva texto en la imagen. Lejos se ven los distritos; al acercar,
+// los barrios. Van sobre los pines (debajo, un pin cortaba el nombre a la mitad), pero no reciben toques:
+// el pin de abajo se toca igual. Los lectores de pantalla los saltan: la zona y el sector ya están en la página.
+const panelRotulos = mapa.createPane('rotulos');
+panelRotulos.style.zIndex = 620; // sobre los pines (600), bajo las etiquetas del punto elegido (650)
+panelRotulos.style.pointerEvents = 'none';
+function dibujarRotulos(rotulos) {
+  for (const [nombre, lat, lng, nivel] of rotulos) {
+    L.marker([lat, lng], {
+      pane: 'rotulos',
+      interactive: false,
+      keyboard: false,
+      icon: L.divIcon({ className: `rotulo rotulo--${nivel}`, iconSize: null, html: `<span aria-hidden="true">${esc(nombre)}</span>` }),
+    }).addTo(mapa);
+  }
+  pintarNivelRotulos();
+}
+function pintarNivelRotulos() {
+  const z = mapa.getZoom();
+  const caja = $('#mapa');
+  caja.classList.toggle('mapa--rotulos-1', z >= zoomComo(1) && z < zoomComo(4));
+  caja.classList.toggle('mapa--rotulos-2', z >= zoomComo(3.5));
+}
 
 /* Página del álbum */
 
@@ -857,7 +913,7 @@ function cambiarZona(id, { mover }) {
   mostrarPestana(id);
   if (anterior) { sincronizarMarcadores(); actualizarPin(porId.get(anterior)); }
   actualizarURL();
-  if (mover) volarA(zonaPorId(id).centro, 2.5);
+  if (mover) volarA(zonaPorId(id).centro, zoomComo(2.5));
 }
 
 function abrirSeccion(id) {
@@ -951,7 +1007,7 @@ function elegir(id, { enfocar = true } = {}) {
   // Boca abajo tampoco se muestra dónde está: la ubicación también puede contar la historia.
   if (!tapado(p)) {
     actualizarPin(p);
-    volarA(p.latlng, Math.max(mapa.getZoom(), 3));
+    volarA(p.latlng, Math.max(mapa.getZoom(), zoomComo(3)));
   }
   actualizarURL();
   if (enfocar) $('#ficha-nombre')?.focus({ preventScroll: true });
@@ -962,7 +1018,7 @@ function revelar(p) {
   renderPagina();
   sincronizarMarcadores();
   actualizarPin(p);
-  volarA(p.latlng, Math.max(mapa.getZoom(), 3));
+  volarA(p.latlng, Math.max(mapa.getZoom(), zoomComo(3)));
   $('#ficha-nombre')?.focus({ preventScroll: true });
 }
 
@@ -1450,7 +1506,7 @@ const CENTROS = {
 const zonaDelEnlace = new URLSearchParams(location.search).get('zona');
 const centroInicial = CENTROS[zonaDelEnlace] || CENTROS[estado.zona];
 function verZona(centro) {
-  mapa.setView(centro, 2, { animate: false });
+  mapa.setView(centro, zoomComo(2), { animate: false });
   mapa.panBy([0, alturaTapada() / 2], { animate: false });
 }
 verZona(centroInicial);
@@ -1470,6 +1526,7 @@ async function iniciar() {
     return;
   }
   prepararDatos(datos);
+  dibujarRotulos(datos.rotulos || []);
   estado.encontrados = cargarProgreso();
   // Con la copia hecha, se reemplaza lo ilegible por un progreso válido para no copiarlo en cada visita.
   if (almacen.respaldo) guardarProgreso();
@@ -1492,7 +1549,7 @@ async function iniciar() {
   const zona = zonaPorId(estado.zona);
   const igual = (a, b) => Math.abs(a[0] - b[0]) < 0.01 && Math.abs(a[1] - b[1]) < 0.01;
   if (!igual(zona.centro, centroInicial)) verZona(zona.centro);
-  $('#mapa').classList.toggle('mapa--lejos', mapa.getZoom() < 2);
+  $('#mapa').classList.toggle('mapa--lejos', mapa.getZoom() < zoomComo(2));
   if (puntoInicial && porId.has(resolver(puntoInicial))) elegir(puntoInicial, { enfocar: false });
   // Un enlace a una categoría la deja a la vista aunque esté más abajo en el índice.
   else if (estado.seccion) $('.seccion.es-abierta')?.scrollIntoView({ block: 'start' });
