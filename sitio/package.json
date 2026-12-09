@@ -18,6 +18,7 @@
     "respaldar": "tsx --env-file=.env.local scripts/respaldar.ts",
     "restaurar": "tsx --env-file=.env.local scripts/restaurar.ts",
     "ensayo-respaldo": "tsx --env-file=.env.local scripts/ensayo-respaldo.ts",
+    "terminar-borrados": "tsx --env-file=.env.local scripts/terminar-borrados.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

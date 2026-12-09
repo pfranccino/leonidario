@@ -7,7 +7,7 @@ import { avisar } from './avisos';
 import type * as Cliente from './firebase-cliente';
 import { icono } from './iconos';
 import { alEntrar, alSalir, instalarProgresoCuenta, type EstadoCuenta } from './progreso-cuenta';
-import { esperarSesion } from './sincronizacion';
+import { esperarSesion, olvidarCuenta } from './sincronizacion';
 import { $, esc, guardarPreferencia, leerPreferencia } from './util';
 
 const MARCA_SESION = 'leonidario:sesion';
@@ -107,6 +107,48 @@ async function salir(): Promise<void> {
   }
 }
 
+// Borrar la cuenta pide un segundo toque: no se puede deshacer.
+let confirmarBorrado: ReturnType<typeof setTimeout> | null = null;
+
+async function borrarCuenta(): Promise<void> {
+  if (!cliente || !usuario || ocupado) return;
+  if (!confirmarBorrado) {
+    confirmarBorrado = setTimeout(() => {
+      confirmarBorrado = null;
+      pintar();
+    }, 5000);
+    pintar();
+    return;
+  }
+  clearTimeout(confirmarBorrado);
+  confirmarBorrado = null;
+  ocupado = true;
+  error = '';
+  pintar();
+  const u = usuario;
+  try {
+    const r = await fetch('/api/cuenta', {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${await u.getIdToken()}` },
+    });
+    if (!r.ok) throw new Error(String(r.status));
+    olvidarCuenta(u.uid);
+    await cliente.salir().catch(() => {});
+    dialogo.close();
+    avisar('Tu cuenta y su progreso se borraron. Lo marcado sigue en este navegador.', {
+      accion: { texto: 'Entendido', hacer: () => {} },
+    });
+  } catch {
+    error = 'No pudimos borrar tu cuenta. Revisa tu conexión y vuelve a intentar.';
+  } finally {
+    ocupado = false;
+    pintar();
+  }
+}
+
+const LEGAL =
+  '<p class="cuenta-legal">Al entrar aceptas los <a href="/terminos">términos de uso</a> y la <a href="/privacidad">política de privacidad</a>.</p>';
+
 function notaProgreso(): string {
   if (cuenta.detenida) return `<p class="cuenta-error" role="status">${esc(cuenta.detenida)}</p>`;
   if (cuenta.pendientes === 0) return '<p>Tu progreso está guardado en tu cuenta.</p>';
@@ -127,14 +169,18 @@ function pintar(): void {
   if (usuario) {
     const quien = usuario.email ? `Entraste como <strong>${esc(usuario.email)}</strong>.` : 'Entraste con Google.';
     cuerpo.innerHTML = `<p>${quien}</p>${notaProgreso()}${aviso}
-      <button class="boton boton-secundario" type="button" data-cuenta="salir"${ocupado ? ' disabled' : ''}>Cerrar sesión</button>`;
+      <button class="boton boton-secundario" type="button" data-cuenta="salir"${ocupado ? ' disabled' : ''}>Cerrar sesión</button>
+      <button class="boton-texto cuenta-borrar" type="button" data-cuenta="borrar"${ocupado ? ' disabled' : ''}>${
+        confirmarBorrado ? 'Toca otra vez para borrar tu cuenta y su progreso' : 'Borrar mi cuenta'
+      }</button>
+      <p class="cuenta-legal">Borrar la cuenta elimina tu correo, tu progreso guardado y tus datos de Google en Leonidario. No se puede deshacer. <a href="/privacidad">Política de privacidad</a>.</p>`;
     return;
   }
   const listo = cliente !== null && !ocupado;
   const texto = !cliente ? 'Preparando…' : ocupado ? 'Esperando a Google…' : 'Continuar con Google';
   cuerpo.innerHTML = `<p>Sin cuenta, tu progreso vive solo en este navegador: se pierde si borras sus datos o cambias de teléfono. Entra con Google y se guarda también en tu cuenta.</p>
     <p>No mostramos tu nombre, tu correo ni tu foto a nadie.</p>${aviso}
-    <button class="boton boton-principal" type="button" data-cuenta="entrar"${listo ? '' : ' disabled aria-disabled="true"'}>${texto}</button>`;
+    <button class="boton boton-principal" type="button" data-cuenta="entrar"${listo ? '' : ' disabled aria-disabled="true"'}>${texto}</button>${LEGAL}`;
 }
 
 export function instalarCuenta(): void {
@@ -157,6 +203,7 @@ export function instalarCuenta(): void {
     const accion = (ev.target as Element).closest<HTMLElement>('[data-cuenta]')?.dataset['cuenta'];
     if (accion === 'entrar') void entrar();
     if (accion === 'salir') void salir();
+    if (accion === 'borrar') void borrarCuenta();
   });
   // Con una sesión anterior en este navegador, se recupera sin esperar a que la persona abra la cuenta.
   if (leerPreferencia(MARCA_SESION) === '1') {

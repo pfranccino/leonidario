@@ -1,0 +1,139 @@
+---
+// Política de privacidad (D-16). Describe lo que el código hace hoy; si cambia lo que se guarda, cambia este texto
+// y su fecha. Revisarla con un abogado antes de abrir aportes de la comunidad.
+import Texto from '../layouts/Texto.astro';
+
+export const prerender = true;
+
+const CONTACTO = 'paul.ayala023@gmail.com';
+---
+
+<Texto
+  titulo="Política de privacidad"
+  descripcion="Qué datos guarda Leonidario, para qué, con quién se comparten y cómo borrarlos."
+  ruta="/privacidad"
+>
+  <h1>Política de privacidad</h1>
+  <p class="texto-fecha">Vigente desde el 9 de diciembre de 2026.</p>
+
+  <p>
+    Leonidario es un mapa de fans de GTA VI para seguir tu avance. Esta página explica qué datos tuyos guardamos, para
+    qué, con quién se comparten y cómo pedir que los borremos. Guardamos lo mínimo para que el sitio funcione: no hay
+    publicidad, no vendemos datos y no armamos perfiles.
+  </p>
+
+  <h2>Quién es el responsable</h2>
+  <p>
+    Leonidario lo lleva una sola persona, pfranccino, desde Chile. Para cualquier consulta sobre tus datos escribe a{' '}
+    <a href={`mailto:${CONTACTO}`}>{CONTACTO}</a>.
+  </p>
+
+  <h2>Si usas el sitio sin cuenta</h2>
+  <ul>
+    <li>
+      <strong>Tu progreso y tus preferencias</strong> (láminas pegadas, tema claro u oscuro, si ves las misiones) se
+      guardan solo en tu navegador. No salen de tu equipo y no las vemos.
+    </li>
+    <li>
+      <strong>Registros técnicos.</strong> Como cualquier sitio, los servidores que lo publican (Vercel para las páginas
+      y Cloudflare para las imágenes del mapa) registran cada solicitud: dirección IP, navegador y página pedida. Los
+      usamos solo para que el sitio funcione y para detectar abusos, y los proveedores los guardan por poco tiempo.
+    </li>
+    <li>
+      <strong>Estadística de visitas.</strong> Usamos Vercel Web Analytics, que cuenta visitas sin cookies y sin
+      identificarte.
+    </li>
+  </ul>
+  <p>
+    El sitio no usa cookies propias. Si entras con Google, la ventana de Google usa las cookies de Google, con sus
+    propias reglas.
+  </p>
+
+  <h2>Si entras con tu cuenta de Google</h2>
+  <p>Al entrar, Google nos entrega y guardamos:</p>
+  <div class="texto-tabla">
+    <table>
+      <thead>
+        <tr>
+          <th>Dato</th>
+          <th>Para qué</th>
+          <th>Dónde</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Correo, nombre y foto de tu cuenta de Google, y un identificador</td>
+          <td>
+            Reconocerte cuando vuelves a entrar. No los mostramos a nadie: tu correo solo lo ves tú, en la ventana de tu
+            cuenta.
+          </td>
+          <td>Firebase Authentication (Google)</td>
+        </tr>
+        <tr>
+          <td>Tu progreso: qué láminas tienes pegadas y cuántas veces cambiaste cada una</td>
+          <td>Guardarlo en tu cuenta y llevarlo de un dispositivo a otro.</td>
+          <td>Cloud Firestore (Google), en Virginia, Estados Unidos</td>
+        </tr>
+        <tr>
+          <td>Por cada dispositivo con el que sincronizas: un código al azar y la fecha de la última sincronización</td>
+          <td>Que un cambio no se aplique dos veces cuando se corta la conexión.</td>
+          <td>Cloud Firestore (Google)</td>
+        </tr>
+        <tr>
+          <td>La fecha en que creaste la cuenta y, si algún día lo tienes, tu rol de moderación</td>
+          <td>Administrar el sitio.</td>
+          <td>Cloud Firestore (Google)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    La base legal es que nos pides el servicio: sin estos datos no podemos guardar tu progreso en la cuenta. Los
+    registros técnicos se tratan por el interés legítimo de mantener el sitio seguro.
+  </p>
+
+  <h2>Con quién se comparten</h2>
+  <p>
+    Con nadie más que los proveedores que hacen funcionar el sitio y que tratan los datos por encargo nuestro: Google
+    (Firebase), Vercel y Cloudflare. Sus servidores pueden estar fuera de tu país, sobre todo en Estados Unidos, y cada
+    uno aplica sus propias condiciones de protección de datos. No vendemos ni cedemos datos a nadie.
+  </p>
+
+  <h2>Cuánto tiempo los guardamos</h2>
+  <ul>
+    <li>Los datos de tu cuenta y tu progreso, mientras la cuenta exista.</li>
+    <li>
+      Cuando borras tu cuenta se eliminan de inmediato tu usuario de Firebase Authentication (con tu correo, nombre y
+      foto), tu progreso y tu registro en la base. Si alguna vez restauramos un respaldo, las cuentas borradas no
+      vuelven.
+    </li>
+    <li>
+      El progreso guardado en tu navegador sigue ahí hasta que lo borres desde el sitio o borres los datos del
+      navegador.
+    </li>
+  </ul>
+
+  <h2>Tus derechos</h2>
+  <p>
+    Puedes pedirnos acceso a tus datos, una copia, que los corrijamos o que los borremos, y oponerte a su uso. Para
+    borrar todo lo de tu cuenta no tienes que escribirnos: entra, abre la ventana de tu cuenta (el ícono de persona
+    arriba a la derecha) y toca <strong>Borrar mi cuenta</strong>. Para lo demás, escribe a{' '}
+    <a href={`mailto:${CONTACTO}`}>{CONTACTO}</a> y te respondemos dentro de 30 días.
+  </p>
+  <p>
+    Si crees que no tratamos bien tus datos, puedes reclamar ante la autoridad de protección de datos de tu país. En
+    España es la Agencia Española de Protección de Datos (AEPD).
+  </p>
+
+  <h2>Edad mínima</h2>
+  <p>
+    Para crear una cuenta tienes que tener al menos 14 años. Si eres menor de esa edad, puedes usar el mapa sin cuenta:
+    tu progreso se queda en tu navegador.
+  </p>
+
+  <h2>Cambios</h2>
+  <p>
+    Si cambia lo que guardamos o cómo lo usamos, actualizamos esta página y su fecha. Si el cambio es importante, lo
+    avisamos en el sitio antes de que rija.
+  </p>
+</Texto>

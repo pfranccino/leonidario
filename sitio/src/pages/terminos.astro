@@ -1,0 +1,86 @@
+---
+// Términos de uso (D-16). Cuando se abran los aportes de la comunidad (Etapa 3) se agregan sus reglas y la licencia
+// de los aportes, antes de habilitarlos. Revisarlos con un abogado antes de abrir aportes.
+import Texto from '../layouts/Texto.astro';
+
+export const prerender = true;
+
+const CONTACTO = 'paul.ayala023@gmail.com';
+---
+
+<Texto
+  titulo="Términos de uso"
+  descripcion="Las reglas para usar Leonidario, el mapa de fans de GTA VI en español."
+  ruta="/terminos"
+>
+  <h1>Términos de uso</h1>
+  <p class="texto-fecha">Vigentes desde el 9 de diciembre de 2026.</p>
+
+  <p>
+    Al usar Leonidario aceptas estas reglas. Son cortas a propósito. Si algo no queda claro, escribe a{' '}
+    <a href={`mailto:${CONTACTO}`}>{CONTACTO}</a>.
+  </p>
+
+  <h2>Qué es Leonidario</h2>
+  <p>
+    Un mapa interactivo de Leonida para seguir tu avance en GTA VI, hecho por fans. Es un sitio no oficial, sin relación
+    con Rockstar Games ni con Take-Two Interactive. GTA, Grand Theft Auto, Leonida y los nombres del juego son marcas de
+    sus dueños. El mapa base es el mapa oficial de Rockstar Games y se usa sin fines comerciales.
+  </p>
+
+  <h2>Uso gratuito y sin garantías</h2>
+  <p>
+    El sitio es gratis y se ofrece tal como está. Los puntos vienen de proyectos abiertos de la comunidad y pueden tener
+    errores o estar desactualizados. Podemos cambiar, pausar o cerrar el sitio en cualquier momento. Dentro de lo que
+    permite la ley, no respondemos por daños que surjan de usarlo ni de no poder usarlo.
+  </p>
+
+  <h2>Tu cuenta</h2>
+  <ul>
+    <li>Para crear una cuenta tienes que tener al menos 14 años.</li>
+    <li>Entras con tu cuenta de Google y eres responsable de lo que se haga con ella.</li>
+    <li>
+      Puedes borrar tu cuenta cuando quieras desde la ventana de tu cuenta. Qué datos se guardan y cómo se borran está
+      en la <a href="/privacidad">política de privacidad</a>.
+    </li>
+  </ul>
+
+  <h2>Qué no se permite</h2>
+  <ul>
+    <li>Intentar entrar a cuentas ajenas o a partes del sitio que no son públicas.</li>
+    <li>Enviar solicitudes automatizadas en masa o cualquier cosa que sobrecargue el sitio.</li>
+    <li>Usar el sitio para algo ilegal.</li>
+  </ul>
+  <p>Si alguien hace esto, podemos bloquear su cuenta o su acceso.</p>
+
+  <h2>Contenido y licencias</h2>
+  <ul>
+    <li>
+      Los puntos del mapa vienen de proyectos abiertos y mantienen su licencia y su atribución. La lista está en
+      "Fuentes y créditos", dentro del mapa.
+    </li>
+    <li>El código del sitio está publicado en GitHub con licencia MIT.</li>
+    <li>
+      Cuando se puedan proponer puntos, estos términos van a decir con qué licencia se publican los aportes. Se
+      actualizan antes de abrir esa función.
+    </li>
+  </ul>
+
+  <h2>Reclamos de derechos</h2>
+  <p>
+    Si crees que algo del sitio infringe tus derechos, escribe a <a href={`mailto:${CONTACTO}`}>{CONTACTO}</a> indicando
+    qué contenido es y por qué. Lo revisamos y, si corresponde, lo retiramos.
+  </p>
+
+  <h2>Ley aplicable</h2>
+  <p>
+    Estos términos se rigen por la ley de Chile, sin quitarte los derechos que te dé la ley de tu país como usuario o
+    consumidor.
+  </p>
+
+  <h2>Cambios</h2>
+  <p>
+    Si cambiamos estos términos, actualizamos esta página y su fecha. Si el cambio es importante, lo avisamos en el
+    sitio antes de que rija.
+  </p>
+</Texto>

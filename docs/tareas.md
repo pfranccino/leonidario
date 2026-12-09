@@ -25,7 +25,7 @@ Dueños: Tú, Claude, Codex. Marca con [x] lo que esté hecho. Dentro de cada et
 - [ ] Tú: prueba de 4 capturas, solo si ninguna fuente sirve (`docs/mapa-base.md`, paso 1).
 - [ ] Tú: anotar categorías del juego que falten en la taxonomía propuesta (D-06).
 - [ ] Tú: definir el alcance de la semilla para el lanzamiento (D-18).
-- [ ] Claude: borradores del aviso de sitio de fans, los términos y la privacidad (después de D-16).
+- [x] Claude: términos de uso y política de privacidad en `/terminos` y `/privacidad` (9 dic 2026, D-16). El aviso de sitio de fans ya estaba en "Acerca" y queda también en los términos.
 - [x] Codex: revisión 02 sobre las decisiones que cambiaron (`docs/revisiones/codex-02.md`).
 - [x] Claude: arreglar lo que la revisión 02 encontró en el prototipo: progreso que se borraba, alias perdidos, zonas distintas entre datos y visor, créditos de glifos y enlaces de licencias.
 - [x] Claude: registro del mapa base y de los datos con sus huellas (`mapa/FUENTES.md`).
@@ -78,7 +78,10 @@ Pediste dejar el mapa para después y ordenar el código antes de la autenticaci
 - [ ] Tú: probar en `stg.leonidario.app` con dos dispositivos: marcar en uno y ver en el otro, marcar sin conexión, y despegar en uno lo que pegaste en el otro sin recargar (aparece el aviso).
 - [ ] Codex: revisión de D-22 y del código antes de pasar a producción.
 - [ ] Tú y Claude: al pasar a `main`, desplegar las exclusiones de índices en `leonidario-prod` (`npx firebase deploy --only firestore:indexes --project leonidario-prod`).
-- [ ] Claude: procedimiento de borrado de cuenta (D-16, D-22), manual al principio.
+- [x] Claude: borrado de cuenta desde el diálogo de la cuenta, inmediato y repetible, con `npm run terminar-borrados` para los que queden a medias y restauraciones que no devuelven cuentas borradas (9 dic 2026).
+- [ ] Tú: autorizar el rol propio de `sitio-servidor` para borrar usuarios (D-10); sin él, "Borrar mi cuenta" responde error.
+- [ ] Tú: hacer revisar los términos y la privacidad por un abogado antes de abrir aportes.
+- [ ] Tú: configurar un correo del dominio (por ejemplo, contacto@leonidario.app) y cambiarlo en las dos páginas.
 - [ ] Tú y Claude: pasar el sitio al proyecto `leonidario` (carpeta `sitio/`, variables de entorno, Node 24), mover `stg.leonidario.app` a ese proyecto y borrar `leonidario-sitio`. Decidido por ti el 9 dic 2026: el sitio pasa al proyecto del dominio, no al revés.
 
 ## Etapa 1. Base del proyecto

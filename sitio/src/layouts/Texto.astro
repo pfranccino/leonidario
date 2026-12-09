@@ -1,0 +1,44 @@
+---
+// Diseño de las páginas de texto. Estáticas: salen con el resto del sitio y no consultan nada.
+import '../estilos/texto.css';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  ruta: string;
+}
+const { titulo, descripcion, ruta } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo} | Leonidario</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={`https://leonidario.app${ruta}`} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (function () {
+        let t = null;
+        try {
+          t = localStorage.getItem('leonidario:tema');
+        } catch {
+          /* modo privado: se usa el tema del sistema */
+        }
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+        document.documentElement.dataset.tema = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="texto">
+      <a class="texto-volver" href="/">
+        ← Volver al mapa
+      </a>
+      <slot />
+    </main>
+  </body>
+</html>

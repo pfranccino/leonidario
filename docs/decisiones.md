@@ -23,7 +23,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 | D-13 Moderación | cambiada |
 | D-14 Autenticación | aceptada con ajuste |
 | D-15 Búsqueda | aceptada con ajuste |
-| D-16 Licencias y textos legales | propuesta; país y audiencia definidos |
+| D-16 Licencias y textos legales | textos de privacidad y términos publicados en `develop` el 9 dic 2026; borrado de cuenta construido; falta revisión de un abogado antes de abrir aportes |
 | D-17 Nombre | aceptada: Leonidario |
 | D-18 Datos semilla | cambiada en la revisión 02: registro de identidad propio |
 | D-19 Sin imágenes al inicio | aceptada con ajuste |
@@ -193,6 +193,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Regla fija: los previews usan solo el proyecto de desarrollo y nunca tienen credenciales de producción. Está en el código (`sitio/src/lib/credencial.ts`): local y vistas previas rechazan cualquier llave que no sea de `leonidario-dev`, y producción solo acepta la de `leonidario-prod`.
 - Por qué no OIDC: la federación de Vercel con Workload Identity Federation evita guardar llaves, pero `firebase-admin` solo le pasa a Firestore una llave o las credenciales por defecto de Google Cloud; una credencial OIDC propia la rechaza. Hacerla funcionar en Vercel exige escribir el token en un archivo en cada solicitud o dejar `firebase-admin` para Firestore. Es la fragilidad que esta decisión previó como motivo para usar la llave.
 - Prueba del 7 dic 2026, contra `leonidario-prueba` desplegado con la llave de permisos mínimos: lectura y escritura en Firestore, verificación de tokens con revisión de revocación (un token revocado responde 401 y la otra cuenta sigue funcionando), y 27 de 27 comprobaciones de la prueba de publicación. La llave de desarrollo es rechazada en producción (`PERMISSION_DENIED`). Las llaves no se renuevan solas: la renovación es la rotación anual.
+- Ampliación pendiente de tu autorización (9 dic 2026): el borrado de cuenta (D-16) necesita que `sitio-servidor` pueda revocar sesiones y borrar usuarios de Auth. Propuesta: un rol propio con solo `firebaseauth.users.update` y `firebaseauth.users.delete`, en vez de `roles/firebaseauth.admin`, en los dos proyectos. Mientras no se otorgue, borrar la cuenta responde error y no borra nada a medias más allá de la marca, que `npm run terminar-borrados` completa con una llave temporal.
 - Historial: 5 dic 2026, pospuesta en la revisión 01. Codex confirmó que la federación está documentada pero no probada para todo el flujo de Firebase Admin, y corrigió que una llave filtrada da los permisos de su cuenta de servicio, no necesariamente acceso total. 7 dic 2026, cerrada con la llave de permisos mínimos; se borró la llave de administrador descargada ese día.
 ## D-11. Límite de frecuencia e interruptor de escrituras
 
@@ -248,6 +249,12 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   - Edad mínima según el país. España fija 14 años para consentir el tratamiento de datos, y eso no resuelve por sí solo la capacidad para aceptar términos.
   - Aviso visible de sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two Interactive, y contacto para reclamos de derechos.
 - Datos importados y aportes (revisión 02): los datos CC BY 4.0 pueden convivir con aportes CC BY-SA 4.0. Hay que mantener sus atribuciones y distinguir lo importado de lo aportado; juntar todo en un archivo no vuelve BY-SA lo que es BY. Tampoco convierte el código MIT ni el arte ajeno en material BY-SA.
+- Hecho el 9 dic 2026, con tus respuestas:
+  - `/privacidad` y `/terminos`, en lenguaje simple. Describen lo que el código hace hoy; cambian con él. Se enlazan desde el diálogo de la cuenta ("Al entrar aceptas…") y desde "Acerca".
+  - Responsable: pfranccino, desde Chile. Contacto: paul.ayala023@gmail.com hasta configurar un correo del dominio. Edad mínima para crear cuenta: 14 años; sin cuenta el mapa se usa igual.
+  - Como el sitio apunta también a España, la política sigue además el RGPD: responsable, datos, finalidad, base legal, encargados (Google, Vercel, Cloudflare), conservación, derechos con respuesta en 30 días y reclamo ante la autoridad (AEPD en España).
+  - Borrado de cuenta desde el diálogo de la cuenta, inmediato: marca `borrando`, revoca la sesión, borra el usuario de Firebase Auth y después el progreso y `usuarios/{uid}` (`src/lib/cuenta.ts`). Si falla a medias, `npm run terminar-borrados` lo completa. Restaurar un respaldo salta los documentos personales de las cuentas que ya no existen en Auth, así una cuenta borrada no vuelve. El progreso guardado en el navegador no se toca: es de ese navegador.
+  - Pendiente: revisión de un abogado antes de abrir aportes, y la licencia de los aportes en los términos antes de habilitarlos.
 - Historial: 5 dic 2026, revisión 01: falta información. Codex confirmó que CC BY-SA 4.0 cubre los derechos sobre bases de datos, que ODbL no es obligatoria y que no hay una edad única para España y Latinoamérica. 5 dic 2026, revisión 02: confirmada la fecha de la Ley 21.719 y la convivencia de CC BY con CC BY-SA.
 
 ## D-17. Nombre y dirección
