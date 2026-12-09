@@ -8,6 +8,8 @@
 export type EstadoLamina = 0 | 1;
 
 export const MAX_DISPOSITIVOS = 10;
+/** Llaves retiradas que se recuerdan por época, para rechazar sus reintentos en vez de tomarlos como nuevas. */
+export const MAX_RETIRADOS = 50;
 export const MAX_OPERACIONES = 500;
 const ID_LAMINA = /^[A-Za-z0-9._-]{1,80}$/;
 const LLAVE_DISPOSITIVO = /^[A-Za-z0-9_-]{16,40}$/;
@@ -52,6 +54,11 @@ export interface DocProgreso {
   epoca: number;
   e: Record<string, number>;
   disp: Record<string, Dispositivo>;
+  /**
+   * Llaves retiradas en esta época, con su última secuencia. Un reintento de una llave retirada se rechaza: si se
+   * tomara como dispositivo nuevo, su primer lote se evaluaría otra vez y podría recibir otra respuesta.
+   */
+  retirados?: Record<string, number>;
   /** Barrera del borrado de cuenta: con ella, ninguna transacción de progreso escribe. */
   borrando?: true;
 }
@@ -97,15 +104,23 @@ export function validarLote(x: unknown): Lote | null {
 }
 
 function copiar(doc: DocProgreso): DocProgreso {
-  return { ...doc, e: { ...doc.e }, disp: { ...doc.disp } };
+  return { ...doc, e: { ...doc.e }, disp: { ...doc.disp }, retirados: { ...doc.retirados } };
 }
 
-/** Retira dispositivos de más, empezando por el que lleva más tiempo sin sincronizar. */
-function podar(disp: Record<string, Dispositivo>, conservar: string): void {
+/** Retira dispositivos de más, empezando por el que lleva más tiempo sin sincronizar, y recuerda sus llaves. */
+function podar(doc: DocProgreso, conservar: string): void {
+  const { disp } = doc;
   const llaves = Object.keys(disp);
   if (llaves.length <= MAX_DISPOSITIVOS) return;
   const viejos = llaves.filter((k) => k !== conservar).sort((a, b) => (disp[a]?.visto ?? 0) - (disp[b]?.visto ?? 0));
-  for (const k of viejos.slice(0, llaves.length - MAX_DISPOSITIVOS)) delete disp[k];
+  const retirados = (doc.retirados ??= {});
+  for (const k of viejos.slice(0, llaves.length - MAX_DISPOSITIVOS)) {
+    retirados[k] = disp[k]?.seq ?? 0;
+    delete disp[k];
+  }
+  // Se recuerdan las últimas: las más antiguas se olvidan primero (orden de inserción).
+  const sobran = Object.keys(retirados).length - MAX_RETIRADOS;
+  for (const k of Object.keys(retirados).slice(0, Math.max(0, sobran))) delete retirados[k];
 }
 
 /**
@@ -120,7 +135,7 @@ export function aplicarLote(actual: DocProgreso | null, lote: Lote, ahora: numbe
   if (previo) {
     if (lote.seq === previo.seq) return { ok: true, doc, resultado: previo.res, cambio: false };
     if (lote.seq !== previo.seq + 1) return { ok: false, rechazo: 'secuencia' };
-  } else if (lote.seq !== 1) {
+  } else if (lote.seq !== 1 || doc.retirados?.[lote.disp] !== undefined) {
     return { ok: false, rechazo: 'retirado' };
   }
 
@@ -138,7 +153,7 @@ export function aplicarLote(actual: DocProgreso | null, lote: Lote, ahora: numbe
   });
   const resultado: Resultado = { epoca: nuevo.epoca, seq: lote.seq, ops };
   nuevo.disp[lote.disp] = { seq: lote.seq, res: resultado, visto: ahora };
-  podar(nuevo.disp, lote.disp);
+  podar(nuevo, lote.disp);
   return { ok: true, doc: nuevo, resultado, cambio: true };
 }
 
@@ -154,7 +169,7 @@ export function aplicarReinicio(
   if (doc.borrando) return { ok: false, rechazo: 'borrando' };
   if (epoca < doc.epoca) return { ok: true, doc, cambio: false };
   if (epoca > doc.epoca) return { ok: false, rechazo: 'epoca' };
-  return { ok: true, doc: { v: 1, epoca: doc.epoca + 1, e: {}, disp: {} }, cambio: true };
+  return { ok: true, doc: { v: 1, epoca: doc.epoca + 1, e: {}, disp: {}, retirados: {} }, cambio: true };
 }
 
 /** Lo que descarga el navegador: la época y los estados. Nunca los datos de otros dispositivos. */

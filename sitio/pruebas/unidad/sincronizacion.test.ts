@@ -171,4 +171,23 @@ describe('sincronización del navegador (D-22)', () => {
     await esperar(5_000);
     expect(doc?.e).toEqual({ nueva: 3 });
   });
+
+  it('lo marcado sin sesión se sube al volver a entrar con la misma cuenta, no con otra', async () => {
+    const s = await cargar();
+    await s.iniciarSincronizacion(sesion, enlace(['a']));
+    await esperar(5_000);
+    s.detenerSincronizacion(); // cierra sesión y marca 'b' solo en el navegador
+    await s.iniciarSincronizacion(sesion, enlace(['a', 'b']));
+    await esperar(40_000);
+    expect(doc?.e).toEqual({ a: 3, b: 3 });
+    expect(ultimo?.pegadas.sort()).toEqual(['a', 'b']);
+    // Otra cuenta en el mismo navegador no recibe ese progreso.
+    s.detenerSincronizacion();
+    const docAntes = doc;
+    doc = null;
+    await s.iniciarSincronizacion({ uid: 'uid-2', token: sesion.token }, enlace(['a', 'b']));
+    await esperar(40_000);
+    expect(doc).toBeNull();
+    doc = docAntes;
+  });
 });
