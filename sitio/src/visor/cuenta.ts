@@ -1,11 +1,13 @@
-// Inicio de sesión con Google (D-14). La cuenta se crea al entrar (POST /api/sesion). El progreso todavía se
-// guarda solo en el navegador: la sincronización con la cuenta llega con D-22.
+// Inicio de sesión con Google (D-14). La cuenta se crea al entrar (POST /api/sesion) y desde ahí el progreso se
+// guarda también en ella (D-22, progreso-cuenta.ts).
 //
 // Rendimiento: el SDK de Firebase (firebase-cliente.ts) no se baja al abrir el mapa. Se pide al abrir el diálogo
 // de la cuenta, o en un momento libre si este navegador ya tenía una sesión (marca en localStorage).
 import { avisar } from './avisos';
 import type * as Cliente from './firebase-cliente';
 import { icono } from './iconos';
+import { alEntrar, alSalir, instalarProgresoCuenta, type EstadoCuenta } from './progreso-cuenta';
+import { esperarSesion } from './sincronizacion';
 import { $, esc, guardarPreferencia, leerPreferencia } from './util';
 
 const MARCA_SESION = 'leonidario:sesion';
@@ -19,6 +21,7 @@ let cargando: Promise<typeof Cliente> | null = null;
 let usuario: Cliente.User | null = null;
 let ocupado = false;
 let error = '';
+let cuenta: EstadoCuenta = { pendientes: 0, detenida: null };
 
 function cargarCliente(): Promise<typeof Cliente> {
   cargando ??= import('./firebase-cliente').then((m) => {
@@ -28,7 +31,8 @@ function cargarCliente(): Promise<typeof Cliente> {
       usuario = u;
       if (u) guardarPreferencia(MARCA_SESION, '1');
       else borrarMarca();
-      if (u && u.uid !== antes) void registrar(u);
+      if (u && u.uid !== antes) void registrar(u).then(() => alEntrar({ uid: u.uid, token: () => u.getIdToken() }));
+      if (!u) alSalir();
       pintar();
     });
     return m;
@@ -103,8 +107,12 @@ async function salir(): Promise<void> {
   }
 }
 
-const NOTA_PROGRESO =
-  '<p>Por ahora tu progreso se sigue guardando solo en este navegador. Pronto se va a guardar también en tu cuenta, para que no lo pierdas si cambias de teléfono.</p>';
+function notaProgreso(): string {
+  if (cuenta.detenida) return `<p class="cuenta-error" role="status">${esc(cuenta.detenida)}</p>`;
+  if (cuenta.pendientes === 0) return '<p>Tu progreso está guardado en tu cuenta.</p>';
+  const n = cuenta.pendientes;
+  return `<p>${n === 1 ? 'Falta 1 cambio' : `Faltan ${n} cambios`} por guardar en tu cuenta. Se suben solos cuando hay conexión.</p>`;
+}
 
 function pintar(): void {
   // El ícono se cambia solo cuando cambia la sesión: redibujarlo durante el toque dejaría al manejador que abre
@@ -118,17 +126,22 @@ function pintar(): void {
   const aviso = error ? `<p class="cuenta-error" role="alert">${esc(error)}</p>` : '';
   if (usuario) {
     const quien = usuario.email ? `Entraste como <strong>${esc(usuario.email)}</strong>.` : 'Entraste con Google.';
-    cuerpo.innerHTML = `<p>${quien}</p>${NOTA_PROGRESO}${aviso}
+    cuerpo.innerHTML = `<p>${quien}</p>${notaProgreso()}${aviso}
       <button class="boton boton-secundario" type="button" data-cuenta="salir"${ocupado ? ' disabled' : ''}>Cerrar sesión</button>`;
     return;
   }
   const listo = cliente !== null && !ocupado;
   const texto = !cliente ? 'Preparando…' : ocupado ? 'Esperando a Google…' : 'Continuar con Google';
-  cuerpo.innerHTML = `<p>Entra con tu cuenta de Google. No mostramos tu nombre, tu correo ni tu foto a nadie.</p>${NOTA_PROGRESO}${aviso}
+  cuerpo.innerHTML = `<p>Sin cuenta, tu progreso vive solo en este navegador: se pierde si borras sus datos o cambias de teléfono. Entra con Google y se guarda también en tu cuenta.</p>
+    <p>No mostramos tu nombre, tu correo ni tu foto a nadie.</p>${aviso}
     <button class="boton boton-principal" type="button" data-cuenta="entrar"${listo ? '' : ' disabled aria-disabled="true"'}>${texto}</button>`;
 }
 
 export function instalarCuenta(): void {
+  instalarProgresoCuenta((e) => {
+    cuenta = { ...e };
+    pintar();
+  });
   pintar();
   boton.addEventListener('click', () => {
     error = '';
@@ -147,6 +160,7 @@ export function instalarCuenta(): void {
   });
   // Con una sesión anterior en este navegador, se recupera sin esperar a que la persona abra la cuenta.
   if (leerPreferencia(MARCA_SESION) === '1') {
+    esperarSesion();
     const luego = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2000));
     luego(() => void cargarCliente().catch(() => {}));
   }

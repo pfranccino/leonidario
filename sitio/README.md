@@ -18,6 +18,8 @@ El trabajo va en ramas que salen de `develop` y vuelven con un PR. Lo probado en
 
 Inicio de sesión con Google (D-14), en ventana emergente. `src/visor/cuenta.ts` maneja el botón y el diálogo; el SDK de Firebase está aparte (`src/visor/firebase-cliente.ts`) y solo se descarga al abrir la cuenta, o en un momento libre si el navegador ya tenía sesión. Al entrar, el navegador llama a `POST /api/sesion` con el token en `Authorization`; la ruta lo verifica (con revocación) y crea `usuarios/{uid}` con `rol` y `alias` vacíos. El nombre, el correo y la foto de Google quedan solo en Firebase Auth.
 
+Con sesión, el progreso se guarda también en la cuenta (D-22): `GET` y `POST /api/progreso`, con el protocolo en `src/lib/progreso/` (puro, con pruebas de propiedades) y la red en `src/visor/sincronizacion.ts`. `npx tsx scripts/medir-progreso.ts` mide el tamaño del formato.
+
 La configuración web de Firebase (`src/lib/firebase-web.ts`) no es secreta. Solo la compilación de producción lleva la de `leonidario-prod` (`astro.config.mjs`), igual que la llave del servidor (D-10).
 
 Requisitos: Node 24 (`.nvmrc`; Astro pide 22.23.4 o más nuevo) y, para las pruebas con emulador, Java 21.

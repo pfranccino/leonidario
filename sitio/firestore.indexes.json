@@ -1,1 +1,8 @@
-{ "indexes": [], "fieldOverrides": [] }
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "progreso", "fieldPath": "e", "indexes": [] },
+    { "collectionGroup": "progreso", "fieldPath": "disp", "indexes": [] },
+    { "collectionGroup": "progreso", "fieldPath": "ritmo", "indexes": [] }
+  ]
+}

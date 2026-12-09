@@ -73,7 +73,12 @@ Pediste dejar el mapa para después y ordenar el código antes de la autenticaci
 - [x] Claude: inicio de sesión con Google (D-14): botón de cuenta en la barra, `POST /api/sesion` que verifica el token y crea `usuarios/{uid}`, y pruebas contra el emulador (token falso, revocado, alta sin duplicar y sin pisar el rol).
 - [ ] Tú: entrar con tu cuenta en `stg.leonidario.app` y en el celular.
 - [ ] Tú y Claude: correr el script del primer moderador con tu cuenta, primero en desarrollo.
-- [ ] Tú: aprobar D-22 para empezar la sincronización del progreso con la cuenta.
+- [x] Tú: aprobar D-22 (9 dic 2026).
+- [x] Claude: progreso guardado en la cuenta (D-22): protocolo, ruta `/api/progreso`, sincronización del navegador, aviso de conflictos, primera subida y "Borrar mi progreso" también en la cuenta. Formato medido y elegido (JSON).
+- [ ] Tú: probar en `stg.leonidario.app` con dos dispositivos: marcar en uno y ver en el otro, marcar sin conexión, y despegar en uno lo que pegaste en el otro sin recargar (aparece el aviso).
+- [ ] Codex: revisión de D-22 y del código antes de pasar a producción.
+- [ ] Tú y Claude: al pasar a `main`, desplegar las exclusiones de índices en `leonidario-prod` (`npx firebase deploy --only firestore:indexes --project leonidario-prod`).
+- [ ] Claude: procedimiento de borrado de cuenta (D-16, D-22), manual al principio.
 - [ ] Tú y Claude: pasar el sitio al proyecto `leonidario` (carpeta `sitio/`, variables de entorno, Node 24), mover `stg.leonidario.app` a ese proyecto y borrar `leonidario-sitio`. Decidido por ti el 9 dic 2026: el sitio pasa al proyecto del dominio, no al revés.
 
 ## Etapa 1. Base del proyecto

@@ -7,6 +7,7 @@ import { guardarProgreso } from './guardado';
 import { renderPagina } from './pagina';
 import { actualizarPin } from './pines';
 import { progreso } from './progreso';
+import { reiniciarCuenta, sincronizando } from './sincronizacion';
 import { $, cifra, enlaceSeguro, esc } from './util';
 
 const AUTORES_GLIFOS: Record<string, string> = {
@@ -64,7 +65,7 @@ export function instalarDialogos(): void {
   // Borrar el progreso pide un segundo toque: no se puede deshacer.
   const botonBorrar = $('#reiniciar');
   let confirmar: ReturnType<typeof setTimeout> | null = null;
-  botonBorrar.addEventListener('click', () => {
+  botonBorrar.addEventListener('click', async () => {
     if (!confirmar) {
       botonBorrar.textContent = 'Toca otra vez para borrar todo';
       confirmar = setTimeout(() => {
@@ -76,6 +77,11 @@ export function instalarDialogos(): void {
     clearTimeout(confirmar);
     confirmar = null;
     botonBorrar.textContent = 'Borrar mi progreso';
+    // Con sesión se reinicia también el álbum de la cuenta. Si no se puede, no se borra nada.
+    if (sincronizando() && !(await reiniciarCuenta())) {
+      avisar('No pudimos borrar el progreso de tu cuenta. Revisa tu conexión y vuelve a intentar.');
+      return;
+    }
     const pegadas = [...estado.encontrados];
     estado.encontrados = new Set();
     progreso.sinPunto = [];
