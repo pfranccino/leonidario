@@ -79,7 +79,8 @@ Pediste dejar el mapa para después y ordenar el código antes de la autenticaci
 - [ ] Codex: revisión de D-22 y del código antes de pasar a producción.
 - [ ] Tú y Claude: al pasar a `main`, desplegar las exclusiones de índices en `leonidario-prod` (`npx firebase deploy --only firestore:indexes --project leonidario-prod`).
 - [x] Claude: borrado de cuenta desde el diálogo de la cuenta, inmediato y repetible, con `npm run terminar-borrados` para los que queden a medias y restauraciones que no devuelven cuentas borradas (9 dic 2026).
-- [ ] Tú: autorizar el rol propio de `sitio-servidor` para borrar usuarios (D-10); sin él, "Borrar mi cuenta" responde error.
+- [x] Tú y Claude: rol propio `leonidarioBorrarCuentas` para `sitio-servidor` en desarrollo y producción (9 dic 2026, autorizado por ti; D-10).
+- [ ] Tú: probar "Borrar mi cuenta" en `stg` (borra tu cuenta de desarrollo; puedes volver a entrar después).
 - [ ] Tú: hacer revisar los términos y la privacidad por un abogado antes de abrir aportes.
 - [ ] Tú: configurar un correo del dominio (por ejemplo, contacto@leonidario.app) y cambiarlo en las dos páginas.
 - [ ] Tú y Claude: pasar el sitio al proyecto `leonidario` (carpeta `sitio/`, variables de entorno, Node 24), mover `stg.leonidario.app` a ese proyecto y borrar `leonidario-sitio`. Decidido por ti el 9 dic 2026: el sitio pasa al proyecto del dominio, no al revés.
