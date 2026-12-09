@@ -1,5 +1,5 @@
 # CI del sitio: lint, formato, tipos, pruebas unitarias, reglas de Firestore contra el emulador, compilación
-# y pruebas de extremo a extremo del visor con Playwright. Corre en cada PR y en cada push a main. Solo mira
+# y pruebas de extremo a extremo del visor con Playwright. Corre en cada PR y en cada push a main o develop. Solo mira
 # sitio/: el prototipo no tiene CI.
 name: CI
 
@@ -7,7 +7,7 @@ on:
   pull_request:
     paths: ['sitio/**', '.github/workflows/ci.yml']
   push:
-    branches: [main]
+    branches: [main, develop]
     paths: ['sitio/**', '.github/workflows/ci.yml']
 
 permissions:

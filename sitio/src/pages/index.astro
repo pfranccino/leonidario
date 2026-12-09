@@ -115,6 +115,15 @@ const origenTeselas = new URL(BASE_TESELAS).origin;
         <button class="boton-icono" type="button" id="boton-tema" aria-label="Cambiar a modo oscuro">
           <Fragment set:html={icono('moon')} />
         </button>
+        <button
+          class="boton-icono"
+          type="button"
+          id="boton-cuenta"
+          data-abre="cuenta"
+          aria-label="Entrar con tu cuenta"
+        >
+          <Fragment set:html={icono('user-circle')} />
+        </button>
       </div>
     </header>
 
@@ -230,6 +239,18 @@ const origenTeselas = new URL(BASE_TESELAS).origin;
       />
       <p class="buscador-resumen" id="buscador-resumen" role="status"></p>
       <ul class="resultados" id="resultados"></ul>
+    </dialog>
+
+    <dialog class="dialogo" id="cuenta" aria-labelledby="cuenta-titulo">
+      <div class="dialogo-cabeza">
+        <h2 class="dialogo-titulo" id="cuenta-titulo">
+          Tu cuenta
+        </h2>
+        <button class="boton-icono" type="button" data-cierra aria-label="Cerrar">
+          <Fragment set:html={icono('x')} />
+        </button>
+      </div>
+      <div class="acerca-texto cuenta-cuerpo" id="cuenta-cuerpo"></div>
     </dialog>
 
     <dialog class="dialogo" id="acerca" aria-labelledby="acerca-titulo">

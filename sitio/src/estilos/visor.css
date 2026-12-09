@@ -1984,3 +1984,31 @@ body[data-ir-zona] .aviso-toast {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Cuenta (D-14): el diálogo usa el texto de "Acerca"; el botón ocupa todo el ancho en el celular. */
+.cuenta-cuerpo .boton {
+  margin-top: 16px;
+  width: 100%;
+}
+.cuenta-cuerpo .boton:disabled {
+  opacity: 0.6;
+  transform: none;
+  cursor: progress;
+}
+.cuenta-cuerpo strong {
+  color: var(--tinta);
+  overflow-wrap: anywhere;
+}
+.acerca-texto .cuenta-error {
+  padding: 10px 12px;
+  border-left: 4px solid var(--tinta);
+  background: var(--hoja-2);
+  color: var(--tinta);
+}
+/* Con tres botones en la barra, bajo 360 px no cabe la etiqueta "Prototipo". Los créditos siguen en el enlace
+   "fuentes y créditos" del mapa. */
+@media (max-width: 359px) {
+  .aviso-ejemplo {
+    display: none;
+  }
+}

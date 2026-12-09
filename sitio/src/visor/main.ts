@@ -3,6 +3,7 @@ import urlDatos from '../datos/leonida.json?url';
 import { instalarDialogos, renderFuentes } from './acerca';
 import { avisar, instalarAvisos } from './avisos';
 import { instalarBuscador } from './buscador';
+import { instalarCuenta } from './cuenta';
 import { existeCat, existeZona, catPorId, D, prepararDatos, resolver, zonaPorId, type DatosCrudos } from './datos';
 import { estado } from './estado';
 import { elegir } from './ficha';
@@ -53,6 +54,7 @@ instalarBuscador();
 instalarDialogos();
 instalarTema();
 instalarVersion();
+instalarCuenta();
 
 ponerHoja('asomada');
 // La vista inicial se fija ya, con la zona del enlace, para que las teselas que se piden ahora sean las

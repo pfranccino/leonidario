@@ -36,7 +36,13 @@ export default defineConfig({
     },
   }),
   vite: {
-    define: { 'import.meta.env.PUBLIC_VERSION': JSON.stringify(huellaDelSitio()) },
+    define: {
+      'import.meta.env.PUBLIC_VERSION': JSON.stringify(huellaDelSitio()),
+      // D-10: solo la compilación de producción usa Firebase de producción (src/lib/firebase-web.ts).
+      'import.meta.env.PUBLIC_FIREBASE_PROYECTO': JSON.stringify(
+        process.env.VERCEL_ENV === 'production' ? 'prod' : 'dev',
+      ),
+    },
     // Los puntos (1,2 MB) y los glifos van como archivos aparte con huella, nunca dentro del JavaScript.
     build: { assetsInlineLimit: 0 },
   },

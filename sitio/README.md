@@ -4,6 +4,22 @@ Aplicación definitiva en Astro (D-01). Mientras se construye vive en el proyect
 
 Desde el 9 dic 2026 la página principal es el visor del prototipo migrado a TypeScript, con el mismo comportamiento comprobado lado a lado (`src/visor/`, ver abajo).
 
+## Ramas y ambientes
+
+| Rama       | Se publica en                                             | Firebase          |
+| ---------- | --------------------------------------------------------- | ----------------- |
+| `develop`  | `stg.leonidario.app` (prueba)                             | `leonidario-dev`  |
+| `main`     | `leonidario-sitio.vercel.app`, y después `leonidario.app` | `leonidario-prod` |
+| otras (PR) | vista previa de Vercel, sin inicio de sesión              | `leonidario-dev`  |
+
+El trabajo va en ramas que salen de `develop` y vuelven con un PR. Lo probado en `stg.leonidario.app` pasa a `main` con un PR de `develop` a `main`. Firebase solo acepta inicios de sesión desde sus dominios autorizados, que no admiten comodines: las vistas previas de cada PR no pueden iniciar sesión, `stg` sí.
+
+## Cuenta
+
+Inicio de sesión con Google (D-14), en ventana emergente. `src/visor/cuenta.ts` maneja el botón y el diálogo; el SDK de Firebase está aparte (`src/visor/firebase-cliente.ts`) y solo se descarga al abrir la cuenta, o en un momento libre si el navegador ya tenía sesión. Al entrar, el navegador llama a `POST /api/sesion` con el token en `Authorization`; la ruta lo verifica (con revocación) y crea `usuarios/{uid}` con `rol` y `alias` vacíos. El nombre, el correo y la foto de Google quedan solo en Firebase Auth.
+
+La configuración web de Firebase (`src/lib/firebase-web.ts`) no es secreta. Solo la compilación de producción lleva la de `leonidario-prod` (`astro.config.mjs`), igual que la llave del servidor (D-10).
+
 Requisitos: Node 24 (`.nvmrc`; Astro pide 22.23.4 o más nuevo) y, para las pruebas con emulador, Java 21.
 
 ```
