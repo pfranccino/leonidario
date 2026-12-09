@@ -77,7 +77,9 @@ Pediste dejar el mapa para después y ordenar el código antes de la autenticaci
 - [x] Claude: progreso guardado en la cuenta (D-22): protocolo, ruta `/api/progreso`, sincronización del navegador, aviso de conflictos, primera subida y "Borrar mi progreso" también en la cuenta. Formato medido y elegido (JSON).
 - [ ] Tú: probar en `stg.leonidario.app` con dos dispositivos: marcar en uno y ver en el otro, marcar sin conexión, y despegar en uno lo que pegaste en el otro sin recargar (aparece el aviso).
 - [ ] Codex: revisión de D-22 y del código antes de pasar a producción.
-- [ ] Tú y Claude: al pasar a `main`, desplegar las exclusiones de índices en `leonidario-prod` (`npx firebase deploy --only firestore:indexes --project leonidario-prod`).
+- [x] Tú y Claude: exclusiones de índices del progreso desplegadas en `leonidario-prod` (`e`, `disp`, `ritmo`, `retirados`), 9 dic 2026.
+- [x] Claude: publicación en producción (PR #12, 9 dic 2026, a tu pedido). Validado en `leonidario-sitio.vercel.app`: páginas y rutas responden, las rutas de la cuenta rechazan sin sesión y sin caché pública, el servidor arranca con la llave de producción, el navegador usa Firebase de producción, el mapa carga y el progreso local sobrevive a la recarga. `leonidario.app` sigue con el prototipo. El script de Web Analytics da 404 en `leonidario-sitio` porque ahí no está activado; se resuelve al pasar el sitio al proyecto `leonidario`.
+- [ ] Tú: entrar con tu cuenta en `leonidario-sitio.vercel.app` (Firebase de producción).
 - [x] Claude: borrado de cuenta desde el diálogo de la cuenta, inmediato y repetible, con `npm run terminar-borrados` para los que queden a medias y restauraciones que no devuelven cuentas borradas (9 dic 2026).
 - [x] Tú y Claude: rol propio `leonidarioBorrarCuentas` para `sitio-servidor` en desarrollo y producción (9 dic 2026, autorizado por ti; D-10).
 - [ ] Tú: probar "Borrar mi cuenta" en `stg` (borra tu cuenta de desarrollo; puedes volver a entrar después).
