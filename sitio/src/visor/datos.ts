@@ -98,6 +98,12 @@ export interface Datos {
   porZonaCat: Map<string, Punto[]>;
 }
 
+let avisarListos: () => void = () => {};
+/** Se cumple cuando llegan los puntos. La sincronización de la cuenta los espera para mostrar el progreso. */
+export const datosListos = new Promise<void>((r) => {
+  avisarListos = r;
+});
+
 /** Las tablas del visor. Vacías hasta que llega el JSON; prepararDatos las llena. */
 export const D: Datos = {
   zonas: [],
@@ -151,6 +157,7 @@ export function prepararDatos(d: DatosCrudos, destino: Datos = D): Datos {
     if (lista) lista.push(p);
     else destino.porZonaCat.set(clave, [p]);
   }
+  if (destino === D) avisarListos();
   return destino;
 }
 

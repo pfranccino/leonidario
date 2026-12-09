@@ -9,4 +9,6 @@ export default [
   ...tseslint.configs.strict,
   ...astro.configs.recommended,
   { files: ['*.config.{js,mjs,ts}', 'scripts/**/*.mjs'], languageOptions: { globals: globals.node } },
+  // El protocolo del progreso (D-22) guarda registros por id de lámina: borrar por clave es su operación normal.
+  { files: ['src/lib/progreso/**/*.ts'], rules: { '@typescript-eslint/no-dynamic-delete': 'off' } },
 ];

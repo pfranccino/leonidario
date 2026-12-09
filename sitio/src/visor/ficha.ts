@@ -8,6 +8,7 @@ import { icono } from './iconos';
 import { mapa, volarA, zoomComo } from './mapa';
 import { htmlLamina, renderPagina, siguientePendiente } from './pagina';
 import { actualizarPin, sincronizarMarcadores } from './pines';
+import { registrarCambio } from './sincronizacion';
 import { actualizarURL } from './url';
 import { $, $opcional, animar, dos, enlaceSeguro, esc, escritorio } from './util';
 
@@ -138,6 +139,7 @@ export function cerrarFicha(): void {
 export function pegar(p: Punto): void {
   estado.encontrados.add(p.id);
   guardarProgreso();
+  void registrarCambio(p.id, 1);
   renderPagina({ saltar: true });
   animar($opcional('.ficha .lamina--grande'), 'pegando');
   actualizarPin(p, { pegando: true });
@@ -153,6 +155,7 @@ export function pegar(p: Punto): void {
 export function despegar(p: Punto, { deshaciendo = false } = {}): void {
   estado.encontrados.delete(p.id);
   guardarProgreso();
+  void registrarCambio(p.id, 0);
   renderPagina();
   actualizarPin(p);
   $opcional('[data-accion="pegar"]')?.focus({ preventScroll: true });
