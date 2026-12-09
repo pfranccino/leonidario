@@ -72,3 +72,30 @@ test('publica la versión para el aviso de versión nueva', async ({ request }) 
   const r = await request.get('/version.json');
   expect((await r.json()) as unknown).toEqual({ version: expect.stringMatching(/^[0-9a-f]{10}$/) });
 });
+
+test('la cuenta: el SDK de Firebase se baja solo al abrirla', async ({ page }) => {
+  const pedidos: string[] = [];
+  page.on('request', (q) => pedidos.push(q.url()));
+  await page.goto('/');
+  await expect(page.locator('#faltan-lista .casillero').first()).toBeVisible();
+  expect(pedidos.some((u) => u.includes('firebase-cliente'))).toBe(false);
+  await page.locator('#boton-cuenta').click();
+  await expect(page.locator('#cuenta')).toBeVisible();
+  await expect(page.locator('[data-cuenta="entrar"]')).toBeEnabled();
+  await expect(page.locator('[data-cuenta="entrar"]')).toHaveText('Continuar con Google');
+  expect(pedidos.some((u) => u.includes('firebase-cliente'))).toBe(true);
+});
+
+test('las páginas legales existen y el diálogo de la cuenta enlaza a ellas', async ({ page }) => {
+  for (const [ruta, titulo] of [
+    ['/privacidad', 'Política de privacidad'],
+    ['/terminos', 'Términos de uso'],
+  ] as const) {
+    await page.goto(ruta);
+    await expect(page.locator('h1')).toHaveText(titulo);
+  }
+  await page.goto('/');
+  await page.locator('#boton-cuenta').click();
+  await expect(page.locator('#cuenta a[href="/privacidad"]')).toBeVisible();
+  await expect(page.locator('#cuenta a[href="/terminos"]')).toBeVisible();
+});

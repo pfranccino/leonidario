@@ -1984,3 +1984,97 @@ body[data-ir-zona] .aviso-toast {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Cuenta (D-14): el diálogo usa el texto de "Acerca"; el botón ocupa todo el ancho en el celular. */
+.cuenta-cuerpo .boton {
+  margin-top: 16px;
+  width: 100%;
+}
+.cuenta-cuerpo .boton:disabled {
+  opacity: 0.6;
+  transform: none;
+  cursor: progress;
+}
+.cuenta-cuerpo strong {
+  color: var(--tinta);
+  overflow-wrap: anywhere;
+}
+.acerca-texto .cuenta-error {
+  padding: 10px 12px;
+  border-left: 4px solid var(--tinta);
+  background: var(--hoja-2);
+  color: var(--tinta);
+}
+/* Con tres botones en la barra, bajo 360 px no cabe la etiqueta "Prototipo". Los créditos siguen en el enlace
+   "fuentes y créditos" del mapa. */
+@media (max-width: 359px) {
+  .aviso-ejemplo {
+    display: none;
+  }
+}
+
+/* Conflictos de la cuenta (D-22): aviso dentro de la página que no bloquea. Cerrarlo deja lo de la cuenta. */
+.aviso-conflictos {
+  flex: none;
+  max-height: 40%;
+  overflow-y: auto;
+  margin: 8px 16px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--linea-fuerte);
+  border-radius: var(--radio);
+  background: var(--hoja);
+  color: var(--tinta);
+}
+.aviso-conflictos-titulo {
+  margin: 0;
+  font-weight: 700;
+}
+.aviso-conflictos ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.aviso-conflictos li + li {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--linea);
+}
+.aviso-conflictos li p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--tinta-2);
+}
+.aviso-conflictos li strong {
+  color: var(--tinta);
+}
+.aviso-conflictos-acciones {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.aviso-conflictos-acciones .boton {
+  flex: 1;
+  min-height: 44px;
+}
+.boton-texto {
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tinta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.acerca-texto .cuenta-legal {
+  font-size: 13px;
+}
+.cuenta-borrar {
+  display: block;
+  margin-top: 12px;
+}

@@ -25,7 +25,7 @@ Dueños: Tú, Claude, Codex. Marca con [x] lo que esté hecho. Dentro de cada et
 - [ ] Tú: prueba de 4 capturas, solo si ninguna fuente sirve (`docs/mapa-base.md`, paso 1).
 - [ ] Tú: anotar categorías del juego que falten en la taxonomía propuesta (D-06).
 - [ ] Tú: definir el alcance de la semilla para el lanzamiento (D-18).
-- [ ] Claude: borradores del aviso de sitio de fans, los términos y la privacidad (después de D-16).
+- [x] Claude: términos de uso y política de privacidad en `/terminos` y `/privacidad` (9 dic 2026, D-16). El aviso de sitio de fans ya estaba en "Acerca" y queda también en los términos.
 - [x] Codex: revisión 02 sobre las decisiones que cambiaron (`docs/revisiones/codex-02.md`).
 - [x] Claude: arreglar lo que la revisión 02 encontró en el prototipo: progreso que se borraba, alias perdidos, zonas distintas entre datos y visor, créditos de glifos y enlaces de licencias.
 - [x] Claude: registro del mapa base y de los datos con sus huellas (`mapa/FUENTES.md`).
@@ -68,7 +68,22 @@ Pediste dejar el mapa para después y ordenar el código antes de la autenticaci
 - [x] Claude: pruebas unitarias del progreso local, los datos, las zonas (la zona del mapa coincide con la del importador en los 9.471 puntos) y la mudanza; pruebas de Playwright en la CI con perfiles de teléfono y escritorio.
 - [ ] Tú: probar `leonidario-sitio` en tu celular después de unir el PR.
 - [ ] Tú: decidir cuándo pasa `leonidario.app` al sitio en Astro. Hasta entonces el prototipo sigue publicado y las dos copias de los datos (`diseno/prototipo/datos/` y `sitio/src/datos/`) se actualizan juntas.
-- [ ] Claude: inicio de sesión con Google (D-14) sobre el sitio migrado, en el PR siguiente.
+- [x] Tú y Claude: ambiente de prueba (9 dic 2026). Rama `develop` publicada en `stg.leonidario.app` con Firebase de desarrollo; `main` con Firebase de producción. Mientras `leonidario.app` sirva el prototipo, `stg` vive en el proyecto `leonidario-sitio`.
+- [x] Claude: dominios autorizados en Firebase: `stg.leonidario.app` en desarrollo; `leonidario.app`, `www.leonidario.app` y `leonidario-sitio.vercel.app` en producción. App web creada en `leonidario-prod`.
+- [x] Claude: inicio de sesión con Google (D-14): botón de cuenta en la barra, `POST /api/sesion` que verifica el token y crea `usuarios/{uid}`, y pruebas contra el emulador (token falso, revocado, alta sin duplicar y sin pisar el rol).
+- [ ] Tú: entrar con tu cuenta en `stg.leonidario.app` y en el celular.
+- [ ] Tú y Claude: correr el script del primer moderador con tu cuenta, primero en desarrollo.
+- [x] Tú: aprobar D-22 (9 dic 2026).
+- [x] Claude: progreso guardado en la cuenta (D-22): protocolo, ruta `/api/progreso`, sincronización del navegador, aviso de conflictos, primera subida y "Borrar mi progreso" también en la cuenta. Formato medido y elegido (JSON).
+- [ ] Tú: probar en `stg.leonidario.app` con dos dispositivos: marcar en uno y ver en el otro, marcar sin conexión, y despegar en uno lo que pegaste en el otro sin recargar (aparece el aviso).
+- [ ] Codex: revisión de D-22 y del código antes de pasar a producción.
+- [ ] Tú y Claude: al pasar a `main`, desplegar las exclusiones de índices en `leonidario-prod` (`npx firebase deploy --only firestore:indexes --project leonidario-prod`).
+- [x] Claude: borrado de cuenta desde el diálogo de la cuenta, inmediato y repetible, con `npm run terminar-borrados` para los que queden a medias y restauraciones que no devuelven cuentas borradas (9 dic 2026).
+- [x] Tú y Claude: rol propio `leonidarioBorrarCuentas` para `sitio-servidor` en desarrollo y producción (9 dic 2026, autorizado por ti; D-10).
+- [ ] Tú: probar "Borrar mi cuenta" en `stg` (borra tu cuenta de desarrollo; puedes volver a entrar después).
+- [ ] Tú: hacer revisar los términos y la privacidad por un abogado antes de abrir aportes.
+- [ ] Tú: configurar un correo del dominio (por ejemplo, contacto@leonidario.app) y cambiarlo en las dos páginas.
+- [ ] Tú y Claude: pasar el sitio al proyecto `leonidario` (carpeta `sitio/`, variables de entorno, Node 24), mover `stg.leonidario.app` a ese proyecto y borrar `leonidario-sitio`. Decidido por ti el 9 dic 2026: el sitio pasa al proyecto del dominio, no al revés.
 
 ## Etapa 1. Base del proyecto
 

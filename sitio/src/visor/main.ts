@@ -3,6 +3,7 @@ import urlDatos from '../datos/leonida.json?url';
 import { instalarDialogos, renderFuentes } from './acerca';
 import { avisar, instalarAvisos } from './avisos';
 import { instalarBuscador } from './buscador';
+import { instalarCuenta } from './cuenta';
 import { existeCat, existeZona, catPorId, D, prepararDatos, resolver, zonaPorId, type DatosCrudos } from './datos';
 import { estado } from './estado';
 import { elegir } from './ficha';
@@ -14,6 +15,7 @@ import { leerMudanza, type Mudanza } from './mudanza';
 import { instalarPagina, renderPagina } from './pagina';
 import { instalarPines, sincronizarMarcadores } from './pines';
 import { progreso } from './progreso';
+import { registrarCambio } from './sincronizacion';
 import { instalarTema, ponerTema } from './tema';
 import { instalarTeselas } from './teselas';
 import { instalarVersion } from './version';
@@ -25,7 +27,8 @@ const mudanza = leerMudanza();
 // Se une con lo que ya hubiera en leonidario.app, sin quitar nada. Las preferencias traídas solo
 // se usan si aquí no hay una elegida.
 function aplicarMudanza({ ids, tema, misiones, fallo }: Mudanza): void {
-  progreso.repartir(ids, estado.encontrados, catalogo);
+  // Si ya hay sesión, lo traído también se sube a la cuenta; si no, se sube al entrar.
+  for (const id of progreso.repartir(ids, estado.encontrados, catalogo)) void registrarCambio(id, 1);
   if (ids.length) guardarProgreso();
   if (tema && !leerPreferencia('leonidario:tema')) ponerTema(tema);
   if (misiones && !leerPreferencia('leonidario:misiones')) {
@@ -53,6 +56,7 @@ instalarBuscador();
 instalarDialogos();
 instalarTema();
 instalarVersion();
+instalarCuenta();
 
 ponerHoja('asomada');
 // La vista inicial se fija ya, con la zona del enlace, para que las teselas que se piden ahora sean las

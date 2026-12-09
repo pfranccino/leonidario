@@ -227,3 +227,23 @@ export async function restaurar(db: Firestore, respaldo: Respaldo): Promise<numb
   }
   return escritos;
 }
+
+// Cuentas borradas (D-16, D-22): sus documentos personales no vuelven aunque el respaldo sea anterior al borrado.
+// Una cuenta borrada ya no existe en Firebase Auth, que no se restaura desde estos respaldos.
+const PERSONALES = /^(usuarios|progreso)\/([^/]+)(\/|$)/;
+
+/** Uids de cuentas cuyos documentos personales aparecen en el respaldo. */
+export const uidsEnRespaldo = (respaldo: Respaldo): string[] => [
+  ...new Set(respaldo.documentos.flatMap((d) => PERSONALES.exec(d.ruta)?.[2] ?? [])),
+];
+
+/** Quita del respaldo los documentos personales de las cuentas que ya no existen. */
+export function sinCuentasBorradas(respaldo: Respaldo, existentes: ReadonlySet<string>): Respaldo {
+  return {
+    ...respaldo,
+    documentos: respaldo.documentos.filter((d) => {
+      const uid = PERSONALES.exec(d.ruta)?.[2];
+      return uid === undefined || existentes.has(uid);
+    }),
+  };
+}

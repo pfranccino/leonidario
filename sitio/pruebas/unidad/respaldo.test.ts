@@ -8,7 +8,10 @@ import {
   diferencia,
   partirEnLotes,
   serializar,
+  sinCuentasBorradas,
+  uidsEnRespaldo,
   validar,
+  type Respaldo,
 } from '../../src/lib/respaldo';
 
 // Sin red: la instancia solo se usa para construir referencias y vectores.
@@ -120,5 +123,31 @@ describe('partirEnLotes', () => {
   });
   it('un documento más grande que el tope igual va, solo en su lote', () => {
     expect(partirEnLotes(['a', 'b'], () => MAX_BYTES_POR_LOTE + 1)).toEqual([['a'], ['b']]);
+  });
+});
+
+describe('respaldo sin cuentas borradas (D-16)', () => {
+  const respaldo: Respaldo = {
+    formato: 1,
+    proyecto: 'demo',
+    creado: '2026-12-09',
+    documentos: [
+      { ruta: 'usuarios/viva', datos: { rol: null } },
+      { ruta: 'progreso/viva', datos: { v: 1 } },
+      { ruta: 'usuarios/borrada', datos: { rol: null } },
+      { ruta: 'progreso/borrada', datos: { v: 1 } },
+      { ruta: 'usuarios/borrada/sub/x', datos: {} },
+      { ruta: 'pois/a', datos: { titulo: 'A' } },
+      { ruta: 'auditoria/1', datos: { uid: 'borrada' } },
+    ],
+  };
+  it('encuentra las cuentas del respaldo', () => expect(uidsEnRespaldo(respaldo).sort()).toEqual(['borrada', 'viva']));
+  it('quita solo los documentos personales de las cuentas que ya no existen', () => {
+    expect(sinCuentasBorradas(respaldo, new Set(['viva'])).documentos.map((d) => d.ruta)).toEqual([
+      'usuarios/viva',
+      'progreso/viva',
+      'pois/a',
+      'auditoria/1',
+    ]);
   });
 });

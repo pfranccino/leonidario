@@ -115,6 +115,15 @@ const origenTeselas = new URL(BASE_TESELAS).origin;
         <button class="boton-icono" type="button" id="boton-tema" aria-label="Cambiar a modo oscuro">
           <Fragment set:html={icono('moon')} />
         </button>
+        <button
+          class="boton-icono"
+          type="button"
+          id="boton-cuenta"
+          data-abre="cuenta"
+          aria-label="Entrar con tu cuenta"
+        >
+          <Fragment set:html={icono('user-circle')} />
+        </button>
       </div>
     </header>
 
@@ -165,6 +174,12 @@ const origenTeselas = new URL(BASE_TESELAS).origin;
         </header>
 
         <div class="aviso-guardado" id="aviso-guardado" role="alert" hidden></div>
+        <section
+          class="aviso-conflictos"
+          id="aviso-conflictos"
+          aria-label="Láminas que cambiaron en otro dispositivo"
+          hidden
+        ></section>
 
         <div class="pagina" id="pagina">
           <section class="faltan" id="faltan" aria-labelledby="faltan-titulo">
@@ -232,6 +247,18 @@ const origenTeselas = new URL(BASE_TESELAS).origin;
       <ul class="resultados" id="resultados"></ul>
     </dialog>
 
+    <dialog class="dialogo" id="cuenta" aria-labelledby="cuenta-titulo">
+      <div class="dialogo-cabeza">
+        <h2 class="dialogo-titulo" id="cuenta-titulo">
+          Tu cuenta
+        </h2>
+        <button class="boton-icono" type="button" data-cierra aria-label="Cerrar">
+          <Fragment set:html={icono('x')} />
+        </button>
+      </div>
+      <div class="acerca-texto cuenta-cuerpo" id="cuenta-cuerpo"></div>
+    </dialog>
+
     <dialog class="dialogo" id="acerca" aria-labelledby="acerca-titulo">
       <div class="dialogo-cabeza">
         <h2 class="dialogo-titulo" id="acerca-titulo">
@@ -244,7 +271,7 @@ const origenTeselas = new URL(BASE_TESELAS).origin;
       <div class="acerca-texto">
         <p>
           Leonidario está en etapa de prueba: esta página muestra cómo se ve y se usa antes de la versión definitiva. Tu
-          progreso se guarda solo en este navegador.
+          progreso se guarda en este navegador y, si entras con tu cuenta de Google, también en ella.
         </p>
         <p>
           Creado por <a href="https://github.com/pfranccino">pfranccino</a>. El código, el plan y las decisiones están
@@ -288,6 +315,9 @@ const origenTeselas = new URL(BASE_TESELAS).origin;
           <ul class="acerca-fuentes" id="glifos-lista"></ul>
         </details>
         <p>Sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two Interactive.</p>
+        <p>
+          <a href="/terminos">Términos de uso</a> · <a href="/privacidad">Política de privacidad</a>
+        </p>
       </div>
       <button class="boton boton-secundario" type="button" id="reiniciar">
         Borrar mi progreso

@@ -23,13 +23,13 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 | D-13 Moderación | cambiada |
 | D-14 Autenticación | aceptada con ajuste |
 | D-15 Búsqueda | aceptada con ajuste |
-| D-16 Licencias y textos legales | propuesta; país y audiencia definidos |
+| D-16 Licencias y textos legales | textos de privacidad y términos publicados en `develop` el 9 dic 2026; borrado de cuenta construido; falta revisión de un abogado antes de abrir aportes |
 | D-17 Nombre | aceptada: Leonidario |
 | D-18 Datos semilla | cambiada en la revisión 02: registro de identidad propio |
 | D-19 Sin imágenes al inicio | aceptada con ajuste |
 | D-20 Planes y costos | cambiada |
 | D-21 Zonas | propuesta; Codex la sostiene; pendiente de ti |
-| D-22 Progreso en la cuenta | propuesta revisada tras el debate de la ronda 03; pendiente de ti |
+| D-22 Progreso en la cuenta | aceptada el 9 dic 2026; implementada en `develop`, falta la revisión de Codex antes de producción |
 | D-23 Mapa propio detallado | etapa A en uso (teselas "day" alojadas por nosotros); etapa B pausada por ti el 8 dic 2026 |
 
 ---
@@ -193,6 +193,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Regla fija: los previews usan solo el proyecto de desarrollo y nunca tienen credenciales de producción. Está en el código (`sitio/src/lib/credencial.ts`): local y vistas previas rechazan cualquier llave que no sea de `leonidario-dev`, y producción solo acepta la de `leonidario-prod`.
 - Por qué no OIDC: la federación de Vercel con Workload Identity Federation evita guardar llaves, pero `firebase-admin` solo le pasa a Firestore una llave o las credenciales por defecto de Google Cloud; una credencial OIDC propia la rechaza. Hacerla funcionar en Vercel exige escribir el token en un archivo en cada solicitud o dejar `firebase-admin` para Firestore. Es la fragilidad que esta decisión previó como motivo para usar la llave.
 - Prueba del 7 dic 2026, contra `leonidario-prueba` desplegado con la llave de permisos mínimos: lectura y escritura en Firestore, verificación de tokens con revisión de revocación (un token revocado responde 401 y la otra cuenta sigue funcionando), y 27 de 27 comprobaciones de la prueba de publicación. La llave de desarrollo es rechazada en producción (`PERMISSION_DENIED`). Las llaves no se renuevan solas: la renovación es la rotación anual.
+- Ampliación del 9 dic 2026, autorizada por ti: el borrado de cuenta (D-16) necesita revocar sesiones y borrar usuarios de Auth. En vez de `roles/firebaseauth.admin`, `sitio-servidor` recibió en los dos proyectos un rol propio, `leonidarioBorrarCuentas`, con solo `firebaseauth.users.update` y `firebaseauth.users.delete`. Sus roles quedan así: `roles/datastore.user`, `roles/firebaseauth.viewer` y `leonidarioBorrarCuentas`. Una llave filtrada ahora también permitiría borrar o modificar usuarios de Auth; la rotación y el resto de esta decisión no cambian.
 - Historial: 5 dic 2026, pospuesta en la revisión 01. Codex confirmó que la federación está documentada pero no probada para todo el flujo de Firebase Admin, y corrigió que una llave filtrada da los permisos de su cuenta de servicio, no necesariamente acceso total. 7 dic 2026, cerrada con la llave de permisos mínimos; se borró la llave de administrador descargada ese día.
 ## D-11. Límite de frecuencia e interruptor de escrituras
 
@@ -224,7 +225,12 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 - Estado: aceptada con ajuste
 - Decisión: Firebase Auth con Google. La cuenta se crea al iniciar sesión y el alias público se pide antes del primer aporte (D-22); nunca se publican el nombre ni la foto de Google. Si más adelante llega Discord, se vincula a la misma cuenta (mismo UID, nivel y progreso) mediante tokens personalizados.
-- Historial: 5 dic 2026, aceptada en la revisión 01 con el ajuste del alias. Codex confirmó que Discord no es un proveedor nativo de Firebase Auth.
+- Implementación (9 dic 2026), para que Codex la revise:
+  - Ventana emergente (`signInWithPopup`), no redirección. La redirección en un dominio propio necesita servir `/__/auth/` desde el mismo sitio, porque Safari y Chrome bloquean el almacenamiento de terceros, y registrar cada dominio en Google Cloud. La ventana emergente funciona sin eso. Riesgo: un navegador que bloquea ventanas emergentes; el sitio lo explica y pide permitirlas.
+  - La ventana tiene que abrirse dentro del toque. Por eso el SDK se descarga al abrir el diálogo de la cuenta, y "Continuar con Google" se habilita cuando ya está listo. Quien no abre la cuenta no lo descarga (28 KB comprimidos).
+  - `usuarios/{uid}` guarda solo `rol`, `alias` y `creado`. El correo vive en Firebase Auth y solo lo ve su dueño, en el diálogo de la cuenta.
+  - La configuración web no es secreta; la protegen los dominios autorizados de cada proyecto. Las vistas previas de los PR no pueden iniciar sesión (los dominios autorizados no admiten comodines); se prueba en `stg.leonidario.app`.
+- Historial: 5 dic 2026, aceptada en la revisión 01 con el ajuste del alias. Codex confirmó que Discord no es un proveedor nativo de Firebase Auth. 9 dic 2026, implementada con ventana emergente.
 
 ## D-15. Búsqueda en el navegador
 
@@ -243,6 +249,12 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   - Edad mínima según el país. España fija 14 años para consentir el tratamiento de datos, y eso no resuelve por sí solo la capacidad para aceptar términos.
   - Aviso visible de sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two Interactive, y contacto para reclamos de derechos.
 - Datos importados y aportes (revisión 02): los datos CC BY 4.0 pueden convivir con aportes CC BY-SA 4.0. Hay que mantener sus atribuciones y distinguir lo importado de lo aportado; juntar todo en un archivo no vuelve BY-SA lo que es BY. Tampoco convierte el código MIT ni el arte ajeno en material BY-SA.
+- Hecho el 9 dic 2026, con tus respuestas:
+  - `/privacidad` y `/terminos`, en lenguaje simple. Describen lo que el código hace hoy; cambian con él. Se enlazan desde el diálogo de la cuenta ("Al entrar aceptas…") y desde "Acerca".
+  - Responsable: pfranccino, desde Chile. Contacto: paul.ayala023@gmail.com hasta configurar un correo del dominio. Edad mínima para crear cuenta: 14 años; sin cuenta el mapa se usa igual.
+  - Como el sitio apunta también a España, la política sigue además el RGPD: responsable, datos, finalidad, base legal, encargados (Google, Vercel, Cloudflare), conservación, derechos con respuesta en 30 días y reclamo ante la autoridad (AEPD en España).
+  - Borrado de cuenta desde el diálogo de la cuenta, inmediato: marca `borrando`, revoca la sesión, borra el usuario de Firebase Auth y después el progreso y `usuarios/{uid}` (`src/lib/cuenta.ts`). Si falla a medias, `npm run terminar-borrados` lo completa. Restaurar un respaldo salta los documentos personales de las cuentas que ya no existen en Auth, así una cuenta borrada no vuelve. El progreso guardado en el navegador no se toca: es de ese navegador.
+  - Pendiente: revisión de un abogado antes de abrir aportes, y la licencia de los aportes en los términos antes de habilitarlos.
 - Historial: 5 dic 2026, revisión 01: falta información. Codex confirmó que CC BY-SA 4.0 cubre los derechos sobre bases de datos, que ODbL no es obligatoria y que no hay una edad única para España y Latinoamérica. 5 dic 2026, revisión 02: confirmada la fecha de la Ley 21.719 y la convivencia de CC BY con CC BY-SA.
 
 ## D-17. Nombre y dirección
@@ -312,7 +324,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 ## D-22. Progreso guardado en la cuenta
 
-- Estado: propuesta revisada tras el debate de la ronda 03 (`docs/revisiones/codex-03-*.md`). Sin desacuerdos de producto; falta tu visto bueno y las pruebas listadas abajo antes de habilitar la sincronización.
+- Estado: aceptada el 9 dic 2026 ("hagamos el guardado"). Implementada en `develop` y publicada en `stg.leonidario.app`; pasa a producción junto con el inicio de sesión, después de la revisión de Codex.
 - Decisión de producto:
   - El progreso se guarda en la cuenta desde el inicio de la Etapa 3, antes de los aportes. No hay exportación ni importación a archivo: lo descartaste el 6 dic 2026 porque el respaldo debe ser la cuenta.
   - La cuenta recupera los cambios que el servidor confirmó. Los que todavía no llegaron al servidor dependen del navegador, y el sitio muestra cuántos hay pendientes.
@@ -335,6 +347,20 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Borrado de cuenta: primero una marca `borrando` que toda transacción de progreso comprueba, después revocar tokens, borrar el usuario de Auth y por último los datos. Sin progreso previo, crear uno exige que `usuarios/{uid}` exista y esté activo. El procedimiento se puede retomar tras un fallo, y la restauración de respaldos excluye los UIDs borrados.
 - Formato y costos: el formato físico (JSON legible o binario compacto con versión) se elige al inicio de la Etapa 3, midiendo documentos chicos, medianos y completos con revisiones, dispositivos y resultados guardados. El campo de progreso queda fuera de los índices. Si es binario, el respaldo lo exporta decodificado y la restauración se prueba. Cuotas de Spark confirmadas por Codex: 50.000 lecturas, 20.000 escrituras y 20.000 borrados por día; 1 GiB almacenado; 10 GiB de transferencia al mes; 1 MiB por documento. Cada lectura o transacción trae el documento completo de Firestore a Vercel, así que la transferencia puede ser el techo. No se promete una cantidad de usuarios hasta medirla.
 - Pruebas antes de habilitar la sincronización: un módulo puro del protocolo con pruebas de propiedades (un cambio confirmado solo deja de regir por una acción posterior válida, una resolución o un reinicio; un reintento no tiene efecto nuevo; se respeta el orden local; una época vieja no modifica la actual; ninguna cuenta toca el progreso de otra), más pruebas de integración de conflictos, migración, alias, reinicio, varias pestañas, respuestas perdidas, dispositivos retirados y borrado concurrente. La lista completa está en `codex-03-v1.md` (punto 9), `codex-03-v2.md` (punto 9) y `codex-03-respuesta-2.md`.
+- Implementación (9 dic 2026), para que Codex la revise:
+  - Código: protocolo del servidor en `sitio/src/lib/progreso/protocolo.ts`, registro local en `local.ts` (los dos puros), transacción en `servidor.ts`, ruta `src/pages/api/progreso.ts` y orquestación del navegador en `src/visor/sincronizacion.ts`.
+  - Formato elegido: JSON compacto. `e` guarda por id un entero `revisión * 2 + estado`; `disp` guarda por llave de dispositivo la última secuencia, su resultado y cuándo se vio. Medido con los ids reales (`npx tsx scripts/medir-progreso.ts`): chico (50 pegadas) 2,0 KiB; mediano (1.000) 30,9 KiB; completo (9.471, 10 dispositivos) 231,6 KiB; peor caso (revisiones hasta 50 y 10 resultados de 500 operaciones) 419,9 KiB, con el límite en 1.024 KiB. La descarga de un álbum completo pesa 174 KiB, 34 KiB comprimida. El binario queda en reserva: no hace falta para el presupuesto y el JSON se respalda sin traducir (D-20).
+  - Cada lectura o transacción trae el documento entero a Vercel. Con álbumes medianos, una visita (una descarga y unos cinco lotes) mueve alrededor de 190 KiB, así que los 10 GiB mensuales de Spark alcanzan para unas 55.000 visitas así. Es una estimación, no una capacidad prometida.
+  - Dispositivos: la llave la crea el navegador al azar, así que nunca se reutiliza. El servidor registra una llave desconocida solo si su lote es el primero (secuencia 1); con otra secuencia responde `retirado`. Un dispositivo retirado que reintenta su primer lote vuelve a pasar por la comparación de revisiones, sin aplicar nada en silencio.
+  - Alias: el navegador une el id viejo con el actual mediante cambios normales que van en el mismo lote que limpia el viejo, así una respuesta perdida no hace desaparecer ninguna opción. Si el actual fue quitado a propósito, pregunta. Cerrar ese aviso limpia el viejo para no volver a preguntar. Usa los alias del JSON de datos; el registro de identidad de D-18 los reemplazará.
+  - Frecuencia: hasta 20 lotes por minuto y cuenta, contados dentro del mismo documento, sin lecturas extra. El interruptor de D-11 (`config/sitio`, `escrituras: false`) se lee con caché de 60 segundos.
+  - Los mapas `e`, `disp` y `ritmo` quedan fuera de los índices (`firestore.indexes.json`): con 9.471 ids, indexarlos se acercaría al tope de 40.000 entradas por documento. Desplegado en `leonidario-dev`; falta `leonidario-prod`.
+  - Pruebas: 15 casos fijos (uno por cada prueba exigida en la ronda 03) y 60 secuencias al azar con tres teléfonos, respuestas perdidas, reintentos, descargas, conflictos y reinicios. En cada paso se comprueba que la revisión de cada punto es exactamente la cantidad de cambios aplicados y que el estado es el del último; al final, que todos los teléfonos coinciden con la cuenta. Además: la transacción contra el emulador (cuenta inexistente o borrándose, reintento sin escritura, concurrencia, época vieja, dispositivo retirado, frecuencia, interruptor) y la orquestación del navegador con una red falsa.
+  - Probado por ti en `stg` el 9 dic 2026, con dos dispositivos y con el borrado de cuenta.
+  - Revisión de Claude del 9 dic 2026, antes de pasar a producción. Dos correcciones:
+    1. Un reintento del primer lote de un dispositivo que el servidor retiró mientras tanto se tomaba como dispositivo nuevo. No se aplicaba dos veces (las revisiones lo impedían), pero podía recibir otra respuesta, contra lo acordado en la ronda 03. Ahora el servidor recuerda las llaves retiradas de la época (hasta 50, con su última secuencia, en `retirados`) y les responde `retirado`; el navegador descarga y pregunta lo que difiera. Lo encontró la simulación al azar con 12 teléfonos, agregada en esta revisión porque con 3 nunca se pasaba del máximo de 10 dispositivos. Queda un resto acotado: una llave retirada hace más de 50 retiros vuelve a evaluarse, sin aplicarse dos veces.
+    2. Quien cerraba sesión, marcaba láminas y volvía a entrar con la misma cuenta las perdía: el navegador ya estaba vinculado, no se subían, y la descarga las tapaba. Ahora la misma cuenta recibe esas láminas con la regla de la primera subida (solo donde la cuenta no tiene estado y nunca sobre un álbum reiniciado). Otra cuenta en el mismo navegador sigue sin recibirlas.
+  - Sigue pendiente la revisión de Codex; esta revisión no la reemplaza.
 - Historial: 6 dic 2026, propuesta con escritura directa desde el navegador y fechas del teléfono. Ese mismo día, en el debate de tres vueltas con Codex, cambió a rutas del servidor, revisiones por punto, secuencias por dispositivo, épocas, barrera de borrado y consulta a la persona en los conflictos.
 
 ## D-23. Mapa propio con detalle de edificios

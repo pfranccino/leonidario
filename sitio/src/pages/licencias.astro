@@ -1,5 +1,7 @@
 ---
 // Licencias de lo que el sitio usa de terceros. Los textos completos están en public/licencias/.
+import Texto from '../layouts/Texto.astro';
+
 export const prerender = true;
 
 const licencias = [
@@ -12,24 +14,18 @@ const licencias = [
 ];
 ---
 
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Licencias | Leonidario</title>
-  </head>
-  <body>
-    <h1>Licencias</h1>
-    <p>Leonidario usa estas obras de terceros. Cada enlace lleva al texto completo de su licencia.</p>
-    <ul>
-      {licencias.map(([nombre, archivo]) => (
-        <li>
-          <a href={`/licencias/${archivo}`}>{nombre}</a>
-        </li>
-      ))}
-    </ul>
-    <p>
-      <a href="/">Volver al mapa</a>
-    </p>
-  </body>
-</html>
+<Texto titulo="Licencias" descripcion="Las obras de terceros que usa Leonidario y sus licencias." ruta="/licencias">
+  <h1>Licencias</h1>
+  <p>Leonidario usa estas obras de terceros. Cada enlace lleva al texto completo de su licencia.</p>
+  <ul>
+    {licencias.map(([nombre, archivo]) => (
+      <li>
+        <a href={`/licencias/${archivo}`}>{nombre}</a>
+      </li>
+    ))}
+  </ul>
+  <p>
+    El código de Leonidario se publica con licencia MIT, en{' '}
+    <a href="https://github.com/pfranccino/leonidario">GitHub</a>.
+  </p>
+</Texto>
