@@ -4,15 +4,33 @@
 // proyecto (salvo --desde-otro-proyecto). Producción exige además --prod --confirmar leonidario-prod.
 // Antes de restaurar con la aplicación abierta a escrituras, cerrarlas (ventana de mantenimiento, D-20).
 //
+// Los documentos de cuentas que ya no existen en Firebase Auth (borradas) no se restauran.
+//
 // Uso: npm run restaurar -- --archivo ../respaldos/leonidario-dev-....json
 import { readFileSync } from 'node:fs';
-import { contarDocumentos, restaurar, validar, type Respaldo } from '../src/lib/respaldo';
+import {
+  contarDocumentos,
+  restaurar,
+  sinCuentasBorradas,
+  uidsEnRespaldo,
+  validar,
+  type Respaldo,
+} from '../src/lib/respaldo';
 import { argumento, conectar, marca } from './comun';
 
 const archivo = argumento('archivo');
 if (!archivo) throw new Error('Falta --archivo');
-const respaldo = JSON.parse(readFileSync(archivo, 'utf8')) as Respaldo;
-const { db, proyecto } = conectar();
+const leido = JSON.parse(readFileSync(archivo, 'utf8')) as Respaldo;
+const { db, auth, proyecto } = conectar();
+// Las cuentas borradas desde que se hizo el respaldo no vuelven (D-16): se salta lo que no existe en Auth.
+const uids = uidsEnRespaldo(leido);
+const vivas = new Set<string>();
+for (let i = 0; i < uids.length; i += 100) {
+  const { users } = await auth.getUsers(uids.slice(i, i + 100).map((uid) => ({ uid })));
+  for (const u of users) vivas.add(u.uid);
+}
+const respaldo = sinCuentasBorradas(leido, vivas);
+if (vivas.size < uids.length) console.log(`Se saltan ${uids.length - vivas.size} cuentas borradas.`);
 const documentos = validar(db, respaldo).length;
 if (respaldo.proyecto !== proyecto && !marca('desde-otro-proyecto')) {
   throw new Error(

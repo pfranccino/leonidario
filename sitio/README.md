@@ -40,6 +40,7 @@ npm run dev
 | `npm run restaurar -- --archivo <ruta>`            | Restaura un respaldo; se niega si la base tiene datos                  |
 | `npm run ensayo-respaldo`                          | Respalda, vacía, restaura y compara, solo en `leonidario-dev`          |
 | `npm run moderador -- --email <correo>`            | Crea el primer moderador; la cuenta tiene que haber iniciado sesión    |
+| `npm run terminar-borrados`                        | Completa los borrados de cuenta que quedaron a medias (D-16)           |
 
 Por defecto todo usa `leonidario-dev`, con la llave de `sitio-servidor` (D-10). Producción pide `--prod --confirmar leonidario-prod` y una llave temporal en `FIREBASE_SERVICE_ACCOUNT_PROD`, que se borra al terminar. Los scripts se niegan a correr si heredan variables del emulador. Con la aplicación abierta a escrituras, respaldar y restaurar se hace con las escrituras cerradas (D-20).
 

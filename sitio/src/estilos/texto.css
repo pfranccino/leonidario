@@ -1,0 +1,97 @@
+/* Páginas de texto (privacidad, términos, licencias): lectura cómoda, mismas fuentes y temas que el mapa. */
+@font-face {
+  font-family: 'Sofia Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fuentes/sofia-sans-v20-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url('../fuentes/sofia-sans-extra-condensed-v6-latin.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light;
+  --hoja: #ffffff;
+  --tinta: #14181c;
+  --tinta-2: #47515b;
+  --linea: #d3d9de;
+}
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --hoja: #1a1a1a;
+  --tinta: #eef1f3;
+  --tinta-2: #b9c1c8;
+  --linea: #3a3f44;
+}
+
+body {
+  margin: 0;
+  background: var(--hoja);
+  color: var(--tinta);
+  font-family: 'Sofia Sans', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.texto {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+.texto-volver {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--tinta);
+  font-weight: 600;
+}
+.texto h1,
+.texto h2 {
+  font-family: 'Sofia Sans Extra Condensed', system-ui, sans-serif;
+  font-weight: 900;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.texto h1 {
+  margin: 16px 0 4px;
+  font-size: 40px;
+}
+.texto h2 {
+  margin: 36px 0 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linea);
+  font-size: 26px;
+}
+.texto-fecha,
+.texto small {
+  color: var(--tinta-2);
+}
+.texto p,
+.texto li {
+  color: var(--tinta-2);
+}
+.texto strong {
+  color: var(--tinta);
+}
+.texto a {
+  color: var(--tinta);
+}
+.texto table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.texto th,
+.texto td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--linea);
+  text-align: left;
+  vertical-align: top;
+}
+.texto-tabla {
+  overflow-x: auto;
+}

@@ -312,3 +312,14 @@ export function instalarSincronizacion(): void {
     }
   });
 }
+
+/** Después de borrar la cuenta: se olvida su registro local y este navegador puede vincularse a otra cuenta. */
+export function olvidarCuenta(uid: string): void {
+  detenerSincronizacion();
+  try {
+    localStorage.removeItem(CLAVE(uid));
+    if (localStorage.getItem(VINCULADO) === uid) localStorage.removeItem(VINCULADO);
+  } catch {
+    /* modo privado */
+  }
+}

@@ -85,3 +85,17 @@ test('la cuenta: el SDK de Firebase se baja solo al abrirla', async ({ page }) =
   await expect(page.locator('[data-cuenta="entrar"]')).toHaveText('Continuar con Google');
   expect(pedidos.some((u) => u.includes('firebase-cliente'))).toBe(true);
 });
+
+test('las páginas legales existen y el diálogo de la cuenta enlaza a ellas', async ({ page }) => {
+  for (const [ruta, titulo] of [
+    ['/privacidad', 'Política de privacidad'],
+    ['/terminos', 'Términos de uso'],
+  ] as const) {
+    await page.goto(ruta);
+    await expect(page.locator('h1')).toHaveText(titulo);
+  }
+  await page.goto('/');
+  await page.locator('#boton-cuenta').click();
+  await expect(page.locator('#cuenta a[href="/privacidad"]')).toBeVisible();
+  await expect(page.locator('#cuenta a[href="/terminos"]')).toBeVisible();
+});
