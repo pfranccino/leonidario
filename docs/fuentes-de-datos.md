@@ -95,7 +95,11 @@ Con Python 3, numpy y Pillow:
 python diseno/herramientas/calibrar_ogm.py mapa/fuentes/abiertas/fbritoferreira__gta6/public__data__land.json mapa/fuentes/imprimible/Leonida_Map_Poster_Printable_sRGB.jpg mapa/calibracion_ogm.json
 python diseno/herramientas/importar_fuentes.py mapa/fuentes/abiertas mapa/calibracion_ogm.json diseno/herramientas/taxonomia.json diseno/prototipo/datos/leonida.json
 python diseno/herramientas/generar_iconos.py diseno/prototipo diseno/herramientas/taxonomia.json
+cp diseno/prototipo/datos/leonida.json sitio/src/datos/leonida.json
+cd sitio && node scripts/glifos-desde-prototipo.mjs
 ```
+
+Las dos últimas líneas llevan los datos y los íconos al sitio en Astro (`sitio/README.md`, sección Visor).
 
 Para actualizar una fuente, se reemplazan sus archivos en `mapa/fuentes/abiertas/` y se corre de nuevo el importador. La calibración solo se repite si Open GTA 6 Map cambia `land.json` o si cambia el póster.
 

@@ -1,0 +1,74 @@
+import { expect, test } from '@playwright/test';
+
+// Recorrido básico del visor migrado: lo mismo que se comprobó contra el prototipo antes de migrarlo.
+test.beforeEach(async ({ page }) => {
+  await page.route('https://leonidario-teselas.paul-ayala023.workers.dev/**', (r) =>
+    r.request().url().endsWith('inventario.json')
+      ? r.fulfill({ json: { niveles: {} } })
+      : r.fulfill({ status: 404, body: '' }),
+  );
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 204, body: '' }));
+});
+
+test('carga los puntos, pega una lámina y la recuerda al recargar', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(String(e)));
+  await page.goto('/');
+  await expect(page.locator('#contador-total')).toHaveText(/de \d/);
+  await expect(page.locator('#faltan-lista .casillero').first()).toBeVisible();
+
+  const casillero = page.locator('#faltan-lista .casillero').first();
+  const id = await casillero.getAttribute('data-punto');
+  await casillero.click();
+  await expect(page).toHaveURL(new RegExp(`\\?punto=${id}`));
+  await page.locator('[data-accion="pegar"]').click();
+  await expect(page.locator('#toast')).toContainText('Pegada');
+  expect(await page.evaluate(() => localStorage.getItem('leonidario:encontrados'))).toBe(JSON.stringify([id]));
+
+  await page.reload();
+  await expect(page.locator('.ficha-despegar')).toBeVisible();
+  await expect(page.locator('#contador-num')).toHaveText('1');
+  expect(errores).toEqual([]);
+});
+
+test('busca sin acentos y abre el resultado', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#faltan-lista .casillero').first()).toBeVisible();
+  await page.locator('[data-abre="buscador"]').click();
+  await page.locator('#buscar').fill('cocaina');
+  await expect(page.locator('#resultados li').first()).toBeVisible();
+  await page.locator('#resultados .resultado').first().click();
+  await expect(page.locator('#ficha-nombre')).toBeVisible();
+});
+
+test('un enlace a una zona y categoría abre esa página', async ({ page }) => {
+  await page.goto('/?zona=leonida-keys&cat=flamencos');
+  await expect(page.locator('#zona-nombre')).toHaveText('Leonida Keys');
+  await expect(page.locator('.seccion.es-abierta')).toBeVisible();
+});
+
+test('un progreso ilegible se copia aparte y se avisa', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('sembrado')) {
+      localStorage.setItem('leonidario:encontrados', '{roto');
+      sessionStorage.setItem('sembrado', '1');
+    }
+  });
+  await page.goto('/');
+  await expect(page.locator('#aviso-guardado')).toContainText('Guardamos una copia');
+  const claves = await page.evaluate(() => Object.keys(localStorage));
+  expect(claves.some((k) => k.startsWith('leonidario:encontrados:respaldo-'))).toBe(true);
+});
+
+test('trae el progreso de la dirección anterior', async ({ page }) => {
+  const traer = encodeURIComponent(JSON.stringify({ e: ['cocaine-flamingo-016'] }));
+  await page.goto(`/#traer=j.${traer}`);
+  await expect(page.locator('#toast')).toContainText('Trajimos tu lámina pegada');
+  expect(new URL(page.url()).hash).toBe('');
+  expect(await page.evaluate(() => localStorage.getItem('leonidario:encontrados'))).toContain('cocaine-flamingo-016');
+});
+
+test('publica la versión para el aviso de versión nueva', async ({ request }) => {
+  const r = await request.get('/version.json');
+  expect((await r.json()) as unknown).toEqual({ version: expect.stringMatching(/^[0-9a-f]{10}$/) });
+});

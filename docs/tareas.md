@@ -59,6 +59,17 @@ Acordadas con Codex en `docs/revisiones/codex-04-*.md`. Van en paralelo a la Eta
 - [x] Claude: comprobar que mover el mapa no cuente como página vista (7 dic 2026, en el sitio publicado: abrir la página envía un evento `view`; cambiar tres veces de zona, abrir una lámina y arrastrar el mapa no envía ninguno más). El script ignora los navegadores automatizados, así que la prueba tuvo que hacerse pasar por un Chrome de Android.
 - [ ] Claude: autorizar `leonidario.app` en Firebase Auth cuando lleguen las cuentas (Etapa 1).
 
+## Migración del visor a `sitio/` (9 dic 2026)
+
+Pediste dejar el mapa para después y ordenar el código antes de la autenticación.
+
+- [x] Claude: visor del prototipo migrado a módulos TypeScript en `sitio/src/visor/`, con Leaflet y markercluster desde npm. Comprobado lado a lado con el prototipo en Chromium a 390 × 844: 24 de 24 comprobaciones iguales (contador, pilas, ficha, pegar y recargar, búsqueda, tema, enlaces, misiones, mudanza, progreso ilegible) y capturas iguales.
+- [x] Claude: rendimiento. JavaScript de unos 110 KB comprimidos a 68 KB: los glifos salen a un sprite aparte con caché de un año y los íconos de la interfaz se dibujan al compilar. Todo lo que pide la página lleva huella en el nombre; la versión se calcula al compilar y reemplaza a `versionar.py` en el sitio.
+- [x] Claude: pruebas unitarias del progreso local, los datos, las zonas (la zona del mapa coincide con la del importador en los 9.471 puntos) y la mudanza; pruebas de Playwright en la CI con perfiles de teléfono y escritorio.
+- [ ] Tú: probar `leonidario-sitio` en tu celular después de unir el PR.
+- [ ] Tú: decidir cuándo pasa `leonidario.app` al sitio en Astro. Hasta entonces el prototipo sigue publicado y las dos copias de los datos (`diseno/prototipo/datos/` y `sitio/src/datos/`) se actualizan juntas.
+- [ ] Claude: inicio de sesión con Google (D-14) sobre el sitio migrado, en el PR siguiente.
+
 ## Etapa 1. Base del proyecto
 
 No espera al mapa, al diseño ni a la diferencia con GTA Town.

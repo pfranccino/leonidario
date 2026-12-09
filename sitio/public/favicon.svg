@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Leonidario: la "L" de la marca (Sofia Sans Extra Condensed 900, OFL) sobre una lámina de tinta con margen de troquel. -->
+  <rect x="4" y="1" width="24" height="30" rx="2.5" fill="#14181C" stroke="#FFFFFF" stroke-width="2"/>
+  <path fill="#FFFFFF" d="M12.09 24.75Q11.77 24.75 11.77 24.4V7.6Q11.77 7.25 12.09 7.25H15.41Q15.73 7.25 15.73 7.6V21.25H19.9Q20.23 21.25 20.23 21.6V24.4Q20.23 24.75 19.92 24.75Z"/>
+</svg>

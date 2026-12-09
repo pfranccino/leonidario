@@ -8,5 +8,5 @@ export default [
   js.configs.recommended,
   ...tseslint.configs.strict,
   ...astro.configs.recommended,
-  { files: ['*.config.{js,mjs,ts}'], languageOptions: { globals: globals.node } },
+  { files: ['*.config.{js,mjs,ts}', 'scripts/**/*.mjs'], languageOptions: { globals: globals.node } },
 ];
