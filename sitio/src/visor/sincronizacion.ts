@@ -44,7 +44,11 @@ const PRIMER_ENVIO = 3_000;
 const INTERVALO = 30_000;
 const ESPERA_MAXIMA = 5 * 60_000;
 const CLAVE = (uid: string) => `leonidario:cuenta:${uid}`;
-/** Navegador cuyo progreso anónimo ya se subió a una cuenta: se vincula una sola vez (D-22). */
+/**
+ * Cuenta a la que se vinculó el progreso anónimo de este navegador (D-22). Se vincula a una sola cuenta: otra cuenta
+ * que entre después no recibe ese progreso. La misma cuenta sí recibe, al volver a entrar, lo que se marcó mientras
+ * estaba fuera, con la misma regla de la primera subida (solo donde la cuenta no tiene estado).
+ */
 const VINCULADO = 'leonidario:vinculado';
 
 let sesion: Sesion | null = null;
@@ -148,7 +152,8 @@ async function descargar(rechazo?: Rechazo): Promise<boolean> {
   const uid = sesion?.uid;
   const esperando = enEspera ?? new Map<string, EstadoLamina>();
   enEspera = null;
-  const vincular = uid !== undefined && leerVinculado() === null;
+  const vinculado = leerVinculado();
+  const vincular = uid !== undefined && (vinculado === null || vinculado === uid);
   const reg = await conBloqueo((actual) => {
     let nuevo = aplicarDescarga(actual, cuenta, { rechazo, llaveNueva });
     if (vincular) nuevo = migrar(nuevo, enlace?.progresoLocal() ?? []);
@@ -156,7 +161,7 @@ async function descargar(rechazo?: Rechazo): Promise<boolean> {
     for (const [id, estado] of esperando) nuevo = cambiar(nuevo, id, estado);
     return { reg: nuevo, valor: nuevo };
   });
-  if (vincular && uid) marcarVinculado(uid);
+  if (vincular && uid && vinculado === null) marcarVinculado(uid);
   avisarCambio(reg);
   return true;
 }

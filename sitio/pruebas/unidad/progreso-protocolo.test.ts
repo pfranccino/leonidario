@@ -317,6 +317,24 @@ describe('protocolo: casos acordados en la ronda 03', () => {
     expect(revDe(srv.doc?.e['x'])).toBe(1);
   });
 
+  it('un reintento del primer lote de un dispositivo ya retirado se rechaza en vez de evaluarse otra vez', () => {
+    const srv = new Servidor();
+    const a = new Telefono(srv);
+    a.descargar();
+    a.marcar('x', 1);
+    a.enviar({ perder: true }); // aplicado, pero la respuesta se pierde
+    for (let i = 0; i < 10; i++) {
+      const t = new Telefono(srv);
+      t.descargar();
+      t.marcar(`p${i}`, 1);
+      t.enviar();
+    }
+    expect(srv.doc?.retirados?.[a.reg.disp]).toBe(1);
+    expect(a.enviar()).toBe('retirado');
+    expect(a.reg.conflictos).toEqual({}); // 'x' ya está pegada en la cuenta: no hay nada que preguntar
+    expect(revDe(srv.doc?.e['x'])).toBe(1);
+  });
+
   it('una cuenta borrándose no acepta lotes ni reinicios', () => {
     const doc: DocProgreso = { v: 1, epoca: 0, e: {}, disp: {}, borrando: true };
     expect(
@@ -339,11 +357,14 @@ function azar(semilla: number) {
 }
 
 describe('protocolo: propiedades con secuencias al azar', () => {
+  // Cada tercera semilla usa 12 teléfonos, sin reinicios (que olvidan los dispositivos): pasa el máximo de 10
+  // dispositivos y ejercita el retiro.
   it.each(Array.from({ length: 60 }, (_, i) => i + 1))('semilla %i', (semilla) => {
     const r = azar(semilla);
     const elegir = <T>(xs: T[]): T => xs[Math.floor(r() * xs.length)] as T;
     const srv = new Servidor();
-    const tels = [new Telefono(srv), new Telefono(srv), new Telefono(srv)];
+    const tels = Array.from({ length: semilla % 3 === 0 ? 12 : 3 }, () => new Telefono(srv));
+    let retirados = 0;
     const ids = ['a', 'b', 'c', 'd'];
     // Cuántas operaciones 'ok' aplicó el servidor por punto en la época actual: la revisión debe coincidir.
     let oks = new Map<string, number>();
@@ -369,6 +390,7 @@ describe('protocolo: propiedades con secuencias al azar', () => {
       if (!lote) return;
       const res = srv.enviar(lote);
       if ('rechazo' in res) {
+        if (res.rechazo === 'retirado') retirados += 1;
         t.descargar(res.rechazo);
         return;
       }
@@ -377,7 +399,7 @@ describe('protocolo: propiedades con secuencias al azar', () => {
     };
     for (const t of tels) t.descargar();
 
-    for (let paso = 0; paso < 250; paso++) {
+    for (let paso = 0; paso < (tels.length > 10 ? 1500 : 250); paso++) {
       const t = elegir(tels);
       const x = r();
       if (x < 0.45) t.marcar(elegir(ids), r() < 0.5 ? 0 : 1);
@@ -386,7 +408,7 @@ describe('protocolo: propiedades con secuencias al azar', () => {
       else if (x < 0.97) {
         const c = Object.keys(t.reg.conflictos);
         if (c.length) t.reg = r() < 0.3 ? descartarConflictos(t.reg) : resolver(t.reg, elegir(c), r() < 0.5 ? 0 : 1);
-      } else if (x < 0.985) {
+      } else if (x < 0.985 && tels.length <= 10) {
         const re = aplicarReinicio(srv.doc, t.reg.epoca);
         if (re.ok && re.cambio) {
           srv.doc = re.doc;
@@ -411,6 +433,7 @@ describe('protocolo: propiedades con secuencias al azar', () => {
         t.descargar();
       }
     }
+    if (tels.length > 10) expect(retirados).toBeGreaterThan(0);
     for (const t of tels) {
       expect(pendientes(t.reg)).toBe(0);
       expect(t.reg.conflictos).toEqual({});
