@@ -1,5 +1,6 @@
-# CI del sitio (Etapa 1): lint, formato, tipos, pruebas unitarias, reglas de Firestore contra el emulador
-# y compilación. Corre en cada PR y en cada push a main. Solo mira sitio/: el prototipo no tiene CI.
+# CI del sitio: lint, formato, tipos, pruebas unitarias, reglas de Firestore contra el emulador, compilación
+# y pruebas de extremo a extremo del visor con Playwright. Corre en cada PR y en cada push a main. Solo mira
+# sitio/: el prototipo no tiene CI.
 name: CI
 
 on:
@@ -39,3 +40,6 @@ jobs:
       - run: npm run build
         env:
           ISR_TOKEN: solo-para-compilar-en-ci-no-es-secreto
+      # Pruebas de extremo a extremo del visor contra la compilación, con perfiles de teléfono y escritorio.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

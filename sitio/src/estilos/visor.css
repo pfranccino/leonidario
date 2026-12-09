@@ -1,0 +1,1986 @@
+/* Leonidario, prototipo de la pantalla del mapa. Mundo visual: álbum de láminas. */
+
+/* Sofia Sans y Sofia Sans Extra Condensed (OFL, fuentes/), solo el juego latino, que cubre el español.
+   Son fuentes variables: un archivo por familia sirve todos los pesos. */
+@font-face {
+  font-family: 'Sofia Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fuentes/sofia-sans-v20-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url('../fuentes/sofia-sans-extra-condensed-v6-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+  /* Papel blanco frío del álbum: neutro para que el color lo pongan las zonas. */
+  --papel: #f3f5f6;
+  --hoja: #ffffff;
+  --hoja-2: #e6eaed;
+  --tinta: #14181c;
+  --tinta-2: #47515b;
+  --tinta-3: #5c6670;
+  --linea: #d3d9de;
+  --linea-fuerte: #7a858f;
+  --oceano: #2f90b0; /* el mar con que gtadb rellena sus teselas: donde no hay imagen se ve este fondo */
+  --foco: #14181c;
+
+  /* Color de página de cada zona. Blanco encima pasa AA (5,1 a 7,4). */
+  --z-vice-city: #c43a25;
+  --z-leonida-keys: #0a7a80;
+  --z-grassrivers: #2e7432;
+  --z-port-gellhorn: #9c600a;
+  --z-ambrosia: #6544ae;
+  --z-mount-kalaga: #3d5873;
+
+  /* Color de zona usado como texto sobre la hoja. En claro es el mismo tono. */
+  --zt-vice-city: var(--z-vice-city);
+  --zt-leonida-keys: var(--z-leonida-keys);
+  --zt-grassrivers: var(--z-grassrivers);
+  --zt-port-gellhorn: var(--z-port-gellhorn);
+  --zt-ambrosia: var(--z-ambrosia);
+  --zt-mount-kalaga: var(--z-mount-kalaga);
+
+  --sombra-lamina: 0 1px 1px rgb(20 24 28 / 0.18), 0 3px 8px rgb(20 24 28 / 0.14);
+  --sombra-hoja: 0 -8px 28px rgb(20 24 28 / 0.18);
+  --sombra-dialogo: 0 24px 60px rgb(10 12 14 / 0.32);
+
+  --f-cond: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --f-texto: 'Sofia Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radio-lamina: 3px;
+  --radio: 6px;
+  --barra-alto: 52px;
+  --dur: 320ms;
+  --sale: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --z: var(--z-vice-city);
+  --zt: var(--zt-vice-city);
+}
+
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  /* El mismo álbum en papel grafito neutro (sin tinte azul), para la pieza a oscuras con la tele encendida. */
+  --papel: #121212;
+  --hoja: #1a1a1a;
+  --hoja-2: #272727;
+  --tinta: #efefef;
+  --tinta-2: #bdbdbd;
+  --tinta-3: #9c9c9c;
+  --linea: #333333;
+  --linea-fuerte: #747474;
+  --foco: #efefef;
+
+  --zt-vice-city: #ff8a75;
+  --zt-leonida-keys: #4fc7cd;
+  --zt-grassrivers: #7bc67f;
+  --zt-port-gellhorn: #e3a548;
+  --zt-ambrosia: #b59bf2;
+  --zt-mount-kalaga: #9db6d1;
+
+  --sombra-lamina: 0 1px 1px rgb(0 0 0 / 0.4), 0 3px 10px rgb(0 0 0 / 0.35);
+  --sombra-hoja: 0 -8px 28px rgb(0 0 0 / 0.5);
+  --oceano: #224d5b; /* el mar de gtadb (#2F90B0) con el filtro oscuro de las teselas, medido en el navegador */
+}
+
+[data-zona='vice-city'] {
+  --z: var(--z-vice-city);
+  --zt: var(--zt-vice-city);
+}
+[data-zona='leonida-keys'] {
+  --z: var(--z-leonida-keys);
+  --zt: var(--zt-leonida-keys);
+}
+[data-zona='grassrivers'] {
+  --z: var(--z-grassrivers);
+  --zt: var(--zt-grassrivers);
+}
+[data-zona='port-gellhorn'] {
+  --z: var(--z-port-gellhorn);
+  --zt: var(--zt-port-gellhorn);
+}
+[data-zona='ambrosia'] {
+  --z: var(--z-ambrosia);
+  --zt: var(--zt-ambrosia);
+}
+[data-zona='mount-kalaga'] {
+  --z: var(--z-mount-kalaga);
+  --zt: var(--zt-mount-kalaga);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--f-texto);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--tinta);
+  color: var(--hoja);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--linea-fuerte) transparent;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+button,
+a[href],
+summary,
+[role='button'] {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.saltar {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2000;
+  padding: 10px 14px;
+  background: var(--tinta);
+  color: var(--hoja);
+  font-weight: 700;
+  border-radius: var(--radio);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.saltar:focus-visible {
+  transform: none;
+}
+
+.ico {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  flex: none;
+}
+.glifo {
+  fill: currentColor;
+  flex: none;
+}
+
+/* Barra superior */
+
+.barra {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 1200;
+  height: calc(var(--barra-alto) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 4px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--hoja);
+  border-bottom: 1px solid var(--linea);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--f-cond);
+  font-weight: 900;
+  font-size: 27px;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--tinta);
+}
+
+.aviso-ejemplo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: 6px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+/* Borde sólido: el discontinuo queda reservado para "te falta". */
+.aviso-ejemplo span {
+  padding: 3px 8px;
+  border: 1.5px solid var(--linea-fuerte);
+  border-radius: var(--radio-lamina);
+  background: var(--hoja-2);
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
+}
+.aviso-ejemplo:hover span {
+  border-color: var(--tinta-2);
+  color: var(--tinta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.barra-acciones {
+  margin-left: auto;
+  display: flex;
+}
+
+.boton-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--tinta);
+  transition: background-color 150ms ease;
+}
+.boton-icono:hover {
+  background: var(--hoja-2);
+  box-shadow: inset 0 0 0 1.5px var(--linea-fuerte);
+}
+.boton-icono:active {
+  transform: translateY(1px);
+}
+
+/* Escenario: mapa detrás, página del álbum encima */
+
+.escenario {
+  position: fixed;
+  inset: calc(var(--barra-alto) + env(safe-area-inset-top)) 0 0 0;
+}
+
+.mapa-marco {
+  position: absolute;
+  inset: 0;
+}
+.mapa {
+  position: absolute;
+  inset: 0;
+  background: var(--oceano);
+}
+
+.mapa-estado {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translate(-50%, -50%);
+  z-index: 500;
+  margin: 0;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--hoja);
+  color: var(--tinta);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-lamina);
+  font-weight: 600;
+  font-size: 15px;
+}
+.mapa-estado[hidden] {
+  display: none;
+}
+.mapa-estado .boton {
+  min-height: 44px;
+}
+
+/* Página del álbum: hoja inferior en el celular */
+
+.album {
+  --alto-minima: 118px;
+  --alto-asomada: max(320px, 46dvh);
+  --alto-abierta: calc(100dvh - var(--barra-alto) - env(safe-area-inset-top) - 16px);
+  --alto-visible: var(--alto-asomada);
+  /* Por encima de los controles de Leaflet (1000) y por debajo de la barra (1200). */
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1100;
+  /* Alto fijo de página abierta; cada estado solo la desliza, sin recalcular el layout. */
+  height: var(--alto-abierta);
+  transform: translateY(calc(var(--alto-abierta) - var(--alto-visible)));
+  display: flex;
+  flex-direction: column;
+  background: var(--hoja);
+  border-radius: 12px 12px 0 0;
+  box-shadow: var(--sombra-hoja);
+  transition: transform var(--dur) var(--sale);
+  outline: none;
+}
+.album[data-hoja='minima'] {
+  --alto-visible: var(--alto-minima);
+}
+.album[data-hoja='abierta'] {
+  --alto-visible: var(--alto-abierta);
+}
+.album.arrastrando {
+  transition: none;
+}
+
+.asa {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 2;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+  border-radius: 12px 12px 0 0;
+  touch-action: none;
+}
+.asa-barra {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.7);
+}
+.asa:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: -5px;
+}
+
+.banda {
+  flex: none;
+  padding: 18px 16px 8px;
+  background: var(--z);
+  color: #ffffff;
+  border-radius: 12px 12px 0 0;
+  transition: background-color var(--dur) var(--sale);
+}
+.banda-fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.zona-nombre {
+  margin: 0;
+  font-family: var(--f-cond);
+  font-weight: 900;
+  font-size: 34px;
+  line-height: 0.95;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.contador {
+  margin: 0;
+  flex: none;
+  text-align: right;
+  font-family: var(--f-cond);
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.contador-num {
+  display: inline-block;
+  font-weight: 900;
+  font-size: 34px;
+}
+.contador-total {
+  font-weight: 800;
+  font-size: 21px;
+}
+/* "pegadas" queda para lectores de pantalla: la frase de abajo ya dice cuánto falta. */
+.contador-etiqueta {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.avance {
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 0.3);
+  overflow: hidden;
+}
+.avance-relleno {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #ffffff;
+  transform: scaleX(var(--avance, 0));
+  transform-origin: left center;
+  transition: transform var(--dur) var(--sale);
+}
+
+.banda-frase {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Aviso de guardado: queda fijo bajo la banda mientras el progreso corra riesgo.
+   Neutro y no en color de zona, porque no dice dónde estás sino qué le pasa a tu progreso. */
+.aviso-guardado {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+  align-items: start;
+  padding: 12px 16px 14px;
+  background: var(--hoja-2);
+  color: var(--tinta);
+  border-bottom: 1px solid var(--linea);
+}
+.aviso-guardado[hidden] {
+  display: none;
+}
+.aviso-guardado > .ico {
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+}
+.aviso-guardado p {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.aviso-guardado-acciones {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.aviso-guardado .boton {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  background: var(--hoja);
+}
+
+.pagina {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* La parte de la hoja que queda bajo el borde se suma como relleno, para llegar a la última fila. */
+  padding: 8px 16px calc(24px + env(safe-area-inset-bottom) + var(--alto-abierta) - var(--alto-visible));
+}
+/* Con una ficha abierta, las pestañas, los filtros y la tira de pendientes no aportan y la banda se reduce a una línea. */
+.pagina.con-ficha .zonas,
+.pagina.con-ficha .filtros,
+.pagina.con-ficha .faltan {
+  display: none;
+}
+
+/* Te faltan cerca: lo primero que se ve con la hoja asomada. Los mismos casilleros vacíos de la página,
+   en una tira que se desliza de lado, ordenados por cercanía a lo que muestra el mapa. */
+.faltan {
+  margin: 0 -16px 4px;
+}
+.faltan-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+}
+/* La tira se desliza de borde a borde, pero arranca y termina con el margen de la página. */
+.faltan-lista {
+  scroll-padding-inline: 16px;
+}
+.faltan-titulo {
+  margin: 0;
+  font-family: var(--f-cond);
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.faltan-ver {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.faltan-lista {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 6px 16px 10px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 76px;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.faltan-lista::-webkit-scrollbar {
+  display: none;
+}
+.faltan-lista li {
+  scroll-snap-align: start;
+}
+/* Mientras llegan los puntos la tira guarda su alto, para que la página no salte al llenarse. */
+.faltan-lista.cargando {
+  min-height: 119px;
+}
+.faltan-lista:empty:not(.cargando) {
+  display: none;
+}
+.album[data-vista='ficha'] .avance,
+.album[data-vista='ficha'] .banda-frase {
+  display: none;
+}
+.album[data-vista='ficha'] .banda {
+  padding-bottom: 12px;
+}
+.pagina.cambia {
+  animation: hoja 280ms var(--sale);
+}
+@keyframes hoja {
+  from {
+    transform: translateX(22px);
+    opacity: 0.35;
+  }
+}
+
+/* Pestañas de zona: el borde de página de un álbum */
+
+.zonas-lista,
+.filtros-lista {
+  list-style: none;
+  display: flex;
+  gap: 6px;
+  margin: 0 -16px;
+  padding: 0 16px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.zonas-lista::-webkit-scrollbar,
+.filtros-lista::-webkit-scrollbar {
+  display: none;
+}
+/* Las filas guardan su alto (control de 44 px y 4 px de margen) antes de que lleguen los datos, para que la página no salte. */
+.zonas-lista,
+.filtros-lista {
+  min-height: 48px;
+}
+
+.zona-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: var(--radio-lamina);
+  background: var(--hoja-2);
+  color: var(--tinta-2);
+  font-family: var(--f-cond);
+  font-weight: 800;
+  font-size: 19px;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.zona-tab::before {
+  content: '';
+  width: 10px;
+  height: 13px;
+  flex: none;
+  border-radius: 2px;
+  background: var(--z);
+}
+.zona-tab-cuenta {
+  font-family: var(--f-texto);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+/* Los estados no dependen solo del color: el hover agrega forma (subrayado, borde o un leve desplazamiento). */
+.zona-tab:hover {
+  color: var(--tinta);
+  box-shadow: inset 0 -3px 0 var(--z);
+}
+.zona-tab[aria-pressed='true'] {
+  background: var(--z);
+  color: #ffffff;
+}
+.zona-tab[aria-pressed='true']::before {
+  background: #ffffff;
+}
+
+/* Filtros por categoría */
+
+.filtros {
+  margin-top: 4px;
+}
+
+/* Interruptores sin caja: el mismo glifo que llevan las láminas, el nombre y el avance.
+   Visible en tinta; oculto en gris, con el glifo cruzado y el nombre tachado. */
+.filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.filtro-icono {
+  position: relative;
+  display: inline-grid;
+}
+.filtro .glifo {
+  width: 22px;
+  height: 22px;
+}
+.filtro-cuenta {
+  font-size: 13px;
+  color: var(--tinta-2);
+  font-variant-numeric: tabular-nums;
+}
+.filtro:hover {
+  background: var(--hoja-2);
+}
+.filtro:hover .filtro-nombre {
+  text-decoration-line: underline;
+  text-underline-offset: 3px;
+}
+.filtro[aria-pressed='false']:hover .filtro-nombre {
+  text-decoration-line: line-through underline;
+}
+.filtro[aria-pressed='false'] {
+  color: var(--tinta-3);
+}
+.filtro[aria-pressed='false'] .filtro-cuenta {
+  color: var(--tinta-3);
+}
+.filtro[aria-pressed='false'] .filtro-icono::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 50%;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(-40deg);
+  border-radius: 1px;
+}
+.filtro[aria-pressed='false'] .filtro-nombre {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+/* Índice de la página: una fila por categoría, como el índice de un álbum.
+   La línea de abajo es el avance de esa categoría en el color de la zona. */
+
+.indice-grupo {
+  margin: 14px 0 2px;
+  font-family: var(--f-cond);
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--tinta-2);
+}
+.indice-grupo span {
+  font-family: var(--f-texto);
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--tinta-3);
+}
+
+.secciones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.seccion + .seccion {
+  border-top: 1px solid var(--linea);
+}
+
+.seccion-cabeza {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto 20px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 2px 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--tinta);
+  border-radius: var(--radio-lamina);
+}
+.seccion-cabeza .glifo {
+  width: 24px;
+  height: 24px;
+  color: var(--tinta-2);
+}
+.seccion-nombre {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.seccion-cuenta {
+  font-family: var(--f-cond);
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--tinta-2);
+}
+.seccion-cabeza .ico {
+  width: 18px;
+  height: 18px;
+  color: var(--tinta-3);
+  transform: rotate(180deg);
+  transition: transform 180ms var(--sale);
+}
+.seccion-cabeza::after {
+  content: '';
+  position: absolute;
+  left: 38px;
+  right: 2px;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--z);
+  transform: scaleX(var(--avance, 0));
+  transform-origin: left center;
+  transition: transform var(--dur) var(--sale);
+}
+.seccion-cabeza:hover {
+  background: var(--hoja-2);
+}
+.seccion-cabeza:hover .seccion-nombre {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.seccion-cabeza:active {
+  transform: translateY(1px);
+}
+.seccion-cabeza[aria-expanded='true'] .ico {
+  transform: none;
+}
+.seccion.es-abierta .seccion-nombre {
+  color: var(--zt);
+}
+.seccion.es-abierta .seccion-cabeza .glifo,
+.seccion.es-completa .seccion-cabeza .glifo {
+  color: var(--zt);
+}
+.seccion.es-completa .seccion-cuenta {
+  color: var(--zt);
+}
+
+.seccion-cuerpo {
+  padding: 2px 0 18px;
+}
+.seccion-cuerpo[hidden] {
+  display: none;
+}
+.seccion-nota {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--tinta-2);
+}
+.seccion-nota + .boton {
+  margin-top: 12px;
+}
+.mas {
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* Casilleros y láminas */
+
+.casilleros {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  /* Cuatro columnas en un celular; menos si el texto se agranda (el mínimo está en rem) o la columna es angosta. */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(76px, 4.75rem), 1fr));
+  gap: 12px 8px;
+}
+
+.casillero {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  border-radius: var(--radio-lamina);
+}
+.casillero:focus-visible {
+  outline-offset: 3px;
+}
+
+.lamina {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  aspect-ratio: 3 / 4;
+  padding: 6px 6px 7px;
+  border: 1.5px dashed var(--linea-fuerte);
+  border-radius: var(--radio-lamina);
+  background: var(--hoja-2);
+  color: var(--tinta-2);
+  transition:
+    transform 180ms var(--sale),
+    border-color 150ms ease;
+}
+.lamina-num {
+  font-family: var(--f-cond);
+  font-weight: 900;
+  font-size: 21px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.lamina .glifo {
+  width: 30px;
+  height: 30px;
+  align-self: center;
+  justify-self: center;
+  color: var(--tinta-3);
+}
+.lamina-nombre {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.casillero:hover .lamina:not(.es-pegada) {
+  border-color: var(--tinta-2);
+  transform: translateY(-2px);
+}
+.casillero:active .lamina.es-pegada {
+  transform: translateY(1px) rotate(var(--giro, -1.5deg));
+}
+.casillero:active .lamina:not(.es-pegada) {
+  transform: translateY(1px);
+}
+
+/* Pegada: color pleno de la zona con el margen blanco del troquel, inclinación leve y brillo de papel couché. */
+.lamina.es-pegada {
+  border: 3px solid #ffffff;
+  padding: 5px 5px 6px;
+  background: var(--z);
+  color: #ffffff;
+  transform: rotate(var(--giro, -1.5deg));
+  box-shadow: var(--sombra-lamina);
+}
+.lamina.es-pegada .glifo {
+  color: #ffffff;
+}
+.lamina.es-pegada::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.26) 46%, transparent 60%) no-repeat;
+  background-size: 260% 100%;
+  background-position: 100% 0;
+}
+.casillero:hover .lamina.es-pegada {
+  transform: rotate(var(--giro, -1.5deg)) translateY(-2px);
+}
+
+/* Lugar: no es una lámina por conseguir, así que no lleva el borde discontinuo de "te falta". */
+.lamina.es-lugar {
+  border: 1.5px solid var(--linea);
+  background: var(--hoja);
+}
+.casillero:hover .lamina.es-lugar {
+  border-color: var(--tinta-2);
+}
+
+/* Sin verificar: una sola marca dibujada, la misma en la cuadrícula, el mapa y la ficha. */
+.marca-dudosa {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--hoja);
+  box-shadow: 0 0 0 2px var(--hoja);
+}
+.marca-dudosa .ico {
+  width: 13px;
+  height: 13px;
+}
+.lamina--mini .marca-dudosa {
+  top: -6px;
+  right: -6px;
+  width: 15px;
+  height: 15px;
+  box-shadow: 0 0 0 1.5px #ffffff;
+  background: #14181c;
+  color: #ffffff;
+}
+.lamina--mini .marca-dudosa .ico {
+  width: 10px;
+  height: 10px;
+}
+
+.casillero[aria-current='true'] .lamina {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.lamina.pegando {
+  animation: pegar var(--dur) var(--sale);
+}
+.lamina.pegando::after {
+  animation: brillo 520ms 120ms ease-out;
+}
+@keyframes pegar {
+  0% {
+    transform: scale(1.12) rotate(6deg);
+    box-shadow: 0 16px 32px rgb(0 0 0 / 0.28);
+  }
+  70% {
+    transform: scale(0.985) rotate(var(--giro, -1.5deg));
+  }
+  100% {
+    transform: scale(1) rotate(var(--giro, -1.5deg));
+    box-shadow: var(--sombra-lamina);
+  }
+}
+@keyframes brillo {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+
+.contador-num.salta {
+  animation: salta 300ms var(--sale);
+}
+@keyframes salta {
+  from {
+    transform: scale(1.3);
+  }
+}
+
+.vacio {
+  margin-top: 18px;
+  padding: 20px 16px;
+  border: 1.5px dashed var(--linea-fuerte);
+  border-radius: var(--radio-lamina);
+}
+.vacio p {
+  margin: 0 0 12px;
+  max-width: 40ch;
+  color: var(--tinta-2);
+}
+.vacio p:last-child {
+  margin-bottom: 0;
+}
+
+/* Ficha del punto */
+
+.ficha {
+  padding-top: 2px;
+}
+.ficha:focus {
+  outline: none;
+}
+
+.ficha-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-left: -6px;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: var(--radio);
+  background: none;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--tinta-2);
+}
+.ficha-volver .ico {
+  width: 20px;
+  height: 20px;
+}
+.ficha-volver:hover {
+  color: var(--tinta);
+  background: var(--hoja-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ficha-volver:active,
+.zona-tab:active,
+.filtro:active,
+.resultado:active,
+.aviso-ejemplo:active {
+  transform: translateY(1px);
+}
+
+.ficha-cuerpo {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 4px;
+  align-items: start;
+}
+
+.lamina--grande {
+  width: 84px;
+  padding: 6px 7px 7px;
+}
+.lamina--grande .lamina-num {
+  font-size: 26px;
+}
+.lamina--grande .glifo {
+  width: 40px;
+  height: 40px;
+}
+
+.ficha-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ficha-nombre {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+  outline: none;
+}
+.ficha-datos {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+}
+.ficha-datos div {
+  display: flex;
+  gap: 6px;
+}
+.ficha-datos dt {
+  color: var(--tinta-2);
+}
+.ficha-datos dt::after {
+  content: ':';
+}
+.ficha-datos dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ficha-datos dd a {
+  font-weight: 600;
+}
+
+.ficha-lugar {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+/* Lámina boca abajo: el dorso en tinta, sin número ni glifo. Borde sólido, porque no es un hueco
+   ("te falta") sino una lámina que existe y todavía no quieres ver. */
+.lamina.es-tapada {
+  place-items: center;
+  grid-template-rows: 1fr;
+  border: 3px solid var(--hoja);
+  background: var(--tinta);
+  color: var(--hoja);
+  box-shadow: var(--sombra-lamina);
+}
+.lamina.es-tapada .ico {
+  width: 34px;
+  height: 34px;
+}
+/* En la lámina boca abajo primero se lee el motivo: el botón va después del texto, sin quedar fijo. */
+.ficha-acciones.ficha-acciones--en-linea {
+  position: static;
+  margin-bottom: 0;
+  padding-bottom: 12px;
+  border-top: 0;
+}
+.ficha-tapada-texto {
+  margin: 6px 0 8px;
+  max-width: 60ch;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--tinta-2);
+}
+/* Despegar es la excepción, no la regla: un botón de texto chico junto al estado, lejos del pulgar. */
+.ficha-despegar {
+  min-height: 44px;
+  margin: -12px 0;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* La nota viene de la fuente y en su idioma: una línea de 1 px y su título la separan del texto del sitio. */
+.ficha-nota {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linea);
+}
+.ficha-nota-titulo {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+.ficha-nota p[lang] {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* La acción va antes de la descripción y a todo el ancho: con la hoja asomada se alcanza con el pulgar. */
+.ficha-acciones {
+  display: grid;
+  margin-top: 14px;
+}
+/* La acción de la ficha queda pegada al borde visible de la hoja, aunque el contenido sea largo.
+   El relleno inferior de .pagina ya descuenta la parte escondida de la hoja, así que basta con bottom: 0. */
+.ficha-acciones {
+  position: sticky;
+  z-index: 1;
+  /* Llega hasta el borde visible: el relleno inferior de .pagina (24 px más el área segura) queda cubierto
+     por la franja y el contenido no asoma por debajo. */
+  bottom: calc(-24px - env(safe-area-inset-bottom));
+  margin-inline: -16px;
+  padding: 10px 16px calc(12px + 24px + env(safe-area-inset-bottom));
+  margin-bottom: calc(-24px - env(safe-area-inset-bottom));
+  background: var(--hoja);
+  border-top: 1px solid var(--linea);
+}
+
+/* Botones */
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radio);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition:
+    background-color 150ms ease,
+    transform 100ms ease;
+}
+.boton:hover {
+  transform: translateY(-1px);
+}
+.boton:active {
+  transform: translateY(1px);
+}
+.boton .ico {
+  width: 20px;
+  height: 20px;
+}
+
+/* Única acción con acento: toma el color de la zona donde estás. */
+.boton-principal {
+  background: var(--z);
+  color: #ffffff;
+  box-shadow:
+    0 1px 2px rgb(20 24 28 / 0.2),
+    0 4px 10px rgb(20 24 28 / 0.14);
+}
+.boton-principal:hover {
+  background: color-mix(in srgb, var(--z) 86%, #000000);
+}
+
+.boton-secundario {
+  background: var(--hoja-2);
+  color: var(--tinta);
+  border: 1px solid var(--linea);
+}
+.boton-secundario:hover {
+  border-color: var(--linea-fuerte);
+}
+
+/* Marcadores del mapa: mini láminas.
+   La vacía es papel blanco con borde sólido de la zona, no gris discontinuo como en la cuadrícula:
+   sobre las teselas de colores el gris discontinuo se pierde y el blanco se lee a cualquier zoom. */
+
+.pin {
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  outline: none;
+}
+.pin:focus-visible .lamina--mini {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.lamina--mini {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 32px;
+  padding: 0;
+  aspect-ratio: auto;
+  grid-template-rows: none;
+  border: 2px solid var(--z);
+  background: #ffffff;
+  color: var(--z);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.38);
+  transition: transform 180ms var(--sale);
+}
+.lamina--mini .glifo {
+  width: 17px;
+  height: 17px;
+  color: inherit;
+}
+.lamina--mini.es-pegada {
+  border: 2px solid #ffffff;
+  padding: 0;
+  background: var(--z);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.38);
+}
+.pin:hover .lamina--mini {
+  transform: scale(1.12) rotate(var(--giro, 0deg));
+}
+.pin.es-elegido .lamina--mini {
+  transform: scale(1.35);
+  outline: 2.5px solid var(--tinta);
+  outline-offset: 2px;
+}
+.mapa--lejos .lamina--mini {
+  transform: scale(0.72);
+}
+.mapa--lejos .pin.es-elegido .lamina--mini {
+  transform: scale(1.1);
+}
+
+/* Pila: láminas cercanas juntas, con el número de cuántas hay. Una lámina de fondo, girada, dice "hay más".
+   Si todas las láminas de la pila están pegadas, la pila entera se ve pegada. */
+.pila-pin {
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  outline: none;
+}
+.pila {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tam);
+  height: calc(var(--tam) * 1.18);
+  padding-bottom: 6px;
+  border: 2px solid var(--z);
+  border-radius: var(--radio-lamina);
+  background: #ffffff;
+  color: #14181c;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.38);
+  /* Sofia Sans, no la condensada: la condensada es el número de una lámina; esto es una cantidad. */
+  font-family: var(--f-texto);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  transition: transform 180ms var(--sale);
+}
+/* Dos láminas asoman detrás, giradas a lados distintos: se lee como montón. */
+.pila::before,
+.pila::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border: 2px solid var(--z);
+  border-radius: inherit;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+}
+.pila::before {
+  transform: translate(4px, -3px) rotate(7deg);
+}
+.pila::after {
+  transform: translate(-3px, -2px) rotate(-5deg);
+}
+/* Cuánto del montón ya está pegado. */
+.pila-avance {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: linear-gradient(to right, var(--z) calc(var(--avance, 0) * 100%), #d3d9de 0);
+}
+.pila.es-completa {
+  border-color: #ffffff;
+  background: var(--z);
+  color: #ffffff;
+}
+.pila.es-completa::before,
+.pila.es-completa::after {
+  border-color: #ffffff;
+  background: var(--z);
+}
+.pila.es-completa .pila-avance {
+  background: #ffffff;
+}
+.pila-pin:hover .pila {
+  transform: translateY(-2px);
+}
+.pila-pin:focus-visible .pila {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.pin-etiqueta.leaflet-tooltip {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radio-lamina);
+  background: var(--tinta);
+  color: var(--hoja);
+  font-family: var(--f-texto);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.3;
+  box-shadow: var(--sombra-lamina);
+}
+.pin-etiqueta.leaflet-tooltip-top::before {
+  border-top-color: var(--tinta);
+}
+
+/* Ajustes de Leaflet al mundo del álbum */
+
+.leaflet-container {
+  font-family: var(--f-texto);
+  background: var(--oceano);
+}
+/* Nombres sobre el mapa (las teselas no traen texto): letra condensada en mayúsculas, con un halo del color de la
+   tierra para leerse sobre calles. Leaflet ubica el elemento con transform, así que el centrado va en el texto. */
+.rotulo {
+  display: none;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.rotulo span {
+  display: block;
+  width: max-content;
+  transform: translate(-50%, -50%);
+  font-family: var(--f-cond);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #4a5560;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  paint-order: stroke;
+  -webkit-text-stroke: 3px rgb(255 255 255 / 0.9);
+}
+.rotulo--1 span {
+  font-size: 17px;
+  letter-spacing: 0.1em;
+  color: #3a444e;
+}
+.rotulo--2 span {
+  font-size: 12.5px;
+}
+.mapa--rotulos-1 .rotulo--1,
+.mapa--rotulos-2 .rotulo--2 {
+  display: block;
+}
+/* gtadb no tiene versión de noche: en oscuro las teselas se oscurecen. Si cambia el filtro, hay que medir de nuevo
+   el color del mar con ese filtro y ponerlo en --oceano del tema oscuro. */
+:root[data-tema='oscuro'] .leaflet-tile-pane {
+  filter: brightness(0.55) saturate(0.8);
+}
+:root[data-tema='oscuro'] .rotulo span {
+  color: #c9d3df;
+  -webkit-text-stroke-color: rgb(9 24 44 / 0.9);
+}
+:root[data-tema='oscuro'] .rotulo--1 span {
+  color: #e2e8ef;
+}
+
+.leaflet-control-zoom.leaflet-bar {
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-lamina);
+  overflow: hidden;
+}
+.leaflet-control-zoom.leaflet-bar a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  line-height: 1;
+  background: var(--hoja);
+  color: var(--tinta);
+  border-bottom-color: var(--linea);
+}
+.leaflet-control-zoom.leaflet-bar a:hover {
+  background: var(--hoja-2);
+}
+.leaflet-control-zoom .ico {
+  width: 20px;
+  height: 20px;
+}
+.leaflet-touch .leaflet-control-zoom.leaflet-bar a {
+  width: 44px;
+  height: 44px;
+}
+
+.leaflet-control-attribution.leaflet-control {
+  margin: 8px 0 0 8px;
+  padding: 2px 8px;
+  border-radius: var(--radio-lamina);
+  background: color-mix(in srgb, var(--hoja) 88%, transparent);
+  color: var(--tinta-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.leaflet-control-attribution a {
+  color: var(--tinta);
+}
+.leaflet-control-attribution a[data-abre] {
+  display: inline-block;
+  padding: 14px 8px;
+  margin: -14px -8px;
+}
+
+/* Aviso breve */
+
+.aviso-toast {
+  position: fixed;
+  left: 50%;
+  z-index: 1500;
+  bottom: calc(var(--alto-hoja, 40dvh) + 12px);
+  transform: translate(-50%, 8px);
+  /* Con left: 50% el ancho automático no pasa de media pantalla; max-content lo deja crecer hasta el tope. */
+  width: max-content;
+  max-width: min(calc(100vw - 32px), 440px);
+  padding: 10px 14px;
+  background: var(--tinta);
+  color: var(--hoja);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-lamina);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    transform 200ms var(--sale);
+}
+.aviso-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.aviso-toast.con-accion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 4px 4px 14px;
+  pointer-events: auto;
+}
+.aviso-toast.con-accion > span {
+  flex: 1 1 auto;
+  padding: 6px 0;
+}
+.aviso-toast-accion {
+  flex: none;
+}
+.aviso-toast-accion {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--hoja);
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.aviso-toast-accion:focus-visible {
+  outline: 2px solid var(--hoja);
+  outline-offset: -4px;
+}
+/* Con el botón "Ir a otra zona" a la vista, el aviso sube para no taparlo. */
+body[data-ir-zona] .aviso-toast {
+  bottom: calc(var(--alto-hoja, 40dvh) + 68px);
+}
+
+/* Ir a la zona que muestra el mapa: la página no cambia sola, la persona decide.
+   Lleva una muestra del color de la zona de destino, igual que las pestañas. */
+.ir-zona {
+  position: absolute;
+  left: 50%;
+  z-index: 1050;
+  bottom: calc(var(--alto-hoja, 40dvh) + 12px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--hoja);
+  color: var(--tinta);
+  box-shadow: var(--sombra-lamina);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: bottom var(--dur) var(--sale);
+}
+.ir-zona[hidden] {
+  display: none;
+}
+.ir-zona-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--z);
+}
+.ir-zona:hover {
+  border-color: var(--linea-fuerte);
+}
+
+/* Diálogos */
+
+.dialogo {
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(80dvh, 720px);
+  margin: calc(var(--barra-alto) + 12px) auto auto;
+  padding: 12px 20px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--hoja);
+  color: var(--tinta);
+  box-shadow: var(--sombra-dialogo);
+}
+.dialogo::backdrop {
+  background: rgb(10 12 14 / 0.55);
+}
+.dialogo-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-right: -10px;
+}
+.dialogo-titulo {
+  margin: 0;
+  font-family: var(--f-cond);
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.campo-etiqueta {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+.campo {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1.5px solid var(--linea-fuerte);
+  border-radius: var(--radio);
+  background: var(--papel);
+  color: var(--tinta);
+  caret-color: var(--tinta);
+  font: inherit;
+  font-size: 17px;
+}
+.campo::placeholder {
+  color: var(--tinta-3);
+}
+.campo:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 1px;
+  border-color: var(--tinta);
+}
+
+.buscador-resumen {
+  min-height: 1.5em;
+  margin: 10px 0 4px;
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+.resultados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.resultado {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--linea);
+  background: none;
+  text-align: left;
+}
+.resultado:hover {
+  background: var(--hoja-2);
+}
+.resultado:hover .resultado-nombre {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.resultado .lamina--mini {
+  width: 26px;
+  height: 32px;
+}
+.resultado-nombre {
+  display: block;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.resultado-meta {
+  display: block;
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+.acerca-texto p {
+  margin: 10px 0 0;
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--tinta-2);
+}
+.acerca-texto a {
+  color: var(--tinta);
+}
+.acerca-subtitulo {
+  margin: 16px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tinta);
+}
+.acerca-fuentes {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tinta-2);
+}
+.acerca-fuentes li + li {
+  margin-top: 6px;
+}
+.acerca-detalle {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+.acerca-detalle summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--tinta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.acerca-detalle summary:hover {
+  text-decoration-thickness: 2px;
+}
+#reiniciar {
+  margin-top: 18px;
+}
+
+/* Escritorio: el álbum abierto, página a la izquierda y mapa a la derecha */
+
+/* En el celular, con la página abierta del todo, los controles del mapa no deben asomar cortados. */
+@media (max-width: 959px) and (max-height: 700px) {
+  .album[data-hoja='asomada'] .banda-frase {
+    display: none;
+  }
+}
+
+@media (max-width: 959px) {
+  body[data-hoja='abierta'] .leaflet-control-container {
+    visibility: hidden;
+  }
+  /* Los créditos no pasan por debajo de los botones de zoom: si no caben, bajan de línea. */
+  .leaflet-control-attribution.leaflet-control {
+    max-width: calc(100vw - 84px);
+  }
+}
+
+/* Celular acostado: la hoja inferior taparía todo el mapa, así que la página va al lado, más angosta. */
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 600px) and (max-width: 959px) {
+  .escenario {
+    display: grid;
+    grid-template-columns: calc(320px + env(safe-area-inset-left)) minmax(0, 1fr);
+  }
+  .mapa-marco {
+    position: relative;
+    grid-column: 2;
+  }
+  .album {
+    --alto-visible: var(--alto-abierta);
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    height: auto !important;
+    transform: none !important;
+    border-radius: 0;
+    box-shadow: none;
+    border-right: 1px solid var(--linea);
+    padding-left: env(safe-area-inset-left);
+  }
+  .asa {
+    display: none;
+  }
+  .banda {
+    border-radius: 0;
+    padding: 12px 16px 8px;
+  }
+  .zona-nombre,
+  .contador-num {
+    font-size: 28px;
+  }
+  .banda-frase {
+    font-size: 14px;
+  }
+  .pagina {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  .aviso-toast {
+    bottom: 16px;
+    left: calc(320px + env(safe-area-inset-left) + (100vw - 320px - env(safe-area-inset-left)) / 2);
+  }
+  .ir-zona {
+    bottom: 16px;
+  }
+  body[data-ir-zona] .aviso-toast {
+    bottom: 72px;
+  }
+  .barra {
+    padding-left: calc(16px + env(safe-area-inset-left));
+    padding-right: calc(4px + env(safe-area-inset-right));
+  }
+}
+
+@media (min-width: 960px) {
+  .escenario {
+    display: grid;
+    grid-template-columns: 440px minmax(0, 1fr);
+  }
+  .mapa-marco {
+    position: relative;
+    grid-column: 2;
+  }
+  .album {
+    --alto-visible: var(--alto-abierta);
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    height: auto !important;
+    transform: none !important;
+    border-radius: 0;
+    box-shadow: none;
+    border-right: 1px solid var(--linea);
+  }
+  .asa {
+    display: none;
+  }
+  .banda {
+    border-radius: 0;
+    padding-top: 20px;
+  }
+  .zona-nombre,
+  .contador-num {
+    font-size: 44px;
+  }
+  /* En escritorio las seis zonas y los cinco grupos se ven sin desplazar. */
+  .zonas-lista,
+  .filtros-lista {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .filtros-lista {
+    gap: 2px;
+  }
+  .filtro {
+    gap: 4px;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  .filtro .glifo {
+    width: 20px;
+    height: 20px;
+  }
+  .ficha-cuerpo {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .lamina--grande {
+    width: 104px;
+    padding: 8px 8px 9px;
+  }
+  .lamina--grande .lamina-num {
+    font-size: 30px;
+  }
+  .lamina--grande .glifo {
+    width: 50px;
+    height: 50px;
+  }
+  .aviso-toast {
+    bottom: 24px;
+    left: calc(440px + (100vw - 440px) / 2);
+  }
+  .ir-zona {
+    bottom: 24px;
+  }
+  body[data-ir-zona] .aviso-toast {
+    bottom: 80px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -59,6 +59,17 @@ Acordadas con Codex en `docs/revisiones/codex-04-*.md`. Van en paralelo a la Eta
 - [x] Claude: comprobar que mover el mapa no cuente como página vista (7 dic 2026, en el sitio publicado: abrir la página envía un evento `view`; cambiar tres veces de zona, abrir una lámina y arrastrar el mapa no envía ninguno más). El script ignora los navegadores automatizados, así que la prueba tuvo que hacerse pasar por un Chrome de Android.
 - [ ] Claude: autorizar `leonidario.app` en Firebase Auth cuando lleguen las cuentas (Etapa 1).
 
+## Migración del visor a `sitio/` (9 dic 2026)
+
+Pediste dejar el mapa para después y ordenar el código antes de la autenticación.
+
+- [x] Claude: visor del prototipo migrado a módulos TypeScript en `sitio/src/visor/`, con Leaflet y markercluster desde npm. Comprobado lado a lado con el prototipo en Chromium a 390 × 844: 24 de 24 comprobaciones iguales (contador, pilas, ficha, pegar y recargar, búsqueda, tema, enlaces, misiones, mudanza, progreso ilegible) y capturas iguales.
+- [x] Claude: rendimiento. JavaScript de unos 110 KB comprimidos a 68 KB: los glifos salen a un sprite aparte con caché de un año y los íconos de la interfaz se dibujan al compilar. Todo lo que pide la página lleva huella en el nombre; la versión se calcula al compilar y reemplaza a `versionar.py` en el sitio.
+- [x] Claude: pruebas unitarias del progreso local, los datos, las zonas (la zona del mapa coincide con la del importador en los 9.471 puntos) y la mudanza; pruebas de Playwright en la CI con perfiles de teléfono y escritorio.
+- [ ] Tú: probar `leonidario-sitio` en tu celular después de unir el PR.
+- [ ] Tú: decidir cuándo pasa `leonidario.app` al sitio en Astro. Hasta entonces el prototipo sigue publicado y las dos copias de los datos (`diseno/prototipo/datos/` y `sitio/src/datos/`) se actualizan juntas.
+- [ ] Claude: inicio de sesión con Google (D-14) sobre el sitio migrado, en el PR siguiente.
+
 ## Etapa 1. Base del proyecto
 
 No espera al mapa, al diseño ni a la diferencia con GTA Town.
@@ -69,7 +80,7 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 - [x] Claude: prueba de publicación de D-01 (7 dic 2026). Pasó 25 de 25 en tres corridas seguidas, en el proyecto de Vercel `leonidario-prueba` (`docs/revisiones/datos-05-publicacion.md`). `firebase-admin` queda fijado en 13 porque la 14 no carga en Vercel.
 - [x] Claude: crear el proyecto `leonidario-prod` en Firebase (7 dic 2026).
 - [x] Tú: Firestore de `leonidario-prod` (7 dic 2026): Estándar, us-east4, modo de producción (todo cerrado), comprobado con la CLI. Google activado en Authentication.
-- [ ] Claude: borrar el proyecto de Vercel `leonidario-prueba` cuando ya no haga falta repetir la prueba.
+- [x] Claude: borrar el proyecto de Vercel `leonidario-prueba` (9 dic 2026, con tu autorización). Los resultados de la prueba siguen en `docs/revisiones/datos-05-publicacion.md` y el código en `pruebas/d01-publicacion`.
 - [x] Claude: proyecto Astro en `sitio/`, CI y reglas de Firestore cerradas con sus pruebas (PR #1, 7 dic 2026). La CI pasó completa, con las reglas probadas contra el emulador para cada colección del plan, sin sesión, con sesión y como moderador. Incluye la regla fija de D-10 como código: vistas previas y local rechazan credenciales que no sean de desarrollo.
 - [x] Claude: prueba de credenciales del Admin SDK (D-10), cerrada el 7 dic 2026 con llave JSON de permisos mínimos (`sitio-servidor`) en vez de OIDC. Probada desplegada: Firestore, verificación y revocación de tokens, y rechazo de la llave de desarrollo en producción.
 - [x] Claude: scripts del primer moderador, respaldo y restauración (`sitio/scripts/`), probados contra los emuladores en la CI. Ensayo real en `leonidario-dev` el 7 dic 2026: 15 documentos respaldados, base vaciada, restaurada e igual a la original en 21 s (`npm run ensayo-respaldo`).

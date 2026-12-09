@@ -1,0 +1,117 @@
+// Arranque del visor. Los demás módulos solo declaran; aquí se instalan en orden y se cargan los puntos.
+import urlDatos from '../datos/leonida.json?url';
+import { instalarDialogos, renderFuentes } from './acerca';
+import { avisar, instalarAvisos } from './avisos';
+import { instalarBuscador } from './buscador';
+import { existeCat, existeZona, catPorId, D, prepararDatos, resolver, zonaPorId, type DatosCrudos } from './datos';
+import { estado } from './estado';
+import { elegir } from './ficha';
+import { catalogo, guardarProgreso, instalarGuardado, pintarAvisoGuardado } from './guardado';
+import { instalarHoja, ponerHoja } from './hoja';
+import { icono } from './iconos';
+import { dibujarRotulos, instalarMapa, mapa, pintarLejania, verZona } from './mapa';
+import { leerMudanza, type Mudanza } from './mudanza';
+import { instalarPagina, renderPagina } from './pagina';
+import { instalarPines, sincronizarMarcadores } from './pines';
+import { progreso } from './progreso';
+import { instalarTema, ponerTema } from './tema';
+import { instalarTeselas } from './teselas';
+import { instalarVersion } from './version';
+import { $, $opcional, cifra, guardarPreferencia, leerPreferencia } from './util';
+
+const vacio = $('#vacio');
+const mudanza = leerMudanza();
+
+// Se une con lo que ya hubiera en leonidario.app, sin quitar nada. Las preferencias traídas solo
+// se usan si aquí no hay una elegida.
+function aplicarMudanza({ ids, tema, misiones, fallo }: Mudanza): void {
+  progreso.repartir(ids, estado.encontrados, catalogo);
+  if (ids.length) guardarProgreso();
+  if (tema && !leerPreferencia('leonidario:tema')) ponerTema(tema);
+  if (misiones && !leerPreferencia('leonidario:misiones')) {
+    estado.misiones = misiones === 'visibles';
+    guardarPreferencia('leonidario:misiones', misiones);
+  }
+  const traidas = ids.filter((id) => D.porId.has(resolver(id))).length;
+  let detalle = '';
+  if (fallo) detalle = ' No pudimos traer tu progreso de la dirección anterior, pero allá sigue intacto.';
+  else if (traidas === 1) detalle = ' Trajimos tu lámina pegada.';
+  else if (traidas > 1) detalle = ` Trajimos tus ${cifra(traidas)} láminas pegadas.`;
+  avisar(`Leonidario ahora está en leonidario.app.${detalle} Guarda esta dirección.`, {
+    accion: { texto: 'Entendido', hacer: () => {} },
+  });
+}
+
+instalarAvisos();
+instalarHoja({ alCambiarDiseno: () => setTimeout(() => mapa.invalidateSize(), 50) });
+instalarMapa();
+instalarTeselas();
+instalarPines();
+instalarPagina();
+instalarGuardado();
+instalarBuscador();
+instalarDialogos();
+instalarTema();
+instalarVersion();
+
+ponerHoja('asomada');
+// La vista inicial se fija ya, con la zona del enlace, para que las teselas que se piden ahora sean las
+// definitivas y no haya que recentrar cuando llegan los puntos. Son los centros de datos/leonida.json;
+// si el JSON trae otro, iniciar() recentra.
+const CENTROS: Record<string, [number, number]> = {
+  'vice-city': [-233.69, 234.12],
+  'leonida-keys': [-383.49, 186.06],
+  grassrivers: [-318.64, 153.19],
+  'mount-kalaga': [-86.33, 172.27],
+  ambrosia: [-157.47, 216.71],
+  'port-gellhorn': [-172.59, 102.31],
+};
+const zonaDelEnlace = new URLSearchParams(location.search).get('zona') ?? '';
+const centroInicial = CENTROS[zonaDelEnlace] ?? CENTROS[estado.zona] ?? [-233.69, 234.12];
+verZona(centroInicial);
+
+async function iniciar(): Promise<void> {
+  vacio.hidden = false;
+  vacio.innerHTML = '<p>Ordenando las láminas de Leonida.</p>';
+  let datos: DatosCrudos;
+  try {
+    const r = await fetch(urlDatos);
+    if (!r.ok) throw new Error(String(r.status));
+    datos = (await r.json()) as DatosCrudos;
+  } catch {
+    vacio.innerHTML = `<p>No pudimos cargar los puntos. Revisa tu conexión y vuelve a intentar.</p>
+      <button class="boton boton-secundario" type="button" id="reintentar-datos">${icono('arrow-clockwise')} Reintentar</button>`;
+    $('#reintentar-datos').addEventListener('click', () => void iniciar(), { once: true });
+    return;
+  }
+  prepararDatos(datos);
+  dibujarRotulos(datos.rotulos ?? []);
+  estado.encontrados = progreso.cargar(catalogo);
+  // Con la copia hecha, se reemplaza lo ilegible por un progreso válido para no copiarlo en cada visita.
+  if (progreso.respaldo) guardarProgreso();
+  else pintarAvisoGuardado();
+  const traido = await mudanza;
+  if (traido) aplicarMudanza(traido);
+  renderFuentes();
+
+  const params = new URLSearchParams(location.search);
+  const zonaInicial = params.get('zona');
+  const catInicial = params.get('cat');
+  const puntoInicial = params.get('punto');
+  if (zonaInicial && existeZona(zonaInicial)) estado.zona = zonaInicial;
+  if (catInicial && existeCat(catInicial)) {
+    estado.seccion = catInicial;
+    estado.ocultos.delete(catPorId(catInicial).grupo);
+  }
+  sincronizarMarcadores();
+  renderPagina();
+  const zona = zonaPorId(estado.zona);
+  const igual = (a: [number, number], b: [number, number]): boolean =>
+    Math.abs(a[0] - b[0]) < 0.01 && Math.abs(a[1] - b[1]) < 0.01;
+  if (!igual(zona.centro, centroInicial)) verZona(zona.centro);
+  pintarLejania();
+  if (puntoInicial && D.porId.has(resolver(puntoInicial))) elegir(puntoInicial, { enfocar: false });
+  // Un enlace a una categoría la deja a la vista aunque esté más abajo en el índice.
+  else if (estado.seccion) $opcional('.seccion.es-abierta')?.scrollIntoView({ block: 'start' });
+}
+void iniciar();

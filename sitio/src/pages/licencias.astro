@@ -1,0 +1,35 @@
+---
+// Licencias de lo que el sitio usa de terceros. Los textos completos están en public/licencias/.
+export const prerender = true;
+
+const licencias = [
+  ['Leaflet 1.9.4 (BSD de 2 cláusulas)', 'leaflet.txt'],
+  ['Leaflet.markercluster 1.5.3 (MIT)', 'leaflet-markercluster.txt'],
+  ['Sofia Sans (SIL Open Font License 1.1)', 'OFL-sofia-sans.txt'],
+  ['Sofia Sans Extra Condensed (SIL Open Font License 1.1)', 'OFL-sofia-sans-extra-condensed.txt'],
+  ['Phosphor Icons (MIT)', 'phosphor.txt'],
+  ['Glifos de game-icons.net (CC BY 3.0): autores y cambios', 'game-icons.md'],
+];
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Licencias | Leonidario</title>
+  </head>
+  <body>
+    <h1>Licencias</h1>
+    <p>Leonidario usa estas obras de terceros. Cada enlace lleva al texto completo de su licencia.</p>
+    <ul>
+      {licencias.map(([nombre, archivo]) => (
+        <li>
+          <a href={`/licencias/${archivo}`}>{nombre}</a>
+        </li>
+      ))}
+    </ul>
+    <p>
+      <a href="/">Volver al mapa</a>
+    </p>
+  </body>
+</html>

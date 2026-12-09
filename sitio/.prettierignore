@@ -2,3 +2,5 @@ dist/
 .vercel/
 .astro/
 package-lock.json
+src/datos/
+src/visor/glifos.svg
