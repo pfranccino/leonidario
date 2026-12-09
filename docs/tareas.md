@@ -68,7 +68,13 @@ Pediste dejar el mapa para después y ordenar el código antes de la autenticaci
 - [x] Claude: pruebas unitarias del progreso local, los datos, las zonas (la zona del mapa coincide con la del importador en los 9.471 puntos) y la mudanza; pruebas de Playwright en la CI con perfiles de teléfono y escritorio.
 - [ ] Tú: probar `leonidario-sitio` en tu celular después de unir el PR.
 - [ ] Tú: decidir cuándo pasa `leonidario.app` al sitio en Astro. Hasta entonces el prototipo sigue publicado y las dos copias de los datos (`diseno/prototipo/datos/` y `sitio/src/datos/`) se actualizan juntas.
-- [ ] Claude: inicio de sesión con Google (D-14) sobre el sitio migrado, en el PR siguiente.
+- [x] Tú y Claude: ambiente de prueba (9 dic 2026). Rama `develop` publicada en `stg.leonidario.app` con Firebase de desarrollo; `main` con Firebase de producción. Mientras `leonidario.app` sirva el prototipo, `stg` vive en el proyecto `leonidario-sitio`.
+- [x] Claude: dominios autorizados en Firebase: `stg.leonidario.app` en desarrollo; `leonidario.app`, `www.leonidario.app` y `leonidario-sitio.vercel.app` en producción. App web creada en `leonidario-prod`.
+- [x] Claude: inicio de sesión con Google (D-14): botón de cuenta en la barra, `POST /api/sesion` que verifica el token y crea `usuarios/{uid}`, y pruebas contra el emulador (token falso, revocado, alta sin duplicar y sin pisar el rol).
+- [ ] Tú: entrar con tu cuenta en `stg.leonidario.app` y en el celular.
+- [ ] Tú y Claude: correr el script del primer moderador con tu cuenta, primero en desarrollo.
+- [ ] Tú: aprobar D-22 para empezar la sincronización del progreso con la cuenta.
+- [ ] Tú y Claude: pasar el sitio al proyecto `leonidario` (carpeta `sitio/`, variables de entorno, Node 24), mover `stg.leonidario.app` a ese proyecto y borrar `leonidario-sitio`. Decidido por ti el 9 dic 2026: el sitio pasa al proyecto del dominio, no al revés.
 
 ## Etapa 1. Base del proyecto
 

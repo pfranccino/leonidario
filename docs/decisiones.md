@@ -224,7 +224,12 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 - Estado: aceptada con ajuste
 - Decisión: Firebase Auth con Google. La cuenta se crea al iniciar sesión y el alias público se pide antes del primer aporte (D-22); nunca se publican el nombre ni la foto de Google. Si más adelante llega Discord, se vincula a la misma cuenta (mismo UID, nivel y progreso) mediante tokens personalizados.
-- Historial: 5 dic 2026, aceptada en la revisión 01 con el ajuste del alias. Codex confirmó que Discord no es un proveedor nativo de Firebase Auth.
+- Implementación (9 dic 2026), para que Codex la revise:
+  - Ventana emergente (`signInWithPopup`), no redirección. La redirección en un dominio propio necesita servir `/__/auth/` desde el mismo sitio, porque Safari y Chrome bloquean el almacenamiento de terceros, y registrar cada dominio en Google Cloud. La ventana emergente funciona sin eso. Riesgo: un navegador que bloquea ventanas emergentes; el sitio lo explica y pide permitirlas.
+  - La ventana tiene que abrirse dentro del toque. Por eso el SDK se descarga al abrir el diálogo de la cuenta, y "Continuar con Google" se habilita cuando ya está listo. Quien no abre la cuenta no lo descarga (28 KB comprimidos).
+  - `usuarios/{uid}` guarda solo `rol`, `alias` y `creado`. El correo vive en Firebase Auth y solo lo ve su dueño, en el diálogo de la cuenta.
+  - La configuración web no es secreta; la protegen los dominios autorizados de cada proyecto. Las vistas previas de los PR no pueden iniciar sesión (los dominios autorizados no admiten comodines); se prueba en `stg.leonidario.app`.
+- Historial: 5 dic 2026, aceptada en la revisión 01 con el ajuste del alias. Codex confirmó que Discord no es un proveedor nativo de Firebase Auth. 9 dic 2026, implementada con ventana emergente.
 
 ## D-15. Búsqueda en el navegador
 
