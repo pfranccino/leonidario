@@ -2074,6 +2074,24 @@ body[data-ir-zona] .aviso-toast {
 .acerca-texto .cuenta-legal {
   font-size: 13px;
 }
+/* Casilla de los términos (codex-09, P2): toda la fila se puede tocar y la casilla mide al menos 24 px. */
+.cuenta-acepta {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--tinta);
+  cursor: pointer;
+}
+.cuenta-acepta input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--tinta);
+}
 .cuenta-borrar {
   display: block;
   margin-top: 12px;
