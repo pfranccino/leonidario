@@ -115,3 +115,24 @@ test('las páginas legales existen y el diálogo de la cuenta enlaza a ellas', a
   await expect(page.locator('#cuenta a[href="/privacidad"]')).toBeVisible();
   await expect(page.locator('#cuenta a[href="/terminos"]')).toBeVisible();
 });
+
+test('la CSP no bloquea nada al usar el mapa y abrir la cuenta', async ({ page }) => {
+  // Chromium anota cada bloqueo de la CSP en la consola; se juntan los de todas las páginas visitadas.
+  const bloqueos: string[] = [];
+  page.on('console', (m) => {
+    if (/Content Security Policy/i.test(m.text())) bloqueos.push(`${page.url()}: ${m.text()}`);
+  });
+  const r = await page.goto('/');
+  expect(r?.headers()['content-security-policy']).toContain("default-src 'self'");
+  await expect(page.locator('#faltan-lista .casillero').first()).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-tema', /claro|oscuro/);
+  await page.locator('#faltan-lista .casillero').first().click();
+  await page.locator('#boton-cuenta').click();
+  await expect(page.locator('[data-cuenta="entrar"]')).toHaveText('Continuar con Google');
+  for (const ruta of ['/terminos', '/privacidad', '/licencias']) {
+    const t = await page.goto(ruta);
+    expect(t?.headers()['content-security-policy']).toContain("object-src 'none'");
+    await expect(page.locator('html')).toHaveAttribute('data-tema', /claro|oscuro/);
+  }
+  expect(bloqueos).toEqual([]);
+});
