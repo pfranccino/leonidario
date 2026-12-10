@@ -81,9 +81,25 @@ test('la cuenta: el SDK de Firebase se baja solo al abrirla', async ({ page }) =
   expect(pedidos.some((u) => u.includes('firebase-cliente'))).toBe(false);
   await page.locator('#boton-cuenta').click();
   await expect(page.locator('#cuenta')).toBeVisible();
-  await expect(page.locator('[data-cuenta="entrar"]')).toBeEnabled();
   await expect(page.locator('[data-cuenta="entrar"]')).toHaveText('Continuar con Google');
   expect(pedidos.some((u) => u.includes('firebase-cliente'))).toBe(true);
+});
+
+test('la cuenta: "Continuar con Google" espera a la casilla de los términos (codex-09)', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#boton-cuenta').click();
+  const entrar = page.locator('[data-cuenta="entrar"]');
+  const casilla = page.locator('#cuenta input[data-acepta]');
+  await expect(entrar).toHaveText('Continuar con Google');
+  await expect(entrar).toBeDisabled();
+  await casilla.check();
+  await expect(entrar).toBeEnabled();
+  await expect(casilla).toBeFocused(); // marcar no redibuja el diálogo
+  await casilla.uncheck();
+  await expect(entrar).toBeDisabled();
+  // Los enlaces abren en otra pestaña: el mapa y lo marcado quedan donde estaban.
+  await expect(page.locator('#cuenta a[href="/terminos"]')).toHaveAttribute('target', '_blank');
+  await expect(page.locator('#cuenta .cuenta-legal')).toHaveCount(0);
 });
 
 test('las páginas legales existen y el diálogo de la cuenta enlaza a ellas', async ({ page }) => {

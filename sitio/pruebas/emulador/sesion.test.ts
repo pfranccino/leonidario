@@ -2,7 +2,8 @@ import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { asegurarUsuario, SinSesion, verificarSesion } from '../../src/lib/sesion';
+import { TERMINOS_VERSION } from '../../src/lib/legal';
+import { asegurarUsuario, leerAceptacion, SinSesion, verificarSesion } from '../../src/lib/sesion';
 
 // D-09 y D-14 contra los emuladores de Auth y Firestore: la ruta /api/sesion usa estas dos funciones.
 const app = initializeApp({ projectId: 'demo-leonidario' }, 'emulador-sesion');
@@ -59,21 +60,72 @@ describe('verificarSesion (D-09)', () => {
 
 describe('asegurarUsuario (D-14)', () => {
   it('crea la cuenta la primera vez, sin datos de Google, y no la duplica', async () => {
-    expect(await asegurarUsuario(db, 'ana')).toEqual({ rol: null, alias: null, nuevo: true });
+    expect(await asegurarUsuario(db, 'ana')).toEqual({ rol: null, alias: null, nuevo: true, terminosVigentes: false });
     const doc = (await db.doc('usuarios/ana').get()).data();
     expect(Object.keys(doc ?? {}).sort()).toEqual(['alias', 'creado', 'rol']);
     expect(doc?.['creado']).toBeInstanceOf(Timestamp);
-    expect(await asegurarUsuario(db, 'ana')).toEqual({ rol: null, alias: null, nuevo: false });
+    expect(await asegurarUsuario(db, 'ana')).toEqual({ rol: null, alias: null, nuevo: false, terminosVigentes: false });
   });
 
   it('respeta el rol y el alias que ya tenía', async () => {
     await db.doc('usuarios/mod').set({ rol: 'moderador', alias: 'pfranccino' });
-    expect(await asegurarUsuario(db, 'mod')).toEqual({ rol: 'moderador', alias: 'pfranccino', nuevo: false });
+    expect(await asegurarUsuario(db, 'mod')).toEqual({
+      rol: 'moderador',
+      alias: 'pfranccino',
+      nuevo: false,
+      terminosVigentes: false,
+    });
     expect((await db.doc('usuarios/mod').get()).data()).toEqual({ rol: 'moderador', alias: 'pfranccino' });
   });
 
   it('dos inicios de sesión a la vez crean una sola cuenta', async () => {
     const r = await Promise.all([asegurarUsuario(db, 'beto'), asegurarUsuario(db, 'beto')]);
     expect(r.filter((u) => u.nuevo)).toHaveLength(1);
+  });
+});
+
+describe('aceptación de los términos (codex-09, P2)', () => {
+  const aceptada = async (uid: string) =>
+    (await db.doc(`usuarios/${uid}`).get()).data()?.['aceptaciones']?.[TERMINOS_VERSION] as Timestamp | undefined;
+
+  it('se guarda al crear la cuenta con la versión vigente', async () => {
+    expect((await asegurarUsuario(db, 'ana', TERMINOS_VERSION)).terminosVigentes).toBe(true);
+    expect(await aceptada('ana')).toBeInstanceOf(Timestamp);
+  });
+
+  it('una cuenta sin aceptación la recibe después, sin perder el rol ni las anteriores', async () => {
+    await db
+      .doc('usuarios/mod')
+      .set({ rol: 'moderador', alias: null, aceptaciones: { '2020-01-01': Timestamp.now() } });
+    expect((await asegurarUsuario(db, 'mod')).terminosVigentes).toBe(false);
+    expect((await asegurarUsuario(db, 'mod', TERMINOS_VERSION)).terminosVigentes).toBe(true);
+    const d = (await db.doc('usuarios/mod').get()).data();
+    expect(d?.['rol']).toBe('moderador');
+    expect(Object.keys(d?.['aceptaciones'] ?? {}).sort()).toEqual(['2020-01-01', TERMINOS_VERSION]);
+  });
+
+  it('una versión anterior guardada no cuenta como vigente', async () => {
+    await db.doc('usuarios/beto').set({ rol: null, alias: null, aceptaciones: { '2020-01-01': Timestamp.now() } });
+    expect((await asegurarUsuario(db, 'beto')).terminosVigentes).toBe(false);
+  });
+
+  it('volver a entrar o aceptar otra vez no cambia la fecha de aceptación', async () => {
+    await asegurarUsuario(db, 'ana', TERMINOS_VERSION);
+    const antes = await aceptada('ana');
+    expect((await asegurarUsuario(db, 'ana')).terminosVigentes).toBe(true);
+    await asegurarUsuario(db, 'ana', TERMINOS_VERSION);
+    expect((await aceptada('ana'))?.isEqual(antes as Timestamp)).toBe(true);
+  });
+
+  it('el cuerpo solo acepta la versión vigente', () => {
+    expect(leerAceptacion('')).toEqual({ ok: true });
+    expect(leerAceptacion('{}')).toEqual({ ok: true });
+    expect(leerAceptacion(JSON.stringify({ terminos: TERMINOS_VERSION }))).toEqual({
+      ok: true,
+      acepta: TERMINOS_VERSION,
+    });
+    expect(leerAceptacion(JSON.stringify({ terminos: '2020-01-01' }))).toEqual({ ok: false });
+    expect(leerAceptacion('[1]')).toEqual({ ok: false });
+    expect(leerAceptacion('no es json')).toEqual({ ok: false });
   });
 });

@@ -1,8 +1,14 @@
 // Inicio de sesión con Google (D-14). La cuenta se crea al entrar (POST /api/sesion) y desde ahí el progreso se
 // guarda también en ella (D-22, progreso-cuenta.ts).
 //
+// Términos (codex-09, P2): "Continuar con Google" se activa solo después de marcar la casilla, porque al elegir la
+// cuenta Firebase ya guarda el correo. La versión aceptada viaja en el primer POST /api/sesion. Una cuenta sin la
+// versión vigente (creada antes de la casilla) ve la casilla en su diálogo, pero la sincronización sigue: pausarla
+// sin perder cambios es un requisito antes de la primera versión nueva de los términos (codex-09-respuesta, #5 a #7).
+//
 // Rendimiento: el SDK de Firebase (firebase-cliente.ts) no se baja al abrir el mapa. Se pide al abrir el diálogo
 // de la cuenta, o en un momento libre si este navegador ya tenía una sesión (marca en localStorage).
+import { TERMINOS_VERSION } from '../lib/legal';
 import { avisar } from './avisos';
 import type * as Cliente from './firebase-cliente';
 import { icono } from './iconos';
@@ -22,6 +28,12 @@ let usuario: Cliente.User | null = null;
 let ocupado = false;
 let error = '';
 let cuenta: EstadoCuenta = { pendientes: 0, detenida: null };
+/** La casilla de los términos está marcada. */
+let acepta = false;
+/** Versión que se acaba de aceptar en el diálogo y que viaja en el próximo registro. */
+let aceptarAlEntrar: string | null = null;
+/** La cuenta no tiene la versión vigente: el diálogo le pide aceptarla. */
+let faltanTerminos = false;
 
 function cargarCliente(): Promise<typeof Cliente> {
   cargando ??= import('./firebase-cliente').then((m) => {
@@ -31,8 +43,11 @@ function cargarCliente(): Promise<typeof Cliente> {
       usuario = u;
       if (u) guardarPreferencia(MARCA_SESION, '1');
       else borrarMarca();
-      if (u && u.uid !== antes) void registrar(u).then(() => alEntrar({ uid: u.uid, token: () => u.getIdToken() }));
-      if (!u) alSalir();
+      if (u && u.uid !== antes) void conectar(u);
+      if (!u) {
+        faltanTerminos = false;
+        alSalir();
+      }
       pintar();
     });
     return m;
@@ -51,19 +66,69 @@ function borrarMarca(): void {
   }
 }
 
-/** Avisa al servidor: crea la cuenta la primera vez. */
-async function registrar(u: Cliente.User): Promise<void> {
+type Registro = 'vigentes' | 'faltan' | 'version-vieja' | 'error';
+
+/**
+ * Avisa al servidor: crea la cuenta la primera vez y guarda la aceptación si viene. `version-vieja`: esta pestaña
+ * tiene una versión de los términos que ya no es la vigente, y el servidor no la acepta en nombre de la nueva.
+ */
+async function registrar(u: Cliente.User, terminos: string | null): Promise<Registro> {
   try {
     const r = await fetch('/api/sesion', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${await u.getIdToken()}` },
+      headers: { Authorization: `Bearer ${await u.getIdToken()}`, 'Content-Type': 'application/json' },
+      body: terminos ? JSON.stringify({ terminos }) : '',
     });
-    if (!r.ok) throw new Error(String(r.status));
+    if (r.status === 400) return 'version-vieja';
+    if (!r.ok) return 'error';
+    const d = (await r.json()) as { terminosVigentes?: unknown };
+    return d.terminosVigentes === true ? 'vigentes' : 'faltan';
   } catch {
+    return 'error';
+  }
+}
+
+const RECARGAR =
+  'Los términos de uso cambiaron mientras tenías la página abierta. Recárgala para ver la versión nueva.';
+
+/** Después de entrar (o al abrir el sitio con sesión): registra y, con los términos al día, sincroniza. */
+async function conectar(u: Cliente.User): Promise<void> {
+  const terminos = aceptarAlEntrar;
+  aceptarAlEntrar = null;
+  const registro = await registrar(u, terminos);
+  if (usuario?.uid !== u.uid) return; // cerró sesión mientras tanto
+  if (registro === 'faltan' || registro === 'version-vieja') {
+    faltanTerminos = true;
+    if (registro === 'version-vieja') error = RECARGAR;
+    pintar();
+    if (!dialogo.open)
+      avisar('Para seguir usando tu cuenta tienes que aceptar los términos de uso.', {
+        accion: { texto: 'Revisar', hacer: () => boton.click() },
+      });
+  }
+  if (registro === 'error') {
     error =
       'Entraste con Google, pero no pudimos registrar tu cuenta. Se vuelve a intentar la próxima vez que abras el sitio.';
     pintar();
   }
+  // Sin respuesta del servidor se intenta igual: /api/progreso decide si la cuenta puede guardar.
+  void alEntrar({ uid: u.uid, token: () => u.getIdToken() });
+}
+
+/** Con sesión iniciada y sin la versión vigente: guarda la aceptación. */
+async function aceptarTerminos(): Promise<void> {
+  if (!usuario || !acepta || ocupado) return;
+  ocupado = true;
+  error = '';
+  pintar();
+  const registro = await registrar(usuario, TERMINOS_VERSION);
+  ocupado = false;
+  if (registro === 'vigentes') {
+    faltanTerminos = false;
+    avisar('Listo, aceptaste los términos de uso.');
+  } else if (registro === 'version-vieja') error = RECARGAR;
+  else error = 'No pudimos guardar tu aceptación. Revisa tu conexión y vuelve a intentar.';
+  pintar();
 }
 
 function mensajeDeError(codigo: string): string {
@@ -76,14 +141,16 @@ function mensajeDeError(codigo: string): string {
 }
 
 async function entrar(): Promise<void> {
-  if (!cliente || ocupado) return;
+  if (!cliente || ocupado || !acepta) return;
   ocupado = true;
   error = '';
+  aceptarAlEntrar = TERMINOS_VERSION;
   pintar();
   try {
     await cliente.entrarConGoogle();
     avisar('Listo, entraste a tu cuenta.');
   } catch (e) {
+    aceptarAlEntrar = null;
     error = mensajeDeError(cliente.codigoDeError(e));
   } finally {
     ocupado = false;
@@ -146,8 +213,10 @@ async function borrarCuenta(): Promise<void> {
   }
 }
 
-const LEGAL =
-  '<p class="cuenta-legal">Al entrar aceptas los <a href="/terminos">términos de uso</a> y la <a href="/privacidad">política de privacidad</a>.</p>';
+/** Casilla de los términos. Los enlaces abren en otra pestaña para no perder el mapa ni lo marcado. */
+const casilla = (): string =>
+  `<label class="cuenta-acepta"><input type="checkbox" data-acepta${acepta ? ' checked' : ''}>
+    <span>Acepto los <a href="/terminos" target="_blank" rel="noopener">términos de uso</a> y autorizo el uso de mis datos según la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>`;
 
 function notaProgreso(): string {
   if (cuenta.detenida) return `<p class="cuenta-error" role="status">${esc(cuenta.detenida)}</p>`;
@@ -166,6 +235,14 @@ function pintar(): void {
     boton.setAttribute('aria-label', usuario ? 'Tu cuenta: sesión iniciada' : 'Entrar con tu cuenta');
   }
   const aviso = error ? `<p class="cuenta-error" role="alert">${esc(error)}</p>` : '';
+  if (usuario && faltanTerminos) {
+    const quien = usuario.email ? `Entraste como <strong>${esc(usuario.email)}</strong>.` : 'Entraste con Google.';
+    cuerpo.innerHTML = `<p>${quien}</p>
+      <p>Para seguir usando tu cuenta tienes que aceptar los términos de uso y autorizar el uso de tus datos.</p>${casilla()}${aviso}
+      <button class="boton boton-principal" type="button" data-cuenta="aceptar"${acepta && !ocupado ? '' : ' disabled aria-disabled="true"'}>Aceptar</button>
+      <button class="boton-texto" type="button" data-cuenta="salir"${ocupado ? ' disabled' : ''}>Cerrar sesión</button>`;
+    return;
+  }
   if (usuario) {
     const quien = usuario.email ? `Entraste como <strong>${esc(usuario.email)}</strong>.` : 'Entraste con Google.';
     cuerpo.innerHTML = `<p>${quien}</p>${notaProgreso()}${aviso}
@@ -176,11 +253,12 @@ function pintar(): void {
       <p class="cuenta-legal">Borrar la cuenta elimina tu correo, tu progreso guardado y tus datos de Google en Leonidario. No se puede deshacer. <a href="/privacidad">Política de privacidad</a>.</p>`;
     return;
   }
-  const listo = cliente !== null && !ocupado;
+  const listo = cliente !== null && !ocupado && acepta;
   const texto = !cliente ? 'Preparando…' : ocupado ? 'Esperando a Google…' : 'Continuar con Google';
   cuerpo.innerHTML = `<p>Sin cuenta, tu progreso vive solo en este navegador: se pierde si borras sus datos o cambias de teléfono. Entra con Google y se guarda también en tu cuenta.</p>
     <p>No mostramos tu nombre, tu correo ni tu foto a nadie.</p>${aviso}
-    <button class="boton boton-principal" type="button" data-cuenta="entrar"${listo ? '' : ' disabled aria-disabled="true"'}>${texto}</button>${LEGAL}`;
+    ${casilla()}
+    <button class="boton boton-principal" type="button" data-cuenta="entrar"${listo ? '' : ' disabled aria-disabled="true"'}>${texto}</button>`;
 }
 
 export function instalarCuenta(): void {
@@ -199,9 +277,22 @@ export function instalarCuenta(): void {
         pintar();
       });
   });
+  // La casilla cambia solo el botón: redibujar todo el diálogo le quitaría el foco.
+  cuerpo.addEventListener('change', (ev) => {
+    const caja = ev.target as HTMLInputElement;
+    if (!caja.matches('[data-acepta]')) return;
+    acepta = caja.checked;
+    const b = cuerpo.querySelector<HTMLButtonElement>('[data-cuenta="entrar"], [data-cuenta="aceptar"]');
+    if (!b) return;
+    const listo = acepta && !ocupado && (b.dataset['cuenta'] === 'aceptar' || cliente !== null);
+    b.disabled = !listo;
+    if (listo) b.removeAttribute('aria-disabled');
+    else b.setAttribute('aria-disabled', 'true');
+  });
   cuerpo.addEventListener('click', (ev) => {
     const accion = (ev.target as Element).closest<HTMLElement>('[data-cuenta]')?.dataset['cuenta'];
     if (accion === 'entrar') void entrar();
+    if (accion === 'aceptar') void aceptarTerminos();
     if (accion === 'salir') void salir();
     if (accion === 'borrar') void borrarCuenta();
   });

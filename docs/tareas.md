@@ -57,7 +57,7 @@ Acordadas con Codex en `docs/revisiones/codex-04-*.md`. Van en paralelo a la Eta
 - [x] Claude: cambiar los dominios en Vercel (`leonidario.app` sin redirección, `www.leonidario.app` con 308 hacia ella) y después publicar el prototipo (7 dic 2026, con tu autorización). Comprobado en el sitio publicado, en Chromium y WebKit: un enlace viejo a `leonidario.vercel.app` con 3 láminas marcadas llega a `leonidario.app` con las 3 y el aviso.
 - [x] Claude: rollback del 7 dic 2026. El primer push con el repositorio conectado publicó la raíz del repositorio, que no tiene `index.html`, y el sitio dio 404 unos minutos. Se volvió a la publicación anterior y la carpeta del proyecto pasó a `diseno/prototipo`.
 - [x] Claude: comprobar que mover el mapa no cuente como página vista (7 dic 2026, en el sitio publicado: abrir la página envía un evento `view`; cambiar tres veces de zona, abrir una lámina y arrastrar el mapa no envía ninguno más). El script ignora los navegadores automatizados, así que la prueba tuvo que hacerse pasar por un Chrome de Android.
-- [ ] Claude: autorizar `leonidario.app` en Firebase Auth cuando lleguen las cuentas (Etapa 1).
+- [x] Claude: autorizar `leonidario.app` en Firebase Auth cuando lleguen las cuentas (hecho el 9 dic 2026 con la app web de producción).
 
 ## Migración del visor a `sitio/` (9 dic 2026)
 
@@ -67,7 +67,7 @@ Pediste dejar el mapa para después y ordenar el código antes de la autenticaci
 - [x] Claude: rendimiento. JavaScript de unos 110 KB comprimidos a 68 KB: los glifos salen a un sprite aparte con caché de un año y los íconos de la interfaz se dibujan al compilar. Todo lo que pide la página lleva huella en el nombre; la versión se calcula al compilar y reemplaza a `versionar.py` en el sitio.
 - [x] Claude: pruebas unitarias del progreso local, los datos, las zonas (la zona del mapa coincide con la del importador en los 9.471 puntos) y la mudanza; pruebas de Playwright en la CI con perfiles de teléfono y escritorio.
 - [ ] Tú: probar `leonidario-sitio` en tu celular después de unir el PR.
-- [ ] Tú: decidir cuándo pasa `leonidario.app` al sitio en Astro. Hasta entonces el prototipo sigue publicado y las dos copias de los datos (`diseno/prototipo/datos/` y `sitio/src/datos/`) se actualizan juntas.
+- [x] Tú: decidir cuándo pasa `leonidario.app` al sitio en Astro. Pasó con la publicación del 9 dic 2026 a las 21:02: el proyecto `leonidario` ya tenía la raíz en `sitio/`. Comprobado el 10 dic 2026. El prototipo en `diseno/prototipo/` ya no se publica.
 - [x] Tú y Claude: ambiente de prueba (9 dic 2026). Rama `develop` publicada en `stg.leonidario.app` con Firebase de desarrollo; `main` con Firebase de producción. Mientras `leonidario.app` sirva el prototipo, `stg` vive en el proyecto `leonidario-sitio`.
 - [x] Claude: dominios autorizados en Firebase: `stg.leonidario.app` en desarrollo; `leonidario.app`, `www.leonidario.app` y `leonidario-sitio.vercel.app` en producción. App web creada en `leonidario-prod`.
 - [x] Claude: inicio de sesión con Google (D-14): botón de cuenta en la barra, `POST /api/sesion` que verifica el token y crea `usuarios/{uid}`, y pruebas contra el emulador (token falso, revocado, alta sin duplicar y sin pisar el rol).
@@ -78,14 +78,29 @@ Pediste dejar el mapa para después y ordenar el código antes de la autenticaci
 - [ ] Tú: probar en `stg.leonidario.app` con dos dispositivos: marcar en uno y ver en el otro, marcar sin conexión, y despegar en uno lo que pegaste en el otro sin recargar (aparece el aviso).
 - [ ] Codex: revisión de D-22 y del código antes de pasar a producción.
 - [x] Tú y Claude: exclusiones de índices del progreso desplegadas en `leonidario-prod` (`e`, `disp`, `ritmo`, `retirados`), 9 dic 2026.
-- [x] Claude: publicación en producción (PR #12, 9 dic 2026, a tu pedido). Validado en `leonidario-sitio.vercel.app`: páginas y rutas responden, las rutas de la cuenta rechazan sin sesión y sin caché pública, el servidor arranca con la llave de producción, el navegador usa Firebase de producción, el mapa carga y el progreso local sobrevive a la recarga. `leonidario.app` sigue con el prototipo. El script de Web Analytics da 404 en `leonidario-sitio` porque ahí no está activado; se resuelve al pasar el sitio al proyecto `leonidario`.
+- [x] Claude: publicación en producción (PR #12, 9 dic 2026, a tu pedido). Validado en `leonidario-sitio.vercel.app`: páginas y rutas responden, las rutas de la cuenta rechazan sin sesión y sin caché pública, el servidor arranca con la llave de producción, el navegador usa Firebase de producción, el mapa carga y el progreso local sobrevive a la recarga. Esa misma noche `leonidario.app` pasó al sitio en Astro (ver la tarea de decidir cuándo pasa). El script de Web Analytics da 404 en `leonidario-sitio` porque ahí no está activado; en `leonidario` sí funciona.
 - [ ] Tú: entrar con tu cuenta en `leonidario-sitio.vercel.app` (Firebase de producción).
 - [x] Claude: borrado de cuenta desde el diálogo de la cuenta, inmediato y repetible, con `npm run terminar-borrados` para los que queden a medias y restauraciones que no devuelven cuentas borradas (9 dic 2026).
 - [x] Tú y Claude: rol propio `leonidarioBorrarCuentas` para `sitio-servidor` en desarrollo y producción (9 dic 2026, autorizado por ti; D-10).
 - [ ] Tú: probar "Borrar mi cuenta" en `stg` (borra tu cuenta de desarrollo; puedes volver a entrar después).
 - [ ] Tú: hacer revisar los términos y la privacidad por un abogado antes de abrir aportes.
 - [ ] Tú: configurar un correo del dominio (por ejemplo, contacto@leonidario.app) y cambiarlo en las dos páginas.
-- [ ] Tú y Claude: pasar el sitio al proyecto `leonidario` (carpeta `sitio/`, variables de entorno, Node 24), mover `stg.leonidario.app` a ese proyecto y borrar `leonidario-sitio`. Decidido por ti el 9 dic 2026: el sitio pasa al proyecto del dominio, no al revés.
+- [x] Tú y Claude: pasar el sitio al proyecto `leonidario` (carpeta `sitio/`, variables de entorno, Node 24) y mover `stg.leonidario.app` a ese proyecto. Comprobado el 10 dic 2026 con la API de Vercel (codex-09-respuesta, #12).
+- [ ] Claude: después de unir `sitio/registro-y-proyecto-unico` a `main`, revincular la CLI de `sitio/` a `leonidario` y revisar la región de funciones en el panel.
+- [ ] Tú: abrir una vez `leonidario-sitio.vercel.app` después de esa publicación y comprobar que te lleva a `leonidario.app` con tus láminas (codex-09, #14).
+- [ ] Claude: después de esa comprobación, desconectar el repositorio de `leonidario-sitio`, quitar `leonidario-sitio.vercel.app` de los dominios autorizados de `leonidario-prod` y borrar el proyecto, con tu confirmación.
+
+## Registro e inicio de sesión (10 dic 2026, revisión Codex 09)
+
+- [x] Claude: casilla obligatoria de términos y autorización de datos antes de "Continuar con Google", aceptación guardada por versión en `usuarios/{uid}` y casilla en el diálogo para cuentas anteriores.
+- [x] Claude: inicio de sesión desde el dominio propio (`/__/auth/*` reenviado a firebaseapp.com) por el error "missing initial state" de Chrome en Android.
+- [x] Claude: URIs de redirección y orígenes en los clientes OAuth de desarrollo y producción.
+- [x] Claude: textos legales con la procedencia del mapa base, el abuso sin recortar las licencias CC BY, la autorización como base legal y el borrado con fallos parciales.
+- [ ] Tú: en `stg.leonidario.app`, después de unir el PR a `develop`, entrar desde el Chrome de tu Android (abre antes `stg` para pasar la protección de Vercel). Si vuelve el error, avísame: el siguiente paso es comparar con la redirección.
+- [ ] Tú: aceptar los términos desde el diálogo de tu cuenta (tu cuenta es anterior a la casilla).
+- [ ] Tú: decidir si completamos la marca de la pantalla de Google (nombre, enlaces a términos y privacidad) y la enviamos a verificación, con el dominio verificado en Search Console.
+- [ ] Claude: antes de cambiar los términos por primera vez, pausar la sincronización sin perder cambios y rechazar por términos en `/api/progreso` (codex-09-respuesta, #5 a #7).
+- [ ] Claude: etiqueta git `terminos-2026-12-10` en el commit de `main` que publique esta versión.
 
 ## Etapa 1. Base del proyecto
 
@@ -131,7 +146,7 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 ## Etapas 3 a 6
 
 - [x] Claude y Codex: debate de tres vueltas sobre D-22 (progreso en la cuenta), en `docs/revisiones/codex-03-*.md`.
-- [ ] Tú: aprobar D-22 después del debate.
+- [x] Tú: aprobar D-22 después del debate (9 dic 2026).
 - Etapa 3, antes de los aportes: progreso sincronizado con la cuenta, sin exportación a archivo (`PLAN.md`, Etapa 3; D-22). Al empezar: comparar formatos midiendo su costo, y escribir el protocolo como módulo puro con sus pruebas antes de habilitarlo.
 
 Se detallan al cerrar la Etapa 2, con lo aprendido hasta ahí. El alcance de cada una está en `PLAN.md`.

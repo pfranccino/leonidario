@@ -2,6 +2,7 @@
 // Política de privacidad (D-16). Describe lo que el código hace hoy; si cambia lo que se guarda, cambia este texto
 // y su fecha. Revisarla con un abogado antes de abrir aportes de la comunidad.
 import Texto from '../layouts/Texto.astro';
+import { FECHA_TEXTOS } from '../lib/legal';
 
 export const prerender = true;
 
@@ -14,7 +15,7 @@ const CONTACTO = 'paul.ayala023@gmail.com';
   ruta="/privacidad"
 >
   <h1>Política de privacidad</h1>
-  <p class="texto-fecha">Vigente desde el 9 de diciembre de 2026.</p>
+  <p class="texto-fecha">Vigente desde el {FECHA_TEXTOS}.</p>
 
   <p>
     Leonidario es un mapa de fans de GTA VI para seguir tu avance. Esta página explica qué datos tuyos guardamos, para
@@ -50,7 +51,7 @@ const CONTACTO = 'paul.ayala023@gmail.com';
   </p>
 
   <h2>Si entras con tu cuenta de Google</h2>
-  <p>Al entrar, Google nos entrega y guardamos:</p>
+  <p>Al entrar, guardamos los datos que nos entrega Google y los que genera el uso del sitio:</p>
   <div class="texto-tabla">
     <table>
       <thead>
@@ -84,12 +85,19 @@ const CONTACTO = 'paul.ayala023@gmail.com';
           <td>Administrar el sitio.</td>
           <td>Cloud Firestore (Google)</td>
         </tr>
+        <tr>
+          <td>Qué versión de los términos de uso aceptaste y cuándo</td>
+          <td>Poder demostrar que los aceptaste y pedirte que aceptes una versión nueva si cambian.</td>
+          <td>Cloud Firestore (Google)</td>
+        </tr>
       </tbody>
     </table>
   </div>
+  <p>El tema claro u oscuro y si ves las misiones siguen guardándose solo en tu navegador, también con cuenta.</p>
   <p>
-    La base legal es que nos pides el servicio: sin estos datos no podemos guardar tu progreso en la cuenta. Los
-    registros técnicos se tratan por el interés legítimo de mantener el sitio seguro.
+    Tratamos los datos de tu cuenta con tu autorización, que das al marcar la casilla antes de entrar con Google por
+    primera vez. Sin estos datos no podemos guardar tu progreso en la cuenta. Puedes retirar tu autorización cuando
+    quieras borrando tu cuenta. Los registros técnicos se tratan para mantener el sitio funcionando y seguro.
   </p>
 
   <h2>Con quién se comparten</h2>
@@ -103,9 +111,10 @@ const CONTACTO = 'paul.ayala023@gmail.com';
   <ul>
     <li>Los datos de tu cuenta y tu progreso, mientras la cuenta exista.</li>
     <li>
-      Cuando borras tu cuenta se eliminan de inmediato tu usuario de Firebase Authentication (con tu correo, nombre y
-      foto), tu progreso y tu registro en la base. Si alguna vez restauramos un respaldo, las cuentas borradas no
-      vuelven.
+      Cuando borras tu cuenta, queda bloqueada de inmediato y se eliminan tu usuario de Firebase Authentication (con tu
+      correo, nombre y foto), tu progreso y tu registro en la base, incluida la constancia de los términos que
+      aceptaste. Si algo falla a mitad de camino, la cuenta sigue bloqueada y terminamos el borrado después. Si alguna
+      vez restauramos un respaldo, las cuentas borradas no vuelven.
     </li>
     <li>
       El progreso guardado en tu navegador sigue ahí hasta que lo borres desde el sitio o borres los datos del

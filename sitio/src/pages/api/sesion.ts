@@ -1,15 +1,19 @@
 // POST /api/sesion: el navegador la llama al iniciar sesión y al abrir el sitio con sesión. Verifica el token,
-// crea la cuenta si es la primera vez (D-14) y devuelve el rol y el alias. Ruta privada, fuera del ISR.
+// crea la cuenta si es la primera vez (D-14), guarda la aceptación de los términos si viene en el cuerpo
+// (codex-09, P2) y devuelve el rol, el alias y si la cuenta tiene aceptada la versión vigente. Ruta privada, fuera
+// del ISR.
 import type { APIRoute } from 'astro';
 import { auth, db } from '../../lib/servidor';
-import { asegurarUsuario, PRIVADO, SinSesion, verificarSesion } from '../../lib/sesion';
+import { asegurarUsuario, leerAceptacion, PRIVADO, SinSesion, verificarSesion } from '../../lib/sesion';
 
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
   try {
     const uid = await verificarSesion(request, auth());
-    const usuario = await asegurarUsuario(db(), uid);
+    const cuerpo = leerAceptacion((await request.text()).slice(0, 1024));
+    if (!cuerpo.ok) return Response.json({ error: 'terminos' }, { status: 400, headers: PRIVADO });
+    const usuario = await asegurarUsuario(db(), uid, cuerpo.acepta);
     return Response.json({ uid, ...usuario }, { headers: PRIVADO });
   } catch (e) {
     if (e instanceof SinSesion) return Response.json({ error: 'sin-sesion' }, { status: 401, headers: PRIVADO });
