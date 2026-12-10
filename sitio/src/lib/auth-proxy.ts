@@ -66,7 +66,7 @@ export async function reenviar(
     r = await hacerFetch(destino, {
       method: pedido.method,
       headers: cabeceras,
-      body: cuerpo,
+      ...(cuerpo ? { body: cuerpo } : {}),
       redirect: 'manual',
       signal: AbortSignal.timeout(ESPERA),
     });
