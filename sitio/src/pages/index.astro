@@ -36,9 +36,11 @@ const origenTeselas = new URL(BASE_TESELAS).origin;
       // leonidario.vercel.app se mudó a leonidario.app (D-17), pero las publicaciones viejas apuntan acá.
       // El progreso vive en el navegador, separado por dirección: esta página se lo lleva a la nueva en el
       // fragmento (#traer=), que no viaja al servidor, y src/visor/mudanza.ts lo une allá. Aquí no se borra nada.
-      // Solo en la dirección exacta: las vistas previas de Vercel (leonidario-xxxx.vercel.app) no se mudan.
+      // Solo en las direcciones exactas: las vistas previas de Vercel (leonidario-xxxx.vercel.app) no se mudan.
+      // leonidario-sitio.vercel.app fue el taller hasta el 10 dic 2026 (codex-09, P4): se muda igual antes de borrarlo.
       (function () {
-        if (location.hostname !== 'leonidario.vercel.app') return;
+        if (location.hostname !== 'leonidario.vercel.app' && location.hostname !== 'leonidario-sitio.vercel.app')
+          return;
         document.documentElement.style.visibility = 'hidden';
         const destino = 'https://leonidario.app' + location.pathname + location.search + '#traer=';
         const datos = {};

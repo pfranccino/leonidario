@@ -32,7 +32,8 @@ export default defineConfig({
     isr: {
       expiration: 60,
       bypassToken: process.env.ISR_TOKEN,
-      exclude: [/^\/api\//],
+      // /api/* y el proxy de Firebase Auth (/__/auth/*, ruta src/pages/[prefijo]/auth/[...ruta].ts).
+      exclude: [/^\/api\//, /^\/\[prefijo\]\/auth\//],
     },
   }),
   vite: {

@@ -2,6 +2,7 @@
 // Términos de uso (D-16). Cuando se abran los aportes de la comunidad (Etapa 3) se agregan sus reglas y la licencia
 // de los aportes, antes de habilitarlos. Revisarlos con un abogado antes de abrir aportes.
 import Texto from '../layouts/Texto.astro';
+import { FECHA_TEXTOS } from '../lib/legal';
 
 export const prerender = true;
 
@@ -14,7 +15,7 @@ const CONTACTO = 'paul.ayala023@gmail.com';
   ruta="/terminos"
 >
   <h1>Términos de uso</h1>
-  <p class="texto-fecha">Vigentes desde el 9 de diciembre de 2026.</p>
+  <p class="texto-fecha">Vigentes desde el {FECHA_TEXTOS}.</p>
 
   <p>
     Al usar Leonidario aceptas estas reglas. Son cortas a propósito. Si algo no queda claro, escribe a{' '}
@@ -25,7 +26,10 @@ const CONTACTO = 'paul.ayala023@gmail.com';
   <p>
     Un mapa interactivo de Leonida para seguir tu avance en GTA VI, hecho por fans. Es un sitio no oficial, sin relación
     con Rockstar Games ni con Take-Two Interactive. GTA, Grand Theft Auto, Leonida y los nombres del juego son marcas de
-    sus dueños. El mapa base es el mapa oficial de Rockstar Games y se usa sin fines comerciales.
+    sus dueños. El mapa base es el mapa oficial de Rockstar Games, tomado de las teselas que publica gtadb.org: las
+    juntamos en imágenes más grandes y las recomprimimos, y en el tema oscuro se muestran oscurecidas. Lo usamos solo
+    como referencia para ubicar los puntos, sin fines comerciales y sin autorización de Rockstar, y lo retiramos si sus
+    dueños lo piden.
   </p>
 
   <h2>Uso gratuito y sin garantías</h2>
@@ -37,6 +41,10 @@ const CONTACTO = 'paul.ayala023@gmail.com';
 
   <h2>Tu cuenta</h2>
   <ul>
+    <li>
+      Para crear una cuenta tienes que marcar que aceptas estos términos. Guardamos qué versión aceptaste y cuándo. Si
+      los cambiamos de forma importante, te pedimos que aceptes la versión nueva.
+    </li>
     <li>Para crear una cuenta tienes que tener al menos 14 años.</li>
     <li>Entras con tu cuenta de Google y eres responsable de lo que se haga con ella.</li>
     <li>
@@ -48,7 +56,11 @@ const CONTACTO = 'paul.ayala023@gmail.com';
   <h2>Qué no se permite</h2>
   <ul>
     <li>Intentar entrar a cuentas ajenas o a partes del sitio que no son públicas.</li>
-    <li>Enviar solicitudes automatizadas en masa o cualquier cosa que sobrecargue el sitio.</li>
+    <li>
+      Hacer solicitudes que sobrecarguen el sitio o se salten sus límites de acceso, a mano o con programas automáticos,
+      por ejemplo descargar en masa las imágenes del mapa. Esto no limita lo que te permiten las licencias de los datos:
+      los puntos se pueden descargar de sus fuentes originales, listadas en "Fuentes y créditos".
+    </li>
     <li>Usar el sitio para algo ilegal.</li>
   </ul>
   <p>Si alguien hace esto, podemos bloquear su cuenta o su acceso.</p>
