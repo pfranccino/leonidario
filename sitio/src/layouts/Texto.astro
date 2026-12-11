@@ -20,18 +20,7 @@ const { titulo, descripcion, ruta } = Astro.props;
     <link rel="canonical" href={`https://leonidario.app${ruta}`} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script is:inline>
-      (function () {
-        let t = null;
-        try {
-          t = localStorage.getItem('leonidario:tema');
-        } catch {
-          /* modo privado: se usa el tema del sistema */
-        }
-        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
-        document.documentElement.dataset.tema = t;
-      })();
-    </script>
+    <script is:inline src="/arranque/tema.js"></script>
   </head>
   <body>
     <main class="texto">
