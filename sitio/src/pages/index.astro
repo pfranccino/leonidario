@@ -14,6 +14,32 @@ import { BASE_TESELAS } from '../visor/teselas-base';
 export const prerender = true;
 
 const origenTeselas = new URL(BASE_TESELAS).origin;
+
+// Título y descripción para buscadores y para el enlace compartido (50 a 60 y 120 a 160 caracteres).
+const TITULO = 'Leonidario: mapa de GTA 6 en español para seguir tu avance';
+const DESCRIPCION =
+  'Mapa interactivo de Leonida en GTA 6, en español. Marca lo que ya encontraste y mira lo que te falta en cada zona, pensado para el celular.';
+// Schema.org: el sitio y quien lo publica, con el mismo nombre que la política de privacidad.
+const datosEstructurados = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': 'https://leonidario.app/#sitio',
+      name: 'Leonidario',
+      url: 'https://leonidario.app/',
+      inLanguage: 'es',
+      description: DESCRIPCION,
+      publisher: { '@id': 'https://leonidario.app/#responsable' },
+    },
+    {
+      '@type': 'Person',
+      '@id': 'https://leonidario.app/#responsable',
+      name: 'pfranccino',
+      url: 'https://github.com/pfranccino',
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -21,17 +47,24 @@ const origenTeselas = new URL(BASE_TESELAS).origin;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Leonidario: mapa de GTA 6 en español (prototipo)</title>
+    <title>{TITULO}</title>
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta
-      name="description"
-      content="Prototipo de Leonidario: el mapa de Leonida como un álbum por completar, con puntos reunidos de proyectos abiertos de la comunidad."
-    />
+    <meta name="description" content={DESCRIPCION} />
     <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://leonidario.app/" />
     <meta property="og:url" content="https://leonidario.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Leonidario" />
+    <meta property="og:locale" content="es_419" />
+    <meta property="og:title" content={TITULO} />
+    <meta property="og:description" content={DESCRIPCION} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={TITULO} />
+    <meta name="twitter:description" content={DESCRIPCION} />
+    <!-- Datos estructurados (Schema.org). Es un bloque de datos: el navegador no lo ejecuta y la CSP no lo bloquea. -->
+    <script type="application/ld+json" set:html={JSON.stringify(datosEstructurados)} />
     <!-- Mudanza desde las direcciones anteriores (D-17). Bloqueante a propósito: decide antes de pintar. -->
     <script is:inline src="/arranque/mudanza.js"></script>
     <script is:inline src="/arranque/tema.js"></script>

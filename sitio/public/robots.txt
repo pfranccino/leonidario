@@ -1,0 +1,7 @@
+# Leonidario. Todo lo público se puede rastrear; las rutas de la cuenta y el inicio de sesión no son páginas.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /__/
+
+Sitemap: https://leonidario.app/sitemap.xml

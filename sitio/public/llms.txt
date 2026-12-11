@@ -1,0 +1,16 @@
+# Leonidario
+
+> Mapa interactivo de Leonida, el estado de GTA VI, en español. Sirve para seguir el avance en el juego desde el celular: qué hay en cada zona, qué ya encontraste y qué te falta. Es un sitio de fans no oficial, sin relación con Rockstar Games ni con Take-Two Interactive.
+
+Los puntos del mapa (9.471) vienen de proyectos abiertos de la comunidad con licencia CC BY 4.0, con su atribución en "Fuentes y créditos", dentro del mapa. El progreso se guarda en el navegador y, si la persona entra con Google, también en su cuenta.
+
+## Páginas
+
+- [Mapa](https://leonidario.app/): el mapa con las láminas por zona y categoría.
+- [Términos de uso](https://leonidario.app/terminos): reglas del sitio, licencias y reclamos de derechos.
+- [Política de privacidad](https://leonidario.app/privacidad): qué datos se guardan y cómo borrarlos.
+- [Licencias](https://leonidario.app/licencias): licencias de las obras de terceros que usa el sitio (bibliotecas, fuentes tipográficas, íconos y glifos).
+
+## Código
+
+- [Repositorio](https://github.com/pfranccino/leonidario): código del sitio con licencia MIT.

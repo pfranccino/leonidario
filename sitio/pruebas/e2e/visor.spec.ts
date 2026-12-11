@@ -136,3 +136,20 @@ test('la CSP no bloquea nada al usar el mapa y abrir la cuenta', async ({ page }
   }
   expect(bloqueos).toEqual([]);
 });
+
+test('buscadores: robots.txt, sitemap.xml, título y datos estructurados', async ({ page, request }) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('Sitemap: https://leonidario.app/sitemap.xml');
+  expect(robots).toContain('Disallow: /api/');
+  const mapa = await (await request.get('/sitemap.xml')).text();
+  for (const ruta of ['/', '/terminos', '/privacidad', '/licencias'])
+    expect(mapa).toContain(`<loc>https://leonidario.app${ruta}</loc>`);
+  await page.goto('/');
+  const titulo = await page.title();
+  expect(titulo.length).toBeGreaterThanOrEqual(50);
+  expect(titulo.length).toBeLessThanOrEqual(60);
+  expect(titulo).not.toContain('prototipo');
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}');
+  expect(ld['@graph'][0]['@type']).toBe('WebSite');
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
+});
