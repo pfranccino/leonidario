@@ -18,6 +18,13 @@ const { titulo, descripcion, ruta } = Astro.props;
     <title>{titulo} | Leonidario</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={`https://leonidario.app${ruta}`} />
+    <meta property="og:url" content={`https://leonidario.app${ruta}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Leonidario" />
+    <meta property="og:locale" content="es_419" />
+    <meta property="og:title" content={`${titulo} | Leonidario`} />
+    <meta property="og:description" content={descripcion} />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline src="/arranque/tema.js"></script>
