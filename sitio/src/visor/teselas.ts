@@ -3,22 +3,31 @@
 // Cada imagen ocupa 1024 px en su zoom: en el zoom 6 es 2 px por metro, la resolución del original; en el 7 se
 // amplía. inventario.json lista las imágenes que existen: las demás son mar y no se piden, así que una imagen que
 // falla no se confunde con el mar (revisión Codex 07, punto 7).
+//
+// Rendimiento (LCP en el teléfono, 10 dic 2026): el inventario va dentro del JavaScript en vez de pedirse a
+// Cloudflare, así las primeras teselas no esperan otra vuelta de red; las de la primera vista se piden con
+// prioridad alta, y el nivel siguiente se anticipa solo después de que terminó de cargar lo que se ve.
 import { alturaTapada } from './hoja';
 import { icono } from './iconos';
 import { L, type Leaflet } from './leaflet';
 import { limites, mapa } from './mapa';
 import { $ } from './util';
 
-import { BASE_TESELAS } from './teselas-base';
+import inventarioV4 from '../datos/inventario-teselas-v4.json';
+import { BASE_TESELAS, leerInventario } from './teselas-base';
 const URL_TESELAS = `${BASE_TESELAS}{z}/{x}/{y}.webp`;
-let inventario: Set<string> | null = null; // "z/x/y" de las imágenes que existen
-const hayImagen = (z: number, x: number, y: number): boolean => Boolean(inventario?.has(`${z}/${x}/${y}`));
+const inventario = leerInventario(inventarioV4);
+const hayImagen = (z: number, x: number, y: number): boolean => inventario.has(`${z}/${x}/${y}`);
+/** Hasta que termina de cargar la primera vista, sus teselas son lo más grande de la página (el LCP). */
+let primeraVista = true;
 // Una imagen que no cargó se ve rayada en gris: nunca como mar ni como terreno vacío.
 const IMAGEN_FALLIDA = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#8C9399"/><path d="M-16 16L16-16M0 64L64 0M48 80L80 48" stroke="#A9AFB4" stroke-width="12"/></svg>')}`;
 
 // Partes privadas de Leaflet 1.9 que usa el visor.
 type CapaInterna = Leaflet.TileLayer & {
   _isValidTile(coords: Leaflet.Coords): boolean;
+  _tileOnLoad(done: Leaflet.DoneCallback, tile: HTMLImageElement): void;
+  _tileOnError(done: Leaflet.DoneCallback, tile: HTMLImageElement, e: Error): void;
   _tiles: Record<string, { el: HTMLImageElement } | undefined>;
   _tileCoordsToKey(coords: Leaflet.Coords): string;
 };
@@ -27,6 +36,17 @@ const validaEnLeaflet = (L.TileLayer.prototype as unknown as CapaInterna)._isVal
 const CapaTeselas = L.TileLayer.extend({
   _isValidTile(this: CapaInterna, coords: Leaflet.Coords) {
     return hayImagen(coords.z, coords.x, coords.y) && validaEnLeaflet.call(this, coords);
+  },
+  // Igual que createTile de Leaflet 1.9.4, más la prioridad: Chromium pide las imágenes con prioridad baja y las
+  // de la primera vista competían con el JavaScript y los puntos. La prioridad tiene que ir antes de `src`.
+  createTile(this: CapaInterna, coords: Leaflet.Coords, done: Leaflet.DoneCallback) {
+    const tile = document.createElement('img');
+    L.DomEvent.on(tile, 'load', L.Util.bind(this._tileOnLoad, this, done, tile));
+    L.DomEvent.on(tile, 'error', L.Util.bind(this._tileOnError, this, done, tile));
+    tile.alt = ''; // decorativa: los lectores de pantalla la saltan
+    if (primeraVista) tile.fetchPriority = 'high';
+    tile.src = this.getTileUrl(coords);
+    return tile;
   },
 }) as unknown as new (url: string, opciones: Leaflet.TileLayerOptions) => Leaflet.TileLayer;
 const teselas = new CapaTeselas(URL_TESELAS, {
@@ -86,25 +106,8 @@ function revisarCarga(): void {
   if (teselasCargadas > 0 || quedanFallidas()) return;
   avisarFalla('No pudimos cargar el mapa. Revisa tu conexión.');
 }
-async function cargarInventario(): Promise<void> {
-  const r = await fetch(`${BASE_TESELAS}inventario.json`);
-  if (!r.ok) throw new Error(String(r.status));
-  const { niveles } = (await r.json()) as { niveles: Record<string, Record<string, number[]>> };
-  const todas = new Set<string>();
-  for (const [z, columnas] of Object.entries(niveles)) {
-    for (const [x, filas] of Object.entries(columnas)) for (const y of filas) todas.add(`${z}/${x}/${y}`);
-  }
-  inventario = todas;
-}
-// Sin inventario no se sabe qué es mar: la capa se agrega cuando llega.
 function ponerTeselas(): void {
-  if (inventario) {
-    recargarTeselas();
-    return;
-  }
-  cargarInventario()
-    .then(recargarTeselas)
-    .catch(() => avisarFalla('No pudimos cargar el mapa. Revisa tu conexión.'));
+  recargarTeselas();
 }
 
 // Con el mapa quieto, baja en silencio las teselas del nivel siguiente para lo que se ve. Al acercar, el
@@ -113,9 +116,13 @@ function ponerTeselas(): void {
 // No se hace con el ahorro de datos activado.
 const yaPedidas = new Set<string>();
 let anticipo: ReturnType<typeof setTimeout> | undefined;
+type Conexion = { saveData?: boolean; effectiveType?: string };
 function anticiparTeselas(): void {
   clearTimeout(anticipo);
-  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  // Antes de que termine la primera vista, anticipar le quitaría la red a lo que se ve. Con red lenta, tampoco.
+  if (primeraVista) return;
+  const conexion = (navigator as Navigator & { connection?: Conexion }).connection;
+  if (conexion?.saveData || /(^|-)2g|3g/.test(conexion?.effectiveType ?? '')) return;
   anticipo = setTimeout(() => {
     const tope = teselas.options.maxNativeZoom ?? 6;
     const actual = Math.round(mapa.getZoom());
@@ -178,6 +185,12 @@ export function instalarTeselas(): void {
           `No pudimos cargar una parte del mapa: se ve rayada. Revisa tu conexión. <small>(${detalle})</small>`,
         );
     });
+  });
+  // 'load' de la capa: cargaron todas las teselas a la vista. Desde ahí se piden con la prioridad normal y se
+  // anticipa el nivel siguiente.
+  teselas.once('load', () => {
+    primeraVista = false;
+    anticiparTeselas();
   });
   ponerTeselas();
   setTimeout(revisarCarga, 10000);
