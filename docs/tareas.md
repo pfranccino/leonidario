@@ -84,6 +84,7 @@ Pediste dejar el mapa para después y ordenar el código antes de la autenticaci
 - [x] Tú y Claude: rol propio `leonidarioBorrarCuentas` para `sitio-servidor` en desarrollo y producción (9 dic 2026, autorizado por ti; D-10).
 - [ ] Tú: probar "Borrar mi cuenta" en `stg` (borra tu cuenta de desarrollo; puedes volver a entrar después).
 - [ ] Tú: hacer revisar los términos y la privacidad por un abogado antes de abrir aportes.
+- [ ] Tú: preguntarle al abogado, antes del 15 oct 2027, si la Ley 21.719 obliga a informar el reclamo ante la Agencia de Protección de Datos Personales (D-16; la mención de la AEPD se quitó el 10 dic 2026).
 - [ ] Tú: configurar un correo del dominio (por ejemplo, contacto@leonidario.app) y cambiarlo en las dos páginas.
 - [x] Tú y Claude: pasar el sitio al proyecto `leonidario` (carpeta `sitio/`, variables de entorno, Node 24) y mover `stg.leonidario.app` a ese proyecto. Comprobado el 10 dic 2026 con la API de Vercel (codex-09-respuesta, #12).
 - [ ] Claude: después de unir `sitio/registro-y-proyecto-unico` a `main`, revincular la CLI de `sitio/` a `leonidario` y revisar la región de funciones en el panel.
