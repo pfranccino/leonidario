@@ -9,6 +9,8 @@ export default [
   ...tseslint.configs.strict,
   ...astro.configs.recommended,
   { files: ['*.config.{js,mjs,ts}', 'scripts/**/*.mjs'], languageOptions: { globals: globals.node } },
+  // Scripts de arranque que la página carga tal cual, antes de pintar (CSP sin scripts en línea).
+  { files: ['public/arranque/**/*.js'], languageOptions: { globals: globals.browser, sourceType: 'script' } },
   // El protocolo del progreso (D-22) guarda registros por id de lámina: borrar por clave es su operación normal.
   { files: ['src/lib/progreso/**/*.ts'], rules: { '@typescript-eslint/no-dynamic-delete': 'off' } },
 ];
