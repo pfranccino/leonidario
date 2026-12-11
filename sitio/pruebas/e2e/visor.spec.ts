@@ -47,6 +47,20 @@ test('un enlace a una zona y categoría abre esa página', async ({ page }) => {
   await expect(page.locator('.seccion.es-abierta')).toBeVisible();
 });
 
+// Escritorio y celular en horizontal ponen la página al lado del mapa (visor.css).
+test('página al lado: el mapa y la página caben en la pantalla y la página se desplaza', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 860, height: 390 });
+  await page.goto('/');
+  await expect(page.locator('#faltan-lista .casillero').first()).toBeVisible();
+  const alto = page.viewportSize()?.height ?? 0;
+  const mapa = await page.locator('#mapa').boundingBox();
+  expect(mapa && mapa.y + mapa.height).toBeLessThanOrEqual(alto + 1);
+  // La última sección del índice se alcanza desplazando la página.
+  await page.locator('.seccion').last().scrollIntoViewIfNeeded();
+  const ultima = await page.locator('.seccion').last().boundingBox();
+  expect(ultima && ultima.y).toBeLessThan(alto);
+});
+
 test('un progreso ilegible se copia aparte y se avisa', async ({ page }) => {
   await page.addInitScript(() => {
     if (!sessionStorage.getItem('sembrado')) {
