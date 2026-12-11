@@ -19,7 +19,20 @@ export interface Alturas {
   abierta: number;
   compacta: boolean;
 }
+// Se guardan hasta que cambie el alto útil: leer el borde de .escenario en cada movimiento del mapa obligaba al
+// navegador a recalcular el layout justo después de que markercluster cambiaba los pines (revisión Codex 10).
+let alturasGuardadas: Alturas | null = null;
+const olvidarAlturas = (): void => {
+  alturasGuardadas = null;
+};
+// En captura: se olvidan antes de que cualquier otro manejador del mismo evento las vuelva a pedir.
+window.visualViewport?.addEventListener('resize', olvidarAlturas, { capture: true });
+window.addEventListener('resize', olvidarAlturas, { capture: true });
+window.addEventListener('orientationchange', olvidarAlturas, { capture: true });
 export function alturasHoja(): Alturas {
+  return (alturasGuardadas ??= medirAlturas());
+}
+function medirAlturas(): Alturas {
   const visible = window.visualViewport?.height ?? window.innerHeight;
   const util = Math.max(0, visible - escenario.getBoundingClientRect().top);
   const abierta = Math.max(util - 16, 44);
