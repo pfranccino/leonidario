@@ -48,6 +48,17 @@ test('un enlace viejo a una zona y categoría abre esa página y pasa a su direc
   await expect(page).toHaveURL(/\/leonida-keys\?cat=flamencos$/);
 });
 
+test('sin los puntos (cargando o con error), las pestañas de región navegan a su página', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(String(e)));
+  await page.route('**/_astro/leonida*.json', (r) => r.abort());
+  await page.goto('/port-gellhorn');
+  await page.locator('a.zona-tab[data-zona="ambrosia"]').click();
+  await expect(page).toHaveURL(/\/ambrosia$/);
+  await expect(page.locator('#zona-nombre')).toHaveText('Ambrosia');
+  expect(errores).toEqual([]);
+});
+
 test('cada región tiene su página, con título, canónica y totales en el HTML', async ({ browser, request }) => {
   const mapa = await (await request.get('/sitemap.xml')).text();
   const contexto = await browser.newContext({ javaScriptEnabled: false });
@@ -86,6 +97,22 @@ test('la página de una región abre en ella, y cambiar de pestaña cambia la di
   await expect(page.locator('#zona-nombre')).toHaveText('Ambrosia');
   await expect(page).toHaveURL(/\/ambrosia$/);
   await expect(page.locator('a.zona-tab[data-zona="ambrosia"]')).toHaveAttribute('aria-current', 'page');
+  // El documento toma el título, la descripción, la canónica y og:url de la página de esa región (R11-2).
+  const html = await (await page.request.get('/ambrosia')).text();
+  const de = (re: RegExp): string => exigirTexto(re.exec(html)?.[1] ?? null);
+  await expect(page).toHaveTitle(de(/<title>([^<]*)<\/title>/));
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    de(/<meta name="description" content="([^"]*)"/),
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://leonidario.app/ambrosia');
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://leonidario.app/ambrosia');
+  // Con una categoría abierta, los enlaces a las regiones la llevan, igual que un clic (R11-3).
+  const cat = exigirTexto(await page.locator('.seccion-cabeza').first().getAttribute('data-seccion'));
+  await page.locator(`.seccion-cabeza[data-seccion="${cat}"]`).click();
+  await expect(page.locator('a.zona-tab[data-zona="grassrivers"]')).toHaveAttribute('href', `/grassrivers?cat=${cat}`);
+  await page.locator(`.seccion-cabeza[data-seccion="${cat}"]`).click();
+  await expect(page.locator('a.zona-tab[data-zona="grassrivers"]')).toHaveAttribute('href', '/grassrivers');
   // Abrir un punto deja la dirección de su zona con el punto.
   const id = await page.locator('#faltan-lista .casillero').first().getAttribute('data-punto');
   await page.locator('#faltan-lista .casillero').first().click();

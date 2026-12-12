@@ -18,6 +18,7 @@ import { progreso } from './progreso';
 import { registrarCambio } from './sincronizacion';
 import { instalarTema, ponerTema } from './tema';
 import { instalarTeselas } from './teselas';
+import { ponerMetadatos } from './url';
 import { instalarVersion } from './version';
 import { $, $opcional, cifra, guardarPreferencia, leerPreferencia } from './util';
 
@@ -133,6 +134,8 @@ async function iniciar(): Promise<void> {
   }
   sincronizarMarcadores();
   renderPagina();
+  // Un enlace viejo (/?zona=x) se convirtió en /x sin recargar: el documento toma los datos de esa región.
+  if (location.pathname !== '/') ponerMetadatos();
   const zona = zonaPorId(estado.zona);
   const igual = (a: [number, number], b: [number, number]): boolean =>
     Math.abs(a[0] - b[0]) < 0.01 && Math.abs(a[1] - b[1]) < 0.01;

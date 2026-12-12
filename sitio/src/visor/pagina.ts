@@ -35,7 +35,9 @@ function renderZonas(): void {
       const { total, pegadas } = cuentas(deZona(z.id));
       // El nombre accesible es lo que se ve ("Keys 0/652"); el detalle va en la descripción.
       // Enlace a la página de la región: se puede abrir en otra pestaña o copiar. Un clic normal cambia de zona aquí.
-      return `<li><a class="zona-tab" href="/${z.id}" data-zona="${z.id}"${z.id === estado.zona ? ' aria-current="page"' : ''}
+      // El enlace lleva la categoría abierta, igual que el cambio de zona aquí (R11-3).
+      const href = `/${z.id}${estado.seccion ? `?cat=${encodeURIComponent(estado.seccion)}` : ''}`;
+      return `<li><a class="zona-tab" href="${href}" data-zona="${z.id}"${z.id === estado.zona ? ' aria-current="page"' : ''}
       aria-describedby="desc-zona-${z.id}"><span>${esc(z.corto)}</span> <span class="zona-tab-cuenta">${cifra(pegadas)}/${cifra(total)}</span></a>
       <span id="desc-zona-${z.id}" hidden>${esc(z.nombre)}: ${cifra(pegadas)} de ${cifra(total)} láminas pegadas.</span></li>`;
     })
@@ -275,6 +277,7 @@ function abrirSeccion(id: string): void {
   estado.seccion = estado.seccion === id ? null : id;
   estado.mostrar = POR_TANDA;
   renderIndice();
+  renderZonas(); // los enlaces a las regiones llevan la categoría abierta
   sincronizarMarcadores();
   pedirFaltan();
   actualizarURL();
@@ -314,7 +317,8 @@ export function instalarPagina(): void {
     const zonaTab = objetivo.closest<HTMLElement>('.zona-tab');
     // Con Ctrl, Cmd, Shift o el botón del medio, el enlace se abre aparte como cualquier enlace.
     const aparte = ev instanceof MouseEvent && (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0);
-    if (zonaTab && !aparte) {
+    // Mientras no hay datos (cargando, o falló la descarga) el enlace navega a la página de la región (R11-1).
+    if (zonaTab && !aparte && D.zonas.length > 0) {
       ev.preventDefault();
       const id = zonaTab.dataset['zona'] ?? estado.zona;
       cambiarZona(id, { mover: true });
