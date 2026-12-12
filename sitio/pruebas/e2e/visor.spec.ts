@@ -113,6 +113,15 @@ test('la página de una región abre en ella, y cambiar de pestaña cambia la di
   await expect(page.locator('a.zona-tab[data-zona="grassrivers"]')).toHaveAttribute('href', `/grassrivers?cat=${cat}`);
   await page.locator(`.seccion-cabeza[data-seccion="${cat}"]`).click();
   await expect(page.locator('a.zona-tab[data-zona="grassrivers"]')).toHaveAttribute('href', '/grassrivers');
+  // Ocultar el grupo de la categoría abierta la cierra, y los enlaces dejan de llevarla.
+  await page.locator(`.seccion-cabeza[data-seccion="${cat}"]`).click();
+  await expect(page.locator('a.zona-tab[data-zona="grassrivers"]')).toHaveAttribute('href', `/grassrivers?cat=${cat}`);
+  for (const g of await page
+    .locator('.filtro[data-grupo]')
+    .evaluateAll((es) => es.map((e) => e.getAttribute('data-grupo') ?? '')))
+    if (!(await page.locator(`.seccion-cabeza[data-seccion="${cat}"]`).count())) break;
+    else await page.locator(`.filtro[data-grupo="${g}"][aria-pressed="true"]`).click();
+  await expect(page.locator('a.zona-tab[data-zona="grassrivers"]')).toHaveAttribute('href', '/grassrivers');
   // Abrir un punto deja la dirección de su zona con el punto.
   const id = await page.locator('#faltan-lista .casillero').first().getAttribute('data-punto');
   await page.locator('#faltan-lista .casillero').first().click();

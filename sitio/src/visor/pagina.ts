@@ -332,7 +332,10 @@ export function instalarPagina(): void {
       if (estado.ocultos.has(g)) estado.ocultos.delete(g);
       else estado.ocultos.add(g);
       // Una categoría abierta de un grupo que se oculta se cierra con él.
-      if (estado.seccion && estado.ocultos.has(catPorId(estado.seccion).grupo)) estado.seccion = null;
+      if (estado.seccion && estado.ocultos.has(catPorId(estado.seccion).grupo)) {
+        estado.seccion = null;
+        renderZonas(); // los enlaces a las regiones dejan de llevar esa categoría
+      }
       sincronizarMarcadores();
       renderFiltros();
       if (!estado.punto) renderIndice();
