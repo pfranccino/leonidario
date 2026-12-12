@@ -36,6 +36,19 @@ describe('datos', () => {
     expect(contar(true)).toBe(d.puntos.length);
   });
 
+  it('trae las categorías de doblones y ropa, y marca lo que es solo de la Ultimate Edition (fuentes del 12 dic)', () => {
+    for (const cat of ['doblones', 'ropa']) expect(d.puntos.filter((p) => p.cat === cat).length).toBeGreaterThan(50);
+    const ultimate = d.puntos.filter((p) => p.ultimate);
+    expect(ultimate.length).toBeGreaterThan(0);
+    expect(ultimate.length).toBeLessThan(100);
+  });
+
+  it('un punto que la fuente retiró por reemplazo lleva al que quedó', () => {
+    // "A clothing pickup, not a clothes shop (#157); now clothing-pickups-9071"
+    expect(resolver('clothing-071', d.alias)).toBe('clothing-pickups-9071');
+    expect(d.porId.get('clothing-pickups-9071')?.cat).toBe('ropa');
+  });
+
   it('los alias llevan a puntos que existen', () => {
     for (const viejo of Object.keys(d.alias)) expect(d.porId.has(resolver(viejo, d.alias))).toBe(true);
   });
