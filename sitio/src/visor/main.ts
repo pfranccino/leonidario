@@ -10,7 +10,7 @@ import { elegir } from './ficha';
 import { catalogo, guardarProgreso, instalarGuardado, pintarAvisoGuardado } from './guardado';
 import { alCambiarAltoDeHoja, instalarHoja, ponerHoja } from './hoja';
 import { icono } from './iconos';
-import { dibujarRotulos, instalarMapa, mapa, pintarLejania, verZona } from './mapa';
+import { dibujarRotulos, instalarMapa, mapa, pintarIrZona, pintarLejania, verZona } from './mapa';
 import { leerMudanza, type Mudanza } from './mudanza';
 import { instalarPagina, pedirFaltan, renderPagina } from './pagina';
 import { instalarPines, sincronizarMarcadores } from './pines';
@@ -53,7 +53,9 @@ instalarPines();
 instalarPagina();
 // Los pendientes cercanos dependen del centro de la parte visible del mapa, que cambia con el alto de la hoja. Con la
 // hoja mínima no se rehacen al mover el mapa: se rehacen al volver a mostrarla.
+// "Ir a otra zona" también depende de ese centro (revisión Codex 10, N11).
 alCambiarAltoDeHoja(() => {
+  pintarIrZona();
   if (!estado.punto) pedirFaltan();
 });
 instalarGuardado();
