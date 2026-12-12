@@ -34,8 +34,9 @@ function renderZonas(): void {
     .map((z) => {
       const { total, pegadas } = cuentas(deZona(z.id));
       // El nombre accesible es lo que se ve ("Keys 0/652"); el detalle va en la descripción.
-      return `<li><button class="zona-tab" type="button" data-zona="${z.id}" aria-pressed="${z.id === estado.zona}"
-      aria-describedby="desc-zona-${z.id}"><span>${esc(z.corto)}</span> <span class="zona-tab-cuenta">${cifra(pegadas)}/${cifra(total)}</span></button>
+      // Enlace a la página de la región: se puede abrir en otra pestaña o copiar. Un clic normal cambia de zona aquí.
+      return `<li><a class="zona-tab" href="/${z.id}" data-zona="${z.id}"${z.id === estado.zona ? ' aria-current="page"' : ''}
+      aria-describedby="desc-zona-${z.id}"><span>${esc(z.corto)}</span> <span class="zona-tab-cuenta">${cifra(pegadas)}/${cifra(total)}</span></a>
       <span id="desc-zona-${z.id}" hidden>${esc(z.nombre)}: ${cifra(pegadas)} de ${cifra(total)} láminas pegadas.</span></li>`;
     })
     .join('');
@@ -311,7 +312,10 @@ export function instalarPagina(): void {
   pagina.addEventListener('click', (ev) => {
     const objetivo = ev.target as Element;
     const zonaTab = objetivo.closest<HTMLElement>('.zona-tab');
-    if (zonaTab) {
+    // Con Ctrl, Cmd, Shift o el botón del medio, el enlace se abre aparte como cualquier enlace.
+    const aparte = ev instanceof MouseEvent && (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0);
+    if (zonaTab && !aparte) {
+      ev.preventDefault();
       const id = zonaTab.dataset['zona'] ?? estado.zona;
       cambiarZona(id, { mover: true });
       $opcional(`.zona-tab[data-zona="${id}"]`)?.focus({ preventScroll: true });

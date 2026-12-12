@@ -1,0 +1,19 @@
+---
+// Una página por región (/vice-city, /leonida-keys, ...): el mismo mapa, abierto en esa zona, con su título,
+// descripción y totales para buscadores y para el enlace compartido. Los enlaces viejos /?zona= llegan aquí
+// (vercel.json y src/visor/main.ts).
+import Visor from '../layouts/Visor.astro';
+import { cifra, ZONAS, type ResumenZona } from '../lib/zonas';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return ZONAS.map((z) => ({ params: { zona: z.id }, props: { z } }));
+}
+
+const { z } = Astro.props as { z: ResumenZona };
+const titulo = `Mapa de ${z.nombre} en GTA 6, en español | Leonidario`;
+const descripcion = `Mapa interactivo de ${z.nombre} en GTA 6: ${cifra(z.total)} láminas por encontrar. Marca lo que ya tienes y mira lo que te falta cerca, en español.`;
+---
+
+<Visor zona={z.id} ruta={`/${z.id}`} titulo={titulo} descripcion={descripcion} />

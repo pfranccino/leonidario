@@ -5,7 +5,7 @@
 import datos from '../datos/leonida.json';
 
 type Crudo = {
-  zonas: { id: string; nombre: string; centro: [number, number] }[];
+  zonas: { id: string; nombre: string; corto: string; centro: [number, number] }[];
   grupos: { id: string; marcable: boolean }[];
   categorias: { id: string; grupo: string }[];
   puntos: (string | number)[][];
@@ -15,6 +15,7 @@ const d = datos as unknown as Crudo;
 export interface ResumenZona {
   id: string;
   nombre: string;
+  corto: string;
   /** Láminas que se pueden marcar, sin las de misiones. */
   total: number;
 }
@@ -25,6 +26,7 @@ const catMarcable = d.categorias.map((c) => marcables.has(c.grupo));
 export const ZONAS: ResumenZona[] = d.zonas.map((z, i) => ({
   id: z.id,
   nombre: z.nombre,
+  corto: z.corto,
   total: d.puntos.filter((p) => p[2] === i && catMarcable[p[1] as number] && ((p[11] as number) & 2) !== 2).length,
 }));
 

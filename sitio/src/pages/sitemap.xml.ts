@@ -1,9 +1,10 @@
 // Mapa del sitio para buscadores. Lista las páginas públicas; se compila como archivo estático.
 import type { APIRoute } from 'astro';
+import { ZONAS } from '../lib/zonas';
 
 export const prerender = true;
 
-const PAGINAS = ['/', '/terminos', '/privacidad', '/licencias'];
+const PAGINAS = ['/', ...ZONAS.map((z) => `/${z.id}`), '/terminos', '/privacidad', '/licencias'];
 
 export const GET: APIRoute = ({ site }) => {
   const base = site?.origin ?? 'https://leonidario.app';

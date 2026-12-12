@@ -77,7 +77,24 @@ const CENTROS: Record<string, [number, number]> = {
   ambrosia: [-157.47, 216.71],
   'port-gellhorn': [-172.59, 102.31],
 };
-const zonaDelEnlace = new URLSearchParams(location.search).get('zona') ?? '';
+// La zona con que abre: la de la página (/vice-city, ...; la portada abre en Vice City). Un enlace viejo /?zona=x
+// pasa a /x sin recargar, conservando la categoría o el punto; vercel.json ya lo redirige en el servidor.
+const zonaDelEnlace = ((): string => {
+  const u = new URL(location.href);
+  const vieja = u.searchParams.get('zona');
+  if (vieja && vieja in CENTROS) {
+    u.pathname = `/${vieja}`;
+    u.searchParams.delete('zona');
+    history.replaceState(null, '', u);
+    return vieja;
+  }
+  if (vieja) {
+    u.searchParams.delete('zona');
+    history.replaceState(null, '', u);
+  }
+  return $('#album').dataset['zona'] ?? estado.zona;
+})();
+estado.zona = zonaDelEnlace;
 const centroInicial = CENTROS[zonaDelEnlace] ?? CENTROS[estado.zona] ?? [-233.69, 234.12];
 verZona(centroInicial);
 
@@ -106,7 +123,7 @@ async function iniciar(): Promise<void> {
   renderFuentes();
 
   const params = new URLSearchParams(location.search);
-  const zonaInicial = params.get('zona');
+  const zonaInicial = zonaDelEnlace;
   const catInicial = params.get('cat');
   const puntoInicial = params.get('punto');
   if (zonaInicial && existeZona(zonaInicial)) estado.zona = zonaInicial;

@@ -41,10 +41,55 @@ test('busca sin acentos y abre el resultado', async ({ page }) => {
   await expect(page.locator('#ficha-nombre')).toBeVisible();
 });
 
-test('un enlace a una zona y categoría abre esa página', async ({ page }) => {
+test('un enlace viejo a una zona y categoría abre esa página y pasa a su dirección propia', async ({ page }) => {
   await page.goto('/?zona=leonida-keys&cat=flamencos');
   await expect(page.locator('#zona-nombre')).toHaveText('Leonida Keys');
   await expect(page.locator('.seccion.es-abierta')).toBeVisible();
+  await expect(page).toHaveURL(/\/leonida-keys\?cat=flamencos$/);
+});
+
+test('cada región tiene su página, con título, canónica y totales en el HTML', async ({ browser, request }) => {
+  const mapa = await (await request.get('/sitemap.xml')).text();
+  const contexto = await browser.newContext({ javaScriptEnabled: false });
+  const sinJs = await contexto.newPage();
+  for (const [id, nombre] of [
+    ['grassrivers', 'Grassrivers'],
+    ['port-gellhorn', 'Port Gellhorn'],
+  ] as const) {
+    expect(mapa).toContain(`<loc>https://leonidario.app/${id}</loc>`);
+    await sinJs.goto(`/${id}`);
+    const titulo = await sinJs.title();
+    expect(titulo).toContain(nombre);
+    expect(titulo.length).toBeGreaterThanOrEqual(50);
+    expect(titulo.length).toBeLessThanOrEqual(60);
+    const desc = (await sinJs.locator('meta[name="description"]').getAttribute('content')) ?? '';
+    expect(desc).toContain(nombre);
+    expect(desc.length).toBeGreaterThanOrEqual(120);
+    expect(desc.length).toBeLessThanOrEqual(160);
+    await expect(sinJs.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://leonidario.app/${id}`);
+    await expect(sinJs.locator('#zona-nombre')).toHaveText(nombre);
+    await expect(sinJs.locator('#contador-total')).toHaveText(/^de \d[\d.]*$/);
+    // Las pestañas son enlaces a cada región, ya en el HTML, con la actual marcada.
+    await expect(sinJs.locator('a.zona-tab')).toHaveCount(6);
+    await expect(sinJs.locator(`a.zona-tab[href="/${id}"]`)).toHaveAttribute('aria-current', 'page');
+  }
+  await contexto.close();
+});
+
+test('la página de una región abre en ella, y cambiar de pestaña cambia la dirección', async ({ page }) => {
+  await page.goto('/port-gellhorn');
+  await expect(page.locator('#faltan-lista .casillero').first()).toBeVisible();
+  await expect(page.locator('#zona-nombre')).toHaveText('Port Gellhorn');
+  await expect(page.locator('#album')).toHaveAttribute('data-zona', 'port-gellhorn');
+  await expect(page).toHaveURL(/\/port-gellhorn$/);
+  await page.locator('a.zona-tab[data-zona="ambrosia"]').click();
+  await expect(page.locator('#zona-nombre')).toHaveText('Ambrosia');
+  await expect(page).toHaveURL(/\/ambrosia$/);
+  await expect(page.locator('a.zona-tab[data-zona="ambrosia"]')).toHaveAttribute('aria-current', 'page');
+  // Abrir un punto deja la dirección de su zona con el punto.
+  const id = await page.locator('#faltan-lista .casillero').first().getAttribute('data-punto');
+  await page.locator('#faltan-lista .casillero').first().click();
+  await expect(page).toHaveURL(new RegExp(`/ambrosia\\?punto=${id ?? ''}$`));
 });
 
 // Escritorio y celular en horizontal ponen la página al lado del mapa (visor.css). Antes la fila de la grilla crecía

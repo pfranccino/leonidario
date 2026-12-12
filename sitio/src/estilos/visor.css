@@ -636,6 +636,7 @@ button {
 
 .zona-tab {
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   gap: 8px;
   min-height: 44px;
@@ -675,11 +676,11 @@ button {
   color: var(--tinta);
   box-shadow: inset 0 -3px 0 var(--z);
 }
-.zona-tab[aria-pressed='true'] {
+.zona-tab[aria-current='page'] {
   background: var(--z);
   color: #ffffff;
 }
-.zona-tab[aria-pressed='true']::before {
+.zona-tab[aria-current='page']::before {
   background: #ffffff;
 }
 
