@@ -51,24 +51,34 @@ function alTerminarMovimiento(): void {
   if (estado.hoja !== 'minima' && !estado.punto) pedirFaltan();
 }
 /** Deja el punto en el centro de la parte visible del mapa. "rapido" usa la animación de zoom de Leaflet en vez de un vuelo. */
+let vueloActual = 0;
 export function volarA(latlng: Leaflet.LatLngExpression, zoom: number, { rapido = false } = {}): void {
   const tapa = alturaTapada();
   const destino = mapa.unproject(mapa.project(latlng, zoom).add([0, tapa / 2]), zoom);
+  const id = ++vueloActual;
   vueloEnCurso = true;
-  let terminado = false;
-  // El moveend del final del vuelo llega primero al manejador general (registrado antes), que todavía ve el vuelo en
-  // curso y se salta su trabajo: se hace aquí, una sola vez (revisión Codex 10).
+  // Red de seguridad por si el moveend no llega (solo hace falta con animación).
+  const temporizador = movimientoReducido.matches ? undefined : setTimeout(() => terminar(), 1200);
+  // El manejador general de moveend se salta el trabajo durante un vuelo: lo hace el cierre del vuelo, una sola vez.
+  // Cada cierre limpia su listener y su temporizador, y el de un vuelo ya reemplazado por otro no hace nada
+  // (revisión Codex 10, N8).
   const terminar = (): void => {
-    if (terminado) return;
-    terminado = true;
+    mapa.off('moveend', terminar);
+    clearTimeout(temporizador);
+    if (id !== vueloActual) return;
     vueloEnCurso = false;
     alTerminarMovimiento();
   };
-  if (movimientoReducido.matches) mapa.setView(destino, zoom, { animate: false });
-  else if (rapido) mapa.setView(destino, zoom, { animate: true });
+  if (movimientoReducido.matches) {
+    // Sin animación Leaflet termina dentro de la misma llamada: se cierra en el acto.
+    mapa.setView(destino, zoom, { animate: false });
+    terminar();
+    return;
+  }
+  if (rapido) mapa.setView(destino, zoom, { animate: true });
   else mapa.flyTo(destino, zoom, { duration: 0.6 });
-  mapa.once('moveend', terminar);
-  setTimeout(terminar, 1200);
+  // Se escucha después de empezar: detener una animación anterior emite su propio moveend dentro de la llamada.
+  mapa.on('moveend', terminar);
 }
 
 export function centroVisible(): Leaflet.LatLng {
