@@ -4,7 +4,7 @@ Cómo llegan al prototipo los puntos de la comunidad: qué fuentes se usan, qué
 
 ## Resultado
 
-11.174 puntos en `diseno/prototipo/datos/leonida.json` (1,51 MB), con las fuentes copiadas el 12 dic 2026:
+11.177 puntos en `diseno/prototipo/datos/leonida.json` (1,51 MB), con las fuentes copiadas el 12 dic 2026:
 
 | Grupo | Puntos | Cuentan para el álbum |
 |---|---|---|
@@ -27,6 +27,7 @@ Cambios en la importación:
 
 - Dos categorías nuevas en Coleccionables, decididas por Paul: **Doblones de oro** (80) y **Ropa** (71). Los portales de Vice City y otros tipos sueltos van a "Otros hallazgos".
 - **Ultimate Edition:** marca 4 del campo de marcas. Se muestran como cualquier punto y la ficha lo avisa.
+- **Posición de los lugares:** los lugares de Open GTA 6 Map (`places.json`) son una copia de gtadb que no siguió sus correcciones: de 1.019 lugares en las dos fuentes, 153 diferían más de 20 m (hasta 875 m). Ahora manda la posición de gtadb, la fuente original. La transformación del sitio no mueve nada: pasados de ida y vuelta, los 8.796 puntos de Open GTA 6 Map quedan a menos de 0,3 m de su posición en la fuente.
 - **Mismo lugar con otro nombre:** un lugar de `places.json` o de gtadb a menos de 0,1 unidades (3 m) de un punto ya importado de la misma categoría se une a ese punto con un alias ("Hospital" y "Vice Beach Hospital"). Unió 39.
 - **Retirados con reemplazo:** si `removed.json` dice qué los reemplaza ("Duplicate of …", "Misplaced copy of …", "now …", "there is …"), el id retirado queda como alias del que quedó, así nadie pierde lo marcado.
 - De los 9.471 ids publicados antes, 99 ya no existen: 96 lugares a los que gtadb les quitó el nombre (los lugares no cuentan para el álbum) y 3 puntos que la fuente retiró porque no están en el juego donde se marcaron. El progreso con esos ids no se borra: queda guardado aparte, como cualquier id que deja de existir.

@@ -244,6 +244,17 @@ for q in puntos:
 
 # 2. Open GTA 6 Map: lugares con nombre (sus ids son los de gtadb)
 places = cargar("fbritoferreira__gta6/public__data__places.json")
+# Sus lugares son una copia de gtadb que no sigue las correcciones de posición (12 dic 2026: 153 de 1.019 a más de
+# 20 m, hasta 875 m). gtadb es la fuente original: si tiene coordenadas para ese id, mandan las suyas.
+gtadb = cargar("rolux__gtadb.org/map__data__6__landmarks.json")
+corregidos_gtadb = 0
+for p in places:
+    v = gtadb.get(p["id"])
+    if v and len(v[1]) == 2:
+        x, y = juego_a_ogm(*v[1])
+        if math.hypot(x - p["x"], y - p["y"]) > 0.01:
+            corregidos_gtadb += 1
+        p["x"], p["y"] = x, y
 ids_places = set()
 for p in places:
     ids_places.add(p["id"])
@@ -266,7 +277,6 @@ for p in places:
     agregar_celda(nuevo)
 
 # 3. gtadb: lugares con nombre que Open GTA 6 Map no tiene
-gtadb = cargar("rolux__gtadb.org/map__data__6__landmarks.json")
 for gid, v in gtadb.items():
     nombre_completo, coords, _, real, _, _, etiquetas = v[:7]
     etiquetas = etiquetas or []
@@ -509,6 +519,7 @@ salida_path.parent.mkdir(parents=True, exist_ok=True)
 salida_path.write_text(json.dumps(salida, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 # Resumen
+print(f"lugares de Open GTA 6 Map con la posición de gtadb: {corregidos_gtadb}")
 print(f"puntos: {len(puntos)}  ({salida_path.stat().st_size / 1e6:.2f} MB)")
 print("por fuente:", dict(collections.Counter(p["fuente"] for p in puntos)))
 print("por zona:", {ZONAS[z]["corto"]: n for z, n in sorted(collections.Counter(p["zona"] for p in puntos).items())})
