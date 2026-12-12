@@ -71,12 +71,12 @@ ponerHoja('asomada');
 // definitivas y no haya que recentrar cuando llegan los puntos. Son los centros de datos/leonida.json;
 // si el JSON trae otro, iniciar() recentra.
 const CENTROS: Record<string, [number, number]> = {
-  'vice-city': [-233.69, 234.12],
-  'leonida-keys': [-383.49, 186.06],
-  grassrivers: [-318.64, 153.19],
-  'mount-kalaga': [-86.33, 172.27],
-  ambrosia: [-157.47, 216.71],
-  'port-gellhorn': [-172.59, 102.31],
+  'vice-city': [-233.8, 234.3],
+  'leonida-keys': [-383.7, 185.88],
+  grassrivers: [-318.81, 154.06],
+  'mount-kalaga': [-86.76, 171.01],
+  ambrosia: [-157.81, 216.38],
+  'port-gellhorn': [-173.23, 102.32],
 };
 // La zona con que abre: la de la página (/vice-city, ...; la portada abre en Vice City). Un enlace viejo /?zona=x
 // pasa a /x sin recargar, conservando la categoría o el punto; vercel.json ya lo redirige en el servidor.

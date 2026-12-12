@@ -67,6 +67,7 @@ export function renderFicha(p: Punto): void {
         : null,
       p.sinVerificar ? ['Sin verificar', 'nadie lo ha confirmado todavía'] : null,
       p.mision ? ['Misiones', 'su nota menciona misiones o la historia'] : null,
+      p.ultimate ? ['Edición', 'solo está en la Ultimate Edition del juego'] : null,
       ['Fuente', `<a href="${enlaceSeguro(p.fuente.url)}" target="_blank" rel="noopener">${esc(p.fuente.nombre)}</a>`],
     ] satisfies ([string, string] | null)[]
   ).filter((d): d is [string, string] => d !== null);

@@ -36,6 +36,38 @@ describe('datos', () => {
     expect(contar(true)).toBe(d.puntos.length);
   });
 
+  it('trae las categorías de doblones y ropa, y marca lo que es solo de la Ultimate Edition (fuentes del 12 dic)', () => {
+    for (const cat of ['doblones', 'ropa']) expect(d.puntos.filter((p) => p.cat === cat).length).toBeGreaterThan(50);
+    const ultimate = d.puntos.filter((p) => p.ultimate);
+    expect(ultimate.length).toBeGreaterThan(0);
+    expect(ultimate.length).toBeLessThan(100);
+  });
+
+  it('un punto que la fuente retiró por reemplazo lleva al que quedó', () => {
+    // "A clothing pickup, not a clothes shop (#157); now clothing-pickups-9071"
+    expect(resolver('clothing-071', d.alias)).toBe('clothing-pickups-9071');
+    expect(d.porId.get('clothing-pickups-9071')?.cat).toBe('ropa');
+  });
+
+  it('un alias publicado alguna vez sigue sirviendo mientras su destino exista (mapa/alias-historicos.json)', () => {
+    const historicos = JSON.parse(
+      readFileSync(new URL('../../../mapa/alias-historicos.json', import.meta.url), 'utf8'),
+    ) as Record<string, string>;
+    expect(Object.keys(historicos).length).toBeGreaterThan(300);
+    for (const [viejo, destino] of Object.entries(historicos)) {
+      if (d.porId.has(viejo)) continue; // hoy es un punto
+      const final = resolver(destino, d.alias);
+      if (d.porId.has(final)) expect(resolver(viejo, d.alias)).toBe(final);
+    }
+    // Casos de la revisión Codex 12: reemplazos con id L mayúscula y alias que la importación ya no deduce.
+    expect(resolver('L3197', d.alias)).toBe('L679');
+    expect(resolver('L3957', d.alias)).toBe('fence-008');
+  });
+
+  it('la cercanía sola no une lugares distintos', () => {
+    for (const id of ['L91', 'L1716', 'L2245']) expect(d.porId.has(id)).toBe(true);
+  });
+
   it('los alias llevan a puntos que existen', () => {
     for (const viejo of Object.keys(d.alias)) expect(d.porId.has(resolver(viejo, d.alias))).toBe(true);
   });

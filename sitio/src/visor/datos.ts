@@ -80,6 +80,8 @@ export interface Punto {
   area: string;
   fuente: Fuente;
   sinVerificar: boolean;
+  /** Solo está en la Ultimate Edition del juego (marca 4 de los datos). Se muestra con un aviso en la ficha. */
+  ultimate: boolean;
   mision: boolean;
   real: string;
   buscable?: string;
@@ -147,6 +149,7 @@ export function prepararDatos(d: DatosCrudos, destino: Datos = D): Datos {
     area,
     fuente: de(d.fuentes, f, 'fuente'),
     sinVerificar: (marcas & 1) === 1,
+    ultimate: (marcas & 4) === 4,
     mision: (marcas & 2) === 2,
     real,
   }));
