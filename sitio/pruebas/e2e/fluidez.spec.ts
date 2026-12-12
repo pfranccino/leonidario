@@ -333,6 +333,8 @@ test('los filtros ponen al día la lista de pendientes sin mover el mapa', async
   }
   expect(await catsIndice(page)).not.toContain(primero);
   await expect.poll(async () => (await catsFaltan(page)).includes(primero)).toBe(false);
+  // La lista completa es la calculada desde los datos para estos filtros (N4).
+  await expect.poll(async () => (await idsFaltan(page)).join()).toBe((await pendientesEsperados(page)).join());
   const permitidas = new Set(await catsIndice(page));
   for (const c of await catsFaltan(page)) expect(permitidas.has(c)).toBe(true);
 
@@ -340,6 +342,7 @@ test('los filtros ponen al día la lista de pendientes sin mover el mapa', async
   const otra = exigir((await catsFaltan(page))[0], 'un pendiente de otro grupo');
   await page.locator(`.seccion-cabeza[data-seccion="${otra}"]`).click();
   await expect.poll(async () => new Set(await catsFaltan(page))).toEqual(new Set([otra]));
+  await expect.poll(async () => (await idsFaltan(page)).join()).toBe((await pendientesEsperados(page)).join());
   await page.locator(`.seccion-cabeza[data-seccion="${otra}"]`).click();
   await expect.poll(async () => new Set(await catsFaltan(page)).size).toBeGreaterThan(1);
 
@@ -681,6 +684,78 @@ test('si la hoja cambia de alto sin cambiar de estado, la lista queda la del nue
   const ahora = await asentarLista(page);
   expect(ahora).toEqual(await pendientesEsperados(page));
   expect(ahora).not.toEqual(antes);
+});
+
+test('marcar un pendiente lo saca de la lista, que queda la calculada desde los datos', async ({ page }) => {
+  await abrir(page);
+  const id = exigir(await page.locator('#faltan-lista .casillero').first().getAttribute('data-punto'), 'un pendiente');
+  await page.locator(`#faltan-lista .casillero[data-punto="${id}"]`).click();
+  await page.locator('[data-accion="pegar"]').click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('leonidario:encontrados') ?? '')).toContain(id);
+  await page.keyboard.press('Escape');
+  await page.locator('[data-abre="buscador"]').first().focus();
+  await page.waitForTimeout(1300);
+  const lista = await asentarLista(page);
+  expect(lista).not.toContain(id);
+  expect(lista).toEqual(await pendientesEsperados(page));
+});
+
+test('si la hoja cambia de alto sin moverse el mapa, "Ir a otra zona" sigue el nuevo centro visible', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'la hoja inferior es del celular');
+  await abrir(page);
+  const boton = (): Promise<string> =>
+    page.evaluate(() => {
+      const b = document.querySelector<HTMLElement>('#ir-zona');
+      return b && !b.hidden ? `${b.dataset['zona'] ?? ''}|${(b.textContent ?? '').trim()}` : 'oculto';
+    });
+  const alto = (): Promise<number> =>
+    page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--alto-hoja')));
+  // Cambia solo el alto visual (como el teclado), sin moveend; sin argumento lo restaura.
+  const ponerAltoVisual = (menos: number): Promise<void> =>
+    page.evaluate((m) => {
+      const vv = window.visualViewport;
+      if (!vv) throw new Error('sin visualViewport');
+      const w = window as unknown as { __altoReal?: number };
+      w.__altoReal ??= vv.height;
+      const h = w.__altoReal - m;
+      Object.defineProperty(vv, 'height', { configurable: true, get: () => h });
+      vv.dispatchEvent(new Event('resize'));
+    }, menos);
+  const mover = (dy: number): Promise<void> =>
+    page.evaluate((d) => {
+      window.__prueba.mapa().panBy([0, d], { animate: false });
+    }, dy);
+  // Cuánto baja el centro visible al achicar la hoja: la mitad de lo que se achica.
+  const t1 = await alto();
+  await ponerAltoVisual(260);
+  const corrimiento = (t1 - (await alto())) / 2;
+  await ponerAltoVisual(0);
+  expect(await alto()).toBe(t1);
+  expect(corrimiento).toBeGreaterThan(30);
+  // Buscar un límite de zona bajando el mapa de a 10 px (cada movimiento sí repinta el botón).
+  const inicial = await boton();
+  let pasos = 0;
+  while ((await boton()) === inicial) {
+    await mover(10);
+    if (++pasos > 400) throw new Error('no se encontró un límite de zona');
+  }
+  // Quedarse antes del límite, a la mitad del corrimiento: achicar la hoja lo cruza, restaurarla vuelve.
+  await mover(-Math.round(corrimiento / 2) - 10);
+  const antes = await boton();
+  expect(antes).toBe(inicial);
+  await ponerAltoVisual(260);
+  const despues = await boton();
+  expect(despues).not.toBe(antes);
+  // Es lo mismo que muestra un movimiento real en ese centro.
+  await mover(1);
+  await mover(-1);
+  expect(await boton()).toBe(despues);
+  // Camino inverso.
+  await ponerAltoVisual(0);
+  expect(await boton()).toBe(antes);
 });
 
 test('las alturas de la hoja se recalculan al cambiar el alto de la pantalla', async ({ page, isMobile }) => {
