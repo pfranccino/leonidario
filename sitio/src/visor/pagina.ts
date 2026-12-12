@@ -176,6 +176,29 @@ export function siguientePendiente(p: Punto): Punto | null {
   );
 }
 
+// La lista de pendientes se rehace en un momento libre, fuera del cuadro en que termina un zoom o un arrastre o en que
+// cambia un filtro; varias llamadas seguidas se juntan en una (Safari no tiene requestIdleCallback). Al ejecutarse
+// vuelve a mirar el estado. Mientras alguien recorre sus casilleros con el teclado no se reemplaza: queda pendiente y
+// se rehace cuando el foco sale de la lista, con un único listener instalado en instalarPagina (revisión Codex 10).
+let faltanProgramada = false;
+let faltanTrasFoco = false;
+export function pedirFaltan(): void {
+  if (faltanProgramada) return;
+  faltanProgramada = true;
+  const hacer = (): void => {
+    faltanProgramada = false;
+    if (estado.hoja === 'minima' || estado.punto) return;
+    if ($('#faltan-lista').contains(document.activeElement)) {
+      faltanTrasFoco = true;
+      return;
+    }
+    faltanTrasFoco = false;
+    renderFaltan();
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(hacer, { timeout: 300 });
+  else setTimeout(hacer, 50);
+}
+
 export function renderFaltan(): void {
   if (!D.puntos.length) return; // el mapa se mueve antes de que lleguen los puntos
   const lista = $('#faltan-lista');
@@ -252,6 +275,7 @@ function abrirSeccion(id: string): void {
   estado.mostrar = POR_TANDA;
   renderIndice();
   sincronizarMarcadores();
+  pedirFaltan();
   actualizarURL();
   $opcional(`.seccion-cabeza[data-seccion="${id}"]`)?.focus({ preventScroll: true });
 }
@@ -279,6 +303,11 @@ function alternarMisiones(): void {
 }
 
 export function instalarPagina(): void {
+  const lista = $('#faltan-lista');
+  lista.addEventListener('focusout', (ev) => {
+    // Pasar de un casillero a otro de la lista no cuenta como salir.
+    if (faltanTrasFoco && !lista.contains(ev.relatedTarget as Node | null)) pedirFaltan();
+  });
   pagina.addEventListener('click', (ev) => {
     const objetivo = ev.target as Element;
     const zonaTab = objetivo.closest<HTMLElement>('.zona-tab');
@@ -299,6 +328,7 @@ export function instalarPagina(): void {
       sincronizarMarcadores();
       renderFiltros();
       if (!estado.punto) renderIndice();
+      pedirFaltan();
       actualizarURL();
       $opcional(`.filtro[data-grupo="${g}"]`)?.focus({ preventScroll: true });
       return;
