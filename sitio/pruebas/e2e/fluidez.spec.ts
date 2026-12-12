@@ -34,16 +34,50 @@ test.beforeEach(async ({ page }) => {
       : r.fulfill({ status: 404, body: '' }),
   );
   await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 204, body: '' }));
-  // Leaflet se publica en window.L: al publicarse, un init hook guarda el mapa para que la prueba lo maneje.
+  // Un solo script de inicio (Playwright no garantiza el orden entre varios; revisión Codex 10, N10). Al publicarse
+  // Leaflet en window.L, un init hook guarda el mapa. Al publicarse L.MarkerClusterGroup, se guarda la instancia
+  // (window.__pilas) y cada aviso de chunkProgress en window.__tandas como [hechos, total, instante]. Con ?prueba-tandas
+  // en la URL las tandas son mínimas (2 ms de pines, 50 ms de pausa), así la carga dura segundos. Con ?prueba-idle,
+  // requestIdleCallback queda retenido en window.__idle y la prueba decide cuándo corre. La aplicación ignora esos
+  // parámetros.
   await page.addInitScript(() => {
-    let real: unknown;
+    const w = window as unknown as Record<string, unknown> & {
+      __tandas: [number, number, number][];
+      __idle: IdleRequestCallback[];
+      __pilas?: unknown;
+    };
+    const consulta = new URLSearchParams(location.search);
+    w.__tandas = [];
+    w.__idle = [];
+    if (consulta.has('prueba-idle')) w.requestIdleCallback = (cb: IdleRequestCallback): number => w.__idle.push(cb);
+    type Clase = { prototype: { options: Record<string, unknown>; initialize: (o: Record<string, unknown>) => void } };
+    let real: Record<string, unknown> | undefined;
     Object.defineProperty(window, 'L', {
       configurable: true,
       get: () => real,
-      set: (v: { Map: { addInitHook(f: (this: unknown) => void): void } }) => {
-        real = v;
-        v.Map.addInitHook(function (this: unknown) {
-          (window as unknown as { __mapa: unknown }).__mapa = this;
+      set: (L: Record<string, unknown> & { Map: { addInitHook(f: (this: unknown) => void): void } }) => {
+        real = L;
+        L.Map.addInitHook(function (this: unknown) {
+          w.__mapa = this;
+        });
+        let mcg: Clase | undefined;
+        Object.defineProperty(L, 'MarkerClusterGroup', {
+          configurable: true,
+          get: () => mcg,
+          set: (v: Clase) => {
+            mcg = v;
+            if (consulta.has('prueba-tandas')) Object.assign(v.prototype.options, { chunkInterval: 2, chunkDelay: 50 });
+            const init = v.prototype.initialize;
+            v.prototype.initialize = function (this: unknown, o: Record<string, unknown>) {
+              w.__pilas = this;
+              const propio = o.chunkProgress as ((h: number, t: number, e: number) => void) | undefined;
+              o.chunkProgress = (h: number, t: number, e: number) => {
+                w.__tandas.push([h, t, performance.now()]);
+                propio?.(h, t, e);
+              };
+              init.call(this, o);
+            };
+          },
         });
       },
     });
@@ -63,8 +97,8 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-async function abrir(page: Page): Promise<void> {
-  await page.goto('/');
+async function abrir(page: Page, consulta = ''): Promise<void> {
+  await page.goto(`/${consulta}`);
   await expect(page.locator('#faltan-lista .casillero').first()).toBeVisible();
   await page.waitForFunction(() => window.__mapa && document.querySelectorAll('.leaflet-marker-icon').length > 0);
 }
@@ -266,9 +300,9 @@ test('la lista de pendientes no se rehace bajo el foco, ni acumula esperas, y al
   await page.waitForTimeout(600);
   expect(await page.evaluate(() => (window as unknown as { __rehechas: number }).__rehechas)).toBe(1);
   await expect(destino).toBeFocused();
-  // El resultado es el de la vista actual: recalcularla sin mover el mapa da lo mismo.
+  // El resultado es el de la vista actual, calculado desde los datos; recalcularla sin mover el mapa da lo mismo.
   const despues = await idsFaltan(page);
-  expect(despues.length).toBeGreaterThan(0);
+  expect(despues).toEqual(await pendientesEsperados(page));
   await recalcular(page);
   await page.waitForTimeout(600);
   expect(await idsFaltan(page)).toEqual(despues);
@@ -314,46 +348,6 @@ test('los filtros ponen al día la lista de pendientes sin mover el mapa', async
   await expect.poll(() => idsFaltan(page)).toEqual([]);
 });
 
-// Tandas mínimas de markercluster (2 ms de pines por tanda, 50 ms entre tandas), así la carga de los 9.471 pines dura
-// varios segundos y las acciones caen a mitad de una tanda. Además se registra cada aviso de chunkProgress en
-// window.__tandas como [hechos, total, instante] (revisión Codex 10, N3 y N7).
-async function tandasChicas(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    const w = window as unknown as { __tandas: [number, number, number][] };
-    w.__tandas = [];
-    const previo = Object.getOwnPropertyDescriptor(window, 'L');
-    Object.defineProperty(window, 'L', {
-      configurable: true,
-      get: () => previo?.get?.call(window),
-      set: (L: Record<string, unknown>) => {
-        previo?.set?.call(window, L);
-        let mcg: unknown;
-        Object.defineProperty(L, 'MarkerClusterGroup', {
-          configurable: true,
-          get: () => mcg,
-          set: (v: {
-            prototype: {
-              options: Record<string, unknown>;
-              initialize: (this: unknown, o: Record<string, unknown>) => void;
-            };
-          }) => {
-            mcg = v;
-            Object.assign(v.prototype.options, { chunkInterval: 2, chunkDelay: 50 });
-            const init = v.prototype.initialize;
-            v.prototype.initialize = function (o: Record<string, unknown>) {
-              const propio = o.chunkProgress as ((h: number, t: number, e: number) => void) | undefined;
-              o.chunkProgress = (h: number, t: number, e: number) => {
-                w.__tandas.push([h, t, performance.now()]);
-                propio?.(h, t, e);
-              };
-              init.call(this, o);
-            };
-          },
-        });
-      },
-    });
-  });
-}
 // Espera a que haya una tanda a medias (el último aviso dice hechos < total).
 async function esperarTandaEnCurso(page: Page): Promise<void> {
   await page.waitForFunction(
@@ -383,14 +377,14 @@ const nombresCatsIndice = (page: Page): Promise<string[]> =>
   page.locator('.seccion-nombre').evaluateAll((es) => es.map((e) => (e.textContent ?? '').trim()));
 
 test('un filtro que cambia a mitad de una tanda no deja pines de grupos ocultos', async ({ page }) => {
-  await tandasChicas(page);
-  await page.goto('/');
+  await page.goto('/?prueba-tandas');
   await esperarTandaEnCurso(page);
   const todos = await gruposVisibles(page);
   for (const g of todos) await page.locator(`.filtro[data-grupo="${g}"]`).click();
   await esperarFinTandas(page);
-  // Ocultos todos: ni pilas ni pines.
+  // Ocultos todos: ni pilas ni pines, y el grupo de markercluster vacío.
   await expect(page.locator('.leaflet-marker-icon.pin, .leaflet-marker-icon.pila-pin')).toHaveCount(0);
+  expect(await idsEnPilas(page)).toEqual([]);
 
   // Combinación parcial: se muestra un grupo y, a mitad de su tanda, otro; después se oculta el primero.
   const [g1, g2] = [exigir(todos[0], 'un grupo'), exigir(todos[1], 'otro grupo')];
@@ -400,16 +394,27 @@ test('un filtro que cambia a mitad de una tanda no deja pines de grupos ocultos'
   await page.locator(`.filtro[data-grupo="${g1}"]`).click();
   await esperarFinTandas(page);
   expect(await gruposVisibles(page)).toEqual([g2]);
+  // El conjunto exacto de ids del grupo de markercluster, sin duplicados, es el que corresponde a los filtros.
+  const ids = await idsEnPilas(page);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(ids).toEqual(await idsEsperadosEnPilas(page));
   // Cada pin suelto pertenece a una categoría del grupo visible (su nombre accesible empieza o termina con ella).
   const cats = await nombresCatsIndice(page);
   const nombres = await nombresPines(page);
   expect(nombres.length + (await page.locator('.leaflet-marker-icon.pila-pin').count())).toBeGreaterThan(0);
   for (const n of nombres) expect(cats.some((c) => n.startsWith(`${c}, número`) || n.includes(`. ${c}`))).toBe(true);
+  // Restaurar todo a mitad de una tanda también deja exactamente los esperados.
+  await page.locator(`.filtro[data-grupo="${g1}"]`).click();
+  await esperarTandaEnCurso(page);
+  for (const g of todos) if (g !== g1 && g !== g2) await page.locator(`.filtro[data-grupo="${g}"]`).click();
+  await esperarFinTandas(page);
+  const todosIds = await idsEnPilas(page);
+  expect(new Set(todosIds).size).toBe(todosIds.length);
+  expect(todosIds).toEqual(await idsEsperadosEnPilas(page));
 });
 
 test('elegir un punto a mitad de una tanda deja su pin con la etiqueta, y cerrar no deja restos', async ({ page }) => {
-  await tandasChicas(page);
-  await page.goto('/');
+  await page.goto('/?prueba-tandas');
   await esperarTandaEnCurso(page);
   const casillero = page.locator('#faltan-lista .casillero').first();
   await expect(casillero).toBeVisible();
@@ -445,40 +450,112 @@ async function recalcular(page: Page): Promise<void> {
   await page.locator(`.filtro[data-grupo="${g}"]`).click();
 }
 
-// requestIdleCallback retenido: la prueba decide cuándo corre la actualización pendiente de la lista (P6).
-async function retenerIdle(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    const w = window as unknown as { __idle: IdleRequestCallback[]; requestIdleCallback: unknown };
-    w.__idle = [];
-    w.requestIdleCallback = (cb: IdleRequestCallback): number => w.__idle.push(cb);
-  });
-}
+// Suelta los callbacks de requestIdleCallback retenidos con ?prueba-idle (P6).
 const soltarIdle = (page: Page): Promise<void> =>
   page.evaluate(() => {
-    const w = window as unknown as { __idle: IdleRequestCallback[] };
-    for (const cb of w.__idle.splice(0)) cb({ didTimeout: false, timeRemaining: () => 50 });
+    const w = window as unknown as { __idle?: IdleRequestCallback[] };
+    for (const cb of (w.__idle ?? []).splice(0)) cb({ didTimeout: false, timeRemaining: () => 50 });
   });
 // Suelta los callbacks retenidos hasta que el mapa esté quieto (el mismo centro y zoom en dos lecturas: un vuelo no usa
 // la animación CSS de zoom), no quede nada pendiente y la lista no cambie: así no depende de cuánto tarde un vuelo.
 async function asentarLista(page: Page): Promise<string[]> {
   let antes = '';
-  let lista: string[] = [];
   for (let i = 0; i < 60; i++) {
     await soltarIdle(page);
     await page.waitForTimeout(150);
     const estado = await page.evaluate(() => {
-      const w = window as unknown as { __idle: unknown[] };
+      const w = window as unknown as { __idle?: unknown[] };
       const m = window.__mapa as unknown as { getCenter(): { lat: number; lng: number }; getZoom(): number };
       const c = m.getCenter();
-      return `${w.__idle.length}|${c.lat.toFixed(4)},${c.lng.toFixed(4)},${m.getZoom()}`;
+      return `${(w.__idle ?? []).length}|${c.lat.toFixed(4)},${c.lng.toFixed(4)},${m.getZoom()}`;
     });
-    lista = await idsFaltan(page);
+    const lista = await idsFaltan(page);
     const ahora = `${estado}|${lista.join()}`;
     if (estado.startsWith('0|') && ahora === antes) return lista;
     antes = ahora;
   }
-  return lista;
+  throw new Error(`la lista no se estabilizó en 9 s (último estado ${antes.slice(0, 120)})`);
 }
+// Los pendientes que "Te faltan cerca" debería mostrar, calculados desde leonida.json y no desde renderFaltan (N4): grupos
+// marcables visibles, la categoría abierta, sin misiones (salvo que estén visibles) ni encontrados; ordenados por
+// distancia al centro de la parte visible del mapa y cortados en 24.
+const pendientesEsperados = (page: Page): Promise<string[]> =>
+  page.evaluate(async () => {
+    type Datos = {
+      zonas: { id: string; nombre: string }[];
+      grupos: { id: string; marcable: boolean }[];
+      categorias: { id: string; grupo: string }[];
+      puntos: [string, number, number, number, number, number, string, number, number, unknown, number, number][];
+    };
+    const url = document.querySelector('link[rel="preload"][as="fetch"]')?.getAttribute('href') ?? '';
+    const d = (await (await fetch(url)).json()) as Datos;
+    const zonaNombre = (document.querySelector('#zona-nombre')?.textContent ?? '').trim();
+    const zi = d.zonas.findIndex((z) => z.nombre === zonaNombre);
+    const visibles = new Set(
+      [...document.querySelectorAll('.filtro[aria-pressed="true"]')].map((e) => e.getAttribute('data-grupo')),
+    );
+    const seccion = document.querySelector('.seccion.es-abierta .seccion-cabeza')?.getAttribute('data-seccion') ?? null;
+    const misiones = localStorage.getItem('leonidario:misiones') === 'visibles';
+    const encontrados = new Set(JSON.parse(localStorage.getItem('leonidario:encontrados') ?? '[]') as string[]);
+    const cats = d.grupos
+      .filter((g) => g.marcable && visibles.has(g.id))
+      .flatMap((g) =>
+        d.categorias.map((c, i) => ({ ...c, i })).filter((c) => c.grupo === g.id && (!seccion || c.id === seccion)),
+      );
+    const lista = cats.flatMap((c) =>
+      d.puntos.filter((p) => p[1] === c.i && p[2] === zi && (misiones || (p[11] & 2) !== 2) && !encontrados.has(p[0])),
+    );
+    const m = window.__mapa as unknown as {
+      getSize(): { x: number; y: number };
+      containerPointToLatLng(p: [number, number]): { lat: number; lng: number };
+    };
+    const tapa = matchMedia('(min-width: 960px)').matches
+      ? 0
+      : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--alto-hoja')) || 0;
+    const t = m.getSize();
+    const c = m.containerPointToLatLng([t.x / 2, (t.y - tapa) / 2]);
+    return lista
+      .map((p, i): [number, number, string] => [(p[4] - c.lat) ** 2 + (p[5] - c.lng) ** 2, i, p[0]])
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+      .slice(0, 24)
+      .map((x) => x[2]);
+  });
+
+// Los ids que el grupo de markercluster debería tener según los filtros (N3): todos los grupos visibles, la categoría
+// abierta, sin misiones ocultas y sin el punto elegido. Y los que tiene, con getLayers().
+const idsEsperadosEnPilas = (page: Page): Promise<string[]> =>
+  page.evaluate(async () => {
+    type Datos = { categorias: { id: string; grupo: string }[]; puntos: unknown[][] };
+    const url = document.querySelector('link[rel="preload"][as="fetch"]')?.getAttribute('href') ?? '';
+    const d = (await (await fetch(url)).json()) as Datos;
+    const visibles = new Set(
+      [...document.querySelectorAll('.filtro[aria-pressed="true"]')].map((e) => e.getAttribute('data-grupo')),
+    );
+    const seccion = document.querySelector('.seccion.es-abierta .seccion-cabeza')?.getAttribute('data-seccion') ?? null;
+    const misiones = localStorage.getItem('leonidario:misiones') === 'visibles';
+    const elegido = new URLSearchParams(location.search).get('punto');
+    return d.puntos
+      .filter((p) => {
+        const c = d.categorias[p[1] as number];
+        return (
+          c !== undefined &&
+          visibles.has(c.grupo) &&
+          (!seccion || c.id === seccion) &&
+          (misiones || ((p[11] as number) & 2) !== 2) &&
+          p[0] !== elegido
+        );
+      })
+      .map((p) => String(p[0]))
+      .sort();
+  });
+const idsEnPilas = (page: Page): Promise<string[]> =>
+  page.evaluate(() =>
+    (window as unknown as { __pilas: { getLayers(): { options: { puntoId: string } }[] } }).__pilas
+      .getLayers()
+      .map((m) => m.options.puntoId)
+      .sort(),
+  );
+
 const contarCambiosLista = (page: Page): Promise<void> =>
   page.evaluate(() => {
     const w = window as unknown as { __cambios: number };
@@ -493,8 +570,7 @@ const cambiosLista = (page: Page): Promise<number> =>
 test('elegir un punto con la lista pendiente no la rehace oculta, y al cerrar la ficha queda al día', async ({
   page,
 }) => {
-  await retenerIdle(page);
-  await abrir(page);
+  await abrir(page, '?prueba-idle');
   await page.evaluate(() => {
     window.__prueba.mapa().panBy([0, 600], { animate: false });
   });
@@ -518,6 +594,7 @@ test('elegir un punto con la lista pendiente no la rehace oculta, y al cerrar la
   await page.locator('[data-abre="buscador"]').first().focus();
   await page.waitForTimeout(1300);
   const despues = await asentarLista(page);
+  expect(despues).toEqual(await pendientesEsperados(page));
   await recalcular(page);
   expect(await asentarLista(page)).toEqual(despues);
 });
@@ -527,8 +604,7 @@ test('con la hoja minimizada la lista no se rehace, y al volver a mostrarla qued
   isMobile,
 }) => {
   test.skip(!isMobile, 'la hoja inferior es del celular');
-  await retenerIdle(page);
-  await abrir(page);
+  await abrir(page, '?prueba-idle');
   const asa = page.locator('#asa');
   // asomada → abierta → mínima
   while ((await page.locator('#album').getAttribute('data-hoja')) !== 'minima') await asa.click();
@@ -547,8 +623,64 @@ test('con la hoja minimizada la lista no se rehace, y al volver a mostrarla qued
   await soltarIdle(page);
   await expect.poll(() => idsFaltan(page)).not.toEqual(antes);
   const ahora = await asentarLista(page);
+  expect(ahora).toEqual(await pendientesEsperados(page));
   await recalcular(page);
   expect(await asentarLista(page)).toEqual(ahora);
+});
+
+test('con movimiento reducido, cambiar de zona deja la lista del destino sin esperar, y un cierre viejo no la rehace', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, '?prueba-idle');
+  await asentarLista(page);
+  const zonas = await page
+    .locator('.zona-tab')
+    .evaluateAll((es) => es.map((e) => e.getAttribute('data-zona') ?? '').filter(Boolean));
+  const [a, b] = [exigir(zonas[1], 'otra zona'), exigir(zonas[2], 'una tercera zona')];
+  // Sin esperar el temporizador de 1,2 s: el movimiento sin animación cierra en el acto.
+  await page.locator(`.zona-tab[data-zona="${a}"]`).click();
+  await soltarIdle(page);
+  await page.waitForTimeout(100);
+  expect(await idsFaltan(page)).toEqual(await pendientesEsperados(page));
+  // Dos cambios seguidos: después del segundo, ningún cierre del primero vuelve a rehacer la lista.
+  await page.locator(`.zona-tab[data-zona="${b}"]`).click();
+  await page.locator(`.zona-tab[data-zona="${a}"]`).click();
+  await soltarIdle(page);
+  await page.waitForTimeout(100);
+  const final = await idsFaltan(page);
+  expect(final).toEqual(await pendientesEsperados(page));
+  await contarCambiosLista(page);
+  await page.waitForTimeout(1500);
+  await soltarIdle(page);
+  await page.waitForTimeout(200);
+  expect(await cambiosLista(page)).toBe(0);
+});
+
+test('si la hoja cambia de alto sin cambiar de estado, la lista queda la del nuevo centro visible', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'la hoja inferior es del celular');
+  await abrir(page, '?prueba-idle');
+  const antes = await asentarLista(page);
+  expect(antes).toEqual(await pendientesEsperados(page));
+  const alto = (): Promise<string> =>
+    page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--alto-hoja'));
+  const altoAntes = await alto();
+  // Como el teclado o las barras del navegador: cambia solo el alto visual, sin moveend de Leaflet.
+  await page.evaluate(() => {
+    const vv = window.visualViewport;
+    if (!vv) throw new Error('sin visualViewport');
+    const h = vv.height - 260;
+    Object.defineProperty(vv, 'height', { configurable: true, get: () => h });
+    vv.dispatchEvent(new Event('resize'));
+  });
+  expect(await page.locator('#album').getAttribute('data-hoja')).toBe('asomada');
+  expect(await alto()).not.toBe(altoAntes);
+  const ahora = await asentarLista(page);
+  expect(ahora).toEqual(await pendientesEsperados(page));
+  expect(ahora).not.toEqual(antes);
 });
 
 test('las alturas de la hoja se recalculan al cambiar el alto de la pantalla', async ({ page, isMobile }) => {
