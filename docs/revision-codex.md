@@ -197,3 +197,44 @@ Busca, en este orden:
 5. Configuración: CI, versiones fijadas, Node, ISR, lo que se suba por error a git o a Vercel.
 
 Reglas: no edites archivos. Cada hallazgo con archivo y línea, el escenario concreto que falla y la corrección que propones. Separa lo que bloquea integrar el PR de lo que puede esperar. Si algo está bien, una línea. Formato: `# Revisión Codex 06`, con secciones "Bloquea", "Puede esperar" y "Bien".
+
+## Ronda 10 (11 dic 2026): debate de dos vueltas sobre la fluidez del mapa
+
+Paul pidió un plan para que el mapa se mueva con fluidez sin cambiar de motor. Mantiene las reglas de siempre (solo lectura, sin código, sin editar los documentos). Dos vueltas de Codex con una respuesta de Claude entre ellas.
+
+Lanzamiento de cada vuelta (cambia N):
+
+```
+codex exec -s read-only -c 'web_search="live"' -o docs/revisiones/codex-10-vN.md "Sigue las instrucciones de docs/revision-codex.md, ronda 10, vuelta N. Estás en solo lectura: entrega tu vuelta completa como mensaje final."
+```
+
+Material:
+- Propuesta: `docs/revisiones/codex-10-propuesta.md` (P1 a P6, cada una con preguntas para refutarla).
+- Mediciones: `docs/revisiones/datos-10-fluidez.md`. Los scripts y el parche de experimento están en `docs/revisiones/datos-10-fluidez/`. Si tu entorno no puede abrir un navegador, razona sobre los datos y el código, y di qué medición falta.
+- Código: `sitio/src/visor/` (`pines.ts`, `hoja.ts`, `mapa.ts`, `teselas.ts`), `sitio/src/estilos/visor.css`, y `leaflet.markercluster` 1.5.3 y `leaflet` 1.9.4 en `sitio/node_modules`.
+- Metas: `docs/etapa2-visor.md`. Decisiones: D-04 y D-08 en `docs/decisiones.md`.
+- El arreglo de la grilla de P3 está en la rama `fix/escritorio-panel` (`git show 659ea20` y `git show 3eb442e`).
+
+Vuelta 1. Ataca la propuesta y las mediciones. Para cada P: veredicto (se sostiene, cambiar, falta información), la objeción más fuerte, la alternativa y la evidencia (dato medido, línea de código o enlace oficial). Contesta las preguntas para refutar de cada P. Busca además sesgos de la medición (recorrido, Chromium sin interfaz, `requestAnimationFrame` como medida, tres corridas, el perfil de escritorio con la CPU frenada) y costos del DOM que las variantes no tocan. Formato: `# Ronda 10, vuelta 1`, con una sección `## P1` a `## P6` y al final `## Medición`.
+
+Vuelta 2, la última. Lee `codex-10-v1.md` y `codex-10-respuesta-1.md`, y los scripts nuevos `medir2.mjs`, `huecos.mjs` y `loaf.mjs` con sus resultados (`datos-10-fluidez/*.jsonl`). Cierra cada punto con una de tres posiciones: acuerdo, desacuerdo para que decida el dueño del proyecto (las dos posturas en una línea cada una) o falta una medición (cuál y con qué protocolo). Termina con el plan en orden: qué se hace primero, con qué criterio de salida medido, y qué queda en reserva. Formato: `# Ronda 10, vuelta 2 (final)`.
+
+Claude escribe la respuesta en `docs/revisiones/codex-10-respuesta-1.md`. Después de la vuelta 2, Claude escribe el plan en `docs/plan-fluidez.md` y deja los desacuerdos para que decidas tú.
+
+### Ronda 10, vueltas 3 a 9 (pedido de Paul, 11 dic 2026)
+
+Paul pidió seguir hasta nueve vueltas mientras queden dudas, y revisar todas las áreas posibles. La vuelta 2 dejó puntos con "falta una medición"; Claude implementó la candidata en la rama `perf/fluidez-candidata` (`git log develop..perf/fluidez-candidata`), con pruebas e2e, y midió lo que pediste.
+
+Lanzamiento de la vuelta N (3 a 9):
+
+```
+codex exec -s read-only -c 'web_search="live"' -o docs/revisiones/codex-10-vN.md "Sigue las instrucciones de docs/revision-codex.md, ronda 10, vuelta N. Estás en solo lectura: entrega tu vuelta completa como mensaje final." < /dev/null
+```
+
+Vuelta N. Lee todas las vueltas y respuestas anteriores de la ronda 10, en especial `codex-10-respuesta-(N-1).md`. Material nuevo: el código de la candidata (`git show perf/fluidez-candidata`, `git diff develop perf/fluidez-candidata`), sus pruebas (`sitio/pruebas/e2e/fluidez.spec.ts` en esa rama) y los scripts y resultados en `docs/revisiones/datos-10-fluidez/` (`medir3.mjs`, `cobertura.mjs`, `m3-*.jsonl`).
+
+Para cada punto abierto: cerrado (una línea con la evidencia que lo cierra), sigue abierto (qué falta, con qué prueba exacta) o desacuerdo para Paul (las dos posturas en una línea cada una). Después busca en áreas que nadie revisó todavía: accesibilidad (foco, lector de pantalla, movimiento reducido), memoria tras muchos ciclos, filtros y búsqueda con la candidata, el tema oscuro, Safari, el código de la candidata (errores, carreras entre eventos, fugas de listeners) y las propias pruebas e2e (si de verdad atrapan lo que dicen). No repitas puntos cerrados.
+
+Formato: `# Ronda 10, vuelta N`, con `## Abiertos de la vuelta anterior`, `## Nuevos` y `## Estado`. `## Estado` termina con una línea: "Quedan abiertos: <lista>" o "No quedan puntos abiertos". Con "No quedan puntos abiertos", o en la vuelta 9, cierra con el plan en orden y sus criterios de salida.
+
+Claude escribe cada respuesta en `docs/revisiones/codex-10-respuesta-N.md` y lanza la vuelta siguiente mientras queden puntos abiertos.

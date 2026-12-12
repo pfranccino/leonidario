@@ -1,0 +1,11 @@
+=== MEMORIA
+### base
+  memoria JS (MiB) tras 0,10..50 ciclos: 27.3 · 27.3 · 27.5 · 27.4 · 27.5 · 27.6  → crecimiento 0.3 MiB
+  nodos del DOM: 8148 · 8148 · 8148 · 8148 · 8148 · 8148
+  listeners: 904 · 904 · 904 · 904 · 904 · 904
+### candidata
+  memoria JS (MiB) tras 0,10..50 ciclos: 26.3 · 26.1 · 26.3 · 26.3 · 26.4 · 26.5  → crecimiento 0.2 MiB
+  nodos del DOM: 3761 · 3761 · 3761 · 3761 · 3761 · 3761
+  listeners: 338 · 338 · 338 · 338 · 338 · 338
+
+[exited with code 0]

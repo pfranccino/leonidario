@@ -1,0 +1,239 @@
+diff --git a/sitio/astro.config.mjs b/sitio/astro.config.mjs
+index d700411..0bf6338 100644
+--- a/sitio/astro.config.mjs
++++ b/sitio/astro.config.mjs
+@@ -75,6 +75,6 @@ export default defineConfig({
+       ),
+     },
+     // Los puntos (1,2 MB) y los glifos van como archivos aparte con huella, nunca dentro del JavaScript.
+-    build: { assetsInlineLimit: 0 },
++    build: { assetsInlineLimit: 0, sourcemap: process.env.MAPAS_FUENTE === '1' },
+   },
+ });
+diff --git a/sitio/src/estilos/visor.css b/sitio/src/estilos/visor.css
+index 075680d..2bca1f9 100644
+--- a/sitio/src/estilos/visor.css
++++ b/sitio/src/estilos/visor.css
+@@ -2096,3 +2096,63 @@ body[data-ir-zona] .aviso-toast {
+   display: block;
+   margin-top: 12px;
+ }
++
++/* EXPERIMENTO de rendimiento */
++.exp-contain .pin,
++.exp-contain .pila-pin {
++  contain: layout style paint;
++}
++.exp-nohit .leaflet-dragging .leaflet-marker-pane,
++.exp-nohit .leaflet-zoom-anim .leaflet-marker-pane {
++  pointer-events: none;
++}
++.exp-sinsombra .lamina--mini,
++.exp-sinsombra .pila,
++.exp-sinsombra .pila::before,
++.exp-sinsombra .pila::after {
++  box-shadow: none;
++}
++.exp-sinrot .pila::before {
++  transform: translate(4px, -3px);
++}
++.exp-sinrot .pila::after {
++  transform: translate(-3px, -2px);
++}
++.exp-sinrot .lamina--mini {
++  transition: none;
++}
++.exp-planas .pila::before,
++.exp-planas .pila::after {
++  display: none;
++}
++/* Sombra dibujada con filter en el contenedor del pin, en vez de box-shadow en cada capa. */
++.exp-dropshadow .lamina--mini,
++.exp-dropshadow .pila,
++.exp-dropshadow .pila::before,
++.exp-dropshadow .pila::after {
++  box-shadow: none;
++}
++.exp-sinpines .leaflet-marker-pane {
++  display: none;
++}
++.exp-sinsueltos .pin {
++  display: none;
++}
++.exp-sinpilas .pila-pin {
++  display: none;
++}
++.exp-sinoculto .pila .visualmente-oculto {
++  display: none;
++}
++.exp-sinavance .pila-avance {
++  display: none;
++}
++@media (min-width: 960px) {
++  .exp-filas .escenario {
++    grid-template-rows: minmax(0, 1fr);
++  }
++}
++.exp-containls .pin,
++.exp-containls .pila-pin {
++  contain: layout style;
++}
+diff --git a/sitio/src/visor/exp.ts b/sitio/src/visor/exp.ts
+new file mode 100644
+index 0000000..1748da9
+--- /dev/null
++++ b/sitio/src/visor/exp.ts
+@@ -0,0 +1,3 @@
++// EXPERIMENTO de rendimiento (no se publica): ?exp=a,b,c activa variantes para medirlas.
++export const EXP = new Set((new URLSearchParams(location.search).get('exp') ?? '').split(',').filter(Boolean));
++for (const e of EXP) document.documentElement.classList.add(`exp-${e}`);
+diff --git a/sitio/src/visor/hoja.ts b/sitio/src/visor/hoja.ts
+index cb076cc..7f3c34b 100644
+--- a/sitio/src/visor/hoja.ts
++++ b/sitio/src/visor/hoja.ts
+@@ -1,6 +1,7 @@
+ // Hoja inferior en el celular: tres alturas (mínima, asomada, abierta) que se recorren con el asa.
+ import { estado, type Hoja } from './estado';
+ import { $, escritorio, movimientoReducido } from './util';
++import { EXP } from './exp';
+ 
+ const album = $('#album');
+ const pagina = $('#pagina');
+@@ -19,7 +20,19 @@ export interface Alturas {
+   abierta: number;
+   compacta: boolean;
+ }
++let enCache: Alturas | null = null;
++if (EXP.has('alturas')) {
++  const olvidar = (): void => { enCache = null; };
++  window.visualViewport?.addEventListener('resize', olvidar, { capture: true });
++  window.addEventListener('resize', olvidar, { capture: true });
++}
+ export function alturasHoja(): Alturas {
++  if (enCache) return enCache;
++  const r = medirAlturas();
++  if (EXP.has('alturas')) enCache = r;
++  return r;
++}
++function medirAlturas(): Alturas {
+   const visible = window.visualViewport?.height ?? window.innerHeight;
+   const util = Math.max(0, visible - escenario.getBoundingClientRect().top);
+   const abierta = Math.max(util - 16, 44);
+diff --git a/sitio/src/visor/leaflet.ts b/sitio/src/visor/leaflet.ts
+index a76347c..850c666 100644
+--- a/sitio/src/visor/leaflet.ts
++++ b/sitio/src/visor/leaflet.ts
+@@ -6,4 +6,16 @@ import 'leaflet.markercluster';
+ import type * as Leaflet from 'leaflet';
+ 
+ export const L = (globalThis as unknown as { L: typeof Leaflet }).L;
+-export type { Leaflet };
++import { EXP } from './exp';
++if (EXP.has('2d')) {
++  // EXPERIMENTO: los pines se ubican con translate 2D (sin capa propia por pin).
++  type ConPos = Leaflet.Marker & { _icon?: HTMLElement & { _leaflet_pos?: Leaflet.Point }; _zIndex: number; _resetZIndex(): void };
++  (L.Marker.prototype as unknown as { _setPos(p: Leaflet.Point): void })._setPos = function (this: ConPos, pos: Leaflet.Point) {
++    if (this._icon) {
++      this._icon._leaflet_pos = pos;
++      this._icon.style.transform = `translate(${pos.x}px,${pos.y}px)`;
++    }
++    this._zIndex = pos.y + (this.options.zIndexOffset ?? 0);
++    this._resetZIndex();
++  };
++}
+diff --git a/sitio/src/visor/mapa.ts b/sitio/src/visor/mapa.ts
+index bfab7ae..e168209 100644
+--- a/sitio/src/visor/mapa.ts
++++ b/sitio/src/visor/mapa.ts
+@@ -45,6 +45,9 @@ export const mapa = L.map(caja, {
+   attributionControl: true,
+ });
+ 
++import { EXP } from './exp';
++if (EXP.has('ver')) (window as unknown as { __mapa: unknown }).__mapa = mapa;
++
+ let vueloEnCurso = false;
+ /** Deja el punto en el centro de la parte visible del mapa. "rapido" usa la animación de zoom de Leaflet en vez de un vuelo. */
+ export function volarA(latlng: Leaflet.LatLngExpression, zoom: number, { rapido = false } = {}): void {
+@@ -173,7 +176,11 @@ export function instalarMapa(): void {
+   mapa.on('moveend', () => {
+     if (vueloEnCurso) return;
+     pintarIrZona();
+-    if (estado.hoja !== 'minima' && !estado.punto) renderFaltan();
++    if (estado.hoja !== 'minima' && !estado.punto) {
++      // EXPERIMENTO: la lista de pendientes se rehace en un momento libre, no dentro del cuadro del zoom.
++      if (EXP.has('faltantarde')) requestIdleCallback(() => renderFaltan(), { timeout: 300 });
++      else renderFaltan();
++    }
+   });
+   mapa.on('zoomend', () => {
+     pintarLejania();
+diff --git a/sitio/src/visor/pines.ts b/sitio/src/visor/pines.ts
+index 92d869c..c6cff0c 100644
+--- a/sitio/src/visor/pines.ts
++++ b/sitio/src/visor/pines.ts
+@@ -9,6 +9,7 @@ import { L, type Leaflet } from './leaflet';
+ import { mapa, zoomComo } from './mapa';
+ import { etiquetaPunto } from './textos';
+ import { animar, cifra, dos, esc, movimientoReducido } from './util';
++import { EXP } from './exp';
+ 
+ // Cada lámina pegada queda torcida a su manera, siempre igual para el mismo número.
+ const GIROS = [-2.2, 1.6, -1.1, 2.4, -1.7, 0.9];
+@@ -50,14 +51,54 @@ const pilas = L.markerClusterGroup({
+   showCoverageOnHover: false,
+   zoomToBoundsOnClick: false,
+   spiderfyOnMaxZoom: false,
+-  animate: !movimientoReducido.matches,
++  animate: !movimientoReducido.matches && !EXP.has('sinanim'),
+   // Lejos se agrupa más para que el mapa no se llene de pilas; cerca, menos para ver cada lámina.
+   // Ningún radio baja de 48 px: así dos pilas no se enciman y cada una conserva su área táctil de 44 px.
+-  maxClusterRadius: (z: number) => (z >= zoomComo(4) ? 48 : z >= zoomComo(3) ? 52 : z >= zoomComo(2) ? 72 : 96),
++  maxClusterRadius: (z: number) => (EXP.has('radio') ? 1.5 : EXP.has('radio125') ? 1.25 : 1) * (z >= zoomComo(4) ? 48 : z >= zoomComo(3) ? 52 : z >= zoomComo(2) ? 72 : 96),
+   spiderLegPolylineOptions: { weight: 1.5, color: '#14181C', opacity: 0.6 },
+   iconCreateFunction: iconoPila,
+ });
+ 
++const MARGEN = EXP.has('margen50') ? 0.5 : EXP.has('margen') ? 0.25 : null;
++if (MARGEN !== null) {
++  // EXPERIMENTO: en escritorio, menos margen fuera de la pantalla (markercluster usa una pantalla entera).
++  type Interno = {
++    _getExpandedVisibleBounds(): Leaflet.LatLngBounds;
++    _checkBoundsMaxLat(b: Leaflet.LatLngBounds): Leaflet.LatLngBounds;
++    _mapBoundsInfinite: Leaflet.LatLngBounds;
++    _map: Leaflet.Map;
++    options: Leaflet.MarkerClusterGroupOptions;
++  };
++  const interno = pilas as unknown as Interno;
++  interno._getExpandedVisibleBounds = function (this: Interno) {
++    if (!this.options.removeOutsideVisibleBounds) return this._mapBoundsInfinite;
++    return this._checkBoundsMaxLat(this._map.getBounds().pad(L.Browser.mobile && !EXP.has('margenmovil') ? 0 : (MARGEN as number)));
++  };
++}
++if (EXP.has('vivo')) {
++  // EXPERIMENTO: completar las pilas durante el arrastre (como la candidata: solo arrastre e inercia, nunca en zoom).
++  const interno = pilas as unknown as { _moveEnd(): void; _inZoomAnimation: number };
++  const cada = EXP.has('vivo100') ? 100 : EXP.has('vivo60') ? 60 : 150;
++  let ultimo = 0;
++  let arrastrando = false;
++  let enZoom = false;
++  pilas.on('add', () => {
++    mapa.on({
++      dragstart: () => (arrastrando = true),
++      moveend: () => (arrastrando = false),
++      zoomstart: () => (enZoom = true),
++      zoomend: () => (enZoom = false),
++      move: () => {
++        if (!arrastrando || enZoom || interno._inZoomAnimation) return;
++        const ahora = performance.now();
++        if (ahora - ultimo < cada) return;
++        ultimo = ahora;
++        interno._moveEnd();
++      },
++    });
++  });
++}
++
+ const marcadores = new Map<string, MarcadorPunto>();
+ 
+ function iconoPin(p: Punto): Leaflet.DivIcon {
