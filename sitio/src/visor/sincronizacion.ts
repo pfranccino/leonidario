@@ -38,6 +38,8 @@ export interface Enlace {
   alCambiar: (estado: { pegadas: string[]; pendientes: number; conflictos: Record<string, Conflicto> }) => void;
   /** La cuenta no acepta progreso (borrándose o inexistente): se deja de sincronizar. */
   alDetener: (motivo: string) => void;
+  /** Cambió la conexión con la cuenta: sin red o con el último envío o descarga fallido. */
+  alRed?: (fallando: boolean) => void;
 }
 
 const PRIMER_ENVIO = 3_000;
@@ -111,6 +113,14 @@ async function conBloqueo<T>(hacer: (r: RegistroLocal) => { reg: RegistroLocal; 
   return tarea();
 }
 
+/** Sin red, o la última vez que se habló con la cuenta falló: lo marcado espera en este navegador. */
+let fallando = false;
+function avisarRed(ahora: boolean): void {
+  if (ahora === fallando) return;
+  fallando = ahora;
+  enlace?.alRed?.(fallando);
+}
+
 function avisarCambio(r: RegistroLocal): void {
   enlace?.alCambiar({ pegadas: pegadas(r), pendientes: pendientes(r), conflictos: r.conflictos });
 }
@@ -141,13 +151,18 @@ async function descargar(rechazo?: Rechazo): Promise<boolean> {
   try {
     r = await pedir('GET');
   } catch {
+    avisarRed(true);
     return false;
   }
   if (r.status === 401 || r.status === 403) {
     detener(r.status === 403 ? 'cuenta' : 'sesion');
     return false;
   }
-  if (!r.ok) return false;
+  if (!r.ok) {
+    avisarRed(true);
+    return false;
+  }
+  avisarRed(navigator.onLine === false);
   const cuenta = (await r.json()) as { epoca: number; e: Record<string, number> };
   const uid = sesion?.uid;
   const esperando = enEspera ?? new Map<string, EstadoLamina>();
@@ -206,10 +221,12 @@ async function enviar({ alOcultar = false } = {}): Promise<void> {
       return { reg: nuevo, valor: nuevo };
     });
     fallos = 0;
+    avisarRed(navigator.onLine === false);
     avisarCambio(reg);
     if (pendientes(reg) > 0) programar(INTERVALO);
   } catch {
     fallos += 1;
+    avisarRed(true);
     programar(Math.min(ESPERA_MAXIMA, INTERVALO * 2 ** (fallos - 1)));
   } finally {
     enVuelo = false;
@@ -228,6 +245,7 @@ export async function iniciarSincronizacion(s: Sesion, e: Enlace): Promise<void>
   enlace = e;
   enMemoria = null;
   fallos = 0;
+  fallando = false;
   escrituraFallida = false;
   // Lo último que se supo de la cuenta se muestra ya; la primera vez se espera la descarga, para no vaciar la
   // pantalla mientras llega.
@@ -306,6 +324,9 @@ export function instalarSincronizacion(): void {
   });
   addEventListener('online', () => {
     if (sesion) void descargar().then((ok) => ok && programar(0));
+  });
+  addEventListener('offline', () => {
+    if (sesion) avisarRed(true);
   });
   // Otra pestaña cambió el registro: se muestra lo mismo aquí.
   addEventListener('storage', (ev) => {
