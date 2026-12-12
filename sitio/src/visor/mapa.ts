@@ -46,13 +46,23 @@ export const mapa = L.map(caja, {
 });
 
 let vueloEnCurso = false;
+function alTerminarMovimiento(): void {
+  pintarIrZona();
+  if (estado.hoja !== 'minima' && !estado.punto) pedirFaltan();
+}
 /** Deja el punto en el centro de la parte visible del mapa. "rapido" usa la animación de zoom de Leaflet en vez de un vuelo. */
 export function volarA(latlng: Leaflet.LatLngExpression, zoom: number, { rapido = false } = {}): void {
   const tapa = alturaTapada();
   const destino = mapa.unproject(mapa.project(latlng, zoom).add([0, tapa / 2]), zoom);
   vueloEnCurso = true;
+  let terminado = false;
+  // El moveend del final del vuelo llega primero al manejador general (registrado antes), que todavía ve el vuelo en
+  // curso y se salta su trabajo: se hace aquí, una sola vez (revisión Codex 10).
   const terminar = (): void => {
+    if (terminado) return;
+    terminado = true;
     vueloEnCurso = false;
+    alTerminarMovimiento();
   };
   if (movimientoReducido.matches) mapa.setView(destino, zoom, { animate: false });
   else if (rapido) mapa.setView(destino, zoom, { animate: true });
@@ -171,9 +181,7 @@ export function instalarMapa(): void {
     $opcional(`.zona-tab[data-zona="${id}"]`)?.focus({ preventScroll: true });
   });
   mapa.on('moveend', () => {
-    if (vueloEnCurso) return;
-    pintarIrZona();
-    if (estado.hoja !== 'minima' && !estado.punto) pedirFaltan();
+    if (!vueloEnCurso) alTerminarMovimiento();
   });
   mapa.on('zoomend', () => {
     pintarLejania();

@@ -61,9 +61,18 @@ function siguienteHoja(nombre: Hoja): Hoja {
   return alturasHoja().compacta && siguiente === 'asomada' ? 'abierta' : siguiente;
 }
 
+// Cuando la hoja cambia de alto (y no queda mínima), cambia la parte del mapa que se ve y con ella su centro: la lista
+// de pendientes cercanos se pone al día, también lo que no se actualizó mientras la hoja estaba mínima. hoja.ts no
+// conoce la página: main.ts registra qué hacer (revisión Codex 10).
+let alCambiarAlto: (() => void) | null = null;
+export function alCambiarAltoDeHoja(f: () => void): void {
+  alCambiarAlto = f;
+}
+
 export function ponerHoja(nombre: Hoja): void {
   const a = aplicarAlturas();
   if (a.compacta && nombre === 'asomada') nombre = 'abierta';
+  const antes = estado.hoja;
   estado.hoja = nombre;
   album.dataset['hoja'] = nombre;
   document.body.dataset['hoja'] = escritorio.matches ? 'al-lado' : nombre;
@@ -71,6 +80,7 @@ export function ponerHoja(nombre: Hoja): void {
   asa.setAttribute('aria-expanded', String(nombre !== 'minima'));
   asa.setAttribute('aria-label', NOMBRE_ASA[siguienteHoja(nombre)]);
   document.documentElement.style.setProperty('--alto-hoja', `${a[nombre]}px`);
+  if (antes !== nombre && nombre !== 'minima') alCambiarAlto?.();
 }
 
 /** Alto visible de la hoja según su estado de destino, no el de la animación en curso. */

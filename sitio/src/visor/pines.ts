@@ -201,6 +201,9 @@ export function sincronizarMarcadores(): void {
   if (estado.punto && pinSuelto !== estado.punto && !tapado(punto(estado.punto))) {
     marcador(punto(estado.punto)).addTo(mapa);
     pinSuelto = estado.punto;
+    // Si esta sincronización llegó tarde (esperó una tanda), elegir() ya no está: la etiqueta permanente y el
+    // aspecto de elegido se ponen aquí (revisión Codex 10, N7).
+    actualizarPin(punto(estado.punto));
   }
 }
 
