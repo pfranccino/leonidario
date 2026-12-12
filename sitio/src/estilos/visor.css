@@ -252,6 +252,51 @@ button {
   display: flex;
 }
 
+/* Estado del guardado en la cuenta, sobre el ícono de la cuenta. Forma distinta por estado: visto (guardado),
+   anillo (esperando) y signo de exclamación (sin conexión o con algo que decidir). */
+#boton-cuenta {
+  position: relative;
+}
+.cuenta-marca {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--hoja);
+  display: grid;
+  place-items: center;
+  font: 800 10px/1 var(--f-texto);
+  color: #ffffff;
+  pointer-events: none;
+}
+.cuenta-marca[hidden] {
+  display: none;
+}
+.cuenta-marca[data-estado='guardado'] {
+  background: var(--z-grassrivers);
+}
+.cuenta-marca[data-estado='guardado']::after {
+  content: '';
+  width: 6px;
+  height: 3px;
+  margin-top: -2px;
+  border: solid #ffffff;
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+.cuenta-marca[data-estado='pendiente'] {
+  background: var(--hoja);
+  border: 2px solid var(--tinta-2);
+}
+.cuenta-marca[data-estado='problema'] {
+  background: var(--z-vice-city);
+}
+.cuenta-marca[data-estado='problema']::after {
+  content: '!';
+}
+
 .boton-icono {
   display: inline-grid;
   place-items: center;
