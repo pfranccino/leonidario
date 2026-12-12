@@ -35,6 +35,8 @@ La primera medición física se hace al comienzo de la Etapa 2 y sirve de línea
 | Actualización completa tras un filtro, sin descargas nuevas | p95 ≤500 ms |
 | Desplazamiento y zoom durante 20 s | provisional: promedio ≥50 FPS y p95 ≤33 ms por cuadro |
 | Pausas durante interacción estable | ninguna >100 ms atribuible a la aplicación |
+
+Resultado de laboratorio del 12 dic 2026 (revisión Codex 10, `docs/revisiones/datos-10-fluidez/final-*.jsonl`), con gestos reales, al menos 20 s de movimiento y cinco corridas por compilación. Celular simulado (CPU ×4): 58,4 FPS, p95 de 16,8 ms y pausa máxima de 83,2 ms (peor caso 100,0 ms); cumple 5 de 5. Escritorio (1366 × 768, CPU normal): 57,4 FPS, p95 de 16,8 ms y pausa máxima de 66,7 ms; cumple 5 de 5. Antes de los cambios no cumplía ninguna corrida (pausas de 183 a 317 ms). Memoria tras 50 ciclos: +0,2 MiB. Falta la medición en un teléfono real.
 | Memoria tras 50 ciclos | crecimiento retenido ≤10 MiB, sin crecimiento continuo; una vez antes de cerrar y tras cada cambio grande |
 
 ## Diseño y uso
