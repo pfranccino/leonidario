@@ -1,13 +1,10 @@
 ---
-// Portada: el mapa entero, abierto en Vice City. Cada región tiene además su página ([zona].astro).
+// Portada: Leonida entera, con el mapa completo y la página de todas las zonas. Cada región tiene además su página
+// ([zona].astro).
 import Visor from '../layouts/Visor.astro';
+import { DESCRIPCION_PORTADA, TITULO_PORTADA } from '../lib/textos-zona';
 
 export const prerender = true;
 ---
 
-<Visor
-  zona="vice-city"
-  ruta="/"
-  titulo="Leonidario: mapa de GTA 6 en español para seguir tu avance"
-  descripcion="Mapa interactivo de Leonida en GTA 6, en español. Marca lo que ya encontraste y mira lo que te falta en cada zona, pensado para el celular."
-/>
+<Visor zona="leonida" ruta="/" titulo={TITULO_PORTADA} descripcion={DESCRIPCION_PORTADA} />

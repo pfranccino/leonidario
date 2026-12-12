@@ -27,9 +27,13 @@ describe('datos', () => {
     expect(d.porId.size).toBe(d.puntos.length);
   });
 
-  it('agrupa por zona y categoría sin perder puntos', () => {
-    const total = [...d.porZonaCat.values()].reduce((n, l) => n + l.length, 0);
-    expect(total).toBe(d.puntos.length);
+  it('agrupa por zona y categoría sin perder puntos, y Leonida los reúne a todos', () => {
+    const contar = (deLeonida: boolean): number =>
+      [...d.porZonaCat.entries()]
+        .filter(([clave]) => clave.startsWith('leonida|') === deLeonida)
+        .reduce((n, [, l]) => n + l.length, 0);
+    expect(contar(false)).toBe(d.puntos.length);
+    expect(contar(true)).toBe(d.puntos.length);
   });
 
   it('los alias llevan a puntos que existen', () => {

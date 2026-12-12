@@ -10,7 +10,7 @@ import { elegir } from './ficha';
 import { catalogo, guardarProgreso, instalarGuardado, pintarAvisoGuardado } from './guardado';
 import { alCambiarAltoDeHoja, instalarHoja, ponerHoja } from './hoja';
 import { icono } from './iconos';
-import { dibujarRotulos, instalarMapa, mapa, pintarIrZona, pintarLejania, verZona } from './mapa';
+import { dibujarRotulos, instalarMapa, mapa, pintarIrZona, pintarLejania, verTodo, verZona } from './mapa';
 import { leerMudanza, type Mudanza } from './mudanza';
 import { instalarPagina, pedirFaltan, renderPagina } from './pagina';
 import { instalarPines, sincronizarMarcadores } from './pines';
@@ -95,9 +95,11 @@ const zonaDelEnlace = ((): string => {
   }
   return $('#album').dataset['zona'] ?? estado.zona;
 })();
+const leonida = zonaDelEnlace === 'leonida';
 estado.zona = zonaDelEnlace;
 const centroInicial = CENTROS[zonaDelEnlace] ?? CENTROS[estado.zona] ?? [-233.69, 234.12];
-verZona(centroInicial);
+if (leonida) verTodo();
+else verZona(centroInicial);
 
 async function iniciar(): Promise<void> {
   vacio.hidden = false;
@@ -139,7 +141,7 @@ async function iniciar(): Promise<void> {
   const zona = zonaPorId(estado.zona);
   const igual = (a: [number, number], b: [number, number]): boolean =>
     Math.abs(a[0] - b[0]) < 0.01 && Math.abs(a[1] - b[1]) < 0.01;
-  if (!igual(zona.centro, centroInicial)) verZona(zona.centro);
+  if (!leonida && !igual(zona.centro, centroInicial)) verZona(zona.centro);
   pintarLejania();
   if (puntoInicial && D.porId.has(resolver(puntoInicial))) elegir(puntoInicial, { enfocar: false });
   // Un enlace a una categoría la deja a la vista aunque esté más abajo en el índice.

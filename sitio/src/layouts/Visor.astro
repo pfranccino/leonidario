@@ -12,7 +12,7 @@ import fuenteTexto from '../fuentes/sofia-sans-v20-latin.woff2?url';
 import fuenteTitulos from '../fuentes/sofia-sans-extra-condensed-v6-latin.woff2?url';
 import { icono, urlGlifos } from '../visor/iconos';
 import { BASE_TESELAS } from '../visor/teselas-base';
-import { cifra, resumenZona, ZONAS } from '../lib/zonas';
+import { cifra, LEONIDA, resumenZona, ZONAS } from '../lib/zonas';
 
 interface Props {
   /** Zona con que abre la página. */
@@ -220,11 +220,11 @@ const datosEstructurados = {
           <nav class="zonas" id="zonas" aria-label="Zonas de Leonida" tabindex="-1">
             <!-- Enlaces a la página de cada región, ya en el HTML; el visor los rehace con el avance. -->
             <ul class="zonas-lista" id="zonas-lista">
-              {ZONAS.map((z) => (
+              {[LEONIDA, ...ZONAS].map((z) => (
                 <li>
                   <a
                     class="zona-tab"
-                    href={`/${z.id}`}
+                    href={z.id === LEONIDA.id ? '/' : `/${z.id}`}
                     data-zona={z.id}
                     aria-current={z.id === zonaInicial.id ? 'page' : undefined}
                   >

@@ -1,4 +1,4 @@
-import { descripcionZona, tituloZona } from '../lib/textos-zona';
+import { DESCRIPCION_PORTADA, descripcionZona, TITULO_PORTADA, tituloZona } from '../lib/textos-zona';
 import { D, esMarcable, zonaPorId } from './datos';
 import { estado } from './estado';
 
@@ -15,11 +15,12 @@ function ponerMeta(sel: string, atributo: 'content' | 'href', valor: string): vo
 export function ponerMetadatos(): void {
   if (!D.zonas.length) return;
   const z = zonaPorId(estado.zona);
+  const portada = z.id === 'leonida';
   // El mismo total que la compilación (src/lib/zonas.ts): láminas marcables, sin las de misiones.
-  const total = D.puntos.filter((p) => p.zona === z.id && esMarcable(p) && !p.mision).length;
-  const titulo = tituloZona(z.nombre);
-  const descripcion = descripcionZona(z.nombre, total);
-  const url = `${ORIGEN}/${z.id}`;
+  const total = D.puntos.filter((p) => (portada || p.zona === z.id) && esMarcable(p) && !p.mision).length;
+  const titulo = portada ? TITULO_PORTADA : tituloZona(z.nombre);
+  const descripcion = portada ? DESCRIPCION_PORTADA : descripcionZona(z.nombre, total);
+  const url = portada ? `${ORIGEN}/` : `${ORIGEN}/${z.id}`;
   if (document.title !== titulo) document.title = titulo;
   ponerMeta('meta[name="description"]', 'content', descripcion);
   ponerMeta('link[rel="canonical"]', 'href', url);
@@ -33,7 +34,7 @@ export function ponerMetadatos(): void {
 /** La dirección refleja la vista: la página de la zona (/vice-city, ...) y el punto abierto o la categoría. */
 export function actualizarURL(): void {
   const u = new URL(location.href);
-  u.pathname = `/${estado.zona}`;
+  u.pathname = estado.zona === 'leonida' ? '/' : `/${estado.zona}`;
   u.search = '';
   if (estado.punto) u.searchParams.set('punto', estado.punto);
   else if (estado.seccion) u.searchParams.set('cat', estado.seccion);

@@ -30,7 +30,16 @@ export const ZONAS: ResumenZona[] = d.zonas.map((z, i) => ({
   total: d.puntos.filter((p) => p[2] === i && catMarcable[p[1] as number] && ((p[11] as number) & 2) !== 2).length,
 }));
 
+/** Leonida entera: la portada. */
+export const LEONIDA: ResumenZona = {
+  id: 'leonida',
+  nombre: 'Leonida',
+  corto: 'Leonida',
+  total: ZONAS.reduce((n, z) => n + z.total, 0),
+};
+
 export function resumenZona(id: string): ResumenZona {
+  if (id === LEONIDA.id) return LEONIDA;
   const z = ZONAS.find((x) => x.id === id);
   if (!z) throw new Error(`Zona desconocida: ${id}`);
   return z;

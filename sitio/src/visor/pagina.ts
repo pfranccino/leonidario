@@ -1,9 +1,9 @@
 // La página del álbum: banda con el avance, pestañas de zonas, filtros, "te faltan cerca" e índice de categorías.
-import { catPorId, D, esMarcable, punto, zonaPorId, type Categoria, type Punto, type Zona } from './datos';
+import { catPorId, D, esMarcable, LEONIDA, punto, zonaPorId, type Categoria, type Punto, type Zona } from './datos';
 import { cuentas, deZona, estado, POR_TANDA, puntosDe, todosDe } from './estado';
 import { cerrarFicha, despegar, elegir, compartir, pegar, renderFicha, revelar } from './ficha';
 import { glifo, glifoGrupo, icono } from './iconos';
-import { centroVisible, pintarIrZona, volarA, zonaEn, zoomComo } from './mapa';
+import { centroVisible, mapa, pintarIrZona, volarA, zonaEn, zoomComo } from './mapa';
 import { actualizarPin, giro, marcaDudosa, sincronizarMarcadores } from './pines';
 import { avisar } from './avisos';
 import { etiquetaCasillero, frase } from './textos';
@@ -30,13 +30,14 @@ function renderBanda({ saltar = false } = {}): void {
 }
 
 function renderZonas(): void {
-  $('#zonas-lista').innerHTML = D.zonas
+  $('#zonas-lista').innerHTML = [LEONIDA, ...D.zonas]
     .map((z) => {
       const { total, pegadas } = cuentas(deZona(z.id));
       // El nombre accesible es lo que se ve ("Keys 0/652"); el detalle va en la descripción.
       // Enlace a la página de la región: se puede abrir en otra pestaña o copiar. Un clic normal cambia de zona aquí.
       // El enlace lleva la categoría abierta, igual que el cambio de zona aquí (R11-3).
-      const href = `/${z.id}${estado.seccion ? `?cat=${encodeURIComponent(estado.seccion)}` : ''}`;
+      const ruta = z.id === LEONIDA.id ? '/' : `/${z.id}`;
+      const href = `${ruta}${estado.seccion ? `?cat=${encodeURIComponent(estado.seccion)}` : ''}`;
       return `<li><a class="zona-tab" href="${href}" data-zona="${z.id}"${z.id === estado.zona ? ' aria-current="page"' : ''}
       aria-describedby="desc-zona-${z.id}"><span>${esc(z.corto)}</span> <span class="zona-tab-cuenta">${cifra(pegadas)}/${cifra(total)}</span></a>
       <span id="desc-zona-${z.id}" hidden>${esc(z.nombre)}: ${cifra(pegadas)} de ${cifra(total)} láminas pegadas.</span></li>`;
@@ -270,7 +271,7 @@ export function cambiarZona(id: string, { mover }: { mover: boolean }): void {
     actualizarPin(punto(anterior));
   }
   actualizarURL();
-  if (mover) volarA(zonaPorId(id).centro, zoomComo(2.5));
+  if (mover) volarA(zonaPorId(id).centro, id === LEONIDA.id ? mapa.getMinZoom() : zoomComo(2.5));
 }
 
 function abrirSeccion(id: string): void {
