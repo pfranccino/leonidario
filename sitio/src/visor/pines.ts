@@ -54,8 +54,11 @@ const pilas = L.markerClusterGroup({
   // animación forzaba un layout por cada cambio de nivel y era lo que más trababa el zoom (revisión Codex 10).
   animate: false,
   // Lejos se agrupa más para que el mapa no se llene de pilas; cerca, menos para ver cada lámina.
-  // Ningún radio baja de 48 px: así dos pilas no se enciman y cada una conserva su área táctil de 44 px.
-  maxClusterRadius: (z: number) => (z >= zoomComo(4) ? 48 : z >= zoomComo(3) ? 52 : z >= zoomComo(2) ? 72 : 96),
+  // Ningún radio baja de 72 px: dos pilas no se enciman y cada una conserva su área táctil de 44 px. Son 1,5 veces los
+  // radios anteriores (48, 52, 72, 96): con menos pilas y pines en el DOM, el celular deja de trabarse al terminar un
+  // pellizco (decidido por Paul el 12 dic 2026, revisión Codex 10; mezcla de zonas medida en
+  // docs/revisiones/datos-10-fluidez/mezcla-radio.txt).
+  maxClusterRadius: (z: number) => (z >= zoomComo(4) ? 72 : z >= zoomComo(3) ? 78 : z >= zoomComo(2) ? 108 : 144),
   spiderLegPolylineOptions: { weight: 1.5, color: '#14181C', opacity: 0.6 },
   iconCreateFunction: iconoPila,
 });
