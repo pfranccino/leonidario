@@ -49,6 +49,25 @@ describe('datos', () => {
     expect(d.porId.get('clothing-pickups-9071')?.cat).toBe('ropa');
   });
 
+  it('un alias publicado alguna vez sigue sirviendo mientras su destino exista (mapa/alias-historicos.json)', () => {
+    const historicos = JSON.parse(
+      readFileSync(new URL('../../../mapa/alias-historicos.json', import.meta.url), 'utf8'),
+    ) as Record<string, string>;
+    expect(Object.keys(historicos).length).toBeGreaterThan(300);
+    for (const [viejo, destino] of Object.entries(historicos)) {
+      if (d.porId.has(viejo)) continue; // hoy es un punto
+      const final = resolver(destino, d.alias);
+      if (d.porId.has(final)) expect(resolver(viejo, d.alias)).toBe(final);
+    }
+    // Casos de la revisión Codex 12: reemplazos con id L mayúscula y alias que la importación ya no deduce.
+    expect(resolver('L3197', d.alias)).toBe('L679');
+    expect(resolver('L3957', d.alias)).toBe('fence-008');
+  });
+
+  it('la cercanía sola no une lugares distintos', () => {
+    for (const id of ['L91', 'L1716', 'L2245']) expect(d.porId.has(id)).toBe(true);
+  });
+
   it('los alias llevan a puntos que existen', () => {
     for (const viejo of Object.keys(d.alias)) expect(d.porId.has(resolver(viejo, d.alias))).toBe(true);
   });

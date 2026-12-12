@@ -4,17 +4,17 @@ Cómo llegan al prototipo los puntos de la comunidad: qué fuentes se usan, qué
 
 ## Resultado
 
-11.177 puntos en `diseno/prototipo/datos/leonida.json` (1,51 MB), con las fuentes copiadas el 12 dic 2026:
+11.184 puntos en `diseno/prototipo/datos/leonida.json` (1,51 MB), con las fuentes copiadas el 12 dic 2026:
 
 | Grupo | Puntos | Cuentan para el álbum |
 |---|---|---|
 | Coleccionables | 3.777 | sí |
 | Actividades | 1.687 | sí |
-| Crimen | 1.047 | sí |
+| Crimen | 1.048 | sí |
 | Otros | 639 | sí |
-| Lugares | 4.024 | no |
+| Lugares | 4.033 | no |
 
-Por zona: Vice City 4.897, Port Gellhorn 2.154, Grassrivers 1.235, Ambrosia 965, Mount Kalaga 912 y Leonida Keys 1.011. Hay 36 puntos marcados "sin verificar", 168 con contenido de misiones y 11 que solo están en la Ultimate Edition.
+Por zona: Vice City 4.903, Port Gellhorn 2.153, Grassrivers 1.237, Leonida Keys 1.012, Ambrosia 968 y Mount Kalaga 911. Hay 36 puntos marcados "sin verificar", 169 con contenido de misiones y 11 que solo están en la Ultimate Edition.
 
 ### Actualización del 12 dic 2026
 
@@ -28,8 +28,9 @@ Cambios en la importación:
 - Dos categorías nuevas en Coleccionables, decididas por Paul: **Doblones de oro** (80) y **Ropa** (71). Los portales de Vice City y otros tipos sueltos van a "Otros hallazgos".
 - **Ultimate Edition:** marca 4 del campo de marcas. Se muestran como cualquier punto y la ficha lo avisa.
 - **Posición de los lugares:** los lugares de Open GTA 6 Map (`places.json`) son una copia de gtadb que no siguió sus correcciones: de 1.019 lugares en las dos fuentes, 153 diferían más de 20 m (hasta 875 m). Ahora manda la posición de gtadb, la fuente original. La transformación del sitio no mueve nada: pasados de ida y vuelta, los 8.796 puntos de Open GTA 6 Map quedan a menos de 0,3 m de su posición en la fuente.
-- **Mismo lugar con otro nombre:** un lugar de `places.json` o de gtadb a menos de 0,1 unidades (3 m) de un punto ya importado de la misma categoría se une a ese punto con un alias ("Hospital" y "Vice Beach Hospital"). Unió 39.
+- **Mismo lugar con otro nombre:** un lugar de `places.json` o de gtadb a menos de 0,1 unidades (3 m) de un punto ya importado de la misma categoría se une a ese punto con un alias, si además tienen el mismo tipo o un nombre contiene al otro ("Hospital" y "Vice Beach Hospital"). La cercanía sola no basta: una gasolinera y el cajero de su vereda no son lo mismo (revisión Codex 12). Unió 25.
 - **Retirados con reemplazo:** si `removed.json` dice qué los reemplaza ("Duplicate of …", "Misplaced copy of …", "now …", "there is …"), el id retirado queda como alias del que quedó, así nadie pierde lo marcado.
+- **Alias históricos:** `mapa/alias-historicos.json` guarda todo alias publicado alguna vez. Cada importación los conserva mientras su destino exista, aunque ya no pueda volver a deducirlos, y suma los nuevos.
 - De los 9.471 ids publicados antes, 99 ya no existen: 96 lugares a los que gtadb les quitó el nombre (los lugares no cuentan para el álbum) y 3 puntos que la fuente retiró porque no están en el juego donde se marcaron. El progreso con esos ids no se borra: queda guardado aparte, como cualquier id que deja de existir.
 
 El archivo pasó de 1,23 a 1,51 MB. La decisión de no partirlo ni recomprimir las teselas hasta medir la carga sigue en pie.
@@ -40,7 +41,7 @@ Copias locales en `mapa/fuentes/abiertas/<dueño>__<repositorio>/`, con su licen
 
 | Fuente | Licencia | Qué se tomó | Puntos |
 |---|---|---|---|
-| Open GTA 6 Map (fbritoferreira y colaboradores), github.com/fbritoferreira/gta6 | CC BY 4.0 (datos; el arte de Rockstar y las capturas quedan fuera) | `locations.json` y `places.json`, sin los ids de `removed.json` | 9.695 |
+| Open GTA 6 Map (fbritoferreira y colaboradores), github.com/fbritoferreira/gta6 | CC BY 4.0 (datos; el arte de Rockstar y las capturas quedan fuera) | `locations.json` y `places.json`, sin los ids de `removed.json` | 9.705 |
 | GTA VI Landmarks Data (gtadb.org y colaboradores), map.gtadb.org | CC BY 4.0 | Lugares con nombre de `map/data/6/landmarks.json` que Open GTA 6 Map no tiene | 1.464 |
 | Leonida Secrets (Ruchira Edirisinghe), github.com/ruchira-edirisinghe/leonida-secrets | CC BY 4.0 (datos) y MIT (código) | Sus 5 secretos propios con su texto. Su posición es la de un lugar cercano, no la exacta: van marcados sin verificar, el mismo criterio que deja fuera a Leonida Players, que solo da la región | 5 |
 | gta6map, github.com/gta6map/gta6map.github.io | Dominio público | Lugares con nombre que no están en gtadb, marcados sin verificar | 10 |

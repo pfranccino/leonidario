@@ -187,7 +187,7 @@ retirados = {r["id"] for r in retirados_lista}
 # Un punto retirado que la fuente reemplazó lleva al que quedó, así quien lo marcó lo conserva. El motivo lo dice:
 # "Duplicate of food-and-drink-002", "Misplaced copy of landmark-062", "...; now clothing-pickups-9071" o
 # "...; the yellow loot box there is card-delights-016".
-REEMPLAZO = re.compile(r"(?:Duplicate of|Misplaced copy of|\bnow|there is) ([a-z][a-z0-9-]*\d)\b")
+REEMPLAZO = re.compile(r"(?:Duplicate of|Misplaced copy of|\bnow|there is) ([A-Za-z][A-Za-z0-9-]*\d)\b")
 duplicado_de = {}
 for r in retirados_lista:
     m = REEMPLAZO.findall(r.get("reason") or "")
@@ -233,10 +233,21 @@ def agregar_celda(q):
             por_celda[(int(q["x"]) + dx, int(q["y"]) + dy)].append(q)
 
 
-def mismo_lugar(cat, x, y):
-    """Un punto ya importado de la misma categoría a menos de 0,1 unidades (3 m), o None."""
-    return next((q for q in por_celda.get((int(x), int(y)), [])
-                 if q["cat"] == cat and math.hypot(q["x"] - x, q["y"] - y) < 0.1), None)
+def mismo_lugar(cat, x, y, nombre, tipo):
+    """Un punto ya importado que es el mismo lugar con otro nombre, o None.
+
+    Misma categoría, a menos de 0,1 unidades (3 m), y además el mismo tipo o un nombre dentro del otro ("Hospital" y
+    "Vice Beach Hospital"). La cercanía sola no basta: una gasolinera y el cajero de su vereda están a 3 m y no son lo
+    mismo (revisión Codex 12, R12-1).
+    """
+    n = norm(nombre)
+    for q in por_celda.get((int(x), int(y)), []):
+        if q["cat"] != cat or math.hypot(q["x"] - x, q["y"] - y) >= 0.1:
+            continue
+        m = norm(q["nombre"])
+        if (tipo and q.get("tipo") == tipo) or (n and m and (n in m or m in n)):
+            return q
+    return None
 
 
 for q in puntos:
@@ -263,8 +274,11 @@ for p in places:
         alias[p["id"]] = igual
         quitados["ogm lugar repetido en ubicaciones"] += 1
         continue
+    if p["id"] in retirados:
+        quitados["ogm lugar retirado"] += 1
+        continue
     cat = KIND.get(p["kind"])
-    igual = mismo_lugar(cat, p["x"], p["y"])
+    igual = mismo_lugar(cat, p["x"], p["y"], p["name"], tipo_es(p.get("service")))
     if igual:
         alias[p["id"]] = igual["id"]
         quitados["ogm lugar en ubicaciones con otro nombre"] += 1
@@ -282,6 +296,9 @@ for gid, v in gtadb.items():
     etiquetas = etiquetas or []
     if gid in ids_places:
         quitados["gtadb ya en Open GTA 6 Map"] += 1
+        continue
+    if gid in retirados:
+        quitados["gtadb retirado por Open GTA 6 Map"] += 1
         continue
     if len(coords) != 2:
         quitados["gtadb sin coordenadas"] += 1
@@ -311,7 +328,7 @@ for gid, v in gtadb.items():
                 break
     # El mismo lugar ya importado de Open GTA 6 Map con otro nombre ("Hospital" y "Vice Beach Hospital"): misma
     # categoría a menos de 0,1 unidades (3 m). Se une al que ya está, con un alias.
-    mismo = mismo_lugar(cat, x, y)
+    mismo = mismo_lugar(cat, x, y, partes[0], tipo)
     if mismo:
         alias[gid] = mismo["id"]
         quitados["gtadb mismo lugar con otro nombre"] += 1
@@ -321,6 +338,7 @@ for gid, v in gtadb.items():
              "dudoso": "unconfirmed" in etiquetas or "//may-not-exist" in etiquetas}
     puntos.append(nuevo)
     por_nombre[norm(nuevo["nombre"])].append(nuevo)
+    agregar_celda(nuevo)
 
 # 4. Leonida Secrets: solo sus secretos propios (el resto viene de las dos fuentes de arriba)
 ls = cargar("ruchira-edirisinghe__leonida-secrets/public__data__pins.json")
@@ -454,8 +472,17 @@ def indice(tabla, mapa, valor):
     return mapa[valor]
 
 
-# Los alias apuntan a un id que exista en la salida (se siguen cadenas; los que no llegan a nada se descartan).
+# Alias históricos (revisión Codex 12, R12-3): todo alias publicado alguna vez se conserva mientras su destino exista,
+# aunque esta importación ya no pueda volver a deducirlo. Se guardan en mapa/alias-historicos.json, que esta
+# importación vuelve a escribir con los de ahora. Un id que hoy es un punto deja de ser alias.
 finales = {p["id"] for p in puntos}
+ruta_historicos = cal_path.parent / "alias-historicos.json"
+historicos = json.loads(ruta_historicos.read_text(encoding="utf-8")) if ruta_historicos.exists() else {}
+for viejo, destino in historicos.items():
+    if viejo not in alias and viejo not in finales:
+        alias[viejo] = destino
+for viejo in [k for k in alias if k in finales]:
+    del alias[viejo]
 for viejo in list(alias):
     destino, vistos = alias[viejo], {viejo}
     while destino in alias and destino not in vistos:
@@ -515,6 +542,9 @@ salida = {
     "textos": textos,
     "puntos": filas_salida,
 }
+# Los históricos sin destino hoy también se guardan: si el destino vuelve en otra actualización, el alias sirve.
+ruta_historicos.write_text(json.dumps(dict(sorted({**historicos, **alias}.items())), ensure_ascii=False, indent=0) + "\n",
+                           encoding="utf-8")
 salida_path.parent.mkdir(parents=True, exist_ok=True)
 salida_path.write_text(json.dumps(salida, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
