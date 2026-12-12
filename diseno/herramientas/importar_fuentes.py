@@ -88,11 +88,15 @@ KIND = {
     "payday": "prestamistas", "weapon": "armas", "safehouse": "refugios", "shop": "tiendas", "food": "comida",
     "hotel": "hoteles", "transport": "transporte", "civic": "servicios-publicos", "leisure": "ocio",
     "nature": "naturaleza", "building": "edificios",
+    # Desde el 11 dic 2026 la fuente da kind propio a lo que antes era "other" con su tipo.
+    "loot": "cajas-botin", "scoop": "contenedores", "easteregg": "secretos", "watch": "relojes", "kittylab": "laboratorios",
+    "doubloon": "doblones", "clothing": "ropa",
 }
 OTRO_TIPO = {
     "Yellow Loot Box": "cajas-botin", "Scoop Container": "contenedores", "Easter Egg": "secretos",
     "Helipad": "helipuertos", "helipad": "helipuertos", "Luxury Watch": "relojes", "Parking Garage": "estacionamientos",
     "Kitty Litter Lab": "laboratorios", "Wyman Car": "vehiculos", "Waink Noflusher": "waink", "Armor Spawn": "armas",
+    "Car Dealership": "tiendas", "Clothing Souvenir": "ropa", "Clothing Sportswear": "ropa", "Shipwreck": "tesoros",
 }
 
 TIPO = {
@@ -134,6 +138,10 @@ TIPO = {
     "Jail": "Cárcel", "Electronics shop": "Tienda de electrónica", "Drinks": "Bebidas", "Blimp": "Dirigible",
     "Fast food": "Comida rápida", "Bike shop": "Tienda de bicicletas", "Street vendor": "Vendedor callejero",
     "Secret": "Secreto",
+    "Doubloon": "Doblón", "Magazine Tattoo": "Revista de tatuajes", "Lucia's Magazine Style": "Estilo de revista de Lucia",
+    "Jason's Magazine Style": "Estilo de revista de Jason", "Vice City Portal": "Portal de Vice City",
+    "Side Mission": "Misión secundaria", "Car Dealership": "Concesionario", "Clothing Souvenir": "Ropa de recuerdo",
+    "Clothing Sportswear": "Ropa deportiva",
 }
 tipos_sin_traducir = collections.Counter()
 
@@ -174,7 +182,17 @@ quitados = collections.Counter()
 
 # 1. Open GTA 6 Map: ubicaciones
 locs = cargar("fbritoferreira__gta6/public__data__locations.json")
-retirados = {r["id"] for r in cargar("fbritoferreira__gta6/public__data__removed.json")}
+retirados_lista = cargar("fbritoferreira__gta6/public__data__removed.json")
+retirados = {r["id"] for r in retirados_lista}
+# Un punto retirado que la fuente reemplazó lleva al que quedó, así quien lo marcó lo conserva. El motivo lo dice:
+# "Duplicate of food-and-drink-002", "Misplaced copy of landmark-062", "...; now clothing-pickups-9071" o
+# "...; the yellow loot box there is card-delights-016".
+REEMPLAZO = re.compile(r"(?:Duplicate of|Misplaced copy of|\bnow|there is) ([A-Za-z][A-Za-z0-9-]*\d)\b")
+duplicado_de = {}
+for r in retirados_lista:
+    m = REEMPLAZO.findall(r.get("reason") or "")
+    if m:
+        duplicado_de[r["id"]] = m[-1]
 for l in locs:
     if l["id"] in retirados:
         quitados["ogm retirado"] += 1
@@ -185,7 +203,8 @@ for l in locs:
         continue
     puntos.append({"id": l["id"], "cat": cat, "x": l["x"], "y": l["y"], "nombre": l["name"].strip(),
                    "tipo": tipo_es(l.get("type")), "tipo_en": l.get("type") or "", "desc": (l.get("description") or "").strip(),
-                   "area": l.get("area") or "", "real": "", "fuente": "ogm", "dudoso": False})
+                   "area": l.get("area") or "", "real": "", "fuente": "ogm", "dudoso": False,
+                   "ultimate": l.get("edition") == "ultimate"})
 
 # Índice por nombre para detectar el mismo lugar en otra fuente.
 por_nombre = collections.defaultdict(list)
@@ -201,10 +220,52 @@ def repetido(nombre, x, y, radio):
 
 # Alias: id descartado por ser el mismo lugar que otro -> id que quedó. Así un enlace o progreso viejo sigue sirviendo.
 alias = {}
+alias.update(duplicado_de)
 
+
+# Puntos por celda de 1 unidad, para encontrar el mismo lugar con otro nombre ("Hospital" y "Vice Beach Hospital").
+por_celda = collections.defaultdict(list)
+
+
+def agregar_celda(q):
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            por_celda[(int(q["x"]) + dx, int(q["y"]) + dy)].append(q)
+
+
+def mismo_lugar(cat, x, y, nombre, tipo):
+    """Un punto ya importado que es el mismo lugar con otro nombre, o None.
+
+    Misma categoría, a menos de 0,1 unidades (3 m), y además el mismo tipo o un nombre dentro del otro ("Hospital" y
+    "Vice Beach Hospital"). La cercanía sola no basta: una gasolinera y el cajero de su vereda están a 3 m y no son lo
+    mismo (revisión Codex 12, R12-1).
+    """
+    n = norm(nombre)
+    for q in por_celda.get((int(x), int(y)), []):
+        if q["cat"] != cat or math.hypot(q["x"] - x, q["y"] - y) >= 0.1:
+            continue
+        m = norm(q["nombre"])
+        if (tipo and q.get("tipo") == tipo) or (n and m and (n in m or m in n)):
+            return q
+    return None
+
+
+for q in puntos:
+    agregar_celda(q)
 
 # 2. Open GTA 6 Map: lugares con nombre (sus ids son los de gtadb)
 places = cargar("fbritoferreira__gta6/public__data__places.json")
+# Sus lugares son una copia de gtadb que no sigue las correcciones de posición (12 dic 2026: 153 de 1.019 a más de
+# 20 m, hasta 875 m). gtadb es la fuente original: si tiene coordenadas para ese id, mandan las suyas.
+gtadb = cargar("rolux__gtadb.org/map__data__6__landmarks.json")
+corregidos_gtadb = 0
+for p in places:
+    v = gtadb.get(p["id"])
+    if v and len(v[1]) == 2:
+        x, y = juego_a_ogm(*v[1])
+        if math.hypot(x - p["x"], y - p["y"]) > 0.01:
+            corregidos_gtadb += 1
+        p["x"], p["y"] = x, y
 ids_places = set()
 for p in places:
     ids_places.add(p["id"])
@@ -213,20 +274,31 @@ for p in places:
         alias[p["id"]] = igual
         quitados["ogm lugar repetido en ubicaciones"] += 1
         continue
+    if p["id"] in retirados:
+        quitados["ogm lugar retirado"] += 1
+        continue
     cat = KIND.get(p["kind"])
+    igual = mismo_lugar(cat, p["x"], p["y"], p["name"], tipo_es(p.get("service")))
+    if igual:
+        alias[p["id"]] = igual["id"]
+        quitados["ogm lugar en ubicaciones con otro nombre"] += 1
+        continue
     nuevo = {"id": p["id"], "cat": cat, "x": p["x"], "y": p["y"], "nombre": p["name"].strip(),
              "tipo": tipo_es(p.get("service")), "desc": "", "area": p.get("area") or "",
              "real": p.get("real_life") or "", "fuente": "ogm", "dudoso": p.get("confidence") == "unverified"}
     puntos.append(nuevo)
     por_nombre[norm(nuevo["nombre"])].append(nuevo)
+    agregar_celda(nuevo)
 
 # 3. gtadb: lugares con nombre que Open GTA 6 Map no tiene
-gtadb = cargar("rolux__gtadb.org/map__data__6__landmarks.json")
 for gid, v in gtadb.items():
     nombre_completo, coords, _, real, _, _, etiquetas = v[:7]
     etiquetas = etiquetas or []
     if gid in ids_places:
         quitados["gtadb ya en Open GTA 6 Map"] += 1
+        continue
+    if gid in retirados:
+        quitados["gtadb retirado por Open GTA 6 Map"] += 1
         continue
     if len(coords) != 2:
         quitados["gtadb sin coordenadas"] += 1
@@ -254,11 +326,19 @@ for gid, v in gtadb.items():
             if e in GT_TAG:
                 cat = GT_TAG[e]
                 break
+    # El mismo lugar ya importado de Open GTA 6 Map con otro nombre ("Hospital" y "Vice Beach Hospital"): misma
+    # categoría a menos de 0,1 unidades (3 m). Se une al que ya está, con un alias.
+    mismo = mismo_lugar(cat, x, y, partes[0], tipo)
+    if mismo:
+        alias[gid] = mismo["id"]
+        quitados["gtadb mismo lugar con otro nombre"] += 1
+        continue
     nuevo = {"id": gid, "cat": cat, "x": x, "y": y, "nombre": partes[0], "tipo": tipo, "desc": "",
              "area": ", ".join(partes[1:]), "real": real or "", "fuente": "gtadb",
              "dudoso": "unconfirmed" in etiquetas or "//may-not-exist" in etiquetas}
     puntos.append(nuevo)
     por_nombre[norm(nuevo["nombre"])].append(nuevo)
+    agregar_celda(nuevo)
 
 # 4. Leonida Secrets: solo sus secretos propios (el resto viene de las dos fuentes de arriba)
 ls = cargar("ruchira-edirisinghe__leonida-secrets/public__data__pins.json")
@@ -392,8 +472,17 @@ def indice(tabla, mapa, valor):
     return mapa[valor]
 
 
-# Los alias apuntan a un id que exista en la salida (se siguen cadenas; los que no llegan a nada se descartan).
+# Alias históricos (revisión Codex 12, R12-3): todo alias publicado alguna vez se conserva mientras su destino exista,
+# aunque esta importación ya no pueda volver a deducirlo. Se guardan en mapa/alias-historicos.json, que esta
+# importación vuelve a escribir con los de ahora. Un id que hoy es un punto deja de ser alias.
 finales = {p["id"] for p in puntos}
+ruta_historicos = cal_path.parent / "alias-historicos.json"
+historicos = json.loads(ruta_historicos.read_text(encoding="utf-8")) if ruta_historicos.exists() else {}
+for viejo, destino in historicos.items():
+    if viejo not in alias and viejo not in finales:
+        alias[viejo] = destino
+for viejo in [k for k in alias if k in finales]:
+    del alias[viejo]
 for viejo in list(alias):
     destino, vistos = alias[viejo], {viejo}
     while destino in alias and destino not in vistos:
@@ -410,7 +499,7 @@ filas_salida = []
 for p in puntos:
     filas_salida.append([p["id"], C[p["cat"]], p["zona"], p["numero"], p["latlng"][0], p["latlng"][1], p["nombre"],
                          indice(tipos, T, p["tipo"]), indice(textos, X, p["desc"]), p["area"], F[p["fuente"]],
-                         (1 if p["dudoso"] else 0) | (2 if p["mision"] else 0), p["real"],
+                         (1 if p["dudoso"] else 0) | (2 if p["mision"] else 0) | (4 if p.get("ultimate") else 0), p["real"],
                          -1 if p["corto"] == p["nombre"] else p["corto"]])
 
 # Nombres sobre el mapa: las teselas no traen texto. Nivel 1: los distritos de labels.json.
@@ -441,7 +530,7 @@ for nombre, xy in sorted(por_area.items()):
 
 salida = {
     "generado": datetime.date.today().isoformat(),
-    "formato": "puntos: [id, categoría, zona, número, lat, lng, nombre, tipo, texto, área, fuente, marcas (1 sin verificar, 2 contenido de misiones), equivalente real, nombre corto o -1 si es el mismo]",
+    "formato": "puntos: [id, categoría, zona, número, lat, lng, nombre, tipo, texto, área, fuente, marcas (1 sin verificar, 2 contenido de misiones, 4 solo Ultimate Edition), equivalente real, nombre corto o -1 si es el mismo]",
     "fuentes": FUENTES,
     "grupos": tax["grupos"],
     "categorias": [{k: c[k] for k in ("id", "nombre", "grupo", "glifo")} for c in tax["categorias"]],
@@ -453,10 +542,14 @@ salida = {
     "textos": textos,
     "puntos": filas_salida,
 }
+# Los históricos sin destino hoy también se guardan: si el destino vuelve en otra actualización, el alias sirve.
+ruta_historicos.write_text(json.dumps(dict(sorted({**historicos, **alias}.items())), ensure_ascii=False, indent=0) + "\n",
+                           encoding="utf-8")
 salida_path.parent.mkdir(parents=True, exist_ok=True)
 salida_path.write_text(json.dumps(salida, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 # Resumen
+print(f"lugares de Open GTA 6 Map con la posición de gtadb: {corregidos_gtadb}")
 print(f"puntos: {len(puntos)}  ({salida_path.stat().st_size / 1e6:.2f} MB)")
 print("por fuente:", dict(collections.Counter(p["fuente"] for p in puntos)))
 print("por zona:", {ZONAS[z]["corto"]: n for z, n in sorted(collections.Counter(p["zona"] for p in puntos).items())})

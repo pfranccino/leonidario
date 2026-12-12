@@ -11,7 +11,7 @@ import { alturaTapada } from './hoja';
 import { icono } from './iconos';
 import { L, type Leaflet } from './leaflet';
 import { limites, mapa } from './mapa';
-import { $ } from './util';
+import { $, esc } from './util';
 
 import inventarioV4 from '../datos/inventario-teselas-v4.json';
 import { BASE_TESELAS, leerInventario } from './teselas-base';
@@ -91,11 +91,16 @@ async function diagnosticar(clave: string): Promise<string> {
     return `imagen ${clave}: sin respuesta`;
   }
 }
-function avisarFalla(mensaje: string): void {
+// El aviso de falla es una línea chica bajo los créditos, no un cartel en medio del mapa: lo que sí cargó se sigue
+// viendo y tocando, y las imágenes que faltan quedan rayadas en gris (no se confunden con terreno).
+function avisarFalla(mensaje: string, detalle = ''): void {
   estadoMapa.hidden = false;
-  estadoMapa.innerHTML = `<span>${mensaje}</span>
+  estadoMapa.classList.add('es-falla');
+  // El detalle (qué respondió el servidor) queda en el título: sirve para un reporte sin alargar la línea.
+  estadoMapa.innerHTML = `<span title="${esc(detalle)}">${mensaje}</span>
     <button class="boton boton-secundario" type="button" id="reintentar">${icono('arrow-clockwise')} Reintentar</button>`;
   $('#reintentar').addEventListener('click', () => {
+    estadoMapa.classList.remove('es-falla');
     estadoMapa.innerHTML = '<span>Desplegando el mapa</span>';
     fallidas.clear();
     ponerTeselas();
@@ -104,7 +109,7 @@ function avisarFalla(mensaje: string): void {
 }
 function revisarCarga(): void {
   if (teselasCargadas > 0 || quedanFallidas()) return;
-  avisarFalla('No pudimos cargar el mapa. Revisa tu conexión.');
+  avisarFalla('No cargó el mapa.');
 }
 function ponerTeselas(): void {
   recargarTeselas();
@@ -180,10 +185,7 @@ export function instalarTeselas(): void {
       return;
     }
     void diagnosticar(clave).then((detalle) => {
-      if ((fallidas.get(clave) ?? 0) > REINTENTOS)
-        avisarFalla(
-          `No pudimos cargar una parte del mapa: se ve rayada. Revisa tu conexión. <small>(${detalle})</small>`,
-        );
+      if ((fallidas.get(clave) ?? 0) > REINTENTOS) avisarFalla('Falta una parte del mapa.', detalle);
     });
   });
   // 'load' de la capa: cargaron todas las teselas a la vista. Desde ahí se piden con la prioridad normal y se

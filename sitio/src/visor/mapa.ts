@@ -94,6 +94,11 @@ function zoomHaciaLoVisible(direccion: number, ev?: MouseEvent): void {
 }
 
 /** Encuadre de una zona sin animación, con su centro en la parte visible del mapa. */
+/** Leonida entera, en la parte del mapa que no tapa la hoja. */
+export function verTodo(): void {
+  mapa.fitBounds(limites, { paddingBottomRight: [0, alturaTapada()], animate: false });
+}
+
 export function verZona(centro: LatLng): void {
   mapa.setView(centro, zoomComo(2), { animate: false });
   mapa.panBy([0, alturaTapada() / 2], { animate: false });
@@ -108,7 +113,8 @@ export function zonaEn(ll: Leaflet.LatLng): (typeof D.zonas)[number] | undefined
 const irZona = $<HTMLButtonElement>('#ir-zona');
 export function pintarIrZona(): void {
   const z = D.poligonos.length && !estado.punto ? zonaEn(centroVisible()) : undefined;
-  const otra = z && z.id !== estado.zona ? z : null;
+  // Con todo Leonida a la vista no hay "otra" zona a la que ir.
+  const otra = z && estado.zona !== 'leonida' && z.id !== estado.zona ? z : null;
   irZona.hidden = !otra;
   document.body.toggleAttribute('data-ir-zona', Boolean(otra));
   if (!otra) return;

@@ -80,6 +80,8 @@ export interface Punto {
   area: string;
   fuente: Fuente;
   sinVerificar: boolean;
+  /** Solo está en la Ultimate Edition del juego (marca 4 de los datos). Se muestra con un aviso en la ficha. */
+  ultimate: boolean;
   mision: boolean;
   real: string;
   buscable?: string;
@@ -147,26 +149,40 @@ export function prepararDatos(d: DatosCrudos, destino: Datos = D): Datos {
     area,
     fuente: de(d.fuentes, f, 'fuente'),
     sinVerificar: (marcas & 1) === 1,
+    ultimate: (marcas & 4) === 4,
     mision: (marcas & 2) === 2,
     real,
   }));
   for (const p of destino.puntos) {
     destino.porId.set(p.id, p);
-    const clave = `${p.zona}|${p.cat}`;
-    const lista = destino.porZonaCat.get(clave);
-    if (lista) lista.push(p);
-    else destino.porZonaCat.set(clave, [p]);
+    for (const clave of [`${p.zona}|${p.cat}`, `leonida|${p.cat}`]) {
+      const lista = destino.porZonaCat.get(clave);
+      if (lista) lista.push(p);
+      else destino.porZonaCat.set(clave, [p]);
+    }
   }
   if (destino === D) avisarListos();
   return destino;
 }
+
+/**
+ * "Leonida": la portada (/) muestra el mapa entero y la página reúne todas las zonas. No es una zona de los datos:
+ * zonaPorId la conoce, porZonaCat la llena y existeZona no la cuenta (un enlace ?zona=leonida no existe).
+ */
+export const LEONIDA: Zona = {
+  id: 'leonida',
+  nombre: 'Leonida',
+  corto: 'Leonida',
+  sigla: 'LE',
+  centro: [-227.9, 163.2],
+};
 
 function buscarPor<T extends { id: string }>(lista: T[], id: string, que: string): T {
   const v = lista.find((x) => x.id === id);
   if (!v) throw new Error(`No existe ${que} ${id}`);
   return v;
 }
-export const zonaPorId = (id: string): Zona => buscarPor(D.zonas, id, 'la zona');
+export const zonaPorId = (id: string): Zona => (id === LEONIDA.id ? LEONIDA : buscarPor(D.zonas, id, 'la zona'));
 export const catPorId = (id: string): Categoria => buscarPor(D.categorias, id, 'la categoría');
 export const grupoPorId = (id: string): Grupo => buscarPor(D.grupos, id, 'el grupo');
 export const existeZona = (id: string): boolean => D.zonas.some((z) => z.id === id);

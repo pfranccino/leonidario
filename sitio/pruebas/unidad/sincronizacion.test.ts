@@ -48,6 +48,7 @@ async function fetchFalso(_url: string, init: RequestInit): Promise<Response> {
 
 let ultimo: { pegadas: string[]; pendientes: number; conflictos: Record<string, Conflicto> } | null = null;
 let detenida: string | null = null;
+let fallando: boolean | null = null;
 const enlace = (locales: string[] = []) => ({
   progresoLocal: () => locales,
   alias: () => ({}),
@@ -56,6 +57,9 @@ const enlace = (locales: string[] = []) => ({
   },
   alDetener: (m: string) => {
     detenida = m;
+  },
+  alRed: (f: boolean) => {
+    fallando = f;
   },
 });
 const sesion = { uid: 'uid-1', token: async () => 'token' };
@@ -75,6 +79,7 @@ beforeEach(() => {
   posts = 0;
   ultimo = null;
   detenida = null;
+  fallando = null;
   vi.useFakeTimers();
   vi.stubGlobal('localStorage', almacenamiento());
   vi.stubGlobal('fetch', fetchFalso);
@@ -108,9 +113,12 @@ describe('sincronización del navegador (D-22)', () => {
     await s.registrarCambio('y', 1);
     await esperar(5_000);
     expect(ultimo?.pendientes).toBe(2);
+    // El ícono de la cuenta no dice "guardado" mientras no hay red.
+    expect(fallando).toBe(true);
     await s.registrarCambio('y', 0); // cambia de idea antes de que vuelva la red
     red = 'ok';
     await esperar(120_000);
+    expect(fallando).toBe(false);
     // El lote que no alcanzó a salir es fijo: 'y' se pega con él y se despega en el siguiente (revisión 2).
     expect(doc?.e).toEqual({ x: 3, y: 4 });
     expect(ultimo).toMatchObject({ pendientes: 0, pegadas: ['x'] });

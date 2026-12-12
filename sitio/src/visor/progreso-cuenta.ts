@@ -22,9 +22,13 @@ const avisoConflictos = $('#aviso-conflictos');
 export interface EstadoCuenta {
   pendientes: number;
   detenida: string | null;
+  /** Sin red o con la última comunicación fallida. */
+  sinConexion: boolean;
+  /** Láminas que cambiaron en otro dispositivo y esperan una decisión. */
+  conflictos: number;
 }
 let alEstado: (e: EstadoCuenta) => void = () => {};
-const estadoCuenta: EstadoCuenta = { pendientes: 0, detenida: null };
+const estadoCuenta: EstadoCuenta = { pendientes: 0, detenida: null, sinConexion: false, conflictos: 0 };
 
 /** Cambia lo que se ve por las pegadas de la cuenta y actualiza solo los pines que cambiaron. */
 function mostrar(ids: string[]): void {
@@ -85,6 +89,11 @@ const enlace = {
     mostrar(pegadas);
     pintarConflictos(conflictos);
     estadoCuenta.pendientes = pendientes;
+    estadoCuenta.conflictos = Object.keys(conflictos).filter((id) => D.porId.has(id)).length;
+    alEstado(estadoCuenta);
+  },
+  alRed: (fallando: boolean) => {
+    estadoCuenta.sinConexion = fallando;
     alEstado(estadoCuenta);
   },
   alDetener: (motivo: string) => {
@@ -107,6 +116,8 @@ export function alSalir(): void {
   pintarConflictos({});
   estadoCuenta.pendientes = 0;
   estadoCuenta.detenida = null;
+  estadoCuenta.sinConexion = false;
+  estadoCuenta.conflictos = 0;
   alEstado(estadoCuenta);
 }
 

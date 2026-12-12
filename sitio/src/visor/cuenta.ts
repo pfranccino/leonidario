@@ -12,6 +12,7 @@ import { TERMINOS_VERSION } from '../lib/legal';
 import { avisar } from './avisos';
 import type * as Cliente from './firebase-cliente';
 import { icono } from './iconos';
+import { estadoMarca } from './marca-cuenta';
 import { alEntrar, alSalir, instalarProgresoCuenta, type EstadoCuenta } from './progreso-cuenta';
 import { esperarSesion, olvidarCuenta } from './sincronizacion';
 import { $, esc, guardarPreferencia, leerPreferencia } from './util';
@@ -27,7 +28,7 @@ let cargando: Promise<typeof Cliente> | null = null;
 let usuario: Cliente.User | null = null;
 let ocupado = false;
 let error = '';
-let cuenta: EstadoCuenta = { pendientes: 0, detenida: null };
+let cuenta: EstadoCuenta = { pendientes: 0, detenida: null, sinConexion: false, conflictos: 0 };
 /** La casilla de los términos está marcada. */
 let acepta = false;
 /** Versión que se acaba de aceptar en el diálogo y que viaja en el próximo registro. */
@@ -225,6 +226,20 @@ function notaProgreso(): string {
   return `<p>${n === 1 ? 'Falta 1 cambio' : `Faltan ${n} cambios`} por guardar en tu cuenta. Se suben solos cuando hay conexión.</p>`;
 }
 
+const marca = document.createElement('span');
+marca.className = 'cuenta-marca';
+marca.setAttribute('aria-hidden', 'true');
+
+function pintarMarca(): void {
+  const e = estadoMarca({ conSesion: usuario !== null && !faltanTerminos, cuenta });
+  if (!marca.isConnected) boton.append(marca);
+  marca.hidden = e === null;
+  marca.dataset['estado'] = e?.marca ?? '';
+  const nombre = usuario ? `Tu cuenta: ${e?.texto ?? 'sesión iniciada'}` : 'Entrar con tu cuenta';
+  if (boton.getAttribute('aria-label') !== nombre) boton.setAttribute('aria-label', nombre);
+  boton.title = e ? `Tu cuenta: ${e.texto}` : '';
+}
+
 function pintar(): void {
   // El ícono se cambia solo cuando cambia la sesión: redibujarlo durante el toque dejaría al manejador que abre
   // el diálogo (acerca.ts) con un elemento que ya no está en la página.
@@ -232,8 +247,8 @@ function pintar(): void {
   if (boton.dataset['sesion'] !== conSesion) {
     boton.dataset['sesion'] = conSesion;
     boton.innerHTML = icono(usuario ? 'user-circle-check' : 'user-circle');
-    boton.setAttribute('aria-label', usuario ? 'Tu cuenta: sesión iniciada' : 'Entrar con tu cuenta');
   }
+  pintarMarca();
   const aviso = error ? `<p class="cuenta-error" role="alert">${esc(error)}</p>` : '';
   if (usuario && faltanTerminos) {
     const quien = usuario.email ? `Entraste como <strong>${esc(usuario.email)}</strong>.` : 'Entraste con Google.';

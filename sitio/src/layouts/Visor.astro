@@ -1,0 +1,365 @@
+---
+// El mapa: la pantalla del prototipo (diseno/prototipo) migrada a módulos TypeScript en src/visor/. La usan la
+// portada (/) y la página de cada región (/vice-city, ...): cambian la zona con que abre, el título, la descripción
+// y la dirección canónica.
+// Página estática: el HTML, el JavaScript, los estilos, las fuentes, los glifos y los puntos salen con huella en el
+// nombre y caché de un año (/_astro/), salvo este HTML, que se revalida.
+import 'leaflet/dist/leaflet.css';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import '../estilos/visor.css';
+import urlDatos from '../datos/leonida.json?url';
+import fuenteTexto from '../fuentes/sofia-sans-v20-latin.woff2?url';
+import fuenteTitulos from '../fuentes/sofia-sans-extra-condensed-v6-latin.woff2?url';
+import { icono, urlGlifos } from '../visor/iconos';
+import { BASE_TESELAS } from '../visor/teselas-base';
+import { cifra, LEONIDA, resumenZona, ZONAS } from '../lib/zonas';
+
+interface Props {
+  /** Zona con que abre la página. */
+  zona: string;
+  /** Dirección de la página, que es también la canónica: '/' o '/vice-city'. */
+  ruta: string;
+  titulo: string;
+  descripcion: string;
+}
+const { zona, ruta, titulo: TITULO, descripcion: DESCRIPCION } = Astro.props;
+const canonica = `https://leonidario.app${ruta}`;
+
+const origenTeselas = new URL(BASE_TESELAS).origin;
+// La zona con que abre la página. Sus totales van en el HTML; el avance personal lo pone el visor al leerlo.
+const zonaInicial = resumenZona(zona);
+// Schema.org: el sitio y quien lo publica, con el mismo nombre que la política de privacidad.
+const datosEstructurados = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': 'https://leonidario.app/#sitio',
+      name: 'Leonidario',
+      url: 'https://leonidario.app/',
+      inLanguage: 'es',
+      description: DESCRIPCION,
+      publisher: { '@id': 'https://leonidario.app/#responsable' },
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': 'https://leonidario.app/#aplicacion',
+      name: 'Leonidario',
+      url: 'https://leonidario.app/',
+      description: DESCRIPCION,
+      inLanguage: 'es',
+      applicationCategory: 'ReferenceApplication',
+      operatingSystem: 'Web',
+      browserRequirements: 'Requiere JavaScript',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      image: 'https://leonidario.app/compartir.jpg',
+      publisher: { '@id': 'https://leonidario.app/#responsable' },
+    },
+    {
+      '@type': 'Person',
+      '@id': 'https://leonidario.app/#responsable',
+      name: 'pfranccino',
+      url: 'https://github.com/pfranccino',
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{TITULO}</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="description" content={DESCRIPCION} />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href={canonica} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Leonidario" />
+    <meta property="og:locale" content="es_419" />
+    <meta property="og:title" content={TITULO} />
+    <meta property="og:description" content={DESCRIPCION} />
+    <meta property="og:image" content="https://leonidario.app/compartir.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Leonidario, mapa de GTA 6 en español, junto a una vista del mapa de Vice City"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://leonidario.app/compartir.jpg" />
+    <meta name="twitter:title" content={TITULO} />
+    <meta name="twitter:description" content={DESCRIPCION} />
+    <!-- Datos estructurados (Schema.org). Es un bloque de datos: el navegador no lo ejecuta y la CSP no lo bloquea. -->
+    <script type="application/ld+json" set:html={JSON.stringify(datosEstructurados)} />
+    <!-- Mudanza desde las direcciones anteriores (D-17). Bloqueante a propósito: decide antes de pintar. -->
+    <script is:inline src="/arranque/mudanza.js"></script>
+    <script is:inline src="/arranque/tema.js"></script>
+    <!-- Todo sale del mismo sitio (D-05, ronda 04): sin esperar conexiones a Google Fonts ni a unpkg. Leaflet
+         (BSD-2-Clause), Leaflet.markercluster (MIT) y Sofia Sans (OFL) van empaquetados; sus licencias están en
+         /licencias/. -->
+    <link rel="preload" href={fuenteTexto} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fuenteTitulos} as="font" type="font/woff2" crossorigin />
+    <!-- Los puntos se piden ya, sin esperar al JavaScript: con mala señal ahorra más de un segundo. -->
+    <link rel="preload" href={urlDatos} as="fetch" crossorigin />
+    <link rel="preconnect" href={origenTeselas} />
+    <!-- Vercel Web Analytics, plan Hobby: sin cookies, 50.000 eventos al mes. -->
+    <script is:inline defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <!-- Pide el sprite de glifos al leer el HTML. Una precarga no sirve: el navegador no la reutiliza para <use>. -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <use href={`${urlGlifos}#g-coleccionables`}></use>
+    </svg>
+    <a class="saltar" href="#album">
+      Ir a la página del álbum
+    </a>
+
+    <header class="barra">
+      <a class="marca" href="/" aria-label="Leonidario, inicio">
+        Leonidario
+      </a>
+      <div class="barra-acciones">
+        <button class="boton-icono" type="button" data-abre="buscador" aria-label="Buscar en Leonida">
+          <Fragment set:html={icono('magnifying-glass')} />
+        </button>
+        <button class="boton-icono" type="button" id="boton-tema" aria-label="Cambiar a modo oscuro">
+          <Fragment set:html={icono('moon')} />
+        </button>
+        <button
+          class="boton-icono"
+          type="button"
+          id="boton-cuenta"
+          data-abre="cuenta"
+          aria-label="Entrar con tu cuenta"
+        >
+          <Fragment set:html={icono('user-circle')} />
+        </button>
+      </div>
+    </header>
+
+    <main class="escenario">
+      <div class="mapa-marco">
+        <div
+          id="mapa"
+          class="mapa"
+          role="region"
+          aria-roledescription="mapa"
+          aria-label="Mapa de Leonida. Usa las flechas para moverte y más o menos para acercar."
+        ></div>
+        <div class="mapa-estado" id="mapa-estado" role="status">
+          <span id="mapa-estado-texto">Desplegando el mapa</span>
+        </div>
+        <button class="ir-zona" type="button" id="ir-zona" hidden>
+          <span class="ir-zona-color" aria-hidden="true"></span>
+          <span id="ir-zona-texto"></span>
+        </button>
+      </div>
+
+      <section
+        class="album"
+        id="album"
+        aria-labelledby="zona-nombre"
+        data-hoja="asomada"
+        data-zona={zonaInicial.id}
+        tabindex="-1"
+      >
+        <button class="asa" type="button" id="asa" aria-controls="album" aria-label="Abrir la página completa">
+          <span class="asa-barra" aria-hidden="true"></span>
+        </button>
+
+        <header class="banda" id="banda">
+          <div class="banda-fila">
+            <h1 class="zona-nombre" id="zona-nombre">
+              {zonaInicial.nombre}
+            </h1>
+            <p class="contador">
+              <span class="contador-num" id="contador-num">
+                …
+              </span>
+              <span class="contador-total" id="contador-total">
+                de {cifra(zonaInicial.total)}
+              </span>
+              <span class="contador-etiqueta">pegadas</span>
+            </p>
+          </div>
+          <div class="avance" aria-hidden="true">
+            <span class="avance-relleno" id="avance-relleno"></span>
+          </div>
+          <p class="banda-frase" id="banda-frase">
+            Hay {cifra(zonaInicial.total)} láminas en {zonaInicial.nombre}.
+          </p>
+        </header>
+
+        <div class="aviso-guardado" id="aviso-guardado" role="alert" hidden></div>
+        <section
+          class="aviso-conflictos"
+          id="aviso-conflictos"
+          aria-label="Láminas que cambiaron en otro dispositivo"
+          hidden
+        ></section>
+
+        <div class="pagina" id="pagina">
+          <section class="faltan" id="faltan" aria-labelledby="faltan-titulo">
+            <div class="faltan-cabeza">
+              <h2 class="faltan-titulo" id="faltan-titulo">
+                Te faltan cerca
+              </h2>
+              <button class="faltan-ver" type="button" id="faltan-ver">
+                Ver por categoría
+              </button>
+            </div>
+            <ol class="faltan-lista cargando" id="faltan-lista"></ol>
+          </section>
+
+          <nav class="zonas" id="zonas" aria-label="Zonas de Leonida" tabindex="-1">
+            <!-- Enlaces a la página de cada región, ya en el HTML; el visor los rehace con el avance. -->
+            <ul class="zonas-lista" id="zonas-lista">
+              {[LEONIDA, ...ZONAS].map((z) => (
+                <li>
+                  <a
+                    class="zona-tab"
+                    href={z.id === LEONIDA.id ? '/' : `/${z.id}`}
+                    data-zona={z.id}
+                    aria-current={z.id === zonaInicial.id ? 'page' : undefined}
+                  >
+                    <span>{z.corto}</span> <span class="zona-tab-cuenta">{cifra(z.total)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div class="filtros" role="group" aria-label="Grupos visibles">
+            <ul class="filtros-lista" id="filtros-lista"></ul>
+          </div>
+
+          <div class="vista" id="vista">
+            <h2 class="visualmente-oculto">Categorías de la zona</h2>
+            <div class="indice" id="indice"></div>
+            <div class="vacio" id="vacio" role="status" hidden></div>
+          </div>
+
+          <article class="ficha" id="ficha" hidden aria-labelledby="ficha-nombre"></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="visualmente-oculto">
+      <p>
+        Leonidario, creado por pfranccino, es un sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two
+        Interactive. Usa puntos de proyectos abiertos de la comunidad y el mapa oficial de Leonida de Rockstar Games;
+        las atribuciones completas están en "fuentes y créditos", sobre el mapa.
+      </p>
+    </footer>
+
+    <div class="aviso-toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog class="dialogo" id="buscador" aria-labelledby="buscador-titulo">
+      <div class="dialogo-cabeza">
+        <h2 class="dialogo-titulo" id="buscador-titulo">
+          Buscar en Leonida
+        </h2>
+        <button class="boton-icono" type="button" data-cierra aria-label="Cerrar la búsqueda">
+          <Fragment set:html={icono('x')} />
+        </button>
+      </div>
+      <label class="campo-etiqueta" for="buscar">
+        Nombre, categoría o zona
+      </label>
+      <input
+        class="campo"
+        id="buscar"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Por ejemplo: flamenco, Fleeca, Key Lento"
+      />
+      <p class="buscador-resumen" id="buscador-resumen" role="status"></p>
+      <ul class="resultados" id="resultados"></ul>
+    </dialog>
+
+    <dialog class="dialogo" id="cuenta" aria-labelledby="cuenta-titulo">
+      <div class="dialogo-cabeza">
+        <h2 class="dialogo-titulo" id="cuenta-titulo">
+          Tu cuenta
+        </h2>
+        <button class="boton-icono" type="button" data-cierra aria-label="Cerrar">
+          <Fragment set:html={icono('x')} />
+        </button>
+      </div>
+      <div class="acerca-texto cuenta-cuerpo" id="cuenta-cuerpo"></div>
+    </dialog>
+
+    <dialog class="dialogo" id="acerca" aria-labelledby="acerca-titulo">
+      <div class="dialogo-cabeza">
+        <h2 class="dialogo-titulo" id="acerca-titulo">
+          Fuentes y créditos
+        </h2>
+        <button class="boton-icono" type="button" data-cierra aria-label="Cerrar">
+          <Fragment set:html={icono('x')} />
+        </button>
+      </div>
+      <div class="acerca-texto">
+        <p>Tu progreso se guarda en este navegador y, si entras con tu cuenta de Google, también en ella.</p>
+        <p>
+          Creado por <a href="https://github.com/pfranccino">pfranccino</a>. El código, el plan y las decisiones están
+          en <a href="https://github.com/pfranccino/leonidario">GitHub</a>.
+        </p>
+        <p>
+          Los <span id="acerca-cuantos">0</span> puntos vienen de proyectos abiertos de la comunidad. Ajustamos sus
+          posiciones al mapa, tradujimos las categorías y unimos los repetidos. Los nombres y las notas siguen como los
+          escribieron sus autores, casi siempre en inglés.
+        </p>
+        <h3 class="acerca-subtitulo">Fuentes de los puntos</h3>
+        <ul class="acerca-fuentes" id="fuentes-lista"></ul>
+        <h3 class="acerca-subtitulo">Contenido de misiones</h3>
+        <p>
+          <span id="acerca-misiones">0</span> puntos mencionan misiones, capítulos o la historia en su nombre o en la
+          nota de su fuente. Para no arruinarte nada, empiezan ocultos: los muestras con el interruptor "Misiones" de la
+          página. Los marcamos buscando palabras como mission, chapter o story en los textos de las fuentes, así que
+          alguno se nos puede escapar.
+        </p>
+        <p>Las seis zonas son aproximadas: las trazamos a mano sobre los condados del póster.</p>
+        <p>
+          Mapa: el mapa oficial de Leonida de Rockstar Games, en las teselas que publica{' '}
+          <a href="https://map.gtadb.org">gtadb.org</a> (GTA VI Map Tiles, licencia{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a> para su trabajo). Cambios:
+          juntamos sus teselas de a 16 en imágenes más grandes, sin cambiar el dibujo, y encima ponemos los nombres de
+          distritos y barrios, sacados de los datos de{' '}
+          <a href="https://github.com/fbritoferreira/gta6">Open GTA 6 Map</a> (CC BY 4.0). El dibujo es de Rockstar y
+          aquí se usa sin fines comerciales.
+        </p>
+        <p>
+          Glifos de categorías: <a href="https://game-icons.net">game-icons.net</a>, de Lorc, Delapouite, John Colburn,
+          Skoll y Andy Meneely, con licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es">CC BY 3.0</a>
+          . Cambios: usamos solo la silueta, sin el fondo cuadrado, pintada con los colores del sitio. Íconos de la
+          interfaz: Phosphor Icons, con licencia MIT. Mapa interactivo: <a href="https://leafletjs.com">Leaflet</a>{' '}
+          (licencia BSD de 2 cláusulas) y Leaflet.markercluster (licencia MIT). Tipografía: Sofia Sans y Sofia Sans
+          Extra Condensed, de Lettersoup, con licencia SIL Open Font License. Las licencias completas están en{' '}
+          <a href="/licencias">/licencias</a>.
+        </p>
+        <details class="acerca-detalle">
+          <summary>Glifo de cada categoría</summary>
+          <ul class="acerca-fuentes" id="glifos-lista"></ul>
+        </details>
+        <p>Sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two Interactive.</p>
+        <p>
+          <a href="/terminos">Términos de uso</a> · <a href="/privacidad">Política de privacidad</a>
+        </p>
+      </div>
+      <button class="boton boton-secundario" type="button" id="reiniciar">
+        Borrar mi progreso
+      </button>
+    </dialog>
+
+    <script>
+      import '../visor/main';
+    </script>
+  </body>
+</html>

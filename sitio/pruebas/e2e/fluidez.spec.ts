@@ -97,8 +97,9 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+// Las pruebas abren Vice City: la portada muestra Leonida entera, sin "Ir a otra zona".
 async function abrir(page: Page, consulta = ''): Promise<void> {
-  await page.goto(`/${consulta}`);
+  await page.goto(`/vice-city${consulta}`);
   await expect(page.locator('#faltan-lista .casillero').first()).toBeVisible();
   await page.waitForFunction(() => window.__mapa && document.querySelectorAll('.leaflet-marker-icon').length > 0);
 }
@@ -380,7 +381,7 @@ const nombresCatsIndice = (page: Page): Promise<string[]> =>
   page.locator('.seccion-nombre').evaluateAll((es) => es.map((e) => (e.textContent ?? '').trim()));
 
 test('un filtro que cambia a mitad de una tanda no deja pines de grupos ocultos', async ({ page }) => {
-  await page.goto('/?prueba-tandas');
+  await page.goto('/vice-city?prueba-tandas');
   await esperarTandaEnCurso(page);
   const todos = await gruposVisibles(page);
   for (const g of todos) await page.locator(`.filtro[data-grupo="${g}"]`).click();
@@ -417,7 +418,7 @@ test('un filtro que cambia a mitad de una tanda no deja pines de grupos ocultos'
 });
 
 test('elegir un punto a mitad de una tanda deja su pin con la etiqueta, y cerrar no deja restos', async ({ page }) => {
-  await page.goto('/?prueba-tandas');
+  await page.goto('/vice-city?prueba-tandas');
   await esperarTandaEnCurso(page);
   const casillero = page.locator('#faltan-lista .casillero').first();
   await expect(casillero).toBeVisible();
@@ -493,7 +494,9 @@ const pendientesEsperados = (page: Page): Promise<string[]> =>
     const url = document.querySelector('link[rel="preload"][as="fetch"]')?.getAttribute('href') ?? '';
     const d = (await (await fetch(url)).json()) as Datos;
     const zonaNombre = (document.querySelector('#zona-nombre')?.textContent ?? '').trim();
+    // "Leonida" (la portada) reúne todas las zonas.
     const zi = d.zonas.findIndex((z) => z.nombre === zonaNombre);
+    const todas = zonaNombre === 'Leonida';
     const visibles = new Set(
       [...document.querySelectorAll('.filtro[aria-pressed="true"]')].map((e) => e.getAttribute('data-grupo')),
     );
@@ -506,7 +509,9 @@ const pendientesEsperados = (page: Page): Promise<string[]> =>
         d.categorias.map((c, i) => ({ ...c, i })).filter((c) => c.grupo === g.id && (!seccion || c.id === seccion)),
       );
     const lista = cats.flatMap((c) =>
-      d.puntos.filter((p) => p[1] === c.i && p[2] === zi && (misiones || (p[11] & 2) !== 2) && !encontrados.has(p[0])),
+      d.puntos.filter(
+        (p) => p[1] === c.i && (todas || p[2] === zi) && (misiones || (p[11] & 2) !== 2) && !encontrados.has(p[0]),
+      ),
     );
     const m = window.__mapa as unknown as {
       getSize(): { x: number; y: number };

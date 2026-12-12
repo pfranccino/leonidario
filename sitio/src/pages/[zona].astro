@@ -1,0 +1,20 @@
+---
+// Una página por región (/vice-city, /leonida-keys, ...): el mismo mapa, abierto en esa zona, con su título,
+// descripción y totales para buscadores y para el enlace compartido. Los enlaces viejos /?zona= llegan aquí
+// (vercel.json y src/visor/main.ts).
+import Visor from '../layouts/Visor.astro';
+import { descripcionZona, tituloZona } from '../lib/textos-zona';
+import { ZONAS, type ResumenZona } from '../lib/zonas';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return ZONAS.map((z) => ({ params: { zona: z.id }, props: { z } }));
+}
+
+const { z } = Astro.props as { z: ResumenZona };
+const titulo = tituloZona(z.nombre);
+const descripcion = descripcionZona(z.nombre, z.total);
+---
+
+<Visor zona={z.id} ruta={`/${z.id}`} titulo={titulo} descripcion={descripcion} />

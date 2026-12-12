@@ -1,9 +1,9 @@
 // La página del álbum: banda con el avance, pestañas de zonas, filtros, "te faltan cerca" e índice de categorías.
-import { catPorId, D, esMarcable, punto, zonaPorId, type Categoria, type Punto, type Zona } from './datos';
+import { catPorId, D, esMarcable, LEONIDA, punto, zonaPorId, type Categoria, type Punto, type Zona } from './datos';
 import { cuentas, deZona, estado, POR_TANDA, puntosDe, todosDe } from './estado';
 import { cerrarFicha, despegar, elegir, compartir, pegar, renderFicha, revelar } from './ficha';
 import { glifo, glifoGrupo, icono } from './iconos';
-import { centroVisible, pintarIrZona, volarA, zonaEn, zoomComo } from './mapa';
+import { centroVisible, mapa, pintarIrZona, volarA, zonaEn, zoomComo } from './mapa';
 import { actualizarPin, giro, marcaDudosa, sincronizarMarcadores } from './pines';
 import { avisar } from './avisos';
 import { etiquetaCasillero, frase } from './textos';
@@ -30,12 +30,16 @@ function renderBanda({ saltar = false } = {}): void {
 }
 
 function renderZonas(): void {
-  $('#zonas-lista').innerHTML = D.zonas
+  $('#zonas-lista').innerHTML = [LEONIDA, ...D.zonas]
     .map((z) => {
       const { total, pegadas } = cuentas(deZona(z.id));
       // El nombre accesible es lo que se ve ("Keys 0/652"); el detalle va en la descripción.
-      return `<li><button class="zona-tab" type="button" data-zona="${z.id}" aria-pressed="${z.id === estado.zona}"
-      aria-describedby="desc-zona-${z.id}"><span>${esc(z.corto)}</span> <span class="zona-tab-cuenta">${cifra(pegadas)}/${cifra(total)}</span></button>
+      // Enlace a la página de la región: se puede abrir en otra pestaña o copiar. Un clic normal cambia de zona aquí.
+      // El enlace lleva la categoría abierta, igual que el cambio de zona aquí (R11-3).
+      const ruta = z.id === LEONIDA.id ? '/' : `/${z.id}`;
+      const href = `${ruta}${estado.seccion ? `?cat=${encodeURIComponent(estado.seccion)}` : ''}`;
+      return `<li><a class="zona-tab" href="${href}" data-zona="${z.id}"${z.id === estado.zona ? ' aria-current="page"' : ''}
+      aria-describedby="desc-zona-${z.id}"><span>${esc(z.corto)}</span> <span class="zona-tab-cuenta">${cifra(pegadas)}/${cifra(total)}</span></a>
       <span id="desc-zona-${z.id}" hidden>${esc(z.nombre)}: ${cifra(pegadas)} de ${cifra(total)} láminas pegadas.</span></li>`;
     })
     .join('');
@@ -267,13 +271,14 @@ export function cambiarZona(id: string, { mover }: { mover: boolean }): void {
     actualizarPin(punto(anterior));
   }
   actualizarURL();
-  if (mover) volarA(zonaPorId(id).centro, zoomComo(2.5));
+  if (mover) volarA(zonaPorId(id).centro, id === LEONIDA.id ? mapa.getMinZoom() : zoomComo(2.5));
 }
 
 function abrirSeccion(id: string): void {
   estado.seccion = estado.seccion === id ? null : id;
   estado.mostrar = POR_TANDA;
   renderIndice();
+  renderZonas(); // los enlaces a las regiones llevan la categoría abierta
   sincronizarMarcadores();
   pedirFaltan();
   actualizarURL();
@@ -311,7 +316,11 @@ export function instalarPagina(): void {
   pagina.addEventListener('click', (ev) => {
     const objetivo = ev.target as Element;
     const zonaTab = objetivo.closest<HTMLElement>('.zona-tab');
-    if (zonaTab) {
+    // Con Ctrl, Cmd, Shift o el botón del medio, el enlace se abre aparte como cualquier enlace.
+    const aparte = ev instanceof MouseEvent && (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0);
+    // Mientras no hay datos (cargando, o falló la descarga) el enlace navega a la página de la región (R11-1).
+    if (zonaTab && !aparte && D.zonas.length > 0) {
+      ev.preventDefault();
       const id = zonaTab.dataset['zona'] ?? estado.zona;
       cambiarZona(id, { mover: true });
       $opcional(`.zona-tab[data-zona="${id}"]`)?.focus({ preventScroll: true });
@@ -324,7 +333,10 @@ export function instalarPagina(): void {
       if (estado.ocultos.has(g)) estado.ocultos.delete(g);
       else estado.ocultos.add(g);
       // Una categoría abierta de un grupo que se oculta se cierra con él.
-      if (estado.seccion && estado.ocultos.has(catPorId(estado.seccion).grupo)) estado.seccion = null;
+      if (estado.seccion && estado.ocultos.has(catPorId(estado.seccion).grupo)) {
+        estado.seccion = null;
+        renderZonas(); // los enlaces a las regiones dejan de llevar esa categoría
+      }
       sincronizarMarcadores();
       renderFiltros();
       if (!estado.punto) renderIndice();
