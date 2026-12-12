@@ -108,7 +108,9 @@ async function zonaUtil(page: Page): Promise<{ x: number; y: number; w: number }
   });
 }
 
-test('un arrastre largo no deja el mapa vacío mientras se arrastra', async ({ page, isMobile }) => {
+// Una prueba de recuperación, no de cobertura continua: espera 250 ms con el dedo o el botón apretado y cuenta. La
+// cobertura cuadro a cuadro se mide aparte (docs/revisiones/datos-10-fluidez/cobertura.mjs).
+test('el mapa se completa mientras se arrastra, sin esperar a soltar', async ({ page, isMobile }) => {
   await abrir(page);
   await centrar(page, VICE_CITY, 4.5);
   const c = await zonaUtil(page);
@@ -134,7 +136,6 @@ test('un arrastre largo no deja el mapa vacío mientras se arrastra', async ({ p
     else await page.mouse.move(x, c.y);
     await page.waitForTimeout(16);
   }
-  // Todavía sin soltar: las pilas se completan durante el arrastre (cada 150 ms como mucho).
   await page.waitForTimeout(250);
   const mitad = await aLaVista(page);
   if (isMobile) await toque('touchEnd', 0, 0);
@@ -145,9 +146,15 @@ test('un arrastre largo no deja el mapa vacío mientras se arrastra', async ({ p
   expect(mitad).toBeGreaterThanOrEqual(Math.floor(0.85 * asentado));
 });
 
-test('el abanico se abre en el zoom máximo, su lámina abre la ficha y se cierra sin restos', async ({ page }) => {
+// Nombres accesibles de los pines sueltos que se ven.
+const nombresPines = (page: Page): Promise<string[]> =>
+  page.locator('.leaflet-marker-icon.pin').evaluateAll((es) => es.map((e) => e.getAttribute('aria-label') ?? ''));
+
+test('el abanico abre de inmediato, se mueve con el mapa, se cierra sin restos y su lámina abre su ficha', async ({
+  page,
+  isMobile,
+}) => {
   await abrir(page);
-  const pinesAntes = async (): Promise<number> => page.locator('.leaflet-marker-icon.pin').count();
   await centrar(page, PILA_ZOOM_MAXIMO, 'max');
   const c = await zonaUtil(page);
   const pila = await page.evaluate(
@@ -166,51 +173,187 @@ test('el abanico se abre en el zoom máximo, su lámina abre la ficha y se cierr
     { x: c.x, y: c.y },
   );
   const p = exigir(pila, 'una pila en el zoom máximo');
-  const sueltos = await pinesAntes();
-  await page.mouse.click(p.x, p.y);
-  // Sin animación, el abanico queda abierto de inmediato.
-  await expect.poll(pinesAntes, { timeout: 300 }).toBeGreaterThanOrEqual(sueltos + 3);
-  await expect(page.locator('.leaflet-overlay-pane path')).not.toHaveCount(0);
+  const antes = new Set(await nombresPines(page));
+  const patas = page.locator('.leaflet-overlay-pane path');
+  const hijosDe = async (): Promise<string[]> => (await nombresPines(page)).filter((n) => !antes.has(n));
 
-  // Tocar el mapa vacío cierra el abanico y no deja patas ni pines sueltos.
-  await page.mouse.click(c.x - 0.4 * c.w, c.y - 60);
-  await expect.poll(pinesAntes).toBe(sueltos);
-  await expect(page.locator('.leaflet-overlay-pane path')).toHaveCount(0);
-
-  // Se vuelve a abrir, y una de sus láminas abre su ficha.
   await page.mouse.click(p.x, p.y);
-  await expect.poll(pinesAntes, { timeout: 300 }).toBeGreaterThanOrEqual(sueltos + 3);
-  const hijo = await page.evaluate(({ x, y }) => {
-    for (const e of document.querySelectorAll('.leaflet-marker-icon.pin')) {
-      const r = e.getBoundingClientRect();
-      const px = r.left + r.width / 2;
-      const py = r.top + r.height / 2;
-      if (Math.hypot(px - x, py - y) > 8 && Math.hypot(px - x, py - y) < 80) return { x: px, y: py };
-    }
-    return null;
-  }, p);
-  const h = exigir(hijo, 'una lámina del abanico');
-  await page.mouse.click(h.x, h.y);
-  await expect(page.locator('#ficha-nombre')).toBeVisible();
+  // Sin animación, el abanico queda abierto de inmediato: sus hijos son los pines que no estaban.
+  await expect.poll(async () => (await hijosDe()).length, { timeout: 300 }).toBeGreaterThanOrEqual(2);
+  const hijos = await hijosDe();
+  await expect(patas).toHaveCount(hijos.length);
+
+  // Con el abanico abierto, mover el mapa no lo rompe: los mismos hijos y las mismas patas.
+  await page.evaluate(() => {
+    window.__prueba.mapa().panBy([60, 0], { animate: false });
+  });
+  await page.waitForTimeout(400);
+  expect((await hijosDe()).sort()).toEqual([...hijos].sort());
+  await expect(patas).toHaveCount(hijos.length);
+
+  // Tocar el mapa vacío lo cierra sin dejar patas ni hijos.
+  await page.mouse.click(c.x - 0.4 * c.w, c.y - (isMobile ? 40 : 60));
+  await expect.poll(hijosDe).toEqual([]);
+  await expect(patas).toHaveCount(0);
+
+  // Se reabre, y tocar un hijo abre la ficha de ese punto.
+  const p2 = await page.evaluate(
+    ({ x, y }) => {
+      let mejor: { x: number; y: number } | null = null;
+      let d = 1e9;
+      for (const e of document.querySelectorAll('.pila-pin')) {
+        const r = e.getBoundingClientRect();
+        const px = r.left + r.width / 2;
+        const py = r.top + r.height / 2;
+        const dd = Math.hypot(px - x, py - y);
+        if (dd < d) [d, mejor] = [dd, { x: px, y: py }];
+      }
+      return mejor;
+    },
+    { x: p.x - 60, y: p.y },
+  );
+  const q = exigir(p2, 'la pila después de mover el mapa');
+  await page.mouse.click(q.x, q.y);
+  await expect.poll(async () => (await hijosDe()).length, { timeout: 300 }).toBe(hijos.length);
+  const elegido = exigir((await hijosDe())[0], 'un hijo del abanico');
+  await page.locator(`.leaflet-marker-icon.pin[aria-label="${elegido.replace(/"/g, '\\"')}"]`).click();
+  const nombre = (await page.locator('#ficha-nombre').textContent())?.trim().toLowerCase() ?? '';
+  expect(nombre.length).toBeGreaterThan(0);
+  expect(elegido.toLowerCase()).toContain(nombre);
   await expect(page).toHaveURL(/\?punto=/);
 });
 
-test('la lista de pendientes no se rehace bajo el foco y se pone al día al salir', async ({ page, isMobile }) => {
+// Los ids de "Te faltan cerca".
+const idsFaltan = (page: Page): Promise<string[]> =>
+  page.locator('#faltan-lista .casillero').evaluateAll((es) => es.map((e) => e.getAttribute('data-punto') ?? ''));
+
+test('la lista de pendientes no se rehace bajo el foco, ni acumula esperas, y al salir se pone al día una vez', async ({
+  page,
+  isMobile,
+}) => {
   test.skip(isMobile, 'el foco con teclado se prueba en escritorio');
   await abrir(page);
-  const ids = (): Promise<string[]> =>
-    page.locator('#faltan-lista .casillero').evaluateAll((es) => es.map((e) => e.getAttribute('data-punto') ?? ''));
-  const antes = await ids();
-  const primero = page.locator('#faltan-lista .casillero').first();
-  await primero.focus();
-  // Mover el mapa lejos: los pendientes cercanos cambian.
-  await page.evaluate(() => window.__prueba.mapa().panBy([0, 900], { animate: false }));
-  await page.waitForTimeout(700);
-  await expect(primero).toBeFocused();
-  expect(await ids()).toEqual(antes);
-  // Al salir de la lista, se rehace.
-  await page.locator('[data-abre="buscador"]').first().focus();
-  await expect.poll(ids).not.toEqual(antes);
+  const antes = await idsFaltan(page);
+  const casilleros = page.locator('#faltan-lista .casillero');
+  await casilleros.first().focus();
+  // Cincuenta movimientos con el foco quieto en la lista.
+  for (let i = 0; i < 50; i++) {
+    await page.evaluate(() => {
+      window.__prueba.mapa().panBy([0, 20], { animate: false });
+    });
+    await page.waitForTimeout(20);
+  }
+  await page.waitForTimeout(500);
+  await expect(casilleros.first()).toBeFocused();
+  expect(await idsFaltan(page)).toEqual(antes);
+  // Pasar de un casillero a otro tampoco la rehace.
+  await casilleros.nth(1).focus();
+  await page.waitForTimeout(500);
+  await expect(casilleros.nth(1)).toBeFocused();
+  expect(await idsFaltan(page)).toEqual(antes);
+  // Al salir de la lista se rehace una sola vez, y el foco queda donde fue.
+  await page.evaluate(() => {
+    const w = window as unknown as { __rehechas: number };
+    w.__rehechas = 0;
+    new MutationObserver((cambios) => {
+      if (cambios.some((c) => c.type === 'childList')) w.__rehechas++;
+    }).observe(window.__prueba.elemento('#faltan-lista'), { childList: true });
+  });
+  const destino = page.locator('[data-abre="buscador"]').first();
+  await destino.focus();
+  await expect.poll(() => idsFaltan(page)).not.toEqual(antes);
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => (window as unknown as { __rehechas: number }).__rehechas)).toBe(1);
+  await expect(destino).toBeFocused();
+  // El resultado es el de la vista actual: un movimiento nulo la vuelve a calcular y da lo mismo.
+  const despues = await idsFaltan(page);
+  expect(despues.length).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    window.__prueba.mapa().panBy([0, 1], { animate: false });
+  });
+  await page.waitForTimeout(600);
+  expect(await idsFaltan(page)).toEqual(despues);
+});
+
+// Las categorías de los casilleros de "Te faltan cerca", leídas de su glifo.
+const catsFaltan = (page: Page): Promise<string[]> =>
+  page
+    .locator('#faltan-lista .casillero use')
+    .evaluateAll((es) => es.map((e) => (e.getAttribute('href') ?? '').split('#c-')[1] ?? ''));
+// Las categorías que el índice muestra, es decir, las de los grupos visibles.
+const catsIndice = (page: Page): Promise<string[]> =>
+  page.locator('.seccion-cabeza').evaluateAll((es) => es.map((e) => e.getAttribute('data-seccion') ?? ''));
+
+// Los grupos visibles en este momento (los ids no cambian al volver a dibujar los filtros).
+const gruposVisibles = (page: Page): Promise<string[]> =>
+  page.locator('.filtro[aria-pressed="true"]').evaluateAll((es) => es.map((e) => e.getAttribute('data-grupo') ?? ''));
+
+test('los filtros ponen al día la lista de pendientes sin mover el mapa', async ({ page }) => {
+  await abrir(page);
+  // Ocultar el grupo del primer pendiente: ninguno de los que quedan es de un grupo oculto. El grupo se encuentra
+  // ocultando uno por uno hasta que su categoría sale del índice.
+  const primero = exigir((await catsFaltan(page))[0], 'un pendiente');
+  for (const g of await gruposVisibles(page)) {
+    await page.locator(`.filtro[data-grupo="${g}"]`).click();
+    if (!(await catsIndice(page)).includes(primero)) break;
+    await page.locator(`.filtro[data-grupo="${g}"]`).click();
+  }
+  expect(await catsIndice(page)).not.toContain(primero);
+  await expect.poll(async () => (await catsFaltan(page)).includes(primero)).toBe(false);
+  const permitidas = new Set(await catsIndice(page));
+  for (const c of await catsFaltan(page)) expect(permitidas.has(c)).toBe(true);
+
+  // Abrir una categoría deja solo esa en la lista; cerrarla la vuelve a abrir a todas.
+  const otra = exigir((await catsFaltan(page))[0], 'un pendiente de otro grupo');
+  await page.locator(`.seccion-cabeza[data-seccion="${otra}"]`).click();
+  await expect.poll(async () => new Set(await catsFaltan(page))).toEqual(new Set([otra]));
+  await page.locator(`.seccion-cabeza[data-seccion="${otra}"]`).click();
+  await expect.poll(async () => new Set(await catsFaltan(page)).size).toBeGreaterThan(1);
+
+  // Con todos los grupos ocultos no queda ningún pendiente.
+  for (const g of await gruposVisibles(page)) await page.locator(`.filtro[data-grupo="${g}"]`).click();
+  await expect.poll(() => idsFaltan(page)).toEqual([]);
+});
+
+test('un filtro que cambia mientras se cargan los pines no deja pines de más', async ({ page }) => {
+  // Tandas mínimas: markercluster agrega 2 ms de pines por tanda y espera 50 ms entre tandas, así la carga de los
+  // 9.471 pines dura varios segundos y el filtro llega siempre a mitad de camino (revisión Codex 10, N3).
+  await page.addInitScript(() => {
+    // Se encadena con el gancho de window.L de beforeEach: cuando Leaflet se publica, se vigila su MarkerClusterGroup.
+    const previo = Object.getOwnPropertyDescriptor(window, 'L');
+    Object.defineProperty(window, 'L', {
+      configurable: true,
+      get: () => previo?.get?.call(window),
+      set: (L: Record<string, unknown>) => {
+        previo?.set?.call(window, L);
+        let mcg: unknown;
+        Object.defineProperty(L, 'MarkerClusterGroup', {
+          configurable: true,
+          get: () => mcg,
+          set: (v: { prototype: { options: Record<string, unknown> } }) => {
+            mcg = v;
+            Object.assign(v.prototype.options, { chunkInterval: 2, chunkDelay: 50 });
+          },
+        });
+      },
+    });
+  });
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelectorAll('.leaflet-marker-icon').length > 0, null, {
+    timeout: 60000,
+    polling: 10,
+  });
+  for (const g of await gruposVisibles(page)) await page.locator(`.filtro[data-grupo="${g}"]`).click();
+  // Que terminen todas las tandas: el número de íconos deja de cambiar.
+  let antes = -1;
+  for (let i = 0; i < 60; i++) {
+    const ahora = await page.locator('.leaflet-marker-icon').count();
+    if (ahora === antes) break;
+    antes = ahora;
+    await page.waitForTimeout(500);
+  }
+  // Todos los grupos ocultos: no queda ninguna pila ni ningún pin en el mapa.
+  await expect(page.locator('.leaflet-marker-icon.pin, .leaflet-marker-icon.pila-pin')).toHaveCount(0);
 });
 
 test('las alturas de la hoja se recalculan al cambiar el alto de la pantalla', async ({ page, isMobile }) => {
