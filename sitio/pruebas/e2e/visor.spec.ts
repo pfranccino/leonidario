@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 // Recorrido básico del visor migrado: lo mismo que se comprobó contra el prototipo antes de migrarlo.
 test.beforeEach(async ({ page }) => {
@@ -45,6 +45,63 @@ test('un enlace a una zona y categoría abre esa página', async ({ page }) => {
   await page.goto('/?zona=leonida-keys&cat=flamencos');
   await expect(page.locator('#zona-nombre')).toHaveText('Leonida Keys');
   await expect(page.locator('.seccion.es-abierta')).toBeVisible();
+});
+
+// Escritorio y celular en horizontal ponen la página al lado del mapa (visor.css). Antes la fila de la grilla crecía
+// con todo el álbum: la página no se desplazaba y Leaflet centraba fuera de la pantalla (revisión Codex 10, P3).
+test.describe('página al lado del mapa', () => {
+  test.beforeEach(async ({ page, isMobile }) => {
+    if (isMobile) await page.setViewportSize({ width: 860, height: 390 });
+  });
+
+  // Cuánto de la caja de `sel` cae fuera de la parte visible de `marco` (su caja recortada por la ventana), en
+  // píxeles; 0 si se ve entera.
+  const fuera = (page: Page, sel: string, marco: string): Promise<number> =>
+    page.evaluate(
+      ({ sel, marco }) => {
+        const ea = document.querySelector(sel);
+        const eb = document.querySelector(marco);
+        if (!ea || !eb) return Infinity;
+        const a = ea.getBoundingClientRect();
+        const m = eb.getBoundingClientRect();
+        const b = {
+          top: Math.max(m.top, 0),
+          bottom: Math.min(m.bottom, innerHeight),
+          left: Math.max(m.left, 0),
+          right: Math.min(m.right, innerWidth),
+        };
+        return Math.max(0, b.top - a.top, a.bottom - b.bottom, b.left - a.left, a.right - b.right);
+      },
+      { sel, marco },
+    );
+
+  test('el mapa cabe en la pantalla y la página se desplaza hasta la última sección', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#faltan-lista .casillero').first()).toBeVisible();
+    const alto = page.viewportSize()?.height ?? 0;
+    const mapa = await page.locator('#mapa').boundingBox();
+    expect(mapa?.height).toBeGreaterThan(100);
+    expect((mapa?.y ?? 0) + (mapa?.height ?? 0)).toBeLessThanOrEqual(alto + 1);
+    const ultima = page.locator('.seccion').last();
+    await ultima.evaluate((e) => e.setAttribute('data-prueba', 'ultima'));
+    await ultima.scrollIntoViewIfNeeded();
+    expect(await page.locator('#pagina').evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
+    expect(await fuera(page, '[data-prueba="ultima"]', '#pagina')).toBeLessThanOrEqual(1);
+  });
+
+  test('un enlace a la última categoría la deja a la vista en la página', async ({ page }) => {
+    await page.goto('/');
+    const id = await page.locator('.seccion-cabeza').last().getAttribute('data-seccion');
+    await page.goto(`/?cat=${id}`);
+    await expect(page.locator('.seccion.es-abierta')).toBeVisible();
+    await expect.poll(() => fuera(page, '.seccion.es-abierta .seccion-cabeza', '#pagina')).toBeLessThanOrEqual(1);
+  });
+
+  test('un punto elegido queda dentro del mapa', async ({ page }) => {
+    await page.goto('/?punto=cocaine-flamingo-016');
+    await expect(page.locator('.pin.es-elegido')).toBeVisible();
+    await expect.poll(() => fuera(page, '.pin.es-elegido', '#mapa')).toBe(0);
+  });
 });
 
 test('un progreso ilegible se copia aparte y se avisa', async ({ page }) => {

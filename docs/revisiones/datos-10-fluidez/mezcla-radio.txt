@@ -1,0 +1,27 @@
+### radio × 1
+  zoom 0: 11 pilas, 0 pines sueltos, 8 pilas mezclan zonas (73 %), 22.5 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 1: 44 pilas, 4 pines sueltos, 18 pilas mezclan zonas (41 %), 10.5 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 2: 213 pilas, 22 pines sueltos, 28 pilas mezclan zonas (13 %), 2 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 3: 688 pilas, 264 pines sueltos, 18 pilas mezclan zonas (3 %), 0.7 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 4: 1060 pilas, 871 pines sueltos, 9 pilas mezclan zonas (1 %), 0.2 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 5: 1199 pilas, 1770 pines sueltos, 6 pilas mezclan zonas (1 %), 0.2 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 6: 1039 pilas, 2821 pines sueltos, 4 pilas mezclan zonas (0 %), 0.1 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 7: 752 pilas, 3896 pines sueltos, 1 pilas mezclan zonas (0 %), 0.1 % de los puntos en pilas quedan bajo el color de otra zona
+### radio × 1,25
+  zoom 0: 10 pilas, 0 pines sueltos, 6 pilas mezclan zonas (60 %), 19.3 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 1: 26 pilas, 2 pines sueltos, 13 pilas mezclan zonas (50 %), 10.4 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 2: 158 pilas, 12 pines sueltos, 26 pilas mezclan zonas (16 %), 3.7 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 3: 546 pilas, 179 pines sueltos, 23 pilas mezclan zonas (4 %), 1 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 4: 945 pilas, 656 pines sueltos, 12 pilas mezclan zonas (1 %), 0.3 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 5: 1173 pilas, 1445 pines sueltos, 6 pilas mezclan zonas (1 %), 0.1 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 6: 1140 pilas, 2435 pines sueltos, 4 pilas mezclan zonas (0 %), 0.1 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 7: 856 pilas, 3563 pines sueltos, 1 pilas mezclan zonas (0 %), 0 % de los puntos en pilas quedan bajo el color de otra zona
+### radio × 1,5
+  zoom 0: 6 pilas, 1 pines sueltos, 5 pilas mezclan zonas (83 %), 26.6 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 1: 19 pilas, 2 pines sueltos, 10 pilas mezclan zonas (53 %), 14.5 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 2: 110 pilas, 11 pines sueltos, 24 pilas mezclan zonas (22 %), 4.4 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 3: 455 pilas, 107 pines sueltos, 26 pilas mezclan zonas (6 %), 1.5 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 4: 859 pilas, 507 pines sueltos, 14 pilas mezclan zonas (2 %), 0.5 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 5: 1137 pilas, 1202 pines sueltos, 6 pilas mezclan zonas (1 %), 0.1 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 6: 1189 pilas, 2140 pines sueltos, 5 pilas mezclan zonas (0 %), 0.1 % de los puntos en pilas quedan bajo el color de otra zona
+  zoom 7: 939 pilas, 3271 pines sueltos, 3 pilas mezclan zonas (0 %), 0.1 % de los puntos en pilas quedan bajo el color de otra zona

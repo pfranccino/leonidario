@@ -19,7 +19,20 @@ export interface Alturas {
   abierta: number;
   compacta: boolean;
 }
+// Se guardan hasta que cambie el alto útil: leer el borde de .escenario en cada movimiento del mapa obligaba al
+// navegador a recalcular el layout justo después de que markercluster cambiaba los pines (revisión Codex 10).
+let alturasGuardadas: Alturas | null = null;
+const olvidarAlturas = (): void => {
+  alturasGuardadas = null;
+};
+// En captura: se olvidan antes de que cualquier otro manejador del mismo evento las vuelva a pedir.
+window.visualViewport?.addEventListener('resize', olvidarAlturas, { capture: true });
+window.addEventListener('resize', olvidarAlturas, { capture: true });
+window.addEventListener('orientationchange', olvidarAlturas, { capture: true });
 export function alturasHoja(): Alturas {
+  return (alturasGuardadas ??= medirAlturas());
+}
+function medirAlturas(): Alturas {
   const visible = window.visualViewport?.height ?? window.innerHeight;
   const util = Math.max(0, visible - escenario.getBoundingClientRect().top);
   const abierta = Math.max(util - 16, 44);
@@ -48,9 +61,21 @@ function siguienteHoja(nombre: Hoja): Hoja {
   return alturasHoja().compacta && siguiente === 'asomada' ? 'abierta' : siguiente;
 }
 
+// Cuando la hoja cambia de alto (y no queda mínima), cambia la parte del mapa que se ve y con ella su centro: la lista
+// de pendientes cercanos se pone al día, también lo que no se actualizó mientras la hoja estaba mínima. hoja.ts no
+// conoce la página: main.ts registra qué hacer (revisión Codex 10).
+let alCambiarAlto: (() => void) | null = null;
+let altoAvisado = -1;
+export function alCambiarAltoDeHoja(f: () => void): void {
+  alCambiarAlto = f;
+}
+
 export function ponerHoja(nombre: Hoja): void {
   const a = aplicarAlturas();
   if (a.compacta && nombre === 'asomada') nombre = 'abierta';
+  const antes = estado.hoja;
+  const altoAntes = altoAvisado;
+  altoAvisado = a[nombre];
   estado.hoja = nombre;
   album.dataset['hoja'] = nombre;
   document.body.dataset['hoja'] = escritorio.matches ? 'al-lado' : nombre;
@@ -58,6 +83,8 @@ export function ponerHoja(nombre: Hoja): void {
   asa.setAttribute('aria-expanded', String(nombre !== 'minima'));
   asa.setAttribute('aria-label', NOMBRE_ASA[siguienteHoja(nombre)]);
   document.documentElement.style.setProperty('--alto-hoja', `${a[nombre]}px`);
+  // También cuando cambia solo la altura (teclado, barras del navegador, rotación), con el mismo estado (N9).
+  if (nombre !== 'minima' && (antes !== nombre || altoAntes !== altoAvisado)) alCambiarAlto?.();
 }
 
 /** Alto visible de la hoja según su estado de destino, no el de la animación en curso. */

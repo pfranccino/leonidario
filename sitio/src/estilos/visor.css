@@ -1849,6 +1849,7 @@ body[data-ir-zona] .aviso-toast {
   .escenario {
     display: grid;
     grid-template-columns: calc(320px + env(safe-area-inset-left)) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr); /* ver la nota del diseño de escritorio */
   }
   .mapa-marco {
     position: relative;
@@ -1903,6 +1904,9 @@ body[data-ir-zona] .aviso-toast {
   .escenario {
     display: grid;
     grid-template-columns: 440px minmax(0, 1fr);
+    /* Una fila del alto de la pantalla. Sin esto la fila crecía con todo el contenido del álbum (2.700 px): la página
+       no se desplazaba y Leaflet centraba la vista fuera de la pantalla. */
+    grid-template-rows: minmax(0, 1fr);
   }
   .mapa-marco {
     position: relative;

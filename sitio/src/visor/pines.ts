@@ -47,16 +47,65 @@ function iconoPila(pila: Leaflet.MarkerCluster): Leaflet.DivIcon {
 
 const pilas = L.markerClusterGroup({
   chunkedLoading: true,
+  // Al terminar la última tanda, una sincronización pedida mientras tanto se hace con el estado de ese momento.
+  chunkProgress: (hechos: number, total: number) => {
+    if (hechos < total) return;
+    tandaEnCurso = false;
+    if (resincronizar) {
+      resincronizar = false;
+      sincronizarMarcadores();
+    }
+  },
   showCoverageOnHover: false,
   zoomToBoundsOnClick: false,
   spiderfyOnMaxZoom: false,
-  animate: !movimientoReducido.matches,
+  // Sin animación al juntar y separar pilas ni al abrir el abanico: el abanico se abre igual, de inmediato. La
+  // animación forzaba un layout por cada cambio de nivel y era lo que más trababa el zoom (revisión Codex 10).
+  animate: false,
   // Lejos se agrupa más para que el mapa no se llene de pilas; cerca, menos para ver cada lámina.
-  // Ningún radio baja de 48 px: así dos pilas no se enciman y cada una conserva su área táctil de 44 px.
-  maxClusterRadius: (z: number) => (z >= zoomComo(4) ? 48 : z >= zoomComo(3) ? 52 : z >= zoomComo(2) ? 72 : 96),
+  // Ningún radio baja de 72 px: dos pilas no se enciman y cada una conserva su área táctil de 44 px. Son 1,5 veces los
+  // radios anteriores (48, 52, 72, 96): con menos pilas y pines en el DOM, el celular deja de trabarse al terminar un
+  // pellizco (decidido por Paul el 12 dic 2026, revisión Codex 10; mezcla de zonas medida en
+  // docs/revisiones/datos-10-fluidez/mezcla-radio.txt).
+  maxClusterRadius: (z: number) => (z >= zoomComo(4) ? 72 : z >= zoomComo(3) ? 78 : z >= zoomComo(2) ? 108 : 144),
   spiderLegPolylineOptions: { weight: 1.5, color: '#14181C', opacity: 0.6 },
   iconCreateFunction: iconoPila,
 });
+
+// Dos ajustes de markercluster 1.5.3 (versión fijada en package.json) que usan funciones privadas; si se actualiza,
+// hay que revisarlos. Medidos en docs/revisiones/datos-10-fluidez.md.
+// 1. En escritorio dibuja un cuarto de pantalla fuera de la vista hacia cada lado, en vez de una pantalla entera
+//    (nueve pantallas de pilas en el DOM). En el celular markercluster ya no agrega margen.
+// 2. Durante el arrastre completa las pilas cada 150 ms, en vez de esperar a soltar: con poco margen, un arrastre
+//    largo dejaba el mapa vacío hasta soltar. En el celular arregla lo mismo, que ya pasaba.
+const MARGEN_ESCRITORIO = 0.25;
+const COMPLETAR_CADA_MS = 150;
+type PilasInternas = {
+  _getExpandedVisibleBounds(): Leaflet.LatLngBounds;
+  _checkBoundsMaxLat(b: Leaflet.LatLngBounds): Leaflet.LatLngBounds;
+  _moveEnd(): void;
+  _mapBoundsInfinite: Leaflet.LatLngBounds;
+  _inZoomAnimation: number;
+  _map: Leaflet.Map | null;
+  options: Leaflet.MarkerClusterGroupOptions;
+};
+const internas = pilas as unknown as PilasInternas;
+internas._getExpandedVisibleBounds = function (this: PilasInternas) {
+  if (!this.options.removeOutsideVisibleBounds || !this._map) return this._mapBoundsInfinite;
+  return this._checkBoundsMaxLat(this._map.getBounds().pad(L.Browser.mobile ? 0 : MARGEN_ESCRITORIO));
+};
+// Solo entre el inicio de un arrastre y el fin de su movimiento (la inercia incluida), y nunca durante un zoom: en un
+// zoom markercluster cambia de nivel y _moveEnd mezclaría el nivel guardado con el del mapa (revisión Codex 10).
+let arrastrando = false;
+let enZoom = false;
+let ultimoCompletado = 0;
+function completarDuranteArrastre(): void {
+  if (!arrastrando || enZoom || internas._inZoomAnimation || !internas._map) return;
+  const ahora = performance.now();
+  if (ahora - ultimoCompletado < COMPLETAR_CADA_MS) return;
+  ultimoCompletado = ahora;
+  internas._moveEnd();
+}
 
 const marcadores = new Map<string, MarcadorPunto>();
 
@@ -112,7 +161,17 @@ const visibleEnMapa = (p: Punto): boolean =>
   (!estado.seccion || p.cat === estado.seccion) &&
   p.id !== estado.punto;
 
+// markercluster agrega los pines en tandas (chunkedLoading) y sigue en un setTimeout. Si un filtro cambia mientras
+// tanto, removeLayers no encuentra los pines de la tanda que falta y esa tanda los agregaría igual. Por eso las
+// sincronizaciones no se cruzan: la que llega durante una tanda se repite al terminarla (revisión Codex 10, N3).
+let tandaEnCurso = false;
+let resincronizar = false;
+
 export function sincronizarMarcadores(): void {
+  if (tandaEnCurso) {
+    resincronizar = true;
+    return;
+  }
   if (pinSuelto && pinSuelto !== estado.punto) {
     const m = marcadores.get(pinSuelto);
     m?.unbindTooltip();
@@ -134,15 +193,29 @@ export function sincronizarMarcadores(): void {
     }
   }
   if (quitar.length) pilas.removeLayers(quitar);
-  if (agregar.length) pilas.addLayers(agregar);
+  if (agregar.length) {
+    // Fuera del mapa markercluster no procesa tandas ni avisa el final: ahí no hay nada que esperar.
+    tandaEnCurso = mapa.hasLayer(pilas);
+    pilas.addLayers(agregar);
+  }
   if (estado.punto && pinSuelto !== estado.punto && !tapado(punto(estado.punto))) {
     marcador(punto(estado.punto)).addTo(mapa);
     pinSuelto = estado.punto;
+    // Si esta sincronización llegó tarde (esperó una tanda), elegir() ya no está: la etiqueta permanente y el
+    // aspecto de elegido se ponen aquí (revisión Codex 10, N7).
+    actualizarPin(punto(estado.punto));
   }
 }
 
 export function instalarPines(): void {
   mapa.addLayer(pilas);
+  mapa.on({
+    dragstart: () => (arrastrando = true),
+    moveend: () => (arrastrando = false),
+    zoomstart: () => (enZoom = true),
+    zoomend: () => (enZoom = false),
+    move: completarDuranteArrastre,
+  });
   pilas.on('clusterclick', (ev) => {
     const pila = (ev as Leaflet.LeafletEvent & { layer: Leaflet.MarkerCluster }).layer;
     const tapa = alturaTapada();
