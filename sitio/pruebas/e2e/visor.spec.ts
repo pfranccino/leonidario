@@ -41,10 +41,124 @@ test('busca sin acentos y abre el resultado', async ({ page }) => {
   await expect(page.locator('#ficha-nombre')).toBeVisible();
 });
 
-test('un enlace a una zona y categoría abre esa página', async ({ page }) => {
+test('un enlace viejo a una zona y categoría abre esa página y pasa a su dirección propia', async ({ page }) => {
   await page.goto('/?zona=leonida-keys&cat=flamencos');
   await expect(page.locator('#zona-nombre')).toHaveText('Leonida Keys');
   await expect(page.locator('.seccion.es-abierta')).toBeVisible();
+  await expect(page).toHaveURL(/\/leonida-keys\?cat=flamencos$/);
+});
+
+test('sin los puntos (cargando o con error), las pestañas de región navegan a su página', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(String(e)));
+  await page.route('**/_astro/leonida*.json', (r) => r.abort());
+  await page.goto('/port-gellhorn');
+  await page.locator('a.zona-tab[data-zona="ambrosia"]').click();
+  await expect(page).toHaveURL(/\/ambrosia$/);
+  await expect(page.locator('#zona-nombre')).toHaveText('Ambrosia');
+  expect(errores).toEqual([]);
+});
+
+test('cada región tiene su página, con título, canónica y totales en el HTML', async ({ browser, request }) => {
+  const mapa = await (await request.get('/sitemap.xml')).text();
+  const contexto = await browser.newContext({ javaScriptEnabled: false });
+  const sinJs = await contexto.newPage();
+  for (const [id, nombre] of [
+    ['grassrivers', 'Grassrivers'],
+    ['port-gellhorn', 'Port Gellhorn'],
+  ] as const) {
+    expect(mapa).toContain(`<loc>https://leonidario.app/${id}</loc>`);
+    await sinJs.goto(`/${id}`);
+    const titulo = await sinJs.title();
+    expect(titulo).toContain(nombre);
+    expect(titulo.length).toBeGreaterThanOrEqual(50);
+    expect(titulo.length).toBeLessThanOrEqual(60);
+    const desc = (await sinJs.locator('meta[name="description"]').getAttribute('content')) ?? '';
+    expect(desc).toContain(nombre);
+    expect(desc.length).toBeGreaterThanOrEqual(120);
+    expect(desc.length).toBeLessThanOrEqual(160);
+    await expect(sinJs.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://leonidario.app/${id}`);
+    await expect(sinJs.locator('#zona-nombre')).toHaveText(nombre);
+    await expect(sinJs.locator('#contador-total')).toHaveText(/^de \d[\d.]*$/);
+    // Las pestañas son enlaces a cada región, ya en el HTML, con la actual marcada.
+    // Siete: Leonida (la portada) y las seis regiones.
+    await expect(sinJs.locator('a.zona-tab')).toHaveCount(7);
+    await expect(sinJs.locator(`a.zona-tab[href="/${id}"]`)).toHaveAttribute('aria-current', 'page');
+  }
+  await contexto.close();
+});
+
+test('la portada muestra Leonida entera, y su pestaña vuelve a ella desde una región', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#faltan-lista .casillero').first()).toBeVisible();
+  await expect(page.locator('#zona-nombre')).toHaveText('Leonida');
+  await expect(page.locator('a.zona-tab[href="/"]')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#ir-zona')).toBeHidden();
+  // El total de Leonida es la suma de las seis regiones.
+  const totales = await page
+    .locator('a.zona-tab:not([href="/"]) .zona-tab-cuenta')
+    .evaluateAll((es) => es.map((e) => Number((e.textContent ?? '').split('/')[1]?.replace(/\./g, '') ?? 0)));
+  const leonida = Number(((await page.locator('#contador-total').textContent()) ?? '').replace(/\D/g, ''));
+  expect(leonida).toBe(totales.reduce((a, b) => a + b, 0));
+  await page.locator('a.zona-tab[data-zona="vice-city"]').click();
+  await expect(page).toHaveURL(/\/vice-city$/);
+  await expect(page.locator('#zona-nombre')).toHaveText('Vice City');
+  await page.locator('a.zona-tab[href="/"]').click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('#zona-nombre')).toHaveText('Leonida');
+  await expect(page).toHaveTitle('Leonidario: mapa de GTA 6 en español para seguir tu avance');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://leonidario.app/');
+});
+
+test('la página de una región abre en ella, y cambiar de pestaña cambia la dirección', async ({ page }) => {
+  await page.goto('/port-gellhorn');
+  await expect(page.locator('#faltan-lista .casillero').first()).toBeVisible();
+  await expect(page.locator('#zona-nombre')).toHaveText('Port Gellhorn');
+  await expect(page.locator('#album')).toHaveAttribute('data-zona', 'port-gellhorn');
+  await expect(page).toHaveURL(/\/port-gellhorn$/);
+  await page.locator('a.zona-tab[data-zona="ambrosia"]').click();
+  await expect(page.locator('#zona-nombre')).toHaveText('Ambrosia');
+  await expect(page).toHaveURL(/\/ambrosia$/);
+  await expect(page.locator('a.zona-tab[data-zona="ambrosia"]')).toHaveAttribute('aria-current', 'page');
+  // El documento toma el título, la descripción, la canónica y og:url de la página de esa región (R11-2).
+  const html = await (await page.request.get('/ambrosia')).text();
+  const de = (re: RegExp): string => exigirTexto(re.exec(html)?.[1] ?? null);
+  await expect(page).toHaveTitle(de(/<title>([^<]*)<\/title>/));
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    de(/<meta name="description" content="([^"]*)"/),
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://leonidario.app/ambrosia');
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://leonidario.app/ambrosia');
+  // Con una categoría abierta, los enlaces a las regiones la llevan, igual que un clic (R11-3).
+  const cat = exigirTexto(await page.locator('.seccion-cabeza').first().getAttribute('data-seccion'));
+  await page.locator(`.seccion-cabeza[data-seccion="${cat}"]`).click();
+  await expect(page.locator('a.zona-tab[data-zona="grassrivers"]')).toHaveAttribute('href', `/grassrivers?cat=${cat}`);
+  await page.locator(`.seccion-cabeza[data-seccion="${cat}"]`).click();
+  await expect(page.locator('a.zona-tab[data-zona="grassrivers"]')).toHaveAttribute('href', '/grassrivers');
+  // Ocultar el grupo de la categoría abierta la cierra, y los enlaces dejan de llevarla.
+  await page.locator(`.seccion-cabeza[data-seccion="${cat}"]`).click();
+  await expect(page.locator('a.zona-tab[data-zona="grassrivers"]')).toHaveAttribute('href', `/grassrivers?cat=${cat}`);
+  // El grupo de la categoría es el que, al ocultarse, la saca del índice; después se vuelve a mostrar.
+  const grupos = await page
+    .locator('.filtro[data-grupo]')
+    .evaluateAll((es) => es.map((e) => e.getAttribute('data-grupo') ?? ''));
+  let suGrupo = '';
+  for (const g of grupos) {
+    await page.locator(`.filtro[data-grupo="${g}"]`).click();
+    if ((await page.locator(`.seccion-cabeza[data-seccion="${cat}"]`).count()) === 0) {
+      suGrupo = g;
+      break;
+    }
+    await page.locator(`.filtro[data-grupo="${g}"]`).click();
+  }
+  expect(suGrupo).not.toBe('');
+  await expect(page.locator('a.zona-tab[data-zona="grassrivers"]')).toHaveAttribute('href', '/grassrivers');
+  await page.locator(`.filtro[data-grupo="${suGrupo}"]`).click();
+  // Abrir un punto deja la dirección de su zona con el punto.
+  const id = await page.locator('#faltan-lista .casillero').first().getAttribute('data-punto');
+  await page.locator(`#faltan-lista .casillero[data-punto="${id ?? ''}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`/ambrosia\\?punto=${id ?? ''}$`));
 });
 
 // Escritorio y celular en horizontal ponen la página al lado del mapa (visor.css). Antes la fila de la grilla crecía
@@ -225,7 +339,8 @@ test('el HTML trae los totales de la zona antes del JavaScript, sin "0 de 0" ni 
   const contexto = await browser.newContext({ javaScriptEnabled: false });
   const page = await contexto.newPage();
   await page.goto('/');
-  await expect(page.locator('#zona-nombre')).toHaveText('Vice City');
+  // La portada es Leonida entera.
+  await expect(page.locator('#zona-nombre')).toHaveText('Leonida');
   await expect(page.locator('#contador-total')).toHaveText(/^de \d[\d.]*$/);
   await expect(page.locator('#contador-total')).not.toHaveText('de 0');
   await expect(page.locator('#contador-num')).not.toHaveText('0');

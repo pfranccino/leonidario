@@ -95,6 +95,11 @@
   --oceano: #224d5b; /* el mar de gtadb (#2F90B0) con el filtro oscuro de las teselas, medido en el navegador */
 }
 
+/* Leonida entera (la portada): un gris pizarra neutro, igual en claro y en oscuro; blanco encima pasa AA. */
+[data-zona='leonida'] {
+  --z: #3b4650;
+  --zt: var(--tinta);
+}
 [data-zona='vice-city'] {
   --z: var(--z-vice-city);
   --zt: var(--zt-vice-city);
@@ -681,6 +686,7 @@ button {
 
 .zona-tab {
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   gap: 8px;
   min-height: 44px;
@@ -720,11 +726,11 @@ button {
   color: var(--tinta);
   box-shadow: inset 0 -3px 0 var(--z);
 }
-.zona-tab[aria-pressed='true'] {
+.zona-tab[aria-current='page'] {
   background: var(--z);
   color: #ffffff;
 }
-.zona-tab[aria-pressed='true']::before {
+.zona-tab[aria-current='page']::before {
   background: #ffffff;
 }
 

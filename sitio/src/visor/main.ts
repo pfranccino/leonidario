@@ -10,7 +10,7 @@ import { elegir } from './ficha';
 import { catalogo, guardarProgreso, instalarGuardado, pintarAvisoGuardado } from './guardado';
 import { alCambiarAltoDeHoja, instalarHoja, ponerHoja } from './hoja';
 import { icono } from './iconos';
-import { dibujarRotulos, instalarMapa, mapa, pintarIrZona, pintarLejania, verZona } from './mapa';
+import { dibujarRotulos, instalarMapa, mapa, pintarIrZona, pintarLejania, verTodo, verZona } from './mapa';
 import { leerMudanza, type Mudanza } from './mudanza';
 import { instalarPagina, pedirFaltan, renderPagina } from './pagina';
 import { instalarPines, sincronizarMarcadores } from './pines';
@@ -18,6 +18,7 @@ import { progreso } from './progreso';
 import { registrarCambio } from './sincronizacion';
 import { instalarTema, ponerTema } from './tema';
 import { instalarTeselas } from './teselas';
+import { ponerMetadatos } from './url';
 import { instalarVersion } from './version';
 import { $, $opcional, cifra, guardarPreferencia, leerPreferencia } from './util';
 
@@ -77,9 +78,28 @@ const CENTROS: Record<string, [number, number]> = {
   ambrosia: [-157.47, 216.71],
   'port-gellhorn': [-172.59, 102.31],
 };
-const zonaDelEnlace = new URLSearchParams(location.search).get('zona') ?? '';
+// La zona con que abre: la de la página (/vice-city, ...; la portada abre en Vice City). Un enlace viejo /?zona=x
+// pasa a /x sin recargar, conservando la categoría o el punto; vercel.json ya lo redirige en el servidor.
+const zonaDelEnlace = ((): string => {
+  const u = new URL(location.href);
+  const vieja = u.searchParams.get('zona');
+  if (vieja && vieja in CENTROS) {
+    u.pathname = `/${vieja}`;
+    u.searchParams.delete('zona');
+    history.replaceState(null, '', u);
+    return vieja;
+  }
+  if (vieja) {
+    u.searchParams.delete('zona');
+    history.replaceState(null, '', u);
+  }
+  return $('#album').dataset['zona'] ?? estado.zona;
+})();
+const leonida = zonaDelEnlace === 'leonida';
+estado.zona = zonaDelEnlace;
 const centroInicial = CENTROS[zonaDelEnlace] ?? CENTROS[estado.zona] ?? [-233.69, 234.12];
-verZona(centroInicial);
+if (leonida) verTodo();
+else verZona(centroInicial);
 
 async function iniciar(): Promise<void> {
   vacio.hidden = false;
@@ -106,7 +126,7 @@ async function iniciar(): Promise<void> {
   renderFuentes();
 
   const params = new URLSearchParams(location.search);
-  const zonaInicial = params.get('zona');
+  const zonaInicial = zonaDelEnlace;
   const catInicial = params.get('cat');
   const puntoInicial = params.get('punto');
   if (zonaInicial && existeZona(zonaInicial)) estado.zona = zonaInicial;
@@ -116,10 +136,12 @@ async function iniciar(): Promise<void> {
   }
   sincronizarMarcadores();
   renderPagina();
+  // Un enlace viejo (/?zona=x) se convirtió en /x sin recargar: el documento toma los datos de esa región.
+  if (location.pathname !== '/') ponerMetadatos();
   const zona = zonaPorId(estado.zona);
   const igual = (a: [number, number], b: [number, number]): boolean =>
     Math.abs(a[0] - b[0]) < 0.01 && Math.abs(a[1] - b[1]) < 0.01;
-  if (!igual(zona.centro, centroInicial)) verZona(zona.centro);
+  if (!leonida && !igual(zona.centro, centroInicial)) verZona(zona.centro);
   pintarLejania();
   if (puntoInicial && D.porId.has(resolver(puntoInicial))) elegir(puntoInicial, { enfocar: false });
   // Un enlace a una categoría la deja a la vista aunque esté más abajo en el índice.
