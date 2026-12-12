@@ -1,20 +1,37 @@
 # Fuentes de datos abiertas
 
-Cómo llegan al prototipo los puntos de la comunidad: qué fuentes se usan, qué se descartó y por qué, cómo se pasan al póster y cómo se repite la importación. Revisado el 5 dic 2026.
+Cómo llegan al prototipo los puntos de la comunidad: qué fuentes se usan, qué se descartó y por qué, cómo se pasan al póster y cómo se repite la importación. Revisado el 5 dic 2026; fuentes actualizadas el 12 dic 2026.
 
 ## Resultado
 
-9.471 puntos en `diseno/prototipo/datos/leonida.json` (1,23 MB, más que el presupuesto de 1 MB de D-08; se resuelve al separar textos en la Etapa 2):
+11.174 puntos en `diseno/prototipo/datos/leonida.json` (1,51 MB), con las fuentes copiadas el 12 dic 2026:
 
 | Grupo | Puntos | Cuentan para el álbum |
 |---|---|---|
-| Coleccionables | 2.955 | sí |
-| Actividades | 1.427 | sí |
-| Crimen | 1.014 | sí |
-| Otros | 397 | sí |
-| Lugares | 3.678 | no |
+| Coleccionables | 3.777 | sí |
+| Actividades | 1.687 | sí |
+| Crimen | 1.047 | sí |
+| Otros | 639 | sí |
+| Lugares | 4.024 | no |
 
-Por zona: Vice City 4.202, Port Gellhorn 1.822, Grassrivers 964, Leonida Keys 865, Ambrosia 813 y Mount Kalaga 805. Hay 31 puntos marcados "sin verificar".
+Por zona: Vice City 4.897, Port Gellhorn 2.154, Grassrivers 1.235, Ambrosia 965, Mount Kalaga 912 y Leonida Keys 1.011. Hay 36 puntos marcados "sin verificar", 168 con contenido de misiones y 11 que solo están en la Ultimate Edition.
+
+### Actualización del 12 dic 2026
+
+Las fuentes cambiaron desde la copia del 5 al 8 de diciembre:
+
+- **Open GTA 6 Map:** 1.448 puntos nuevos (de 7.382 a 8.797), 33 quitados y 35 más en `removed.json`. Corrigió la posición de 6 puntos, dos con errores grandes (una carta a 8,4 km y otra a 1,5 km). Ahora da tipo propio (`loot`, `scoop`, `easteregg`, `watch`, `kittylab`) a lo que antes venía como `other`, agrega `doubloon` y `clothing`, y marca con `edition: "ultimate"` lo que solo tiene la Ultimate Edition.
+- **gtadb:** 200 lugares nuevos con nombre, 456 movidos más de 2 m (134 más de 20 m y 28 más de 100 m) y 560 nombres corregidos.
+
+Cambios en la importación:
+
+- Dos categorías nuevas en Coleccionables, decididas por Paul: **Doblones de oro** (80) y **Ropa** (71). Los portales de Vice City y otros tipos sueltos van a "Otros hallazgos".
+- **Ultimate Edition:** marca 4 del campo de marcas. Se muestran como cualquier punto y la ficha lo avisa.
+- **Mismo lugar con otro nombre:** un lugar de `places.json` o de gtadb a menos de 0,1 unidades (3 m) de un punto ya importado de la misma categoría se une a ese punto con un alias ("Hospital" y "Vice Beach Hospital"). Unió 39.
+- **Retirados con reemplazo:** si `removed.json` dice qué los reemplaza ("Duplicate of …", "Misplaced copy of …", "now …", "there is …"), el id retirado queda como alias del que quedó, así nadie pierde lo marcado.
+- De los 9.471 ids publicados antes, 99 ya no existen: 96 lugares a los que gtadb les quitó el nombre (los lugares no cuentan para el álbum) y 3 puntos que la fuente retiró porque no están en el juego donde se marcaron. El progreso con esos ids no se borra: queda guardado aparte, como cualquier id que deja de existir.
+
+El archivo pasó de 1,23 a 1,51 MB. La decisión de no partirlo ni recomprimir las teselas hasta medir la carga sigue en pie.
 
 ## Fuentes usadas
 
@@ -22,8 +39,8 @@ Copias locales en `mapa/fuentes/abiertas/<dueño>__<repositorio>/`, con su licen
 
 | Fuente | Licencia | Qué se tomó | Puntos |
 |---|---|---|---|
-| Open GTA 6 Map (fbritoferreira y colaboradores), github.com/fbritoferreira/gta6 | CC BY 4.0 (datos; el arte de Rockstar y las capturas quedan fuera) | `locations.json` y `places.json`, sin los ids de `removed.json` | 8.318 |
-| GTA VI Landmarks Data (gtadb.org y colaboradores), map.gtadb.org | CC BY 4.0 | Lugares con nombre de `map/data/6/landmarks.json` que Open GTA 6 Map no tiene | 1.138 |
+| Open GTA 6 Map (fbritoferreira y colaboradores), github.com/fbritoferreira/gta6 | CC BY 4.0 (datos; el arte de Rockstar y las capturas quedan fuera) | `locations.json` y `places.json`, sin los ids de `removed.json` | 9.695 |
+| GTA VI Landmarks Data (gtadb.org y colaboradores), map.gtadb.org | CC BY 4.0 | Lugares con nombre de `map/data/6/landmarks.json` que Open GTA 6 Map no tiene | 1.464 |
 | Leonida Secrets (Ruchira Edirisinghe), github.com/ruchira-edirisinghe/leonida-secrets | CC BY 4.0 (datos) y MIT (código) | Sus 5 secretos propios con su texto. Su posición es la de un lugar cercano, no la exacta: van marcados sin verificar, el mismo criterio que deja fuera a Leonida Players, que solo da la región | 5 |
 | gta6map, github.com/gta6map/gta6map.github.io | Dominio público | Lugares con nombre que no están en gtadb, marcados sin verificar | 10 |
 
@@ -64,7 +81,7 @@ El importador asigna cada punto al polígono que lo contiene y guarda los políg
 
 ## Categorías
 
-`diseno/herramientas/taxonomia.json` define 5 grupos y 53 categorías con id estable, nombre en español y glifo de game-icons.net (D-06). El grupo Lugares no cuenta para el álbum. La correspondencia con cada fuente está en el importador:
+`diseno/herramientas/taxonomia.json` define 5 grupos y 55 categorías con id estable, nombre en español y glifo de game-icons.net (D-06). El grupo Lugares no cuenta para el álbum. La correspondencia con cada fuente está en el importador:
 
 - **Open GTA 6 Map:** su `kind`, y para `other` su tipo. Por ejemplo, las cajas amarillas y los contenedores Scoop pasan a categorías propias.
 - **gtadb:** sus etiquetas. Primero las de almohadilla (`#gas`, `#bus`) y luego las generales (`retail`, `hotel`). Lo que no encaja va a "Edificios y lugares conocidos".
