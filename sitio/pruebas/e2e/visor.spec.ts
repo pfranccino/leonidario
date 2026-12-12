@@ -206,7 +206,57 @@ test('buscadores: robots.txt, sitemap.xml, título y datos estructurados', async
   expect(titulo.length).toBeGreaterThanOrEqual(50);
   expect(titulo.length).toBeLessThanOrEqual(60);
   expect(titulo).not.toContain('prototipo');
-  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}');
-  expect(ld['@graph'][0]['@type']).toBe('WebSite');
-  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}') as {
+    '@graph': { '@type': string }[];
+  };
+  expect(ld['@graph'].map((n) => n['@type'])).toEqual(['WebSite', 'WebApplication', 'Person']);
+  // Imagen para compartir de 1200 × 630, publicada.
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    'https://leonidario.app/compartir.jpg',
+  );
+  const imagen = await request.get('/compartir.jpg');
+  expect(imagen.status()).toBe(200);
+  expect(imagen.headers()['content-type']).toBe('image/jpeg');
 });
+
+test('el HTML trae los totales de la zona antes del JavaScript, sin "0 de 0" ni "Prototipo"', async ({ browser }) => {
+  const contexto = await browser.newContext({ javaScriptEnabled: false });
+  const page = await contexto.newPage();
+  await page.goto('/');
+  await expect(page.locator('#zona-nombre')).toHaveText('Vice City');
+  await expect(page.locator('#contador-total')).toHaveText(/^de \d[\d.]*$/);
+  await expect(page.locator('#contador-total')).not.toHaveText('de 0');
+  await expect(page.locator('#contador-num')).not.toHaveText('0');
+  await expect(page.locator('body')).not.toContainText('Prototipo');
+  // El total del HTML es el mismo que pone el visor con las preferencias por defecto.
+  const total = await page.locator('#contador-total').textContent();
+  await contexto.close();
+  const conJs = await browser.newPage();
+  await conJs.route('https://leonidario-teselas.paul-ayala023.workers.dev/**', (r) =>
+    r.fulfill({ status: 404, body: '' }),
+  );
+  await conJs.goto('/');
+  await expect(conJs.locator('#contador-num')).toHaveText('0');
+  await expect(conJs.locator('#contador-total')).toHaveText(exigirTexto(total));
+  await conJs.close();
+});
+
+test('si faltan imágenes del mapa, el aviso es una línea bajo los créditos y no tapa el centro', async ({ page }) => {
+  await page.goto('/');
+  const aviso = page.locator('#mapa-estado.es-falla');
+  await expect(aviso).toBeVisible({ timeout: 20000 });
+  await expect(aviso.getByRole('button', { name: 'Reintentar' })).toBeVisible();
+  const caja = await aviso.boundingBox();
+  const mapa = await page.locator('#mapa').boundingBox();
+  if (!caja || !mapa) throw new Error('sin cajas');
+  expect(caja.y - mapa.y).toBeLessThan(90);
+  expect(caja.x - mapa.x).toBeLessThan(20);
+  expect(caja.height).toBeLessThanOrEqual(48);
+});
+
+function exigirTexto(t: string | null): string {
+  if (!t) throw new Error('sin texto');
+  return t.trim();
+}

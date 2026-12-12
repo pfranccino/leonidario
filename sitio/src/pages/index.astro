@@ -10,10 +10,13 @@ import fuenteTexto from '../fuentes/sofia-sans-v20-latin.woff2?url';
 import fuenteTitulos from '../fuentes/sofia-sans-extra-condensed-v6-latin.woff2?url';
 import { icono, urlGlifos } from '../visor/iconos';
 import { BASE_TESELAS } from '../visor/teselas-base';
+import { cifra, resumenZona } from '../lib/zonas';
 
 export const prerender = true;
 
 const origenTeselas = new URL(BASE_TESELAS).origin;
+// La zona con que abre la página. Sus totales van en el HTML; el avance personal lo pone el visor al leerlo.
+const zonaInicial = resumenZona('vice-city');
 
 // Título y descripción para buscadores y para el enlace compartido (50 a 60 y 120 a 160 caracteres).
 const TITULO = 'Leonidario: mapa de GTA 6 en español para seguir tu avance';
@@ -30,6 +33,21 @@ const datosEstructurados = {
       url: 'https://leonidario.app/',
       inLanguage: 'es',
       description: DESCRIPCION,
+      publisher: { '@id': 'https://leonidario.app/#responsable' },
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': 'https://leonidario.app/#aplicacion',
+      name: 'Leonidario',
+      url: 'https://leonidario.app/',
+      description: DESCRIPCION,
+      inLanguage: 'es',
+      applicationCategory: 'ReferenceApplication',
+      operatingSystem: 'Web',
+      browserRequirements: 'Requiere JavaScript',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      image: 'https://leonidario.app/compartir.jpg',
       publisher: { '@id': 'https://leonidario.app/#responsable' },
     },
     {
@@ -60,7 +78,15 @@ const datosEstructurados = {
     <meta property="og:locale" content="es_419" />
     <meta property="og:title" content={TITULO} />
     <meta property="og:description" content={DESCRIPCION} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://leonidario.app/compartir.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Leonidario, mapa de GTA 6 en español, junto a una vista del mapa de Vice City"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://leonidario.app/compartir.jpg" />
     <meta name="twitter:title" content={TITULO} />
     <meta name="twitter:description" content={DESCRIPCION} />
     <!-- Datos estructurados (Schema.org). Es un bloque de datos: el navegador no lo ejecuta y la CSP no lo bloquea. -->
@@ -92,9 +118,6 @@ const datosEstructurados = {
       <a class="marca" href="/" aria-label="Leonidario, inicio">
         Leonidario
       </a>
-      <button class="aviso-ejemplo" type="button" data-abre="acerca" aria-label="Prototipo: fuentes y créditos">
-        <span>Prototipo</span>
-      </button>
       <div class="barra-acciones">
         <button class="boton-icono" type="button" data-abre="buscador" aria-label="Buscar en Leonida">
           <Fragment set:html={icono('magnifying-glass')} />
@@ -140,14 +163,14 @@ const datosEstructurados = {
         <header class="banda" id="banda">
           <div class="banda-fila">
             <h1 class="zona-nombre" id="zona-nombre">
-              Vice City
+              {zonaInicial.nombre}
             </h1>
             <p class="contador">
               <span class="contador-num" id="contador-num">
-                0
+                …
               </span>
               <span class="contador-total" id="contador-total">
-                de 0
+                de {cifra(zonaInicial.total)}
               </span>
               <span class="contador-etiqueta">pegadas</span>
             </p>
@@ -156,7 +179,7 @@ const datosEstructurados = {
             <span class="avance-relleno" id="avance-relleno"></span>
           </div>
           <p class="banda-frase" id="banda-frase">
-            Ordenando las láminas de Leonida.
+            Hay {cifra(zonaInicial.total)} láminas en {zonaInicial.nombre}.
           </p>
         </header>
 
@@ -203,8 +226,8 @@ const datosEstructurados = {
     <footer class="visualmente-oculto">
       <p>
         Leonidario, creado por pfranccino, es un sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two
-        Interactive. Este prototipo usa puntos de proyectos abiertos de la comunidad y el mapa oficial de Leonida de
-        Rockstar Games; las atribuciones completas están en el aviso "Prototipo".
+        Interactive. Usa puntos de proyectos abiertos de la comunidad y el mapa oficial de Leonida de Rockstar Games;
+        las atribuciones completas están en "fuentes y créditos", sobre el mapa.
       </p>
     </footer>
 
@@ -249,17 +272,14 @@ const datosEstructurados = {
     <dialog class="dialogo" id="acerca" aria-labelledby="acerca-titulo">
       <div class="dialogo-cabeza">
         <h2 class="dialogo-titulo" id="acerca-titulo">
-          Esto es un prototipo
+          Fuentes y créditos
         </h2>
         <button class="boton-icono" type="button" data-cierra aria-label="Cerrar">
           <Fragment set:html={icono('x')} />
         </button>
       </div>
       <div class="acerca-texto">
-        <p>
-          Leonidario está en etapa de prueba: esta página muestra cómo se ve y se usa antes de la versión definitiva. Tu
-          progreso se guarda en este navegador y, si entras con tu cuenta de Google, también en ella.
-        </p>
+        <p>Tu progreso se guarda en este navegador y, si entras con tu cuenta de Google, también en ella.</p>
         <p>
           Creado por <a href="https://github.com/pfranccino">pfranccino</a>. El código, el plan y las decisiones están
           en <a href="https://github.com/pfranccino/leonidario">GitHub</a>.
