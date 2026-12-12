@@ -247,35 +247,6 @@ button {
   color: var(--tinta);
 }
 
-.aviso-ejemplo {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-left: 6px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--tinta-2);
-}
-/* Borde sólido: el discontinuo queda reservado para "te falta". */
-.aviso-ejemplo span {
-  padding: 3px 8px;
-  border: 1.5px solid var(--linea-fuerte);
-  border-radius: var(--radio-lamina);
-  background: var(--hoja-2);
-  transition:
-    border-color 150ms ease,
-    color 150ms ease;
-}
-.aviso-ejemplo:hover span {
-  border-color: var(--tinta-2);
-  color: var(--tinta);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .barra-acciones {
   margin-left: auto;
   display: flex;
@@ -341,6 +312,31 @@ button {
 }
 .mapa-estado .boton {
   min-height: 44px;
+}
+/* Falla de imágenes: una línea bajo los créditos del mapa, sin tapar el centro. */
+.mapa-estado.es-falla {
+  left: 8px;
+  top: 40px;
+  transform: none;
+  max-width: calc(100% - 80px);
+  padding: 0 0 0 10px;
+  white-space: nowrap;
+  gap: 4px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-lamina);
+  background: color-mix(in srgb, var(--hoja) 92%, transparent);
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+.mapa-estado.es-falla .boton {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Página del álbum: hoja inferior en el celular */
@@ -1120,8 +1116,7 @@ button {
 .ficha-volver:active,
 .zona-tab:active,
 .filtro:active,
-.resultado:active,
-.aviso-ejemplo:active {
+.resultado:active {
   transform: translateY(1px);
 }
 
@@ -2009,14 +2004,6 @@ body[data-ir-zona] .aviso-toast {
   background: var(--hoja-2);
   color: var(--tinta);
 }
-/* Con tres botones en la barra, bajo 360 px no cabe la etiqueta "Prototipo". Los créditos siguen en el enlace
-   "fuentes y créditos" del mapa. */
-@media (max-width: 359px) {
-  .aviso-ejemplo {
-    display: none;
-  }
-}
-
 /* Conflictos de la cuenta (D-22): aviso dentro de la página que no bloquea. Cerrarlo deja lo de la cuenta. */
 .aviso-conflictos {
   flex: none;
