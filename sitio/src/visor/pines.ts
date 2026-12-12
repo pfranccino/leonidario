@@ -47,6 +47,15 @@ function iconoPila(pila: Leaflet.MarkerCluster): Leaflet.DivIcon {
 
 const pilas = L.markerClusterGroup({
   chunkedLoading: true,
+  // Al terminar la última tanda, una sincronización pedida mientras tanto se hace con el estado de ese momento.
+  chunkProgress: (hechos: number, total: number) => {
+    if (hechos < total) return;
+    tandaEnCurso = false;
+    if (resincronizar) {
+      resincronizar = false;
+      sincronizarMarcadores();
+    }
+  },
   showCoverageOnHover: false,
   zoomToBoundsOnClick: false,
   spiderfyOnMaxZoom: false,
@@ -152,7 +161,17 @@ const visibleEnMapa = (p: Punto): boolean =>
   (!estado.seccion || p.cat === estado.seccion) &&
   p.id !== estado.punto;
 
+// markercluster agrega los pines en tandas (chunkedLoading) y sigue en un setTimeout. Si un filtro cambia mientras
+// tanto, removeLayers no encuentra los pines de la tanda que falta y esa tanda los agregaría igual. Por eso las
+// sincronizaciones no se cruzan: la que llega durante una tanda se repite al terminarla (revisión Codex 10, N3).
+let tandaEnCurso = false;
+let resincronizar = false;
+
 export function sincronizarMarcadores(): void {
+  if (tandaEnCurso) {
+    resincronizar = true;
+    return;
+  }
   if (pinSuelto && pinSuelto !== estado.punto) {
     const m = marcadores.get(pinSuelto);
     m?.unbindTooltip();
@@ -174,7 +193,11 @@ export function sincronizarMarcadores(): void {
     }
   }
   if (quitar.length) pilas.removeLayers(quitar);
-  if (agregar.length) pilas.addLayers(agregar);
+  if (agregar.length) {
+    // Fuera del mapa markercluster no procesa tandas ni avisa el final: ahí no hay nada que esperar.
+    tandaEnCurso = mapa.hasLayer(pilas);
+    pilas.addLayers(agregar);
+  }
   if (estado.punto && pinSuelto !== estado.punto && !tapado(punto(estado.punto))) {
     marcador(punto(estado.punto)).addTo(mapa);
     pinSuelto = estado.punto;

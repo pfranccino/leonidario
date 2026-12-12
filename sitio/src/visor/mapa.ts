@@ -4,7 +4,7 @@ import { estado } from './estado';
 import { alturaTapada } from './hoja';
 import { icono } from './iconos';
 import { L, type Leaflet } from './leaflet';
-import { cambiarZona, renderFaltan } from './pagina';
+import { cambiarZona, pedirFaltan } from './pagina';
 import { $, $opcional, esc, movimientoReducido } from './util';
 import { indiceZonaEn } from './zonas';
 
@@ -86,28 +86,6 @@ export function zonaEn(ll: Leaflet.LatLng): (typeof D.zonas)[number] | undefined
 // La página se queda en la zona que elegiste: mover el mapa no la cambia sola.
 // Si el mapa muestra otra zona, aparece un botón para ir a ella.
 const irZona = $<HTMLButtonElement>('#ir-zona');
-// La lista de pendientes cercanos se rehace en un momento libre, fuera del cuadro en que termina el zoom o el
-// arrastre; varias llamadas seguidas se juntan en una. Safari no tiene requestIdleCallback.
-let faltanPendiente = false;
-function renderFaltanLuego(): void {
-  if (faltanPendiente) return;
-  faltanPendiente = true;
-  const hacer = (): void => {
-    faltanPendiente = false;
-    // El estado se vuelve a mirar al ejecutar: la hoja pudo minimizarse o pudo elegirse un punto mientras tanto.
-    if (estado.hoja === 'minima' || estado.punto) return;
-    // No se reemplaza la lista mientras alguien recorre sus casilleros con el teclado: se rehace al salir de ella.
-    const lista = $('#faltan-lista');
-    if (lista.contains(document.activeElement)) {
-      lista.addEventListener('focusout', () => setTimeout(renderFaltanLuego, 0), { once: true });
-      return;
-    }
-    renderFaltan();
-  };
-  if ('requestIdleCallback' in window) requestIdleCallback(hacer, { timeout: 300 });
-  else setTimeout(hacer, 50);
-}
-
 export function pintarIrZona(): void {
   const z = D.poligonos.length && !estado.punto ? zonaEn(centroVisible()) : undefined;
   const otra = z && z.id !== estado.zona ? z : null;
@@ -195,7 +173,7 @@ export function instalarMapa(): void {
   mapa.on('moveend', () => {
     if (vueloEnCurso) return;
     pintarIrZona();
-    if (estado.hoja !== 'minima' && !estado.punto) renderFaltanLuego();
+    if (estado.hoja !== 'minima' && !estado.punto) pedirFaltan();
   });
   mapa.on('zoomend', () => {
     pintarLejania();
