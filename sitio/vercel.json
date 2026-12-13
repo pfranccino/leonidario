@@ -43,6 +43,21 @@
       ],
       "destination": "/:zona",
       "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:ruta((?!api/|__/)[^.]+)/index.html",
+      "destination": "/:ruta",
+      "permanent": true
+    },
+    {
+      "source": "/:ruta((?!api/|__/)[^.]+)/",
+      "destination": "/:ruta",
+      "permanent": true
     }
   ]
 }
