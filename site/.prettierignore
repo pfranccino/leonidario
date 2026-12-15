@@ -1,0 +1,6 @@
+dist/
+.vercel/
+.astro/
+package-lock.json
+src/data/
+src/viewer/ui/category-glyphs.svg

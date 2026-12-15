@@ -1,0 +1,397 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Basic walk through the migrated viewer: the same that was checked against the prototype before migrating it.
+test.beforeEach(async ({ page }) => {
+  await page.route('https://leonidario-teselas.paul-ayala023.workers.dev/**', (route) =>
+    route.request().url().endsWith('inventario.json')
+      ? route.fulfill({ json: { niveles: {} } })
+      : route.fulfill({ status: 404, body: '' }),
+  );
+  await page.route('**/_vercel/insights/**', (route) => route.fulfill({ status: 204, body: '' }));
+});
+
+const firstMissingSlot = (page: import('@playwright/test').Page) => page.locator('#faltan-lista .casillero').first();
+
+test('loads the points, sticks a sticker and remembers it after reloading', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(String(error)));
+  await page.goto('/');
+  await expect(page.locator('#contador-total')).toHaveText(/de \d/);
+  await expect(firstMissingSlot(page)).toBeVisible();
+
+  const slot = firstMissingSlot(page);
+  const pointId = await slot.getAttribute('data-punto');
+  await slot.click();
+  await expect(page).toHaveURL(new RegExp(`\\?punto=${pointId}`));
+  await page.locator('[data-accion="pegar"]').click();
+  await expect(page.locator('#toast')).toContainText('Pegada');
+  const savedProgress = await page.evaluate(() => localStorage.getItem('leonidario:encontrados'));
+  expect(savedProgress).toBe(JSON.stringify([pointId]));
+
+  await page.reload();
+  await expect(page.locator('.ficha-despegar')).toBeVisible();
+  await expect(page.locator('#contador-num')).toHaveText('1');
+  expect(pageErrors).toEqual([]);
+});
+
+test('searches without accents and opens the result', async ({ page }) => {
+  await page.goto('/');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await page.locator('[data-abre="buscador"]').click();
+  await page.locator('#buscar').fill('cocaina');
+  await expect(page.locator('#resultados li').first()).toBeVisible();
+  await page.locator('#resultados .resultado').first().click();
+  await expect(page.locator('#ficha-nombre')).toBeVisible();
+});
+
+test('an old link to a zone and category opens that page and moves to its own address', async ({ page }) => {
+  await page.goto('/?zona=leonida-keys&cat=flamencos');
+  await expect(page.locator('#zona-nombre')).toHaveText('Leonida Keys');
+  await expect(page.locator('.seccion.es-abierta')).toBeVisible();
+  await expect(page).toHaveURL(/\/leonida-keys\?cat=flamencos$/);
+});
+
+test('without the points (loading or failed), the region tabs navigate to their page', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(String(error)));
+  await page.route('**/_astro/leonida*.json', (route) => route.abort());
+  await page.goto('/port-gellhorn');
+  await page.locator('a.zona-tab[data-zona="ambrosia"]').click();
+  await expect(page).toHaveURL(/\/ambrosia$/);
+  await expect(page.locator('#zona-nombre')).toHaveText('Ambrosia');
+  expect(pageErrors).toEqual([]);
+});
+
+test('each region has its page, with title, canonical and totals in the HTML', async ({ browser, request }) => {
+  const sitemapXml = await (await request.get('/sitemap.xml')).text();
+  const noJavaScriptContext = await browser.newContext({ javaScriptEnabled: false });
+  const noJavaScriptPage = await noJavaScriptContext.newPage();
+  for (const [zoneId, zoneName] of [
+    ['grassrivers', 'Grassrivers'],
+    ['port-gellhorn', 'Port Gellhorn'],
+  ] as const) {
+    expect(sitemapXml).toContain(`<loc>https://leonidario.app/${zoneId}</loc>`);
+    await noJavaScriptPage.goto(`/${zoneId}`);
+    const pageTitle = await noJavaScriptPage.title();
+    expect(pageTitle).toContain(zoneName);
+    expect(pageTitle.length).toBeGreaterThanOrEqual(50);
+    expect(pageTitle.length).toBeLessThanOrEqual(60);
+    const description = (await noJavaScriptPage.locator('meta[name="description"]').getAttribute('content')) ?? '';
+    expect(description).toContain(zoneName);
+    expect(description.length).toBeGreaterThanOrEqual(120);
+    expect(description.length).toBeLessThanOrEqual(160);
+    const canonicalUrl = `https://leonidario.app/${zoneId}`;
+    await expect(noJavaScriptPage.locator('link[rel="canonical"]')).toHaveAttribute('href', canonicalUrl);
+    await expect(noJavaScriptPage.locator('#zona-nombre')).toHaveText(zoneName);
+    await expect(noJavaScriptPage.locator('#contador-total')).toHaveText(/^de \d[\d.]*$/);
+    // The tabs are links to each region, already in the HTML, with the current one marked.
+    // Seven: Leonida (the home page) and the six regions.
+    await expect(noJavaScriptPage.locator('a.zona-tab')).toHaveCount(7);
+    await expect(noJavaScriptPage.locator(`a.zona-tab[href="/${zoneId}"]`)).toHaveAttribute('aria-current', 'page');
+  }
+  await noJavaScriptContext.close();
+});
+
+test('the home page shows all of Leonida, and its tab brings you back from a region', async ({ page }) => {
+  await page.goto('/');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await expect(page.locator('#zona-nombre')).toHaveText('Leonida');
+  await expect(page.locator('a.zona-tab[href="/"]')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#ir-zona')).toBeHidden();
+  // Leonida's total is the sum of the six regions.
+  const regionTotals = await page
+    .locator('a.zona-tab:not([href="/"]) .zona-tab-cuenta')
+    .evaluateAll((badges) =>
+      badges.map((badge) => Number((badge.textContent ?? '').split('/')[1]?.replace(/\./g, '') ?? 0)),
+    );
+  const leonidaTotal = Number(((await page.locator('#contador-total').textContent()) ?? '').replace(/\D/g, ''));
+  expect(leonidaTotal).toBe(regionTotals.reduce((sum, total) => sum + total, 0));
+  await page.locator('a.zona-tab[data-zona="vice-city"]').click();
+  await expect(page).toHaveURL(/\/vice-city$/);
+  await expect(page.locator('#zona-nombre')).toHaveText('Vice City');
+  await page.locator('a.zona-tab[href="/"]').click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('#zona-nombre')).toHaveText('Leonida');
+  await expect(page).toHaveTitle('Leonidario: mapa de GTA 6 en español para seguir tu avance');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://leonidario.app/');
+});
+
+test("a region's page opens on it, and switching tabs changes the address", async ({ page }) => {
+  await page.goto('/port-gellhorn');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await expect(page.locator('#zona-nombre')).toHaveText('Port Gellhorn');
+  await expect(page.locator('#album')).toHaveAttribute('data-zona', 'port-gellhorn');
+  await expect(page).toHaveURL(/\/port-gellhorn$/);
+  await page.locator('a.zona-tab[data-zona="ambrosia"]').click();
+  await expect(page.locator('#zona-nombre')).toHaveText('Ambrosia');
+  await expect(page).toHaveURL(/\/ambrosia$/);
+  await expect(page.locator('a.zona-tab[data-zona="ambrosia"]')).toHaveAttribute('aria-current', 'page');
+  // The document takes the title, description, canonical and og:url of that region's page (R11-2).
+  const regionHtml = await (await page.request.get('/ambrosia')).text();
+  const extract = (pattern: RegExp): string => requireText(pattern.exec(regionHtml)?.[1] ?? null);
+  await expect(page).toHaveTitle(extract(/<title>([^<]*)<\/title>/));
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    extract(/<meta name="description" content="([^"]*)"/),
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://leonidario.app/ambrosia');
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://leonidario.app/ambrosia');
+  // With a category open, the region links carry it, like a click does (R11-3).
+  const categoryId = requireText(await page.locator('.seccion-cabeza').first().getAttribute('data-seccion'));
+  const categoryHeader = page.locator(`.seccion-cabeza[data-seccion="${categoryId}"]`);
+  const grassriversTab = page.locator('a.zona-tab[data-zona="grassrivers"]');
+  await categoryHeader.click();
+  await expect(grassriversTab).toHaveAttribute('href', `/grassrivers?cat=${categoryId}`);
+  await categoryHeader.click();
+  await expect(grassriversTab).toHaveAttribute('href', '/grassrivers');
+  // Hiding the open category's group closes it, and the links stop carrying it.
+  await categoryHeader.click();
+  await expect(grassriversTab).toHaveAttribute('href', `/grassrivers?cat=${categoryId}`);
+  // The category's group is the one that, when hidden, removes it from the index; afterwards it is shown again.
+  const groupIds = await page
+    .locator('.filtro[data-grupo]')
+    .evaluateAll((filters) => filters.map((filter) => filter.getAttribute('data-grupo') ?? ''));
+  let categoryGroupId = '';
+  for (const groupId of groupIds) {
+    await page.locator(`.filtro[data-grupo="${groupId}"]`).click();
+    if ((await categoryHeader.count()) === 0) {
+      categoryGroupId = groupId;
+      break;
+    }
+    await page.locator(`.filtro[data-grupo="${groupId}"]`).click();
+  }
+  expect(categoryGroupId).not.toBe('');
+  await expect(grassriversTab).toHaveAttribute('href', '/grassrivers');
+  await page.locator(`.filtro[data-grupo="${categoryGroupId}"]`).click();
+  // Opening a point leaves its zone's address with the point.
+  const pointId = await firstMissingSlot(page).getAttribute('data-punto');
+  await page.locator(`#faltan-lista .casillero[data-punto="${pointId ?? ''}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`/ambrosia\\?punto=${pointId ?? ''}$`));
+});
+
+// Desktop and a phone lying down put the page beside the map (viewer.css). Before, the grid row grew with the whole
+// album: the page did not scroll and Leaflet centred off screen (Codex review 10, P3).
+test.describe('page beside the map', () => {
+  test.beforeEach(async ({ page, isMobile }) => {
+    if (isMobile) await page.setViewportSize({ width: 860, height: 390 });
+  });
+
+  // How much of `selector`'s box falls outside the visible part of `frameSelector` (its box clipped by the window), in
+  // pixels; 0 if it is fully visible.
+  const pixelsOutside = (page: Page, selector: string, frameSelector: string): Promise<number> =>
+    page.evaluate(
+      ({ selector, frameSelector }) => {
+        const element = document.querySelector(selector);
+        const frame = document.querySelector(frameSelector);
+        if (!element || !frame) return Infinity;
+        const elementBox = element.getBoundingClientRect();
+        const frameBox = frame.getBoundingClientRect();
+        const visibleFrame = {
+          top: Math.max(frameBox.top, 0),
+          bottom: Math.min(frameBox.bottom, innerHeight),
+          left: Math.max(frameBox.left, 0),
+          right: Math.min(frameBox.right, innerWidth),
+        };
+        return Math.max(
+          0,
+          visibleFrame.top - elementBox.top,
+          elementBox.bottom - visibleFrame.bottom,
+          visibleFrame.left - elementBox.left,
+          elementBox.right - visibleFrame.right,
+        );
+      },
+      { selector, frameSelector },
+    );
+
+  test('the map fits the screen and the page scrolls to the last section', async ({ page }) => {
+    await page.goto('/');
+    await expect(firstMissingSlot(page)).toBeVisible();
+    const viewportHeight = page.viewportSize()?.height ?? 0;
+    const mapBox = await page.locator('#mapa').boundingBox();
+    expect(mapBox?.height).toBeGreaterThan(100);
+    expect((mapBox?.y ?? 0) + (mapBox?.height ?? 0)).toBeLessThanOrEqual(viewportHeight + 1);
+    const lastSection = page.locator('.seccion').last();
+    await lastSection.evaluate((element) => element.setAttribute('data-prueba', 'ultima'));
+    await lastSection.scrollIntoViewIfNeeded();
+    expect(await page.locator('#pagina').evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await pixelsOutside(page, '[data-prueba="ultima"]', '#pagina')).toBeLessThanOrEqual(1);
+  });
+
+  test('a link to the last category leaves it in view on the page', async ({ page }) => {
+    await page.goto('/');
+    const categoryId = await page.locator('.seccion-cabeza').last().getAttribute('data-seccion');
+    await page.goto(`/?cat=${categoryId}`);
+    await expect(page.locator('.seccion.es-abierta')).toBeVisible();
+    await expect
+      .poll(() => pixelsOutside(page, '.seccion.es-abierta .seccion-cabeza', '#pagina'))
+      .toBeLessThanOrEqual(1);
+  });
+
+  test('a selected point stays inside the map', async ({ page }) => {
+    await page.goto('/?punto=cocaine-flamingo-016');
+    await expect(page.locator('.pin.es-elegido')).toBeVisible();
+    await expect.poll(() => pixelsOutside(page, '.pin.es-elegido', '#mapa')).toBe(0);
+  });
+});
+
+test('unreadable progress is copied aside and the person is warned', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('leonidario:encontrados', '{broken');
+      sessionStorage.setItem('seeded', '1');
+    }
+  });
+  await page.goto('/');
+  await expect(page.locator('#aviso-guardado')).toContainText('Guardamos una copia');
+  const storageKeys = await page.evaluate(() => Object.keys(localStorage));
+  expect(storageKeys.some((key) => key.startsWith('leonidario:encontrados:respaldo-'))).toBe(true);
+});
+
+test('imports the progress from the previous address', async ({ page }) => {
+  const importPayload = encodeURIComponent(JSON.stringify({ e: ['cocaine-flamingo-016'] }));
+  await page.goto(`/#traer=j.${importPayload}`);
+  await expect(page.locator('#toast')).toContainText('Trajimos tu lámina pegada');
+  expect(new URL(page.url()).hash).toBe('');
+  const savedProgress = await page.evaluate(() => localStorage.getItem('leonidario:encontrados'));
+  expect(savedProgress).toContain('cocaine-flamingo-016');
+});
+
+test('publishes the version for the new-version notice', async ({ request }) => {
+  const response = await request.get('/version.json');
+  expect((await response.json()) as unknown).toEqual({ version: expect.stringMatching(/^[0-9a-f]{10}$/) });
+});
+
+test('account: the Firebase SDK is downloaded only when it is opened', async ({ page }) => {
+  const requestedUrls: string[] = [];
+  page.on('request', (request) => requestedUrls.push(request.url()));
+  await page.goto('/');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  expect(requestedUrls.some((url) => url.includes('firebase-auth-client'))).toBe(false);
+  await page.locator('#boton-cuenta').click();
+  await expect(page.locator('#cuenta')).toBeVisible();
+  await expect(page.locator('[data-cuenta="entrar"]')).toHaveText('Continuar con Google');
+  expect(requestedUrls.some((url) => url.includes('firebase-auth-client'))).toBe(true);
+});
+
+test('account: "Continuar con Google" waits for the terms checkbox (codex-09)', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#boton-cuenta').click();
+  const signInButton = page.locator('[data-cuenta="entrar"]');
+  const termsCheckbox = page.locator('#cuenta input[data-acepta]');
+  await expect(signInButton).toHaveText('Continuar con Google');
+  await expect(signInButton).toBeDisabled();
+  await termsCheckbox.check();
+  await expect(signInButton).toBeEnabled();
+  await expect(termsCheckbox).toBeFocused(); // ticking does not redraw the dialog
+  await termsCheckbox.uncheck();
+  await expect(signInButton).toBeDisabled();
+  // The links open in another tab: the map and what was marked stay where they were.
+  await expect(page.locator('#cuenta a[href="/terminos"]')).toHaveAttribute('target', '_blank');
+  await expect(page.locator('#cuenta .cuenta-legal')).toHaveCount(0);
+});
+
+test('the legal pages exist and the account dialog links to them', async ({ page }) => {
+  for (const [path, heading] of [
+    ['/privacidad', 'Política de privacidad'],
+    ['/terminos', 'Términos de uso'],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.locator('h1')).toHaveText(heading);
+  }
+  await page.goto('/');
+  await page.locator('#boton-cuenta').click();
+  await expect(page.locator('#cuenta a[href="/privacidad"]')).toBeVisible();
+  await expect(page.locator('#cuenta a[href="/terminos"]')).toBeVisible();
+});
+
+test('the CSP blocks nothing while using the map and opening the account', async ({ page }) => {
+  // Chromium logs every CSP block in the console; they are collected across every visited page.
+  const cspViolations: string[] = [];
+  page.on('console', (message) => {
+    if (/Content Security Policy/i.test(message.text())) cspViolations.push(`${page.url()}: ${message.text()}`);
+  });
+  const mapResponse = await page.goto('/');
+  expect(mapResponse?.headers()['content-security-policy']).toContain("default-src 'self'");
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-tema', /claro|oscuro/);
+  await firstMissingSlot(page).click();
+  await page.locator('#boton-cuenta').click();
+  await expect(page.locator('[data-cuenta="entrar"]')).toHaveText('Continuar con Google');
+  for (const path of ['/terminos', '/privacidad', '/licencias']) {
+    const textPageResponse = await page.goto(path);
+    expect(textPageResponse?.headers()['content-security-policy']).toContain("object-src 'none'");
+    await expect(page.locator('html')).toHaveAttribute('data-tema', /claro|oscuro/);
+  }
+  expect(cspViolations).toEqual([]);
+});
+
+test('search engines: robots.txt, sitemap.xml, title and structured data', async ({ page, request }) => {
+  const robotsTxt = await (await request.get('/robots.txt')).text();
+  expect(robotsTxt).toContain('Sitemap: https://leonidario.app/sitemap.xml');
+  expect(robotsTxt).toContain('Disallow: /api/');
+  const sitemapXml = await (await request.get('/sitemap.xml')).text();
+  for (const path of ['/', '/terminos', '/privacidad', '/licencias']) {
+    expect(sitemapXml).toContain(`<loc>https://leonidario.app${path}</loc>`);
+  }
+  await page.goto('/');
+  const pageTitle = await page.title();
+  expect(pageTitle.length).toBeGreaterThanOrEqual(50);
+  expect(pageTitle.length).toBeLessThanOrEqual(60);
+  expect(pageTitle).not.toContain('prototipo');
+  const structuredData = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}',
+  ) as { '@graph': { '@type': string }[] };
+  expect(structuredData['@graph'].map((node) => node['@type'])).toEqual(['WebSite', 'WebApplication', 'Person']);
+  // A 1200 × 630 share image, published.
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    'https://leonidario.app/compartir.jpg',
+  );
+  const shareImage = await request.get('/compartir.jpg');
+  expect(shareImage.status()).toBe(200);
+  expect(shareImage.headers()['content-type']).toBe('image/jpeg');
+});
+
+test('the HTML carries the zone totals before the JavaScript, without "0 de 0" or "Prototipo"', async ({ browser }) => {
+  const noJavaScriptContext = await browser.newContext({ javaScriptEnabled: false });
+  const page = await noJavaScriptContext.newPage();
+  await page.goto('/');
+  // The home page is all of Leonida.
+  await expect(page.locator('#zona-nombre')).toHaveText('Leonida');
+  await expect(page.locator('#contador-total')).toHaveText(/^de \d[\d.]*$/);
+  await expect(page.locator('#contador-total')).not.toHaveText('de 0');
+  await expect(page.locator('#contador-num')).not.toHaveText('0');
+  await expect(page.locator('body')).not.toContainText('Prototipo');
+  // The HTML total is the same the viewer sets with the default preferences.
+  const htmlTotal = await page.locator('#contador-total').textContent();
+  await noJavaScriptContext.close();
+  const javaScriptPage = await browser.newPage();
+  await javaScriptPage.route('https://leonidario-teselas.paul-ayala023.workers.dev/**', (route) =>
+    route.fulfill({ status: 404, body: '' }),
+  );
+  await javaScriptPage.goto('/');
+  await expect(javaScriptPage.locator('#contador-num')).toHaveText('0');
+  await expect(javaScriptPage.locator('#contador-total')).toHaveText(requireText(htmlTotal));
+  await javaScriptPage.close();
+});
+
+test('if map images are missing, the notice is a line under the credits and does not cover the centre', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const failureNotice = page.locator('#mapa-estado.es-falla');
+  await expect(failureNotice).toBeVisible({ timeout: 20000 });
+  await expect(failureNotice.getByRole('button', { name: 'Reintentar' })).toBeVisible();
+  const noticeBox = await failureNotice.boundingBox();
+  const mapBox = await page.locator('#mapa').boundingBox();
+  if (!noticeBox || !mapBox) throw new Error('missing boxes');
+  expect(noticeBox.y - mapBox.y).toBeLessThan(90);
+  expect(noticeBox.x - mapBox.x).toBeLessThan(20);
+  expect(noticeBox.height).toBeLessThanOrEqual(48);
+});
+
+function requireText(text: string | null): string {
+  if (!text) throw new Error('missing text');
+  return text.trim();
+}

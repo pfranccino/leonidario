@@ -4,7 +4,7 @@ Cómo llegan al prototipo los puntos de la comunidad: qué fuentes se usan, qué
 
 ## Resultado
 
-11.184 puntos en `diseno/prototipo/datos/leonida.json` (1,51 MB), con las fuentes copiadas el 12 dic 2026:
+11.184 puntos en `site/src/data/leonida.json` (1,51 MB), con las fuentes copiadas el 12 dic 2026:
 
 | Grupo | Puntos | Cuentan para el álbum |
 |---|---|---|
@@ -30,14 +30,14 @@ Cambios en la importación:
 - **Posición de los lugares:** los lugares de Open GTA 6 Map (`places.json`) son una copia de gtadb que no siguió sus correcciones: de 1.019 lugares en las dos fuentes, 153 diferían más de 20 m (hasta 875 m). Ahora manda la posición de gtadb, la fuente original. La transformación del sitio no mueve nada: pasados de ida y vuelta, los 8.796 puntos de Open GTA 6 Map quedan a menos de 0,3 m de su posición en la fuente.
 - **Mismo lugar con otro nombre:** un lugar de `places.json` o de gtadb a menos de 0,1 unidades (3 m) de un punto ya importado de la misma categoría se une a ese punto con un alias, si además tienen el mismo tipo o un nombre contiene al otro ("Hospital" y "Vice Beach Hospital"). La cercanía sola no basta: una gasolinera y el cajero de su vereda no son lo mismo (revisión Codex 12). Unió 25.
 - **Retirados con reemplazo:** si `removed.json` dice qué los reemplaza ("Duplicate of …", "Misplaced copy of …", "now …", "there is …"), el id retirado queda como alias del que quedó, así nadie pierde lo marcado.
-- **Alias históricos:** `mapa/alias-historicos.json` guarda todo alias publicado alguna vez. Cada importación los conserva mientras su destino exista, aunque ya no pueda volver a deducirlos, y suma los nuevos.
+- **Alias históricos:** `map/alias-historicos.json` guarda todo alias publicado alguna vez. Cada importación los conserva mientras su destino exista, aunque ya no pueda volver a deducirlos, y suma los nuevos.
 - De los 9.471 ids publicados antes, 99 ya no existen: 96 lugares a los que gtadb les quitó el nombre (los lugares no cuentan para el álbum) y 3 puntos que la fuente retiró porque no están en el juego donde se marcaron. El progreso con esos ids no se borra: queda guardado aparte, como cualquier id que deja de existir.
 
 El archivo pasó de 1,23 a 1,51 MB. La decisión de no partirlo ni recomprimir las teselas hasta medir la carga sigue en pie.
 
 ## Fuentes usadas
 
-Copias locales en `mapa/fuentes/abiertas/<dueño>__<repositorio>/`, con su licencia al lado. Se leen como datos: ningún archivo descargado se ejecuta.
+Copias locales en `map/fuentes/abiertas/<dueño>__<repositorio>/`, con su licencia al lado. Se leen como datos: ningún archivo descargado se ejecuta.
 
 | Fuente | Licencia | Qué se tomó | Puntos |
 |---|---|---|---|
@@ -63,14 +63,14 @@ Las capturas de Open GTA 6 Map no se copian: son del juego y su licencia no las 
 Todas las fuentes terminan en las unidades de Leaflet del prototipo: píxeles del zoom 3 del póster divididos por 8, con `lat = -y` y `lng = x`.
 
 1. **Del juego a Open GTA 6 Map.** gtadb y gta6map usan coordenadas del juego. Open GTA 6 Map documenta la conversión: `x = gx / 32 + 512`, `y = 512 - gy / 32`. Comprobado con los 1.020 lugares que comparten ambas fuentes: error mediano de 0,05 unidades.
-2. **De Open GTA 6 Map al póster.** Open GTA 6 Map trazó su tierra (`land.json`) sobre el mismo póster imprimible de Rockstar. `diseno/herramientas/calibrar_ogm.py` busca la escala y el desplazamiento que mejor superponen esa tierra con la del póster (sin rotación). Resultado en `mapa/calibracion_ogm.json`: superposición (IoU) de 0,78.
+2. **De Open GTA 6 Map al póster.** Open GTA 6 Map trazó su tierra (`land.json`) sobre el mismo póster imprimible de Rockstar. `design/tools/calibrate_ogm.py` busca la escala y el desplazamiento que mejor superponen esa tierra con la del póster (sin rotación). Resultado en `map/calibracion_ogm.json`: superposición (IoU) de 0,78.
 3. **Controles.** Los 25 escudos de carretera de `routes.json` no se usaron para calibrar. Pasados por la transformación, caen sobre los escudos impresos del póster. Revisé 8 a ojo: I-297, I-97 (dos), I-404, US-35, US-183, CR-62 y SR-1A.
 
 Para D-07 esto significa que las coordenadas del juego sirven como marco fijo: cada imagen del mapa base guarda su transformación desde ese marco. Lo que no prueba (revisión 02): que los puntos calcen con el juego. Los escudos salen del mismo póster que se usó para trazar la tierra, y los lugares compartidos no son medidas independientes. Falta una tabla de controles con tolerancia fijada antes de medir.
 
 ## Zonas
 
-Las fuentes no traen zonas confiables. Las seis zonas se trazaron a mano sobre el póster siguiendo sus condados (`diseno/herramientas/zonas.json`, D-21):
+Las fuentes no traen zonas confiables. Las seis zonas se trazaron a mano sobre el póster siguiendo sus condados (`design/tools/zonas.json`, D-21):
 
 - Lummox → Mount Kalaga
 - Kelly → Port Gellhorn
@@ -83,7 +83,7 @@ El importador asigna cada punto al polígono que lo contiene y guarda los políg
 
 ## Categorías
 
-`diseno/herramientas/taxonomia.json` define 5 grupos y 55 categorías con id estable, nombre en español y glifo de game-icons.net (D-06). El grupo Lugares no cuenta para el álbum. La correspondencia con cada fuente está en el importador:
+`design/tools/taxonomia.json` define 5 grupos y 55 categorías con id estable, nombre en español y glifo de game-icons.net (D-06). El grupo Lugares no cuenta para el álbum. La correspondencia con cada fuente está en el importador:
 
 - **Open GTA 6 Map:** su `kind`, y para `other` su tipo. Por ejemplo, las cajas amarillas y los contenedores Scoop pasan a categorías propias.
 - **gtadb:** sus etiquetas. Primero las de almohadilla (`#gas`, `#bus`) y luego las generales (`retail`, `hotel`). Lo que no encaja va a "Edificios y lugares conocidos".
@@ -111,16 +111,14 @@ Los ids de origen se conservan tal cual (`cocaine-flamingo-016`, `L1030`, `gm-b1
 Con Python 3, numpy y Pillow:
 
 ```
-python diseno/herramientas/calibrar_ogm.py mapa/fuentes/abiertas/fbritoferreira__gta6/public__data__land.json mapa/fuentes/imprimible/Leonida_Map_Poster_Printable_sRGB.jpg mapa/calibracion_ogm.json
-python diseno/herramientas/importar_fuentes.py mapa/fuentes/abiertas mapa/calibracion_ogm.json diseno/herramientas/taxonomia.json diseno/prototipo/datos/leonida.json
-python diseno/herramientas/generar_iconos.py diseno/prototipo diseno/herramientas/taxonomia.json
-cp diseno/prototipo/datos/leonida.json sitio/src/datos/leonida.json
-cd sitio && node scripts/glifos-desde-prototipo.mjs
+python design/tools/calibrate_ogm.py map/fuentes/abiertas/fbritoferreira__gta6/public__data__land.json map/fuentes/imprimible/Leonida_Map_Poster_Printable_sRGB.jpg map/calibracion_ogm.json
+python design/tools/import_sources.py map/fuentes/abiertas map/calibracion_ogm.json design/tools/taxonomia.json site/src/data/leonida.json
+python design/tools/build_icon_assets.py
 ```
 
-Las dos últimas líneas llevan los datos y los íconos al sitio en Astro (`sitio/README.md`, sección Visor).
+El importador escribe los datos directo en el sitio, y la última línea genera el sprite de glifos y los íconos de la interfaz en `site/src/viewer/ui/` (`site/README.md`, sección Visor).
 
-Para actualizar una fuente, se reemplazan sus archivos en `mapa/fuentes/abiertas/` y se corre de nuevo el importador. La calibración solo se repite si Open GTA 6 Map cambia `land.json` o si cambia el póster.
+Para actualizar una fuente, se reemplazan sus archivos en `map/fuentes/abiertas/` y se corre de nuevo el importador. La calibración solo se repite si Open GTA 6 Map cambia `land.json` o si cambia el póster.
 
 ## Atribución
 

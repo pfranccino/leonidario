@@ -11,7 +11,7 @@ El mapa tiene cuatro capas.
 
 Las capas 2 a 4 se construyen con una imagen de prueba mientras se elige la imagen maestra.
 
-Las imágenes del mapa no se suben al repositorio de la aplicación. Viven en `mapa/` (excluida en `.gitignore`), con copia fuera de la PC (D-20). Solo se publican las teselas.
+Las imágenes del mapa no se suben al repositorio de la aplicación. Viven en `map/` (excluida en `.gitignore`), con copia fuera de la PC (D-20). Solo se publican las teselas.
 
 ## Paso 0. Elegir la fuente (Etapa 0, D-02)
 
@@ -21,7 +21,7 @@ Se evalúan en este orden:
 2. Las teselas de GTA VI de gtadb.org (CC BY 4.0), obtenidas con `git` desde su repositorio (`maps/tiles/6`). Claude revisa resolución, cobertura y sistema de coordenadas.
 3. Capturas propias (pasos 1 y 2), solo si las anteriores no sirven.
 
-Criterios: legibilidad al zoom máximo, precisión comparada contra lugares conocidos, y condiciones de uso. La fuente elegida se registra en `mapa/FUENTES.md` con URL, fecha, licencia o condiciones y versión.
+Criterios: legibilidad al zoom máximo, precisión comparada contra lugares conocidos, y condiciones de uso. La fuente elegida se registra en `map/FUENTES.md` con URL, fecha, licencia o condiciones y versión.
 
 ## Paso 1. Prueba chica de capturas (solo si hace falta)
 
@@ -32,7 +32,7 @@ Antes de capturar todo, revisa esto en el juego. Nada de esta lista está confir
 - Qué partes de la pantalla quedan fijas cuando mueves el mapa (leyenda, botones, bordes). Esas zonas se recortan de cada captura antes de unirlas, porque el programa que une las imágenes las confunde con detalles del mapa.
 - La resolución de las capturas de tu consola. Si los ajustes de captura ofrecen 4K y PNG, úsalos.
 
-Después toma 4 capturas en una cuadrícula de 2 por 2, al zoom máximo, con más o menos un tercio de solapamiento entre capturas vecinas. Pásalas a la PC (app de PlayStation o de Xbox, o un USB) y déjalas en `mapa/capturas/prueba/`. Claude prueba unirlas y te dice si el método sirve.
+Después toma 4 capturas en una cuadrícula de 2 por 2, al zoom máximo, con más o menos un tercio de solapamiento entre capturas vecinas. Pásalas a la PC (app de PlayStation o de Xbox, o un USB) y déjalas en `map/capturas/prueba/`. Claude prueba unirlas y te dice si el método sirve.
 
 ## Paso 2. Captura completa (solo si hace falta)
 
@@ -45,7 +45,7 @@ Después toma 4 capturas en una cuadrícula de 2 por 2, al zoom máximo, con má
 ## Paso 3. Unión (Claude, solo con capturas)
 
 - Un script con OpenCV en modo SCANS, que está pensado para imágenes planas y no corrige perspectiva. Si falla en alguna zona, Hugin (gratuito) en modo mosaico para alinear a mano lo difícil.
-- Resultado: `mapa/maestra/v1.png` y un archivo con su tamaño en píxeles.
+- Resultado: `map/maestra/v1.png` y un archivo con su tamaño en píxeles.
 - Revisión a ojo: costuras, partes repetidas, huecos.
 
 ## Paso 4. Calibración (D-07)
@@ -58,7 +58,7 @@ Después toma 4 capturas en una cuadrícula de 2 por 2, al zoom máximo, con má
 ## Paso 5. Teselas (D-05)
 
 ```
-vips dzsave mapa/maestra/v1.png teselas/v1 --layout google --suffix .webp[Q=80]
+vips dzsave map/maestra/v1.png teselas/v1 --layout google --suffix .webp[Q=80]
 ```
 
 - La disposición de Google escribe `{z}/{y}/{x}`, así que la plantilla de Leaflet usa ese orden: `https://<sitio>.pages.dev/v1/{z}/{y}/{x}.webp`.
