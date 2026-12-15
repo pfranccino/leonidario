@@ -12,7 +12,7 @@ Decidido el 5 dic 2026: el póster oficial de Rockstar es el mapa base de la v1,
 | `fuentes/imprimible/Leonida_Map_Poster_Printable_sRGB.jpg` | El anterior pasado a sRGB con su perfil GRACoL 2013 (Pillow ImageCms) | 5775 x 7900 px, RGB, 17.249.410 bytes | `4c0479e459466cf080a2b425ebf5d7d087b5b20fbd9a99ed450b957b59b28435` |
 | `fuentes/Leonida_Map_Poster.jpg` | Versión web del mismo póster; ya no se usa para las teselas | 2805 x 3840 px, RGB, 2.211.062 bytes | `689554e17d8ce324f8d7c1bf213355c668ed990dbca113864694af07f3b4cc2d` |
 
-Teselas del prototipo (`diseno/prototipo/teselas/v1/`, 838 archivos JPEG, zoom 0 a 4): `diseno/herramientas/teselar-poster.ps1` con `-Origen fuentes/imprimible/Leonida_Map_Poster_Printable_sRGB.jpg` y calidad 86. Publicadas el 5 dic 2026 en `https://leonidario-teselas.paul-ayala023.workers.dev/{z}/{x}/{y}.jpg` (Cloudflare, archivos estáticos de Workers).
+Teselas del prototipo (`diseno/prototipo/teselas/v1/`, 838 archivos JPEG, zoom 0 a 4): `design/tools/tile-poster.ps1` con `-Origen fuentes/imprimible/Leonida_Map_Poster_Printable_sRGB.jpg` y calidad 86. Publicadas el 5 dic 2026 en `https://leonidario-teselas.paul-ayala023.workers.dev/{z}/{x}/{y}.jpg` (Cloudflare, archivos estáticos de Workers).
 
 - **Recorte del marco:** x 205 a 5570, y 204 a 7695, del original de 5775 x 7900.
 - **Referencia del zoom 3:** 2611 x 3647 px. Cada zoom z mide eso por 2^(z-3).
@@ -20,11 +20,11 @@ Teselas del prototipo (`diseno/prototipo/teselas/v1/`, 838 archivos JPEG, zoom 0
 
 ### Teselas "day" de gtadb.org (8 dic 2026, D-23)
 
-Desde el 8 dic 2026 el mapa base son las teselas "day" de gtadb.org: el mapa oficial de Rockstar cortado en teselas de 256 px, zoom 0 a 6 (2 px por metro en el 6). gtadb publica sus archivos con CC BY 4.0 (`LICENSE-DATA`, huella ``f57c3b2b463de67d2540b575a23c543719b11179ac332e2f78b7c3b2db0717ee``); el dibujo es de Rockstar. Copia con `git sparse-checkout` en `mapa/fuentes/gtadb/` (fuera del repositorio), commit `a361c4dc5552a7946f305715b2bea71b09895929` (8 dic 2026): 31.022 teselas, 162 MB. Las huellas SHA-256 de las 26.621 usadas quedan en `mapa/evaluacion/huellas-gtadb-day.txt`; huella de esa lista: `0c9ced4ee91bfcbfb1629496e1fb143e2eaf14c8de0fecda51dec262ae61107f`. Agrupadas con `diseno/herramientas/agrupar_teselas_gtadb.py` en `mapa/teselas-gtadb/v4/` (1.674 imágenes, 44 MB) y publicadas en Cloudflare bajo `/v4/` (D-05). Falta un respaldo de la copia fuera de esta PC (D-20).
+Desde el 8 dic 2026 el mapa base son las teselas "day" de gtadb.org: el mapa oficial de Rockstar cortado en teselas de 256 px, zoom 0 a 6 (2 px por metro en el 6). gtadb publica sus archivos con CC BY 4.0 (`LICENSE-DATA`, huella ``f57c3b2b463de67d2540b575a23c543719b11179ac332e2f78b7c3b2db0717ee``); el dibujo es de Rockstar. Copia con `git sparse-checkout` en `map/fuentes/gtadb/` (fuera del repositorio), commit `a361c4dc5552a7946f305715b2bea71b09895929` (8 dic 2026): 31.022 teselas, 162 MB. Las huellas SHA-256 de las 26.621 usadas quedan en `map/evaluacion/huellas-gtadb-day.txt`; huella de esa lista: `0c9ced4ee91bfcbfb1629496e1fb143e2eaf14c8de0fecda51dec262ae61107f`. Agrupadas con `design/tools/group_gtadb_tiles.py` en `map/teselas-gtadb/v4/` (1.674 imágenes, 44 MB) y publicadas en Cloudflare bajo `/v4/` (D-05). Falta un respaldo de la copia fuera de esta PC (D-20).
 
 ### Teselas de Open GTA 6 Map (8 dic 2026)
 
-Desde el 8 dic 2026 el prototipo local usa las teselas Day y Night de Open GTA 6 Map (CC BY 4.0), no el póster (D-02): `https://fbritoferreira.github.io/gta6/tiles/{day,night}/{z}/{z},{y},{x}.webp`, zoom 0 a 5, imágenes de 1024 px en huecos de 256, en unidades de Open GTA 6 Map (1024 por lado en el zoom 0). Copiadas el 8 dic 2026 con `diseno/herramientas/copiar_teselas_ogm.py` a `mapa/teselas-ogm/` (fuera del repositorio): 12.412 archivos, 137,4 MB. Las huellas SHA-256 de cada una quedan en `mapa/evaluacion/huellas-teselas-ogm.txt`; la huella de esa lista es `f7305f94944862a144347479c5a5a9e5e64c07345d8c6e8e5a37f95c9fd628fb`. Publicadas en Cloudflare bajo `/v3/` (D-05).
+Desde el 8 dic 2026 el prototipo local usa las teselas Day y Night de Open GTA 6 Map (CC BY 4.0), no el póster (D-02): `https://fbritoferreira.github.io/gta6/tiles/{day,night}/{z}/{z},{y},{x}.webp`, zoom 0 a 5, imágenes de 1024 px en huecos de 256, en unidades de Open GTA 6 Map (1024 por lado en el zoom 0). Copiadas el 8 dic 2026 con `design/tools/copy_ogm_tiles.py` a `map/teselas-ogm/` (fuera del repositorio): 12.412 archivos, 137,4 MB. Las huellas SHA-256 de cada una quedan en `map/evaluacion/huellas-teselas-ogm.txt`; la huella de esa lista es `f7305f94944862a144347479c5a5a9e5e64c07345d8c6e8e5a37f95c9fd628fb`. Publicadas en Cloudflare bajo `/v3/` (D-05).
 
 ### Mapa propio (8 dic 2026, no publicado)
 
@@ -37,13 +37,13 @@ Prueba de un mapa dibujado por Leonidario con los vectores de Open GTA 6 Map (D-
 | `fuentes/abiertas/fbritoferreira__gta6/public__data__rails.json` | Vías de tren, trazadas sobre el póster | 104.196 bytes | `b6581b5ecf900727b4947e54c9e707b7d530a1d7e7fd8b266d9ecb89e5070660` |
 | `fuentes/abiertas/fbritoferreira__gta6/public__data__land.json` | Tierra, trazada sobre el póster (el mismo archivo de la calibración) | 497.469 bytes | `d3dd45d38e220b12b2e3047be3b4abd23e59a70e86ba706f854c0736cb8495c3` |
 
-Teselas `v2` (`mapa/teselas-propias/v2/`, WebP, zoom 0 a 6): `python diseno/herramientas/dibujar_mapa.py mapa/fuentes/abiertas/fbritoferreira__gta6 mapa/calibracion_ogm.json mapa/teselas-propias/v2`. Cada tesela ocupa 256 px y se guarda a 512. Las que son solo mar no se escriben (8.166 de 12.523 posibles, 43 MB). Usan el mismo marco y la misma calibración que los puntos.
+Teselas `v2` (`map/teselas-propias/v2/`, WebP, zoom 0 a 6): `python design/tools/draw_own_map.py map/fuentes/abiertas/fbritoferreira__gta6 map/calibracion_ogm.json map/teselas-propias/v2`. Cada tesela ocupa 256 px y se guarda a 512. Las que son solo mar no se escriben (8.166 de 12.523 posibles, 43 MB). Usan el mismo marco y la misma calibración que los puntos.
 
 ## Calibración
 
 | Archivo | Qué es | SHA-256 |
 |---|---|---|
-| `calibracion_ogm.json` | Unidades de Open GTA 6 Map al póster: escala y desplazamiento por eje (IoU 0,7843), de `diseno/herramientas/calibrar_ogm.py` | `efded2055be5b0be087d91fcb9a3aad77c524692535a2eb8194c0e813f79f5ef` |
+| `calibracion_ogm.json` | Unidades de Open GTA 6 Map al póster: escala y desplazamiento por eje (IoU 0,7843), de `design/tools/calibrate_ogm.py` | `efded2055be5b0be087d91fcb9a3aad77c524692535a2eb8194c0e813f79f5ef` |
 
 Falta la tabla de controles con tolerancia que pide D-07: la revisión 02 la dejó pendiente.
 

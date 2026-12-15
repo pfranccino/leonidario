@@ -1,23 +1,22 @@
-# Arte de Rockstar: no va en el repositorio (D-02, D-05).
-# El póster se baja de rockstargames.com/VI y las teselas se generan en local (ver README) o viven en Cloudflare Pages.
-mapa/fuentes/*.jpg
-mapa/fuentes/imprimible/
-# Teselas "day" de gtadb.org: el mapa oficial de Rockstar (D-23). Se copian con git sparse-checkout.
-mapa/fuentes/gtadb/
-diseno/prototipo/teselas/
-mapa/teselas-*/
-# Comparaciones y capturas de revisión que muestran el póster o mapas derivados del juego.
-mapa/evaluacion/
+# Rockstar art: never in the repository (D-02, D-05).
+# The poster is downloaded from rockstargames.com/VI and tiles are generated locally (see README) or live on Cloudflare.
+map/fuentes/*.jpg
+map/fuentes/imprimible/
+# gtadb.org "day" tiles: Rockstar's official map (D-23). Copied with git sparse-checkout.
+map/fuentes/gtadb/
+map/teselas-*/
+# Review comparisons and screenshots showing the poster or maps derived from the game.
+map/evaluacion/
 .impeccable/review/
 
-# Cachés de herramientas
+# Tool caches
 .impeccable/hook.cache.json
 .impeccable/questions/
 __pycache__/
 *.pyc
 node_modules/
 
-# Sistema y despliegue
+# System and deployment
 .DS_Store
 Thumbs.db
 desktop.ini
