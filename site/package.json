@@ -1,0 +1,50 @@
+{
+  "name": "leonidario",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run --project unit",
+    "test:emulator": "firebase emulators:exec --only firestore,auth --project demo-leonidario \"vitest run --project emulator\"",
+    "test:e2e": "playwright test",
+    "first-moderator": "tsx --env-file=.env.local scripts/create-first-moderator.ts",
+    "backup": "tsx --env-file=.env.local scripts/backup-firestore.ts",
+    "restore": "tsx --env-file=.env.local scripts/restore-firestore.ts",
+    "rehearse-backup": "tsx --env-file=.env.local scripts/rehearse-backup.ts",
+    "finish-deletions": "tsx --env-file=.env.local scripts/finish-account-deletions.ts"
+  },
+  "dependencies": {
+    "@astrojs/vercel": "12.0.0",
+    "astro": "7.4.14",
+    "firebase": "12.19.0",
+    "firebase-admin": "13.10.0",
+    "leaflet": "1.9.4",
+    "leaflet.markercluster": "1.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
+    "@firebase/rules-unit-testing": "5.0.2",
+    "@playwright/test": "1.65.2",
+    "@types/leaflet": "1.9.23",
+    "@types/leaflet.markercluster": "1.5.6",
+    "eslint": "10.16.0",
+    "eslint-plugin-astro": "1.7.0",
+    "firebase-tools": "15.38.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "prettier-plugin-astro": "1.1.2",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

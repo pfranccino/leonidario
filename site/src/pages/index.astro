@@ -1,0 +1,10 @@
+---
+// Home page: all of Leonida, with the whole map and the page of every zone. Each region also has its own page
+// ([zona].astro).
+import ViewerPage from '../layouts/ViewerPage.astro';
+import { HOME_PAGE_DESCRIPTION, HOME_PAGE_TITLE } from '../shared/zone-page-texts';
+
+export const prerender = true;
+---
+
+<ViewerPage zoneId="leonida" path="/" title={HOME_PAGE_TITLE} description={HOME_PAGE_DESCRIPTION} />

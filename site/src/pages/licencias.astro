@@ -1,0 +1,31 @@
+---
+// Licenses of the third-party works the site uses. The full texts are in public/licencias/.
+import TextPage from '../layouts/TextPage.astro';
+
+export const prerender = true;
+
+const THIRD_PARTY_LICENSES = [
+  ['Leaflet 1.9.4 (BSD de 2 cláusulas)', 'leaflet.txt'],
+  ['Leaflet.markercluster 1.5.3 (MIT)', 'leaflet-markercluster.txt'],
+  ['Sofia Sans (SIL Open Font License 1.1)', 'OFL-sofia-sans.txt'],
+  ['Sofia Sans Extra Condensed (SIL Open Font License 1.1)', 'OFL-sofia-sans-extra-condensed.txt'],
+  ['Phosphor Icons (MIT)', 'phosphor.txt'],
+  ['Glifos de game-icons.net (CC BY 3.0): autores y cambios', 'game-icons.md'],
+];
+---
+
+<TextPage title="Licencias" description="Las obras de terceros que usa Leonidario y sus licencias." path="/licencias">
+  <h1>Licencias</h1>
+  <p>Leonidario usa estas obras de terceros. Cada enlace lleva al texto completo de su licencia.</p>
+  <ul>
+    {THIRD_PARTY_LICENSES.map(([workName, licenseFile]) => (
+      <li>
+        <a href={`/licencias/${licenseFile}`}>{workName}</a>
+      </li>
+    ))}
+  </ul>
+  <p>
+    El código de Leonidario se publica con licencia MIT, en{' '}
+    <a href="https://github.com/pfranccino/leonidario">GitHub</a>.
+  </p>
+</TextPage>

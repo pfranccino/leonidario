@@ -15,7 +15,7 @@ Dueños: Tú, Claude, Codex. Marca con [x] lo que esté hecho. Dentro de cada et
 - [x] Claude: revisión final de impeccable y `DESIGN.md` escrito a partir del prototipo.
 - [x] Tú: probar el prototipo en tu celular y decir qué cambiarías (7 dic 2026: está bien, sin cambios).
 - [x] Claude: evaluar las teselas de gtadb.org como mapa base (D-02): incompletas, sirven solo de prueba.
-- [x] Tú: descargar el póster oficial a `mapa/fuentes/`.
+- [x] Tú: descargar el póster oficial a `map/fuentes/`.
 - [x] Claude: evaluar el póster oficial como mapa base (D-02): mapa limpio de una pieza, ya en el prototipo.
 - [x] Tú: confirmar el mapa base de la versión 1 (D-02): el póster, con el riesgo conocido.
 - [x] Claude: bajar la versión imprimible del póster (5775 x 7900 px) y usarla en el prototipo, con tu autorización.
@@ -28,7 +28,7 @@ Dueños: Tú, Claude, Codex. Marca con [x] lo que esté hecho. Dentro de cada et
 - [x] Claude: términos de uso y política de privacidad en `/terminos` y `/privacidad` (9 dic 2026, D-16). El aviso de sitio de fans ya estaba en "Acerca" y queda también en los términos.
 - [x] Codex: revisión 02 sobre las decisiones que cambiaron (`docs/revisiones/codex-02.md`).
 - [x] Claude: arreglar lo que la revisión 02 encontró en el prototipo: progreso que se borraba, alias perdidos, zonas distintas entre datos y visor, créditos de glifos y enlaces de licencias.
-- [x] Claude: registro del mapa base y de los datos con sus huellas (`mapa/FUENTES.md`).
+- [x] Claude: registro del mapa base y de los datos con sus huellas (`map/FUENTES.md`).
 - [x] Claude: publicar el código, el plan y las decisiones en GitHub (`pfranccino/leonidario`) sin el arte de Rockstar.
 - [x] Tú y Claude: publicar el prototipo en `leonidario.vercel.app`, con el mapa servido desde Cloudflare.
 - [x] Tú: decidir qué cuenta como encontrado en las categorías que no son fijas (D-06), 7 dic 2026: un vehículo destacado al venderlo o guardarlo en el garaje; un evento aleatorio al completarlo (por ahora).
@@ -43,8 +43,8 @@ Acordadas con Codex en `docs/revisiones/codex-04-*.md`. Van en paralelo a la Eta
 - [x] Claude: accesibilidad (6 dic 2026; Lighthouse local: quedan solo pilas tapadas por la barra, el asa o el zoom, que el auditor cuenta aunque el control de arriba gane el toque).  Nombre accesible igual al texto visible en pestañas, filtros e índice, con la explicación en `aria-describedby`; foco conservado al redibujar; pilas con objetivo efectivo de 44 × 44 px. Repetir la auditoría.
 - [x] Claude: hoja inferior (6 dic 2026, comprobado en Chromium a 390 × 844, 360 × 640, 320 × 568 y en horizontal; el teclado abierto queda para la prueba en tu teléfono). El asa recorre `asomada` → `abierta` → `minima` y anuncia la acción siguiente; `pointercancel` y pérdida de captura cierran el gesto; geometría en un solo cálculo con áreas seguras y `visualViewport`; mapa con al menos 50 % del alto útil; modo compacto cuando falta espacio. Comprobar 320 × 568, 360 × 640 y 390 × 844, vertical, horizontal y con teclado.
 - [x] Claude: carga (6 dic 2026; FCP de 2,7 a 1,6 s y TBT a la tercera parte; el LCP sigue en 5 a 7 s, ver `docs/revisiones/datos-04-rendimiento-movil.md`). Leaflet (BSD-2-Clause) y Markercluster (MIT) desde el mismo origen con sus licencias y `defer`; fuentes en el mismo origen; mapa con la vista final antes de procesar los puntos, sin recentrar. Traza antes y después y tres corridas de Lighthouse con el mismo perfil, publicando todos los resultados.
-- [x] Claude: caché (6 dic 2026, comprobado en local; falta publicar, después de tu subida a Cloudflare). Antes de cada publicación del prototipo: `python diseno/herramientas/versionar.py diseno/prototipo`. JSON con versión en el nombre y teselas en `/v1/`, con caché inmutable; HTML y `version.json` revalidables, con aviso de versión nueva ("Hay una versión nueva del mapa." y un botón "Recargar" que, si hay marcas sin guardar, avisa antes de recargar). Comprobar que una pestaña de v1 sigue funcionando después de publicar v2 y v3.
-- [x] Tú y Claude: subir las teselas a Cloudflare (6 dic 2026). El panel acepta 1.000 archivos por subida y la carpeta trae 1.677, así que se subió con Wrangler (sesión iniciada en tu cuenta): `npx wrangler deploy --name leonidario-teselas --assets mapa/teselas-cloudflare --compatibility-date 2026-12-01`. Comprobado con curl: `/v1/` con caché inmutable de un año, la raíz con un día, `_headers` no queda expuesto. Sigue pendiente mirar en el panel que no haya un Worker con código propio.
+- [x] Claude: caché (6 dic 2026, comprobado en local; falta publicar, después de tu subida a Cloudflare). Antes de cada publicación del prototipo: `python design/tools/versionar.py diseno/prototipo`. JSON con versión en el nombre y teselas en `/v1/`, con caché inmutable; HTML y `version.json` revalidables, con aviso de versión nueva ("Hay una versión nueva del mapa." y un botón "Recargar" que, si hay marcas sin guardar, avisa antes de recargar). Comprobar que una pestaña de v1 sigue funcionando después de publicar v2 y v3.
+- [x] Tú y Claude: subir las teselas a Cloudflare (6 dic 2026). El panel acepta 1.000 archivos por subida y la carpeta trae 1.677, así que se subió con Wrangler (sesión iniciada en tu cuenta): `npx wrangler deploy --name leonidario-teselas --assets map/teselas-cloudflare --compatibility-date 2026-12-01`. Comprobado con curl: `/v1/` con caché inmutable de un año, la raíz con un día, `_headers` no queda expuesto. Sigue pendiente mirar en el panel que no haya un Worker con código propio.
 - [x] Claude: álbum (6 dic 2026, comprobado en Chromium). Nombre completo cuando falta el corto, columnas que bajan con texto grande y favicon con la "L" de la marca (aprobado por ti el 6 dic 2026).
 - [x] Claude: rediseño de la hoja según la crítica de impeccable (6 dic 2026, 27 comprobaciones en Chromium; la revisión de impeccable va al final de las correcciones) y tus decisiones: hoja asomada con los pendientes de la zona, "La encontré" fija al pie, la página se queda en la zona elegida con "Ir a esta zona", aviso persistente de guardado y aviso con deshacer. Revisión de impeccable al terminar.
 - [x] Claude: actualizar el brief de superficie y el resumen de `DESIGN.md` a la pantalla real (índice, hoja, teselas del póster, zonas por polígono).
@@ -59,15 +59,15 @@ Acordadas con Codex en `docs/revisiones/codex-04-*.md`. Van en paralelo a la Eta
 - [x] Claude: comprobar que mover el mapa no cuente como página vista (7 dic 2026, en el sitio publicado: abrir la página envía un evento `view`; cambiar tres veces de zona, abrir una lámina y arrastrar el mapa no envía ninguno más). El script ignora los navegadores automatizados, así que la prueba tuvo que hacerse pasar por un Chrome de Android.
 - [x] Claude: autorizar `leonidario.app` en Firebase Auth cuando lleguen las cuentas (hecho el 9 dic 2026 con la app web de producción).
 
-## Migración del visor a `sitio/` (9 dic 2026)
+## Migración del visor a `site/` (9 dic 2026)
 
 Pediste dejar el mapa para después y ordenar el código antes de la autenticación.
 
-- [x] Claude: visor del prototipo migrado a módulos TypeScript en `sitio/src/visor/`, con Leaflet y markercluster desde npm. Comprobado lado a lado con el prototipo en Chromium a 390 × 844: 24 de 24 comprobaciones iguales (contador, pilas, ficha, pegar y recargar, búsqueda, tema, enlaces, misiones, mudanza, progreso ilegible) y capturas iguales.
+- [x] Claude: visor del prototipo migrado a módulos TypeScript en `site/src/viewer/`, con Leaflet y markercluster desde npm. Comprobado lado a lado con el prototipo en Chromium a 390 × 844: 24 de 24 comprobaciones iguales (contador, pilas, ficha, pegar y recargar, búsqueda, tema, enlaces, misiones, mudanza, progreso ilegible) y capturas iguales.
 - [x] Claude: rendimiento. JavaScript de unos 110 KB comprimidos a 68 KB: los glifos salen a un sprite aparte con caché de un año y los íconos de la interfaz se dibujan al compilar. Todo lo que pide la página lleva huella en el nombre; la versión se calcula al compilar y reemplaza a `versionar.py` en el sitio.
 - [x] Claude: pruebas unitarias del progreso local, los datos, las zonas (la zona del mapa coincide con la del importador en los 9.471 puntos) y la mudanza; pruebas de Playwright en la CI con perfiles de teléfono y escritorio.
 - [ ] Tú: probar `leonidario-sitio` en tu celular después de unir el PR.
-- [x] Tú: decidir cuándo pasa `leonidario.app` al sitio en Astro. Pasó con la publicación del 9 dic 2026 a las 21:02: el proyecto `leonidario` ya tenía la raíz en `sitio/`. Comprobado el 10 dic 2026. El prototipo en `diseno/prototipo/` ya no se publica.
+- [x] Tú: decidir cuándo pasa `leonidario.app` al sitio en Astro. Pasó con la publicación del 9 dic 2026 a las 21:02: el proyecto `leonidario` ya tenía la raíz en `site/`. Comprobado el 10 dic 2026. El prototipo en `diseno/prototipo/` ya no se publica.
 - [x] Tú y Claude: ambiente de prueba (9 dic 2026). Rama `develop` publicada en `stg.leonidario.app` con Firebase de desarrollo; `main` con Firebase de producción. Mientras `leonidario.app` sirva el prototipo, `stg` vive en el proyecto `leonidario-sitio`.
 - [x] Claude: dominios autorizados en Firebase: `stg.leonidario.app` en desarrollo; `leonidario.app`, `www.leonidario.app` y `leonidario-sitio.vercel.app` en producción. App web creada en `leonidario-prod`.
 - [x] Claude: inicio de sesión con Google (D-14): botón de cuenta en la barra, `POST /api/sesion` que verifica el token y crea `usuarios/{uid}`, y pruebas contra el emulador (token falso, revocado, alta sin duplicar y sin pisar el rol).
@@ -80,14 +80,14 @@ Pediste dejar el mapa para después y ordenar el código antes de la autenticaci
 - [x] Tú y Claude: exclusiones de índices del progreso desplegadas en `leonidario-prod` (`e`, `disp`, `ritmo`, `retirados`), 9 dic 2026.
 - [x] Claude: publicación en producción (PR #12, 9 dic 2026, a tu pedido). Validado en `leonidario-sitio.vercel.app`: páginas y rutas responden, las rutas de la cuenta rechazan sin sesión y sin caché pública, el servidor arranca con la llave de producción, el navegador usa Firebase de producción, el mapa carga y el progreso local sobrevive a la recarga. Esa misma noche `leonidario.app` pasó al sitio en Astro (ver la tarea de decidir cuándo pasa). El script de Web Analytics da 404 en `leonidario-sitio` porque ahí no está activado; en `leonidario` sí funciona.
 - [ ] Tú: entrar con tu cuenta en `leonidario-sitio.vercel.app` (Firebase de producción).
-- [x] Claude: borrado de cuenta desde el diálogo de la cuenta, inmediato y repetible, con `npm run terminar-borrados` para los que queden a medias y restauraciones que no devuelven cuentas borradas (9 dic 2026).
+- [x] Claude: borrado de cuenta desde el diálogo de la cuenta, inmediato y repetible, con `npm run finish-deletions` para los que queden a medias y restauraciones que no devuelven cuentas borradas (9 dic 2026).
 - [x] Tú y Claude: rol propio `leonidarioBorrarCuentas` para `sitio-servidor` en desarrollo y producción (9 dic 2026, autorizado por ti; D-10).
 - [ ] Tú: probar "Borrar mi cuenta" en `stg` (borra tu cuenta de desarrollo; puedes volver a entrar después).
 - [ ] Tú: hacer revisar los términos y la privacidad por un abogado antes de abrir aportes.
 - [ ] Tú: preguntarle al abogado, antes del 15 oct 2027, si la Ley 21.719 obliga a informar el reclamo ante la Agencia de Protección de Datos Personales (D-16; la mención de la AEPD se quitó el 10 dic 2026).
 - [ ] Tú: configurar un correo del dominio (por ejemplo, contacto@leonidario.app) y cambiarlo en las dos páginas.
-- [x] Tú y Claude: pasar el sitio al proyecto `leonidario` (carpeta `sitio/`, variables de entorno, Node 24) y mover `stg.leonidario.app` a ese proyecto. Comprobado el 10 dic 2026 con la API de Vercel (codex-09-respuesta, #12).
-- [ ] Claude: después de unir `sitio/registro-y-proyecto-unico` a `main`, revincular la CLI de `sitio/` a `leonidario` y revisar la región de funciones en el panel.
+- [x] Tú y Claude: pasar el sitio al proyecto `leonidario` (carpeta `site/`, variables de entorno, Node 24) y mover `stg.leonidario.app` a ese proyecto. Comprobado el 10 dic 2026 con la API de Vercel (codex-09-respuesta, #12).
+- [ ] Claude: después de unir `site/registro-y-proyecto-unico` a `main`, revincular la CLI de `site/` a `leonidario` y revisar la región de funciones en el panel.
 - [ ] Tú: abrir una vez `leonidario-sitio.vercel.app` después de esa publicación y comprobar que te lleva a `leonidario.app` con tus láminas (codex-09, #14).
 - [ ] Claude: después de esa comprobación, desconectar el repositorio de `leonidario-sitio`, quitar `leonidario-sitio.vercel.app` de los dominios autorizados de `leonidario-prod` y borrar el proyecto, con tu confirmación.
 
@@ -114,12 +114,12 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 - [x] Claude: crear el proyecto `leonidario-prod` en Firebase (7 dic 2026).
 - [x] Tú: Firestore de `leonidario-prod` (7 dic 2026): Estándar, us-east4, modo de producción (todo cerrado), comprobado con la CLI. Google activado en Authentication.
 - [x] Claude: borrar el proyecto de Vercel `leonidario-prueba` (9 dic 2026, con tu autorización). Los resultados de la prueba siguen en `docs/revisiones/datos-05-publicacion.md` y el código en `pruebas/d01-publicacion`.
-- [x] Claude: proyecto Astro en `sitio/`, CI y reglas de Firestore cerradas con sus pruebas (PR #1, 7 dic 2026). La CI pasó completa, con las reglas probadas contra el emulador para cada colección del plan, sin sesión, con sesión y como moderador. Incluye la regla fija de D-10 como código: vistas previas y local rechazan credenciales que no sean de desarrollo.
+- [x] Claude: proyecto Astro en `site/`, CI y reglas de Firestore cerradas con sus pruebas (PR #1, 7 dic 2026). La CI pasó completa, con las reglas probadas contra el emulador para cada colección del plan, sin sesión, con sesión y como moderador. Incluye la regla fija de D-10 como código: vistas previas y local rechazan credenciales que no sean de desarrollo.
 - [x] Claude: prueba de credenciales del Admin SDK (D-10), cerrada el 7 dic 2026 con llave JSON de permisos mínimos (`sitio-servidor`) en vez de OIDC. Probada desplegada: Firestore, verificación y revocación de tokens, y rechazo de la llave de desarrollo en producción.
-- [x] Claude: scripts del primer moderador, respaldo y restauración (`sitio/scripts/`), probados contra los emuladores en la CI. Ensayo real en `leonidario-dev` el 7 dic 2026: 15 documentos respaldados, base vaciada, restaurada e igual a la original en 21 s (`npm run ensayo-respaldo`).
+- [x] Claude: scripts del primer moderador, respaldo y restauración (`site/scripts/`), probados contra los emuladores en la CI. Ensayo real en `leonidario-dev` el 7 dic 2026: 15 documentos respaldados, base vaciada, restaurada e igual a la original en 21 s (`npm run rehearse-backup`).
 - [ ] Tú y Claude: correr el script del primer moderador con tu cuenta, cuando exista el inicio de sesión en el sitio (la cuenta tiene que haber entrado una vez).
 - [x] Tú: conectar el repositorio a Vercel con el nombre `leonidario` (7 dic 2026). Cada push a `main` publica en producción. La carpeta del proyecto es `diseno/prototipo` mientras no exista la aplicación definitiva; cuando exista, se cambia junto con el primer push que la traiga.
-- [x] Claude: primer PR de prueba con su preview funcionando (PR #1, proyecto de Vercel `leonidario-sitio` con raíz en `sitio/`).
+- [x] Claude: primer PR de prueba con su preview funcionando (PR #1, proyecto de Vercel `leonidario-sitio` con raíz en `site/`).
 - [x] Codex: revisión del código base (ronda 06, `docs/revisiones/codex-06.md`). Claude corrigió los dos bloqueantes y los puntos menores; la respuesta está en `docs/revisiones/codex-06-respuesta.md`.
 
 ## Etapa 2. Mapa de solo lectura

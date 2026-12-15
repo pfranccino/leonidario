@@ -1,0 +1,40 @@
+---
+// Layout of the text pages. Static: they ship with the rest of the site and query nothing.
+import '../styles/text-page.css';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+}
+const { title, description, path } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Leonidario</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={`https://leonidario.app${path}`} />
+    <meta property="og:url" content={`https://leonidario.app${path}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Leonidario" />
+    <meta property="og:locale" content="es_419" />
+    <meta property="og:title" content={`${title} | Leonidario`} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline src="/boot/apply-saved-theme.js"></script>
+  </head>
+  <body>
+    <main class="texto">
+      <a class="texto-volver" href="/">
+        ← Volver al mapa
+      </a>
+      <slot />
+    </main>
+  </body>
+</html>
