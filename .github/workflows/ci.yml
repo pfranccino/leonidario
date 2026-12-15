@@ -1,45 +1,44 @@
-# CI del sitio: lint, formato, tipos, pruebas unitarias, reglas de Firestore contra el emulador, compilación
-# y pruebas de extremo a extremo del visor con Playwright. Corre en cada PR y en cada push a main o develop. Solo mira
-# sitio/: el prototipo no tiene CI.
+# Site CI: lint, formatting, types, unit tests, Firestore rules against the emulator, build and end-to-end tests of
+# the viewer with Playwright. Runs on every PR and on every push to main or develop. It only watches site/.
 name: CI
 
 on:
   pull_request:
-    paths: ['sitio/**', '.github/workflows/ci.yml']
+    paths: ['site/**', '.github/workflows/ci.yml']
   push:
     branches: [main, develop]
-    paths: ['sitio/**', '.github/workflows/ci.yml']
+    paths: ['site/**', '.github/workflows/ci.yml']
 
 permissions:
   contents: read
 
 jobs:
-  sitio:
+  site:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: sitio
+        working-directory: site
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version-file: sitio/.nvmrc
+          node-version-file: site/.nvmrc
           cache: npm
-          cache-dependency-path: sitio/package-lock.json
-      # El emulador de Firestore de firebase-tools 15 pide Java 21 o más nuevo.
+          cache-dependency-path: site/package-lock.json
+      # The firebase-tools 15 Firestore emulator needs Java 21 or newer.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
       - run: npm ci
       - run: npm run lint
-      - run: npm run formato
+      - run: npm run format:check
       - run: npm run check
       - run: npm test
-      - run: npm run test:reglas
+      - run: npm run test:emulator
       - run: npm run build
         env:
           ISR_TOKEN: solo-para-compilar-en-ci-no-es-secreto
-      # Pruebas de extremo a extremo del visor contra la compilación, con perfiles de teléfono y escritorio.
+      # End-to-end tests of the viewer against the build, with phone and desktop profiles.
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

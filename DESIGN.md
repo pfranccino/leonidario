@@ -192,7 +192,7 @@ components:
 
 # Design System: Leonidario
 
-Registrado a partir del prototipo terminado (`diseno/prototipo/`, revisión final: se publica). Los tokens viven en `:root` y `:root[data-tema='oscuro']` de `estilos.css`; este archivo los describe, no los reemplaza. Cada decisión lleva su motivo en una línea, marcado como **Por qué**.
+Registrado a partir del prototipo terminado (`diseno/prototipo/`, revisión final: se publica). Los tokens viven en `:root` y `:root[data-tema='oscuro']` de `site/src/styles/viewer.css` (en el prototipo, borrado el 14 dic 2026, estaban en `estilos.css`); este archivo los describe, no los reemplaza. Cada decisión lleva su motivo en una línea, marcado como **Por qué**.
 
 ## Overview
 
