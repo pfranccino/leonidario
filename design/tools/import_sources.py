@@ -67,11 +67,15 @@ CATEGORY_BY_OGM_KIND = {
     "payday": "prestamistas", "weapon": "armas", "safehouse": "refugios", "shop": "tiendas", "food": "comida",
     "hotel": "hoteles", "transport": "transporte", "civic": "servicios-publicos", "leisure": "ocio",
     "nature": "naturaleza", "building": "edificios",
+    # Since 11 Dec 2026 the source gives its own kind to what used to be "other" with a type.
+    "loot": "cajas-botin", "scoop": "contenedores", "easteregg": "secretos", "watch": "relojes", "kittylab": "laboratorios",
+    "doubloon": "doblones", "clothing": "ropa",
 }
 CATEGORY_BY_OGM_OTHER_TYPE = {
     "Yellow Loot Box": "cajas-botin", "Scoop Container": "contenedores", "Easter Egg": "secretos",
     "Helipad": "helipuertos", "helipad": "helipuertos", "Luxury Watch": "relojes", "Parking Garage": "estacionamientos",
     "Kitty Litter Lab": "laboratorios", "Wyman Car": "vehiculos", "Waink Noflusher": "waink", "Armor Spawn": "armas",
+    "Car Dealership": "tiendas", "Clothing Souvenir": "ropa", "Clothing Sportswear": "ropa", "Shipwreck": "tesoros",
 }
 
 # Source type (English) -> type shown on the site (Spanish).
@@ -114,6 +118,10 @@ SPANISH_TYPE = {
     "Jail": "Cárcel", "Electronics shop": "Tienda de electrónica", "Drinks": "Bebidas", "Blimp": "Dirigible",
     "Fast food": "Comida rápida", "Bike shop": "Tienda de bicicletas", "Street vendor": "Vendedor callejero",
     "Secret": "Secreto",
+    "Doubloon": "Doblón", "Magazine Tattoo": "Revista de tatuajes", "Lucia's Magazine Style": "Estilo de revista de Lucia",
+    "Jason's Magazine Style": "Estilo de revista de Jason", "Vice City Portal": "Portal de Vice City",
+    "Side Mission": "Misión secundaria", "Car Dealership": "Concesionario", "Clothing Souvenir": "Ropa de recuerdo",
+    "Clothing Sportswear": "Ropa deportiva",
 }
 
 # gtadb: hash tags (more precise) first, then general tags.
@@ -142,6 +150,12 @@ MISSION_PATTERN = re.compile(
     r"\b(missions?|chapters?|ch\.? ?\d|story|storyline|main quest|questline|heists?|ending|epilogue|finale|cutscenes?|"
     r"spoilers?|unlock(?:s|ed)? (?:after|during|by|once|when)|after (?:completing|finishing|the mission|you finish|you complete)|"
     r"during (?:the )?mission|post-?game)\b", re.I)
+
+# A removed point the source replaced leads to the one that remained, so whoever marked it keeps it. The reason says
+# so: "Duplicate of food-and-drink-002", "Misplaced copy of landmark-062", "...; now clothing-pickups-9071" or
+# "...; the yellow loot box there is card-delights-016".
+REPLACEMENT_IN_REASON = re.compile(r"(?:Duplicate of|Misplaced copy of|\bnow|there is) ([A-Za-z][A-Za-z0-9-]*\d)\b")
+SAME_PLACE_MAX_DISTANCE = 0.1  # units: 3 m
 
 # Map labels: area names that start with a street use the part that follows.
 STREET_SUFFIX = re.compile(r"\b(St|Ave|Blvd|Dr|Cir|Rd|Ln|Way|Ct|Pl|Pkwy|Hwy|Route \w+)$")
@@ -176,16 +190,45 @@ def game_to_ogm_units(game_x, game_y):
 
 
 class PointCollection:
-    """Imported points plus a name index to detect the same place in another source."""
+    """Imported points plus a name index and a 1-unit cell index to detect the same place in another source."""
 
     def __init__(self):
         self.points = []
         self.points_by_name = collections.defaultdict(list)
+        self.points_by_cell = collections.defaultdict(list)
 
-    def add(self, point, index_by_name=True):
+    def add(self, point, index_by_name=True, index_by_cell=False):
         self.points.append(point)
         if index_by_name:
             self.points_by_name[normalize_name(point["name"])].append(point)
+        if index_by_cell:
+            self.add_to_cells(point)
+
+    def add_to_cells(self, point):
+        for delta_x in (-1, 0, 1):
+            for delta_y in (-1, 0, 1):
+                self.points_by_cell[(int(point["x"]) + delta_x, int(point["y"]) + delta_y)].append(point)
+
+    def find_same_place(self, category, x, y, name, point_type):
+        """An already imported point that is the same place under another name, or None.
+
+        Same category, less than 0.1 units (3 m) away, and also the same type or one name inside the other ("Hospital"
+        and "Vice Beach Hospital"). Proximity alone is not enough: a gas station and the ATM on its sidewalk are 3 m
+        apart and are not the same (Codex review 12, R12-1).
+        """
+        normalized_name = normalize_name(name)
+        for candidate in self.points_by_cell.get((int(x), int(y)), []):
+            if candidate["category"] != category:
+                continue
+            if math.hypot(candidate["x"] - x, candidate["y"] - y) >= SAME_PLACE_MAX_DISTANCE:
+                continue
+            candidate_name = normalize_name(candidate["name"])
+            same_type = point_type and candidate.get("type") == point_type
+            name_contained = normalized_name and candidate_name and (
+                normalized_name in candidate_name or candidate_name in normalized_name)
+            if same_type or name_contained:
+                return candidate
+        return None
 
     def find_duplicate(self, name, x, y, radius):
         """The already imported point with the same normalized name nearest within the radius, or None."""
@@ -197,9 +240,15 @@ class PointCollection:
 
 
 def import_ogm_locations(read_source, collection):
-    """1. Open GTA 6 Map: locations."""
+    """1. Open GTA 6 Map: locations. Returns the removed ids and, for those the source replaced, their replacement."""
     locations = read_source("fbritoferreira__gta6/public__data__locations.json")
-    removed_ids = {removed["id"] for removed in read_source("fbritoferreira__gta6/public__data__removed.json")}
+    removed_entries = read_source("fbritoferreira__gta6/public__data__removed.json")
+    removed_ids = {removed["id"] for removed in removed_entries}
+    replacement_by_removed_id = {}
+    for removed in removed_entries:
+        replacements = REPLACEMENT_IN_REASON.findall(removed.get("reason") or "")
+        if replacements:
+            replacement_by_removed_id[removed["id"]] = replacements[-1]
     for location in locations:
         if location["id"] in removed_ids:
             skipped_counts["ogm retirado"] += 1
@@ -216,15 +265,33 @@ def import_ogm_locations(read_source, collection):
             "name": location["name"].strip(), "type": spanish_type(location.get("type")),
             "source_type": location.get("type") or "", "description": (location.get("description") or "").strip(),
             "area": location.get("area") or "", "real_world": "", "source": "ogm", "unverified": False,
+            "ultimate_edition_only": location.get("edition") == "ultimate",
         }, index_by_name=False)
-    # The name index is built once all locations are in, as the original import did.
+    # The name and cell indexes are built once all locations are in, as the original import did.
     for point in collection.points:
         collection.points_by_name[normalize_name(point["name"])].append(point)
+    for point in collection.points:
+        collection.add_to_cells(point)
+    return removed_ids, replacement_by_removed_id
 
 
-def import_ogm_places(read_source, collection, current_id_by_old_id):
-    """2. Open GTA 6 Map: named places (their ids are gtadb's). Returns the places and their ids."""
-    places = read_source("fbritoferreira__gta6/public__data__places.json")
+def apply_gtadb_positions(places, gtadb_landmarks):
+    """Open GTA 6 Map's places are a copy of gtadb that does not follow its position fixes (12 Dec 2026: 153 of 1,019
+    more than 20 m off, up to 875 m). gtadb is the original source: if it has coordinates for that id, they win.
+    Returns how many places moved."""
+    moved_count = 0
+    for place in places:
+        landmark = gtadb_landmarks.get(place["id"])
+        if landmark and len(landmark[1]) == 2:
+            x, y = game_to_ogm_units(*landmark[1])
+            if math.hypot(x - place["x"], y - place["y"]) > 0.01:
+                moved_count += 1
+            place["x"], place["y"] = x, y
+    return moved_count
+
+
+def import_ogm_places(places, collection, current_id_by_old_id, removed_ids):
+    """2. Open GTA 6 Map: named places (their ids are gtadb's). Returns their ids."""
     place_ids = set()
     for place in places:
         place_ids.add(place["id"])
@@ -233,13 +300,23 @@ def import_ogm_places(read_source, collection, current_id_by_old_id):
             current_id_by_old_id[place["id"]] = same_place_id
             skipped_counts["ogm lugar repetido en ubicaciones"] += 1
             continue
+        if place["id"] in removed_ids:
+            skipped_counts["ogm lugar retirado"] += 1
+            continue
+        category = CATEGORY_BY_OGM_KIND.get(place["kind"])
+        same_place = collection.find_same_place(category, place["x"], place["y"], place["name"],
+                                                spanish_type(place.get("service")))
+        if same_place:
+            current_id_by_old_id[place["id"]] = same_place["id"]
+            skipped_counts["ogm lugar en ubicaciones con otro nombre"] += 1
+            continue
         collection.add({
-            "id": place["id"], "category": CATEGORY_BY_OGM_KIND.get(place["kind"]), "x": place["x"], "y": place["y"],
+            "id": place["id"], "category": category, "x": place["x"], "y": place["y"],
             "name": place["name"].strip(), "type": spanish_type(place.get("service")), "description": "",
             "area": place.get("area") or "", "real_world": place.get("real_life") or "", "source": "ogm",
             "unverified": place.get("confidence") == "unverified",
-        })
-    return places, place_ids
+        }, index_by_cell=True)
+    return place_ids
 
 
 def gtadb_category_and_type(tags):
@@ -252,14 +329,16 @@ def gtadb_category_and_type(tags):
     return "edificios", None
 
 
-def import_gtadb_landmarks(read_source, collection, current_id_by_old_id, ogm_place_ids):
-    """3. gtadb: named places Open GTA 6 Map does not have. Returns the raw landmarks."""
-    landmarks = read_source("rolux__gtadb.org/map__data__6__landmarks.json")
+def import_gtadb_landmarks(landmarks, collection, current_id_by_old_id, ogm_place_ids, removed_ids):
+    """3. gtadb: named places Open GTA 6 Map does not have."""
     for landmark_id, fields in landmarks.items():
         full_name, coordinates, _, real_world, _, _, tags = fields[:7]
         tags = tags or []
         if landmark_id in ogm_place_ids:
             skipped_counts["gtadb ya en Open GTA 6 Map"] += 1
+            continue
+        if landmark_id in removed_ids:
+            skipped_counts["gtadb retirado por Open GTA 6 Map"] += 1
             continue
         if len(coordinates) != 2:
             skipped_counts["gtadb sin coordenadas"] += 1
@@ -278,12 +357,18 @@ def import_gtadb_landmarks(read_source, collection, current_id_by_old_id, ogm_pl
             skipped_counts["gtadb repetido por nombre y distancia"] += 1
             continue
         category, point_type = gtadb_category_and_type(tags)
+        # The same place already imported from Open GTA 6 Map under another name ("Hospital" and "Vice Beach
+        # Hospital"): same category within 0.1 units (3 m). It joins the existing one, with an alias.
+        same_place = collection.find_same_place(category, x, y, name_parts[0], point_type)
+        if same_place:
+            current_id_by_old_id[landmark_id] = same_place["id"]
+            skipped_counts["gtadb mismo lugar con otro nombre"] += 1
+            continue
         collection.add({
             "id": landmark_id, "category": category, "x": x, "y": y, "name": name_parts[0], "type": point_type,
             "description": "", "area": ", ".join(name_parts[1:]), "real_world": real_world or "", "source": "gtadb",
             "unverified": "unconfirmed" in tags or "//may-not-exist" in tags,
-        })
-    return landmarks
+        }, index_by_cell=True)
 
 
 def import_leonida_secrets(read_source, collection):
@@ -382,6 +467,16 @@ def number_stickers(points):
             point["number"] = number
 
 
+def merge_historical_aliases(current_id_by_old_id, historical_aliases, final_ids):
+    """Historical aliases (Codex review 12, R12-3): every alias ever published is kept while its target exists, even if
+    this import can no longer deduce it. An id that is a point today stops being an alias."""
+    for old_id, target_id in historical_aliases.items():
+        if old_id not in current_id_by_old_id and old_id not in final_ids:
+            current_id_by_old_id[old_id] = target_id
+    for old_id in [alias_id for alias_id in current_id_by_old_id if alias_id in final_ids]:
+        del current_id_by_old_id[old_id]
+
+
 def resolve_alias_chains(current_id_by_old_id, final_ids):
     """Aliases point to an id that exists in the output (chains are followed; those leading nowhere are dropped)."""
     for old_id in list(current_id_by_old_id):
@@ -442,7 +537,9 @@ def build_map_labels(read_source, places, to_map):
     return labels
 
 
-def print_summary(points, output_path, labels, current_id_by_old_id, categories_by_id, generic_count):
+def print_summary(points, output_path, labels, current_id_by_old_id, categories_by_id, generic_count,
+                  gtadb_moved_count):
+    print(f"lugares de Open GTA 6 Map con la posición de gtadb: {gtadb_moved_count}")
     print(f"puntos: {len(points)}  ({output_path.stat().st_size / 1e6:.2f} MB)")
     print("por fuente:", dict(collections.Counter(point["source"] for point in points)))
     print("por zona:", {ZONES[zone_index]["corto"]: count
@@ -474,11 +571,14 @@ def main():
         return [round(-(calibration["ay"] * y + calibration["by"]), 2), round(calibration["ax"] * x + calibration["bx"], 2)]
 
     # Alias: id dropped for being the same place as another -> id that remained. Old links and progress keep working.
-    current_id_by_old_id = {}
     collection = PointCollection()
-    import_ogm_locations(read_source, collection)
-    places, ogm_place_ids = import_ogm_places(read_source, collection, current_id_by_old_id)
-    gtadb_landmarks = import_gtadb_landmarks(read_source, collection, current_id_by_old_id, ogm_place_ids)
+    removed_ids, replacement_by_removed_id = import_ogm_locations(read_source, collection)
+    current_id_by_old_id = dict(replacement_by_removed_id)
+    places = read_source("fbritoferreira__gta6/public__data__places.json")
+    gtadb_landmarks = read_source("rolux__gtadb.org/map__data__6__landmarks.json")
+    gtadb_moved_count = apply_gtadb_positions(places, gtadb_landmarks)
+    ogm_place_ids = import_ogm_places(places, collection, current_id_by_old_id, removed_ids)
+    import_gtadb_landmarks(gtadb_landmarks, collection, current_id_by_old_id, ogm_place_ids, removed_ids)
     import_leonida_secrets(read_source, collection)
     import_gta6map_landmarks(read_source, collection, gtadb_landmarks)
 
@@ -517,7 +617,13 @@ def main():
                                                      point["description"]) if text)
         point["is_mission"] = bool(MISSION_PATTERN.search(searchable_text)) or "questline" in point.get("tags", [])
     number_stickers(points)
-    resolve_alias_chains(current_id_by_old_id, {point["id"] for point in points})
+    final_ids = {point["id"] for point in points}
+    # Stored in map/alias-historicos.json, which this import rewrites with today's aliases.
+    historical_aliases_path = calibration_path.parent / "alias-historicos.json"
+    historical_aliases = (json.loads(historical_aliases_path.read_text(encoding="utf-8"))
+                          if historical_aliases_path.exists() else {})
+    merge_historical_aliases(current_id_by_old_id, historical_aliases, final_ids)
+    resolve_alias_chains(current_id_by_old_id, final_ids)
 
     # Compact output: lookup tables for repeated types and texts.
     category_index = {category["id"]: index for index, category in enumerate(taxonomy["categorias"])}
@@ -526,7 +632,8 @@ def main():
     output_rows = [
         [point["id"], category_index[point["category"]], point["zone"], point["number"], point["lat_lng"][0],
          point["lat_lng"][1], point["name"], types_table.index_of(point["type"]), texts_table.index_of(point["description"]),
-         point["area"], SOURCE_INDEX[point["source"]], (1 if point["unverified"] else 0) | (2 if point["is_mission"] else 0),
+         point["area"], SOURCE_INDEX[point["source"]],
+         (1 if point["unverified"] else 0) | (2 if point["is_mission"] else 0) | (4 if point.get("ultimate_edition_only") else 0),
          point["real_world"], -1 if point["short_name"] == point["name"] else point["short_name"]]
         for point in points
     ]
@@ -534,7 +641,7 @@ def main():
 
     output = {
         "generado": datetime.date.today().isoformat(),
-        "formato": "puntos: [id, categoría, zona, número, lat, lng, nombre, tipo, texto, área, fuente, marcas (1 sin verificar, 2 contenido de misiones), equivalente real, nombre corto o -1 si es el mismo]",
+        "formato": "puntos: [id, categoría, zona, número, lat, lng, nombre, tipo, texto, área, fuente, marcas (1 sin verificar, 2 contenido de misiones, 4 solo Ultimate Edition), equivalente real, nombre corto o -1 si es el mismo]",
         "fuentes": SOURCES,
         "grupos": taxonomy["grupos"],
         "categorias": [{key: category[key] for key in ("id", "nombre", "grupo", "glifo")} for category in taxonomy["categorias"]],
@@ -546,9 +653,12 @@ def main():
         "textos": texts_table.values,
         "puntos": output_rows,
     }
+    # Historical aliases without a target today are kept too: if the target comes back in another update, the alias works.
+    all_aliases = dict(sorted({**historical_aliases, **current_id_by_old_id}.items()))
+    historical_aliases_path.write_text(json.dumps(all_aliases, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print_summary(points, output_path, labels, current_id_by_old_id, categories_by_id, generic_count)
+    print_summary(points, output_path, labels, current_id_by_old_id, categories_by_id, generic_count, gtadb_moved_count)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@
 // high priority, and the next level is prefetched only after what is visible finished loading.
 import tilesInventoryV4 from '../../data/inventario-teselas-v4.json';
 import { requireElement } from '../core/dom';
+import { escapeHtml } from '../core/html';
 import { parseTilesInventory, TILES_BASE_URL } from '../data/tiles-inventory';
 import { getCoveredMapHeight } from '../layout/bottom-sheet';
 import { renderIcon } from '../ui/icons';
@@ -103,11 +104,16 @@ async function diagnoseTileFailure(key: string): Promise<string> {
   }
 }
 
-function showTilesFailure(messageHtml: string): void {
+// The failure notice is a small line under the credits, not a banner in the middle of the map: what did load can still
+// be seen and touched, and the missing images stay striped grey (they are not mistaken for land).
+function showTilesFailure(message: string, diagnosis = ''): void {
   mapStatusElement.hidden = false;
-  mapStatusElement.innerHTML = `<span>${messageHtml}</span>
+  mapStatusElement.classList.add('es-falla');
+  // The diagnosis (what the server answered) goes in the title: useful for a report without lengthening the line.
+  mapStatusElement.innerHTML = `<span title="${escapeHtml(diagnosis)}">${message}</span>
     <button class="boton boton-secundario" type="button" id="reintentar">${renderIcon('arrow-clockwise')} Reintentar</button>`;
   requireElement('#reintentar').addEventListener('click', () => {
+    mapStatusElement.classList.remove('es-falla');
     mapStatusElement.innerHTML = '<span>Desplegando el mapa</span>';
     failedAttemptsByTile.clear();
     reloadBaseTiles();
@@ -117,7 +123,7 @@ function showTilesFailure(messageHtml: string): void {
 
 function checkFirstTilesLoaded(): void {
   if (loadedTileCount > 0 || someTileGaveUp()) return;
-  showTilesFailure('No pudimos cargar el mapa. Revisa tu conexión.');
+  showTilesFailure('No cargó el mapa.');
 }
 
 // With the map still, the next level's tiles for what is visible are downloaded silently. When zooming in, the sharp
@@ -186,11 +192,8 @@ function handleTileError(event: Leaflet.TileErrorEvent): void {
     return;
   }
   void diagnoseTileFailure(key).then((diagnosis) => {
-    if ((failedAttemptsByTile.get(key) ?? 0) > MAX_RETRIES_PER_TILE) {
-      showTilesFailure(
-        `No pudimos cargar una parte del mapa: se ve rayada. Revisa tu conexión. <small>(${diagnosis})</small>`,
-      );
-    }
+    if ((failedAttemptsByTile.get(key) ?? 0) > MAX_RETRIES_PER_TILE)
+      showTilesFailure('Falta una parte del mapa.', diagnosis);
   });
 }
 

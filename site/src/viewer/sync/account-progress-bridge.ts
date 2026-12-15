@@ -10,6 +10,7 @@ import { renderAlbumPage } from '../album/album-page';
 import { refreshPointMarker } from '../map/point-markers';
 import { saveBrowserProgress } from '../progress/save-progress-notice';
 import { viewerState } from '../state/viewer-state';
+import { INITIAL_SYNC_STATUS, type AccountSyncStatus } from './account-sync-status';
 import {
   chooseConflictState,
   dismissAllConflicts,
@@ -23,14 +24,10 @@ import {
 
 const conflictsNoticeElement = requireElement('#aviso-conflictos');
 
-export interface AccountSyncStatus {
-  unconfirmedCount: number;
-  /** Message shown when sync stopped, or null while it runs. */
-  stoppedMessage: string | null;
-}
+export { INITIAL_SYNC_STATUS, type AccountSyncStatus };
 
 let onStatusChange: (status: AccountSyncStatus) => void = () => {};
-const syncStatus: AccountSyncStatus = { unconfirmedCount: 0, stoppedMessage: null };
+const syncStatus: AccountSyncStatus = { ...INITIAL_SYNC_STATUS };
 
 /** Replaces what shows with the account's stuck stickers and refreshes only the pins that changed. */
 function showAccountStuckIds(accountStuckIds: string[]): void {
@@ -88,6 +85,11 @@ const syncCallbacks: ProgressSyncCallbacks = {
     showAccountStuckIds(stuckIds);
     renderConflictsNotice(conflicts);
     syncStatus.unconfirmedCount = unconfirmedCount;
+    syncStatus.conflictCount = Object.keys(conflicts).filter((id) => catalog.pointsById.has(id)).length;
+    onStatusChange(syncStatus);
+  },
+  onConnectivityChange: (failing) => {
+    syncStatus.offline = failing;
     onStatusChange(syncStatus);
   },
   onStop: (reason) => {
@@ -105,8 +107,7 @@ export async function onAccountSignedIn(session: AccountSession): Promise<void> 
 export function onAccountSignedOut(): void {
   stopProgressSync();
   renderConflictsNotice({});
-  syncStatus.unconfirmedCount = 0;
-  syncStatus.stoppedMessage = null;
+  Object.assign(syncStatus, INITIAL_SYNC_STATUS);
   onStatusChange(syncStatus);
 }
 

@@ -2,11 +2,11 @@
 import { findElement, requireElement } from '../core/dom';
 import { escapeHtml } from '../core/html';
 import { reducedMotionQuery } from '../core/media-queries';
-import { activeExperiments } from '../core/performance-experiments';
-import { catalog, getPoint } from '../data/points-catalog';
+import { catalog, getPoint, LEONIDA_ZONE_ID } from '../data/points-catalog';
 import type { LatLng, MapLabel, Zone } from '../data/points-model';
 import { findZoneIndexAt } from '../data/zone-geometry';
-import { changeZone, renderMissingNearby } from '../album/album-page';
+import { changeZone } from '../album/album-page';
+import { requestMissingNearbyRefresh } from '../album/missing-nearby';
 import { getCoveredMapHeight } from '../layout/bottom-sheet';
 import { viewerState } from '../state/viewer-state';
 import { renderIcon } from '../ui/icons';
@@ -59,24 +59,45 @@ export const leafletMap = L.map(mapContainer, {
   attributionControl: true,
 });
 
-if (activeExperiments.has('ver')) (window as unknown as { __mapa: unknown }).__mapa = leafletMap;
-
 const FLIGHT_SAFETY_TIMEOUT_MS = 1200;
 let flightInProgress = false;
+let currentFlightId = 0;
+
+function handleMoveFinished(): void {
+  renderGoToZoneButton();
+  if (viewerState.sheetPosition !== 'minima' && !viewerState.selectedPointId) requestMissingNearbyRefresh();
+}
 
 /** Leaves the point at the centre of the visible part of the map. `quick` uses Leaflet's zoom animation instead of a flight. */
 export function flyTo(target: Leaflet.LatLngExpression, zoom: number, { quick = false } = {}): void {
   const coveredHeight = getCoveredMapHeight();
   const shiftedTarget = leafletMap.unproject(leafletMap.project(target, zoom).add([0, coveredHeight / 2]), zoom);
+  const flightId = ++currentFlightId;
   flightInProgress = true;
+  // Safety net in case moveend never arrives (only needed with animation).
+  const safetyTimer = reducedMotionQuery.matches
+    ? undefined
+    : setTimeout(() => finishFlight(), FLIGHT_SAFETY_TIMEOUT_MS);
+  // The general moveend handler skips its work during a flight: the flight's own close does it, only once. Each close
+  // removes its listener and its timer, and the close of a flight already replaced by another does nothing
+  // (Codex review 10, N8).
   const finishFlight = (): void => {
+    leafletMap.off('moveend', finishFlight);
+    clearTimeout(safetyTimer);
+    if (flightId !== currentFlightId) return;
     flightInProgress = false;
+    handleMoveFinished();
   };
-  if (reducedMotionQuery.matches) leafletMap.setView(shiftedTarget, zoom, { animate: false });
-  else if (quick) leafletMap.setView(shiftedTarget, zoom, { animate: true });
+  if (reducedMotionQuery.matches) {
+    // Without animation Leaflet finishes within the same call: it is closed right away.
+    leafletMap.setView(shiftedTarget, zoom, { animate: false });
+    finishFlight();
+    return;
+  }
+  if (quick) leafletMap.setView(shiftedTarget, zoom, { animate: true });
   else leafletMap.flyTo(shiftedTarget, zoom, { duration: 0.6 });
-  leafletMap.once('moveend', finishFlight);
-  setTimeout(finishFlight, FLIGHT_SAFETY_TIMEOUT_MS);
+  // Listened after starting: stopping a previous animation emits its own moveend inside the call.
+  leafletMap.on('moveend', finishFlight);
 }
 
 export function getVisibleMapCenter(): Leaflet.LatLng {
@@ -96,6 +117,11 @@ function zoomTowardsVisibleArea(direction: 1 | -1, event?: MouseEvent): void {
   flyTo(focus, targetZoom, { quick: true });
 }
 
+/** All of Leonida, in the part of the map the sheet does not cover. */
+export function showWholeLeonida(): void {
+  leafletMap.fitBounds(mapBounds, { paddingBottomRight: [0, getCoveredMapHeight()], animate: false });
+}
+
 /** Frames a zone without animation, with its centre in the visible part of the map. */
 export function showZoneCenter(center: LatLng): void {
   leafletMap.setView(center, equivalentZoom(2), { animate: false });
@@ -113,7 +139,9 @@ const goToZoneButton = requireElement<HTMLButtonElement>('#ir-zona');
 export function renderGoToZoneButton(): void {
   const zoneOnMap =
     catalog.zonePolygons.length && !viewerState.selectedPointId ? findZoneAt(getVisibleMapCenter()) : undefined;
-  const otherZone = zoneOnMap && zoneOnMap.id !== viewerState.zoneId ? zoneOnMap : null;
+  // With all of Leonida in view there is no "other" zone to go to.
+  const showsWholeLeonida = viewerState.zoneId === LEONIDA_ZONE_ID;
+  const otherZone = zoneOnMap && !showsWholeLeonida && zoneOnMap.id !== viewerState.zoneId ? zoneOnMap : null;
   goToZoneButton.hidden = !otherZone;
   document.body.toggleAttribute('data-ir-zona', Boolean(otherZone));
   if (!otherZone) return;
@@ -206,13 +234,7 @@ export function installMapView(): void {
     findElement(`.zona-tab[data-zona="${zoneId}"]`)?.focus({ preventScroll: true });
   });
   leafletMap.on('moveend', () => {
-    if (flightInProgress) return;
-    renderGoToZoneButton();
-    if (viewerState.sheetPosition !== 'minima' && !viewerState.selectedPointId) {
-      // EXPERIMENT: the missing list is rebuilt in an idle moment, not inside the zoom frame.
-      if (activeExperiments.has('faltantarde')) requestIdleCallback(() => renderMissingNearby(), { timeout: 300 });
-      else renderMissingNearby();
-    }
+    if (!flightInProgress) handleMoveFinished();
   });
   leafletMap.on('zoomend', () => {
     updateFarZoomClass();

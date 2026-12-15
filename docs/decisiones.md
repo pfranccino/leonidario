@@ -106,7 +106,14 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Estado: cambiada; se confirma con la medición de la Etapa 2
 - Decisión: Leaflet en CRS.Simple, sin react-leaflet (cambio con D-01, ronda 05: el visor sigue en TypeScript sin React, como el prototipo), con Leaflet.markercluster para agrupar. Markercluster agrupa en el espacio de píxeles del propio mapa, así que funciona con CRS.Simple, y permite quitar y agregar marcadores cuando cambian los filtros. Supercluster queda como alternativa solo si la medición lo pide, y en ese caso con un adaptador de coordenadas explícito.
 - Medición en la Etapa 2: con el total de puntos esperado y también con muchos puntos concentrados en una zona; se mide desplazamiento, zoom, cambio de filtros y selección.
-- Historial: 5 dic 2026, cambiada en la revisión 01. Codex señaló que Supercluster espera longitud y latitud con proyección Mercator, así que con coordenadas planas agrupa mal, y que su índice hay que reconstruirlo al filtrar.
+- Medido el 12 dic 2026 (revisión Codex 10, `docs/revisiones/datos-10-fluidez/`): el costo al mover el mapa estaba en la cantidad de pilas y pines en el DOM, no en la agrupación ni en las teselas. Se mantiene Leaflet con markercluster, con estos ajustes:
+  - Pilas sin animación (`animate: false`): el abanico se abre igual, de inmediato.
+  - Radios de agrupación de 72, 78, 108 y 144 px, 1,5 veces los anteriores (decidido por Paul el 12 dic 2026, con la mezcla de zonas medida en `mezcla-radio.txt`).
+  - En escritorio, un cuarto de pantalla de margen fuera de la vista en vez de una entera, y las pilas se completan durante el arrastre cada 150 ms. Usa dos funciones privadas de markercluster 1.5.3, fijado en `package.json`; al actualizarlo hay que revisarlas.
+  - Las sincronizaciones de pines no se cruzan con una tanda de `chunkedLoading` en curso.
+  - En el celular no hay margen: Paul aceptó huecos de hasta 0,18 s durante el arrastre (hoy llegan a 3 s), porque el margen rompe la pausa máxima.
+  - Resultado de laboratorio: la meta de fluidez de `docs/etapa2-visor.md` se cumple en 5 de 5 corridas en celular (CPU ×4, gestos) y en escritorio. Supercluster sigue en reserva: la agrupación no es el costo. Falta la medición en un teléfono real.
+- Historial: 5 dic 2026, cambiada en la revisión 01. Codex señaló que Supercluster espera longitud y latitud con proyección Mercator, así que con coordenadas planas agrupa mal, y que su índice hay que reconstruirlo al filtrar. 12 dic 2026: ajustes de la revisión Codex 10.
 
 ## D-05. Teselas: generación y alojamiento
 

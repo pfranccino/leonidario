@@ -3,7 +3,7 @@ import { requireElement } from '../core/dom';
 import { escapeHtml } from '../core/html';
 import { formatNumber } from '../core/format';
 import { replayAnimation } from '../core/animation';
-import { catalog, getCategory, getZone } from '../data/points-catalog';
+import { catalog, getCategory, getZone, LEONIDA_ZONE, LEONIDA_ZONE_ID } from '../data/points-catalog';
 import { allPointsIn, countStickers, viewerState, visiblePointsInZone } from '../state/viewer-state';
 import { renderGroupGlyph } from '../ui/icons';
 import { progressPhrase } from './sticker-labels';
@@ -23,13 +23,18 @@ export function renderProgressBand({ bounceCounter = false } = {}): void {
 }
 
 export function renderZoneTabs(): void {
-  requireElement('#zonas-lista').innerHTML = catalog.zones
+  requireElement('#zonas-lista').innerHTML = [LEONIDA_ZONE, ...catalog.zones]
     .map((zone) => {
       const { total, stuck } = countStickers(visiblePointsInZone(zone.id));
       const counts = `${formatNumber(stuck)}/${formatNumber(total)}`;
+      // A link to the region's page: it can be opened in another tab or copied. A normal click changes zone here.
+      // The link carries the open category, like the zone change here (R11-3).
+      const path = zone.id === LEONIDA_ZONE_ID ? '/' : `/${zone.id}`;
+      const categoryQuery = viewerState.openCategoryId ? `?cat=${encodeURIComponent(viewerState.openCategoryId)}` : '';
+      const current = zone.id === viewerState.zoneId ? ' aria-current="page"' : '';
       // The accessible name is what shows ("Keys 0/652"); the detail goes in the description.
-      return `<li><button class="zona-tab" type="button" data-zona="${zone.id}" aria-pressed="${zone.id === viewerState.zoneId}"
-      aria-describedby="desc-zona-${zone.id}"><span>${escapeHtml(zone.shortName)}</span> <span class="zona-tab-cuenta">${counts}</span></button>
+      return `<li><a class="zona-tab" href="${path}${categoryQuery}" data-zona="${zone.id}"${current}
+      aria-describedby="desc-zona-${zone.id}"><span>${escapeHtml(zone.shortName)}</span> <span class="zona-tab-cuenta">${counts}</span></a>
       <span id="desc-zona-${zone.id}" hidden>${escapeHtml(zone.name)}: ${formatNumber(stuck)} de ${formatNumber(total)} láminas pegadas.</span></li>`;
     })
     .join('');

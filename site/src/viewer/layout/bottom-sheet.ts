@@ -2,7 +2,6 @@
 // STATE VALUES: 'minima' | 'asomada' | 'abierta' are also written to data-hoja attributes that the CSS reads.
 import { requireElement } from '../core/dom';
 import { reducedMotionQuery, sideBySideLayoutQuery } from '../core/media-queries';
-import { activeExperiments } from '../core/performance-experiments';
 import { viewerState, type SheetPosition } from '../state/viewer-state';
 
 const albumElement = requireElement('#album');
@@ -27,14 +26,16 @@ export interface SheetHeights {
   compact: boolean;
 }
 
+// Kept until the usable height changes: reading .escenario's edge on every map move forced the browser to recompute
+// the layout right after markercluster changed the pins (Codex review 10).
 let cachedHeights: SheetHeights | null = null;
-if (activeExperiments.has('alturas')) {
-  const forgetCachedHeights = (): void => {
-    cachedHeights = null;
-  };
-  window.visualViewport?.addEventListener('resize', forgetCachedHeights, { capture: true });
-  window.addEventListener('resize', forgetCachedHeights, { capture: true });
-}
+const forgetCachedHeights = (): void => {
+  cachedHeights = null;
+};
+// In capture: they are forgotten before any other handler of the same event asks for them again.
+window.visualViewport?.addEventListener('resize', forgetCachedHeights, { capture: true });
+window.addEventListener('resize', forgetCachedHeights, { capture: true });
+window.addEventListener('orientationchange', forgetCachedHeights, { capture: true });
 
 function measureSheetHeights(): SheetHeights {
   const visibleHeight = window.visualViewport?.height ?? window.innerHeight;
@@ -47,10 +48,7 @@ function measureSheetHeights(): SheetHeights {
 }
 
 export function getSheetHeights(): SheetHeights {
-  if (cachedHeights) return cachedHeights;
-  const heights = measureSheetHeights();
-  if (activeExperiments.has('alturas')) cachedHeights = heights;
-  return heights;
+  return (cachedHeights ??= measureSheetHeights());
 }
 
 function applySheetHeights(): SheetHeights {
@@ -78,9 +76,21 @@ function nextSheetPosition(position: SheetPosition): SheetPosition {
   return getSheetHeights().compact && next === 'asomada' ? 'abierta' : next;
 }
 
+// When the sheet changes height (and is not minimized), the visible part of the map changes and so does its centre: the
+// nearby missing list catches up, including what was not updated while the sheet was minimized. This module does not
+// know the page: main.ts registers what to do (Codex review 10).
+let onVisibleHeightChange: (() => void) | null = null;
+let lastNotifiedHeight = -1;
+export function setSheetHeightChangeListener(listener: () => void): void {
+  onVisibleHeightChange = listener;
+}
+
 export function setSheetPosition(requestedPosition: SheetPosition): void {
   const heights = applySheetHeights();
   const position = heights.compact && requestedPosition === 'asomada' ? 'abierta' : requestedPosition;
+  const previousPosition = viewerState.sheetPosition;
+  const previousHeight = lastNotifiedHeight;
+  lastNotifiedHeight = heights[position];
   viewerState.sheetPosition = position;
   albumElement.dataset['hoja'] = position;
   document.body.dataset['hoja'] = sideBySideLayoutQuery.matches ? 'al-lado' : position;
@@ -88,6 +98,9 @@ export function setSheetPosition(requestedPosition: SheetPosition): void {
   handleButton.setAttribute('aria-expanded', String(position !== 'minima'));
   handleButton.setAttribute('aria-label', HANDLE_LABEL_FOR_TARGET[nextSheetPosition(position)]);
   document.documentElement.style.setProperty('--alto-hoja', `${heights[position]}px`);
+  // Also when only the height changes (keyboard, browser bars, rotation), with the same position (N9).
+  const heightChanged = previousPosition !== position || previousHeight !== lastNotifiedHeight;
+  if (position !== 'minima' && heightChanged) onVisibleHeightChange?.();
 }
 
 /** Visible height of the sheet according to its target position, not the one of the running animation. */

@@ -1,0 +1,23 @@
+---
+// One page per region (/vice-city, /leonida-keys, ...): the same map, opened on that zone, with its title,
+// description and totals for search engines and shared links. Old /?zona= links land here (vercel.json and
+// src/viewer/main.ts). The route parameter is named "zona" because it is part of the public URL scheme.
+import { ZONE_SUMMARIES, type ZoneSummary } from '../build/zone-summaries';
+import ViewerPage from '../layouts/ViewerPage.astro';
+import { zonePageDescription, zonePageTitle } from '../shared/zone-page-texts';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return ZONE_SUMMARIES.map((zone) => ({ params: { zona: zone.id }, props: { zone } }));
+}
+
+const { zone } = Astro.props as { zone: ZoneSummary };
+---
+
+<ViewerPage
+  zoneId={zone.id}
+  path={`/${zone.id}`}
+  title={zonePageTitle(zone.name)}
+  description={zonePageDescription(zone.name, zone.stickerCount)}
+/>

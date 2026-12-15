@@ -39,6 +39,42 @@ export function findNextMissingNear(point: MapPoint): MapPoint | null {
   return sortByDistance(otherMissing, point.latLng[0], point.latLng[1])[0] ?? null;
 }
 
+// The missing list is rebuilt in an idle moment, outside the frame where a zoom or a drag ends or a filter changes;
+// several calls in a row merge into one (Safari has no requestIdleCallback). When it runs it looks at the state again.
+// While someone walks its slots with the keyboard it is not replaced: it stays pending and is rebuilt when focus
+// leaves the list, with a single listener installed in installMissingNearby (Codex review 10).
+const FALLBACK_DELAY_MS = 50;
+const IDLE_TIMEOUT_MS = 300;
+let refreshScheduled = false;
+let refreshAfterFocusLeaves = false;
+
+export function requestMissingNearbyRefresh(): void {
+  if (refreshScheduled) return;
+  refreshScheduled = true;
+  const refresh = (): void => {
+    refreshScheduled = false;
+    if (viewerState.sheetPosition === 'minima' || viewerState.selectedPointId) return;
+    if (requireElement('#faltan-lista').contains(document.activeElement)) {
+      refreshAfterFocusLeaves = true;
+      return;
+    }
+    refreshAfterFocusLeaves = false;
+    renderMissingNearby();
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(refresh, { timeout: IDLE_TIMEOUT_MS });
+  else setTimeout(refresh, FALLBACK_DELAY_MS);
+}
+
+export function installMissingNearby(): void {
+  const listElement = requireElement('#faltan-lista');
+  listElement.addEventListener('focusout', (event) => {
+    // Moving from one slot to another in the list does not count as leaving.
+    if (refreshAfterFocusLeaves && !listElement.contains(event.relatedTarget as Node | null)) {
+      requestMissingNearbyRefresh();
+    }
+  });
+}
+
 export function renderMissingNearby(): void {
   if (!catalog.points.length) return; // the map moves before the points arrive
   const listElement = requireElement('#faltan-lista');

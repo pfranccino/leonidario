@@ -13,6 +13,7 @@ import { TERMS_VERSION } from '../../shared/legal-terms';
 import { requireElement } from '../core/dom';
 import { PREFERENCE_KEYS, readPreference, removePreference, savePreference } from '../core/preferences';
 import {
+  INITIAL_SYNC_STATUS,
   installAccountProgressBridge,
   onAccountSignedIn,
   onAccountSignedOut,
@@ -22,6 +23,7 @@ import { forgetAccount, holdChangesUntilSession } from '../sync/progress-sync';
 import { renderIcon } from '../ui/icons';
 import { showToast } from '../ui/toast';
 import { registerSession, requestAccountDeletion } from './account-api';
+import { accountStatusBadge } from './account-status-badge';
 import { renderAccountDialogBody } from './account-dialog-view';
 import type * as FirebaseAuthClient from './firebase-auth-client';
 
@@ -39,7 +41,7 @@ let authClientLoading: Promise<typeof FirebaseAuthClient> | null = null;
 let currentUser: FirebaseAuthClient.User | null = null;
 let busy = false;
 let errorMessage = '';
-let syncStatus: AccountSyncStatus = { unconfirmedCount: 0, stoppedMessage: null };
+let syncStatus: AccountSyncStatus = { ...INITIAL_SYNC_STATUS };
 /** The terms checkbox is ticked. */
 let termsChecked = false;
 /** Version just accepted in the dialog, sent with the next registration. */
@@ -49,14 +51,30 @@ let termsMissing = false;
 /** Deleting the account asks for a second tap: it cannot be undone. */
 let deletionConfirmationTimer: ReturnType<typeof setTimeout> | null = null;
 
+const statusBadgeElement = document.createElement('span');
+statusBadgeElement.className = 'cuenta-marca';
+statusBadgeElement.setAttribute('aria-hidden', 'true');
+
+function renderStatusBadge(): void {
+  const badge = accountStatusBadge({ receivingProgress: currentUser !== null && !termsMissing, syncStatus });
+  if (!statusBadgeElement.isConnected) accountButton.append(statusBadgeElement);
+  statusBadgeElement.hidden = badge === null;
+  statusBadgeElement.dataset['estado'] = badge?.state ?? '';
+  const accessibleName = currentUser ? `Tu cuenta: ${badge?.description ?? 'sesión iniciada'}` : 'Entrar con tu cuenta';
+  if (accountButton.getAttribute('aria-label') !== accessibleName)
+    accountButton.setAttribute('aria-label', accessibleName);
+  accountButton.title = badge ? `Tu cuenta: ${badge.description}` : '';
+}
+
 function renderAccountButton(): void {
   // The icon changes only when the session changes: redrawing it during the tap would leave the handler that opens the
   // dialog (ui/dialogs.ts) holding an element that is no longer on the page.
   const sessionFlag = currentUser ? 'si' : 'no';
-  if (accountButton.dataset['sesion'] === sessionFlag) return;
-  accountButton.dataset['sesion'] = sessionFlag;
-  accountButton.innerHTML = renderIcon(currentUser ? 'user-circle-check' : 'user-circle');
-  accountButton.setAttribute('aria-label', currentUser ? 'Tu cuenta: sesión iniciada' : 'Entrar con tu cuenta');
+  if (accountButton.dataset['sesion'] !== sessionFlag) {
+    accountButton.dataset['sesion'] = sessionFlag;
+    accountButton.innerHTML = renderIcon(currentUser ? 'user-circle-check' : 'user-circle');
+  }
+  renderStatusBadge();
 }
 
 function renderAccountDialog(): void {

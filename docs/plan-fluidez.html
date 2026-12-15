@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de fluidez del mapa</title>
+<meta name="claude:search" content="Plan para que el mapa de un sitio de láminas coleccionables se mueva con fluidez en celular y escritorio. Explica qué significa cada medida, compara hoy contra la versión candidata, muestra el abanico de láminas, las pruebas automáticas, las decisiones pendientes y el avance de una revisión técnica. Informe de rendimiento web con Leaflet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Extra+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: un informe para decidir, que se entienda sin saber de rendimiento
+   IDEA una página del álbum Leonidario: banda de zona arriba, láminas pegadas como pasos
+   PICTURE cada medida como barra de hoy contra la candidata, con la línea de la meta y el veredicto en palabras
+   COLOUR hoja blanca, tinta, rojo de Vice City para la candidata, verde azulado de Keys para lo que cumple
+   TYPE Sofia Sans Extra Condensed para títulos, Sofia Sans para el texto
+   LAYOUT banda roja; glosario de cuatro medidas; dos paneles de barras; en el teléfono, todo en una columna */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--hoja2:light-dark(#e6eaed,#272727);--papel:light-dark(#f3f5f6,#1a1a1a);--ink:light-dark(#14181c,#efefef);--ink2:light-dark(#47515b,#bdbdbd);--linea:light-dark(#d3d9de,#333333);--rojo:#c43a25;--rojot:light-dark(#c43a25,#ff8a75);--ok:light-dark(#0a7a80,#4fc7cd);--hoy:light-dark(#7a858f,#8a8a8a);--sombra:0 1px 1px rgb(20 24 28/.18),0 3px 8px rgb(20 24 28/.14)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Sofia Sans',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,52px);margin-bottom:14px}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:14px}
+h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--rojot)}
+code{font-size:.9em;background:var(--hoja2);padding:2px 6px;border-radius:3px;overflow-wrap:anywhere}
+img{max-width:100%;display:block}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.gris{background:var(--papel)}
+.banda{background:var(--rojo);color:#fff}
+.banda p{color:#fff;font-size:18px;max-width:74ch}
+.banda code{background:rgb(255 255 255/.18)}
+.estado{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{background:rgb(255 255 255/.16);border:1px solid rgb(255 255 255/.45);border-radius:3px;padding:5px 12px;font-size:14px;font-weight:600}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--linea);background:var(--bg);font-weight:600;font-size:15px}
+.nav a{flex:none;color:var(--ink2);text-decoration:none}
+.nav a:hover{color:var(--rojot)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:64px}
+.glosa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.medida{background:var(--bg);border:1px solid var(--linea);border-radius:6px;padding:16px}
+.medida h3{font-size:24px}
+.medida .dir{display:inline-block;font-weight:700;font-size:14px;padding:4px 10px;border-radius:3px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);margin-bottom:8px}
+.medida p{font-size:15px;margin-bottom:8px}
+.medida .meta{font-size:14px;color:var(--ink2);border-top:1px solid var(--linea);padding-top:8px;margin:0}
+.graf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:20px}
+.panel{background:var(--papel);border:1px solid var(--linea);border-radius:6px;padding:18px}
+.panel h3{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.panel h3 small{font-family:'Sofia Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:600;font-size:14px;color:var(--ink2)}
+.met{padding:14px 0;border-top:1px solid var(--linea)}
+.met:first-of-type{border-top:0}
+.met-cab{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.met-cab b{font-size:16px}
+.met-cab span{font-size:13px;color:var(--ink2)}
+.fila{display:grid;grid-template-columns:5.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.fila .lbl{color:var(--ink2)}
+.barra{position:relative;height:14px;background:var(--hoja2);border-radius:3px}
+.barra i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.barra .m{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ok)}
+.val{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ver{font-size:14px;margin-top:6px;font-weight:600}
+.ver.mal{color:var(--rojot)}
+.ver.bien{color:var(--ok)}
+.ley{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--ink2);margin:14px 0 0}
+.ley span{display:inline-flex;align-items:center;gap:6px}
+.ley i{width:14px;height:10px;border-radius:2px;display:inline-block}
+.aban{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin-top:8px}
+.aban figure{margin:0;background:var(--bg);border:1px solid var(--linea);border-radius:6px;overflow:hidden}
+.aban figcaption{padding:10px 12px;font-size:14px}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;padding:0;margin:0;list-style:none;counter-reset:p}
+.lamina{background:var(--bg);border:2px solid var(--rojo);border-radius:3px;box-shadow:var(--sombra);padding:16px;counter-increment:p}
+.lamina:nth-child(odd){transform:rotate(-.6deg)}
+.lamina:nth-child(even){transform:rotate(.5deg)}
+.lamina::before{content:counter(p);font-family:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;font-weight:800;font-size:40px;line-height:1;color:var(--rojot);display:block;margin-bottom:6px}
+.lamina.listo{background:var(--rojo);color:#fff;border-color:#fff}
+.lamina.listo::before{color:#fff}
+.lamina.listo code{background:rgb(255 255 255/.18)}
+.lamina p,.lamina li{font-size:15px}
+.lamina ul{margin:0 0 8px;padding-left:18px}
+.criterio{font-size:14px;border-top:1px solid currentColor;padding-top:8px;margin-top:10px;opacity:.9}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px}
+.decide{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.decide li{background:var(--papel);border-left:4px solid var(--ok);padding:12px 14px;border-radius:0 4px 4px 0}
+.decide b{display:block;margin-bottom:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linea);vertical-align:top}
+th{font-weight:700;color:var(--ink2);font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:3px;white-space:nowrap}
+.tag.hecho{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tag.parcial{background:color-mix(in srgb,#9c600a 20%,transparent);color:light-dark(#7a4a06,#e3a548)}
+.tag.pend{background:color-mix(in srgb,var(--rojot) 15%,transparent);color:var(--rojot)}
+.tag.tuyo{background:var(--hoja2);color:var(--ink2)}
+.pie{font-size:14px;color:var(--ink2)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--linea)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--ink2);font-weight:600;font-size:12px}.lamina{transform:none!important}.fila{grid-template-columns:4.5em minmax(0,1fr) 6.5em}}
+@media(prefers-reduced-motion:no-preference){.barra i{transition:width .6s ease-out}}
+</style>
+</head>
+<body>
+<header class="band banda">
+<div class="in">
+<h1>El mapa ya se mueve fluido en el celular y en el escritorio</h1>
+<p>Lo que traba el mapa son las láminas y pilas dibujadas como elementos de la página, no las imágenes del mapa. Sin cambiar de motor, con cuatro cambios más el agrupamiento de 1,5 que elegiste, el celular y el escritorio cumplen la meta en todas las corridas. De paso se arreglaron tres errores que el debate con Codex encontró.</p>
+<div class="estado"><span class="chip">Medido en laboratorio, 12 dic 2026</span><span class="chip" id="chip-codex">Debate con Codex: vuelta 4 en curso</span><span class="chip">Pruebas: 40 de 40 pasan</span><span class="chip">Falta la prueba en tu teléfono</span><span class="chip">Nada publicado ni empujado</span></div>
+</div>
+</header>
+<nav class="nav" aria-label="Secciones"><a href="#leer">Cómo leer</a><a href="#resultado">Resultado</a><a href="#abanico">El abanico</a><a href="#plan">Plan</a><a href="#decidir">Para decidir</a><a href="#pruebas">Pruebas</a><a href="#pedidos">Tus pedidos</a><a href="#codex">Codex</a><a href="#fuentes">Cómo se midió</a></nav>
+
+<section class="band gris" id="leer">
+<div class="in">
+<h2>Cómo leer estos números</h2>
+<p>Al mover el mapa, la pantalla dibuja una imagen tras otra, como un dibujo animado. Cada imagen es un <b>cuadro</b>. Una pantalla común muestra 60 cuadros por segundo, uno cada 16,7 milésimas de segundo (ms). Si el teléfono no alcanza a dibujar a tiempo, repite el cuadro anterior y el mapa da un salto.</p>
+<div class="glosa" id="glosa"></div>
+</div>
+</section>
+
+<section class="band" id="resultado">
+<div class="in">
+<h2>Hoy contra la candidata</h2>
+<div class="graf" id="graf"></div>
+<div class="ley"><span><i style="background:var(--hoy)"></i>Hoy en el sitio</span><span><i style="background:var(--rojot)"></i>Candidata</span><span><i style="background:var(--ok);width:3px"></i>Límite de la meta</span></div>
+<p class="pie" style="margin-top:10px">Mediana de cinco corridas, con al menos 20 segundos de mover el mapa en cada una. Celular simulado con un procesador 4 veces más lento que el PC, pellizcos y arrastres con el dedo. Escritorio a velocidad normal. El hueco se midió aparte, con cinco tipos de arrastre.</p>
+</div>
+</section>
+
+<section class="band gris" id="abanico">
+<div class="in">
+<h2>El abanico no desaparece: deja de animarse</h2>
+<p>Al tocar una pila en el zoom máximo, el abanico sigue abriéndose con sus láminas y las líneas que las unen a la pila, y tocar una lámina abre su ficha. Lo único que cambia es que aparece abierto de inmediato, en vez de desplegarse en unos 0,3 segundos. Las capturas son de la misma pila, a los 0,12 segundos del toque.</p>
+<div class="aban">
+<figure><img src="plan-fluidez/abanico-con-120ms.png" alt="Abanico con animación a los 0,12 segundos: las láminas todavía están saliendo de la pila" width="600" height="600" loading="lazy"><figcaption><b>Hoy, a los 0,12 s.</b> Las láminas todavía van saliendo de la pila.</figcaption></figure>
+<figure><img src="plan-fluidez/abanico-sin-120ms.png" alt="Abanico sin animación a los 0,12 segundos: ya está abierto, con las láminas unidas a la pila por líneas" width="600" height="600" loading="lazy"><figcaption><b>Candidata, a los 0,12 s.</b> Ya está abierto.</figcaption></figure>
+<figure><img src="plan-fluidez/abanico-abierto.png" alt="Abanico abierto, igual en las dos versiones" width="600" height="600" loading="lazy"><figcaption><b>Abierto del todo.</b> Queda igual en las dos.</figcaption></figure>
+</div>
+<p class="pie" style="margin-top:12px">También se van las animaciones de las pilas al juntarse y separarse con el zoom; hoy ya se quitan si el teléfono tiene activado "reducir movimiento". La animación de pegar una lámina se mantiene.</p>
+</div>
+</section>
+
+<section class="band" id="plan">
+<div class="in">
+<h2>El plan, en orden</h2>
+<ol class="pasos">
+<li class="lamina listo"><h3>Arreglar la grilla de escritorio</h3><p>En escritorio el panel no se desplazaba y el mapa medía 2.726 px de alto: zonas y puntos se centraban fuera de la pantalla. Es un bug de hoy en producción.</p><p class="criterio">Listo en <code>fix/escritorio-panel</code>, con prueba. Sin push.</p></li>
+<li class="lamina listo"><h3>Los cuatro cambios</h3><ul><li>Sin animación en pilas y abanico.</li><li>Las alturas del panel se calculan una vez, no en cada movimiento.</li><li>La lista "Te faltan cerca" se rehace en un momento libre.</li><li>Las láminas se completan mientras arrastras.</li></ul><p class="criterio">Listo en <code>perf/fluidez-candidata</code>, con cinco pruebas nuevas. Sin push.</p></li>
+<li class="lamina listo"><h3>Agrupamiento de 1,5 y tres errores arreglados</h3><p>Elegiste agrupar 1,5 veces más. Además: los filtros ahora ponen al día "Te faltan cerca", un filtro a mitad de la carga ya no deja pines de más, y la lista no acumula esperas.</p><p class="criterio">Cumple 5 de 5 corridas en celular y escritorio, con pruebas que fallan sin los arreglos.</p></li>
+<li class="lamina"><h3>La prueba en tu teléfono</h3><p>Pellizco real, barras del navegador, teclado, rotación, abanico, un recorrido largo y memoria tras 50 ciclos. El laboratorio no reemplaza a un teléfono de verdad.</p><p class="criterio">Criterio: la meta en tu teléfono. Si no llega, se mide ahí y se elige de la reserva.</p></li>
+</ol>
+</div>
+</section>
+
+<section class="band gris" id="decidir">
+<div class="in dos">
+<div>
+<h2>Lo que decides tú</h2>
+<ul class="decide" id="decide"></ul>
+</div>
+<div>
+<h2>El agrupamiento que elegiste</h2>
+<p>Medido en el celular con dedo. El zoom 3 es la vista típica de una zona; el 7 es el más cercano.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Agrupamiento</th><th>Pausa más larga</th><th>Láminas sueltas en zoom 3</th><th>Pilas que mezclan zonas, zoom 3</th><th>Puntos que solo se ven abriendo el abanico, zoom 7</th></tr></thead><tbody id="radio"></tbody></table></div>
+<p class="pie">Una pila que mezcla zonas toma el color de la zona con más láminas.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="pruebas">
+<div class="in">
+<h2>Pruebas automáticas nuevas</h2>
+<p>Se corren con el resto antes de publicar, en un perfil de celular y otro de escritorio. Cada una se comprobó también contra el código sin los cambios, para confirmar que avisa si alguien los deshace.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Qué comprueba</th><th>Sin los cambios</th></tr></thead><tbody id="tests"></tbody></table></div>
+</div>
+</section>
+
+<section class="band gris" id="pedidos">
+<div class="in">
+<h2>Tus pedidos del 12 de diciembre</h2>
+<p>Revisé cada uno contra el código. Codex los revisa en el debate como área nueva.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Pedido</th><th>Estado</th><th>Qué hay hoy y qué propongo</th></tr></thead><tbody id="pedidos-t"></tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="codex">
+<div class="in">
+<h2>El debate con Codex</h2>
+<p>Codex revisa cada propuesta buscando dónde falla. Pediste hasta 9 vueltas mientras le queden dudas. Cada vuelta cambió algo.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Vuelta</th><th>Qué dijo</th><th>Qué cambió</th></tr></thead><tbody id="vueltas"></tbody></table></div>
+<h3 style="margin-top:28px">Probado y descartado</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Idea</th><th>Qué pasó</th></tr></thead><tbody id="descarte"></tbody></table></div>
+</div>
+</section>
+
+<section class="band gris" id="fuentes">
+<div class="in">
+<h2>Cómo se midió y dónde está todo</h2>
+<p>Navegador Chromium controlado por un programa, en un Intel Core i5-10400 con Windows 10. El celular se simula frenando el procesador 4 veces y usando gestos de dedo. Sirve para comparar versiones entre sí; el número exacto en un teléfono real puede ser otro, por eso falta medir en el tuyo. Cada medición se repitió cinco veces alternando versiones.</p>
+<div class="scroll"><table><thead><tr><th>Archivo</th><th>Qué es</th></tr></thead><tbody id="archivos"></tbody></table></div>
+</div>
+</section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const glosa=[
+['Cuadros por segundo','Más alto es mejor','Cuántas imágenes por segundo dibuja la pantalla mientras mueves el mapa. 60 es el máximo de una pantalla común.','Bajo 50 el movimiento se ve a saltos.','Meta: 50 o más.'],
+['Cuadro lento (p95)','Más bajo es mejor','Cuánto tarda un cuadro de los lentos: 95 de cada 100 cuadros tardan esto o menos. 16,7 ms es perfecto; 33,3 ms es que se repite un cuadro.','Por encima de 33 ms se siente pesado.','Meta: 33,4 ms o menos.'],
+['Pausa más larga','Más bajo es mejor','El peor congelamiento en todo el rato de uso: el tiempo más largo entre dos cuadros.','Sobre 100 ms, una décima de segundo, se nota como un tirón.','Meta: ninguna sobre 100 ms.'],
+['Hueco al arrastrar','Más bajo es mejor','Cuánto tiempo se ve mapa vacío, sin sus láminas, en la parte que va apareciendo mientras arrastras.','Si dura, parece que el mapa no tiene nada ahí.','Meta: cerca de 0.']];
+document.getElementById('glosa').innerHTML=glosa.map(g=>`<div class="medida"><h3>${g[0]}</h3><span class="dir">${g[1]}</span><p>${g[2]}</p><p>${g[3]}</p><p class="meta">${g[4]}</p></div>`).join('');
+
+const ms=v=>`${v.toLocaleString('es-CL',{maximumFractionDigits:1})} ms`;
+const perfiles=[
+{t:'Celular',s:'procesador 4 veces más lento, dedo',m:[
+{n:'Cuadros por segundo',max:60,meta:50,alto:true,hoy:54.5,can:58.4,f:v=>v.toLocaleString('es-CL',{maximumFractionDigits:1}),ver:'Casi el máximo de la pantalla.'},
+{n:'Cuadro lento (p95)',max:100,meta:33.4,hoy:16.8,can:16.8,f:ms,ver:'Perfecto en los dos.'},
+{n:'Pausa más larga',max:320,meta:100,hoy:183.4,can:83.2,f:ms,ver:'Sin tirones: el peor caso de cinco corridas fue 100 ms.'},
+{n:'Hueco al arrastrar',max:3200,meta:100,hoy:2983,can:183,f:ms,ver:'De hasta 3 segundos sin láminas a menos de 0,2 s. Aceptaste ese margen.',peor:true}]},
+{t:'Escritorio',s:'velocidad normal, mouse',m:[
+{n:'Cuadros por segundo',max:60,meta:50,alto:true,hoy:42.5,can:57.4,f:v=>v.toLocaleString('es-CL',{maximumFractionDigits:1}),ver:'Pasa de verse a saltos a verse fluido.'},
+{n:'Cuadro lento (p95)',max:100,meta:33.4,hoy:83.3,can:16.8,f:ms,ver:'Perfecto.'},
+{n:'Pausa más larga',max:320,meta:100,hoy:316.6,can:66.7,f:ms,ver:'Sin tirones.'},
+{n:'Hueco al arrastrar',max:700,meta:100,hoy:0,can:0,f:ms,ver:'Sin zonas vacías, como hoy.',peor:true}]}];
+const pc=(v,max)=>Math.min(100,v/max*100);
+const fila=(lbl,v,m,color)=>`<div class="fila"><span class="lbl">${lbl}</span><span class="barra"><i style="width:${pc(v,m.max)}%;background:${color}"></i><span class="m" style="left:${pc(m.meta,m.max)}%"></span></span><span class="val">${m.f(v)}</span></div>`;
+document.getElementById('graf').innerHTML=perfiles.map(p=>`<div class="panel"><h3>${p.t}<small>${p.s}</small></h3>${p.m.map(m=>`<div class="met"><div class="met-cab"><b>${m.n}</b><span>${m.alto?'más alto es mejor':'más bajo es mejor'}${m.peor?' · peor caso':''}</span></div>${fila('Hoy',m.hoy,m,'var(--hoy)')}${fila('Candidata',m.can,m,'var(--rojot)')}<p class="ver ${m.mal?'mal':'bien'}">${m.ver}</p></div>`).join('')}</div>`).join('');
+
+const decide=[
+['Agrupamiento: decidido, 1,5','Lo elegiste el 12 de diciembre. Ver la tabla de al lado.'],
+['Huecos en el celular: aceptados hasta 0,18 s','Dar margen en el celular los quitaría, pero vuelve los tirones (133 ms). Hoy duran hasta 3 s.'],
+['Quitar la animación de pilas y abanico','El abanico se mantiene; solo aparece de inmediato. Va en el merge.'],
+['Cómo leer la meta del cuadro lento','Ya no hace falta decidirlo: con el agrupamiento nuevo el cuadro lento es 16,8 ms y cumple incluso el "33 ms" literal.'],
+['Merge a develop: pedido por ti','Primero la grilla de escritorio, después la fluidez, cada uno con su revisión automática.'],
+['Quitar el botón "Prototipo"','Hoy avisa que el mapa es de terceros y abre los créditos. Si se quita, los créditos siguen en "Acerca de" y en Licencias.']];
+document.getElementById('decide').innerHTML=decide.map(d=>`<li><b>${d[0]}</b>${d[1]}</li>`).join('');
+
+const radio=[['Como antes','133 ms (no cumple)','264','3 %','—'],['1,25 veces','100 ms (justo en el límite)','179','4 %','333 más'],['1,5 veces (elegido)','83 ms (cumple)','107','6 %','625 más']];
+document.getElementById('radio').innerHTML=radio.map(r=>`<tr><td data-l="Agrupamiento"><b>${r[0]}</b></td><td data-l="Pausa más larga">${r[1]}</td><td data-l="Sueltas en zoom 3">${r[2]}</td><td data-l="Mezclan zonas">${r[3]}</td><td data-l="Solo con abanico, zoom 7">${r[4]}</td></tr>`).join('');
+
+const tests=[['El mapa se completa mientras arrastras, sin esperar a soltar','Falla en celular y escritorio'],['El abanico abre de inmediato, se mueve con el mapa, se cierra sin restos y abre la ficha de la lámina tocada','Falla: con animación no está abierto a tiempo'],['La lista "Te faltan cerca" no cambia mientras la recorres con el teclado, en 50 movimientos, y se rehace una sola vez al salir','Falla'],['Ocultar un grupo o abrir una categoría pone al día "Te faltan cerca"','Falla: era un error del sitio'],['Un filtro a mitad de la carga no deja pines de más','Falla: quedaban 11 a 228 pines que no debían estar'],['El panel recalcula su alto cuando cambia el tamaño de la pantalla','Pasa: es una guarda de que nada se rompió'],['Las pilas no se animan al acercar','Falla en celular y escritorio'],['En escritorio el mapa cabe en la pantalla y el panel se desplaza hasta el final','Falla en escritorio y celular horizontal']];
+document.getElementById('tests').innerHTML=tests.map(t=>`<tr><td data-l="Qué comprueba">${t[0]}</td><td data-l="Sin los cambios">${t[1]}</td></tr>`).join('');
+
+const pedidos=[
+['Caché permanente del mapa base','hecho','Las imágenes ya se guardan un año en Cloudflare.'],
+['Fondo gris si una imagen falla, sin cartel que bloquee','parcial','La imagen fallida ya se ve rayada en gris. El aviso con "Reintentar" tapa parte del mapa: propongo llevarlo a una línea discreta junto a los créditos.'],
+['Revisar por qué falla la carga inicial','tuyo','No tengo un caso que falle. Necesito tu teléfono, tu red y una captura.'],
+['Totales escritos desde el servidor, sin "0 de 0"','pend','Hoy la página llega con "0 de 0" y el navegador lo completa. Se puede escribir al compilar, zona por zona.'],
+['Una dirección por región (/vice-city, ...)','pend','Hoy solo existe ?zona=. Son seis páginas nuevas con su título y descripción. Va a revisión aparte.'],
+['Guardar en Firebase agrupando toques','hecho','Ya se guarda un solo registro por cuenta, en tandas de cada 30 segundos o más. Bajar a 2 segundos multiplicaría las escrituras.'],
+['SEO técnico','parcial','robots.txt, sitemap.xml y datos estructurados básicos ya están. Faltan aplicación web, preguntas frecuentes (solo si se ven en la página) y títulos por región.'],
+['Quitar "Prototipo"','tuyo','Lo decides tú (ver "Para decidir").'],
+['Mapa a pantalla completa con panel deslizable','hecho','Ya funciona así en el celular. En escritorio lo arregla el paso 1.'],
+['Ícono discreto de sincronización','parcial','Hoy hay avisos de texto al entrar o salir. Propongo un ícono junto a la cuenta: guardado, guardando, sin conexión.'],
+['Imagen para compartir de 1200 × 630','pend','No hay. Llevaría el crédito de gtadb.org por las imágenes del mapa.'],
+['Traducir nombres repetidos','pend','Un diccionario de términos frecuentes al generar los datos, guardando el nombre original.'],
+['Descripción por categoría','tuyo','Necesita tu texto: la recompensa en el juego no se puede inventar.'],
+['Search Console y enlaces en redes','tuyo','Requieren tus cuentas. Conviene después de las direcciones por región.']];
+const etiqueta={hecho:'Hecho',parcial:'Parcial',pend:'Pendiente',tuyo:'Te toca'};
+document.getElementById('pedidos-t').innerHTML=pedidos.map(p=>`<tr><td data-l="Pedido"><b>${p[0]}</b></td><td data-l="Estado"><span class="tag ${p[1]}">${etiqueta[p[1]]}</span></td><td data-l="Qué hay y qué propongo">${p[2]}</td></tr>`).join('');
+
+const vueltas=[
+['1','La contención recortaba el foco; el margen chico deja huecos; el medidor ocultaba pausas.','Saqué la contención, agregué completar al arrastrar y rehíce el medidor.'],
+['2','Medir la cobertura durante el movimiento, no después; no completar durante el zoom; no aprobar con números redondeados; juntar 20 segundos.','Medí la cobertura cuadro a cuadro, limité el completado al arrastre y escribí un medidor nuevo. Apareció el tirón del celular.'],
+['3','Encontró tres errores (dos ya estaban en el sitio), pidió medir la cobertura sin trampas y probar memoria, Safari y accesibilidad.','Arreglé los tres con pruebas, rehíce la medición de cobertura, medí memoria (+0,2 MiB en 50 ciclos) y probé en WebKit, el motor de Safari.'],['4','En curso.','—']];
+document.getElementById('vueltas').innerHTML=vueltas.map(v=>`<tr><td data-l="Vuelta"><b>${v[0]}</b></td><td data-l="Qué dijo">${esc(v[1])}</td><td data-l="Qué cambió">${esc(v[2])}</td></tr>`).join('');
+
+const descarte=[['Ubicar las láminas con otra técnica de posición (translate 2D)','Cinco veces peor.'],['Aislar cada lámina con contain','Recortaba el contorno del punto elegido.'],['Quitar sombras y giros de las pilas','No cambiaba nada: se conservan.'],['Margen chico sin completar al arrastrar','El mapa quedaba casi vacío a mitad del gesto.'],['Margen también en el celular','Quita los huecos pero suma tirones (217 ms).'],['Cambiar a MapLibre GL','No hace falta para la meta.']];
+document.getElementById('descarte').innerHTML=descarte.map(r=>`<tr><td data-l="Idea"><b>${r[0]}</b></td><td data-l="Qué pasó">${r[1]}</td></tr>`).join('');
+
+const archivos=[['docs/revisiones/codex-10-*.md','La propuesta, cada vuelta de Codex y cada respuesta'],['docs/revisiones/datos-10-fluidez.md','Las mediciones exploratorias'],['docs/revisiones/datos-10-fluidez/','Programas de medición y resultados de cada corrida'],['Rama fix/escritorio-panel','El arreglo de la grilla, con su prueba'],['Rama perf/fluidez-candidata','Los cuatro cambios y sus pruebas']];
+document.getElementById('archivos').innerHTML=archivos.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

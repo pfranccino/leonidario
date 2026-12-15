@@ -2,14 +2,14 @@
 import { findElement, requireElement } from '../core/dom';
 import { replayAnimation } from '../core/animation';
 import { PREFERENCE_KEYS, savePreference } from '../core/preferences';
-import { getCategory, getPoint, getZone } from '../data/points-catalog';
-import { equivalentZoom, flyTo, renderGoToZoneButton } from '../map/map-view';
+import { catalog, getCategory, getPoint, getZone, LEONIDA_ZONE_ID } from '../data/points-catalog';
+import { equivalentZoom, flyTo, leafletMap, renderGoToZoneButton } from '../map/map-view';
 import { refreshPointMarker, syncPointMarkers } from '../map/point-markers';
 import { syncUrlWithView } from '../state/url-state';
 import { SLOTS_PER_PAGE, viewerState } from '../state/viewer-state';
 import { showToast } from '../ui/toast';
 import { renderCategoryIndex } from './category-index';
-import { renderMissingNearby } from './missing-nearby';
+import { installMissingNearby, renderMissingNearby, requestMissingNearbyRefresh } from './missing-nearby';
 import { renderGroupFilters, renderProgressBand, renderZoneTabs } from './page-controls';
 import {
   closePointCard,
@@ -68,14 +68,19 @@ export function changeZone(zoneId: string, { moveMap }: { moveMap: boolean }): v
     refreshPointMarker(getPoint(previouslySelectedId));
   }
   syncUrlWithView();
-  if (moveMap) flyTo(getZone(zoneId).center, equivalentZoom(2.5));
+  if (moveMap) {
+    const targetZoom = zoneId === LEONIDA_ZONE_ID ? leafletMap.getMinZoom() : equivalentZoom(2.5);
+    flyTo(getZone(zoneId).center, targetZoom);
+  }
 }
 
 function toggleCategory(categoryId: string): void {
   viewerState.openCategoryId = viewerState.openCategoryId === categoryId ? null : categoryId;
   viewerState.visibleSlotCount = SLOTS_PER_PAGE;
   renderCategoryIndex();
+  renderZoneTabs(); // the region links carry the open category
   syncPointMarkers();
+  requestMissingNearbyRefresh();
   syncUrlWithView();
   findElement(`.seccion-cabeza[data-seccion="${categoryId}"]`)?.focus({ preventScroll: true });
 }
@@ -87,10 +92,12 @@ function toggleGroup(groupId: string): void {
   const openCategoryId = viewerState.openCategoryId;
   if (openCategoryId && viewerState.hiddenGroupIds.has(getCategory(openCategoryId).groupId)) {
     viewerState.openCategoryId = null;
+    renderZoneTabs(); // the region links stop carrying that category
   }
   syncPointMarkers();
   renderGroupFilters();
   if (!viewerState.selectedPointId) renderCategoryIndex();
+  requestMissingNearbyRefresh();
   syncUrlWithView();
   findElement(`.filtro[data-grupo="${groupId}"]`)?.focus({ preventScroll: true });
 }
@@ -143,7 +150,11 @@ function handlePageClick(event: MouseEvent): void {
   const target = event.target as Element;
 
   const zoneTab = target.closest<HTMLElement>('.zona-tab');
-  if (zoneTab) {
+  // With Ctrl, Cmd, Shift or the middle button, the link opens separately like any link.
+  const opensSeparately = event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0;
+  // While there is no data (loading, or the download failed) the link navigates to the region's page (R11-1).
+  if (zoneTab && !opensSeparately && catalog.zones.length > 0) {
+    event.preventDefault();
     const zoneId = zoneTab.dataset['zona'] ?? viewerState.zoneId;
     changeZone(zoneId, { moveMap: true });
     findElement(`.zona-tab[data-zona="${zoneId}"]`)?.focus({ preventScroll: true });
@@ -172,6 +183,7 @@ function handlePageClick(event: MouseEvent): void {
 }
 
 export function installAlbumPage(): void {
+  installMissingNearby();
   pageElement.addEventListener('click', handlePageClick);
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && viewerState.selectedPointId && !document.querySelector('dialog[open]')) {

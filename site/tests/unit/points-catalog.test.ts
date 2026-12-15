@@ -28,12 +28,49 @@ describe('points catalog', () => {
     expect(pointsCatalog.pointsById.size).toBe(pointsCatalog.points.length);
   });
 
-  it('groups by zone and category without losing points', () => {
-    const groupedCount = [...pointsCatalog.pointsByZoneAndCategory.values()].reduce(
-      (total, points) => total + points.length,
-      0,
-    );
-    expect(groupedCount).toBe(pointsCatalog.points.length);
+  it('groups by zone and category without losing points, and Leonida gathers them all', () => {
+    const countGrouped = (inLeonida: boolean): number =>
+      [...pointsCatalog.pointsByZoneAndCategory.entries()]
+        .filter(([key]) => key.startsWith('leonida|') === inLeonida)
+        .reduce((total, [, points]) => total + points.length, 0);
+    expect(countGrouped(false)).toBe(pointsCatalog.points.length);
+    expect(countGrouped(true)).toBe(pointsCatalog.points.length);
+  });
+
+  it('brings the doubloon and clothing categories, and flags Ultimate Edition only points (12 Dec sources)', () => {
+    for (const categoryId of ['doblones', 'ropa']) {
+      expect(pointsCatalog.points.filter((point) => point.categoryId === categoryId).length).toBeGreaterThan(50);
+    }
+    const ultimateEditionPoints = pointsCatalog.points.filter((point) => point.ultimateEditionOnly);
+    expect(ultimateEditionPoints.length).toBeGreaterThan(0);
+    expect(ultimateEditionPoints.length).toBeLessThan(100);
+  });
+
+  it('a point the source removed in favour of a replacement leads to the one that remained', () => {
+    // "A clothing pickup, not a clothes shop (#157); now clothing-pickups-9071"
+    expect(resolveCurrentId('clothing-071', pointsCatalog.currentIdByOldId)).toBe('clothing-pickups-9071');
+    expect(pointsCatalog.pointsById.get('clothing-pickups-9071')?.categoryId).toBe('ropa');
+  });
+
+  it('an alias published once keeps working while its target exists (map/alias-historicos.json)', () => {
+    const historicalAliases = JSON.parse(
+      readFileSync(new URL('../../../map/alias-historicos.json', import.meta.url), 'utf8'),
+    ) as Record<string, string>;
+    expect(Object.keys(historicalAliases).length).toBeGreaterThan(300);
+    for (const [oldId, targetId] of Object.entries(historicalAliases)) {
+      if (pointsCatalog.pointsById.has(oldId)) continue; // it is a point today
+      const finalId = resolveCurrentId(targetId, pointsCatalog.currentIdByOldId);
+      if (pointsCatalog.pointsById.has(finalId)) {
+        expect(resolveCurrentId(oldId, pointsCatalog.currentIdByOldId)).toBe(finalId);
+      }
+    }
+    // Cases from Codex review 12: replacements with an uppercase L id and aliases the import no longer deduces.
+    expect(resolveCurrentId('L3197', pointsCatalog.currentIdByOldId)).toBe('L679');
+    expect(resolveCurrentId('L3957', pointsCatalog.currentIdByOldId)).toBe('fence-008');
+  });
+
+  it('proximity alone does not merge different places', () => {
+    for (const id of ['L91', 'L1716', 'L2245']) expect(pointsCatalog.pointsById.has(id)).toBe(true);
   });
 
   it('maps the raw Spanish keys to the English model', () => {

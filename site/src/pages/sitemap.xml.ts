@@ -1,9 +1,16 @@
-// Sitemap for search engines. Lists the public pages; built as a static file.
+// Sitemap for search engines. Lists the public pages, one per region included; built as a static file.
 import type { APIRoute } from 'astro';
+import { ZONE_SUMMARIES } from '../build/zone-summaries';
 
 export const prerender = true;
 
-const PUBLIC_PAGE_PATHS = ['/', '/terminos', '/privacidad', '/licencias'];
+const PUBLIC_PAGE_PATHS = [
+  '/',
+  ...ZONE_SUMMARIES.map((zone) => `/${zone.id}`),
+  '/terminos',
+  '/privacidad',
+  '/licencias',
+];
 
 export const GET: APIRoute = ({ site }) => {
   const siteOrigin = site?.origin ?? 'https://leonidario.app';

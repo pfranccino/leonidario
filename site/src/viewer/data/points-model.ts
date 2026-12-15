@@ -124,6 +124,8 @@ export interface MapPoint {
   area: string;
   source: DataSource;
   unverified: boolean;
+  /** Only in the game's Ultimate Edition (data flag 4). The card shows a notice. */
+  ultimateEditionOnly: boolean;
   /** Its name or note mentions missions or the story. */
   isMission: boolean;
   realWorldEquivalent: string;
@@ -141,6 +143,6 @@ export interface PointsCatalog {
   currentIdByOldId: Record<string, string>;
   points: MapPoint[];
   pointsById: Map<string, MapPoint>;
-  /** "zone|category" → points sorted by number */
+  /** "zone|category" → points sorted by number; "leonida|category" holds every zone */
   pointsByZoneAndCategory: Map<string, MapPoint[]>;
 }

@@ -48,6 +48,7 @@ async function fakeFetch(_url: string, init: RequestInit): Promise<Response> {
 
 let lastSnapshot: SyncSnapshot | null = null;
 let stopReason: SyncStopReason | null = null;
+let connectionFailing: boolean | null = null;
 const createCallbacks = (browserStuckIds: string[] = []): ProgressSyncCallbacks => ({
   getBrowserStuckIds: () => browserStuckIds,
   getCurrentIdByOldId: () => ({}),
@@ -56,6 +57,9 @@ const createCallbacks = (browserStuckIds: string[] = []): ProgressSyncCallbacks 
   },
   onStop: (reason) => {
     stopReason = reason;
+  },
+  onConnectivityChange: (failing) => {
+    connectionFailing = failing;
   },
 });
 const session = { uid: 'uid-1', getIdToken: async () => 'token' };
@@ -76,6 +80,7 @@ beforeEach(() => {
   postCount = 0;
   lastSnapshot = null;
   stopReason = null;
+  connectionFailing = null;
   vi.useFakeTimers();
   vi.stubGlobal('localStorage', createMemoryStorage());
   vi.stubGlobal('fetch', fakeFetch);
@@ -109,9 +114,12 @@ describe('browser progress sync (D-22)', () => {
     await progressSync.recordStickerChangeForAccount('y', 1);
     await advance(5_000);
     expect(lastSnapshot?.unconfirmedCount).toBe(2);
+    // The account icon does not say "saved" while there is no network.
+    expect(connectionFailing).toBe(true);
     await progressSync.recordStickerChangeForAccount('y', 0); // changes their mind before the network returns
     networkState = 'up';
     await advance(120_000);
+    expect(connectionFailing).toBe(false);
     // The batch that could not go out is fixed: 'y' is stuck with it and removed in the next one (revision 2).
     expect(serverDocument?.e).toEqual({ x: 3, y: 4 });
     expect(lastSnapshot).toMatchObject({ unconfirmedCount: 0, stuckIds: ['x'] });

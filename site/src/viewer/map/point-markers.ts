@@ -4,7 +4,6 @@ import { escapeHtml } from '../core/html';
 import { formatNumber, padTwoDigits } from '../core/format';
 import { replayAnimation } from '../core/animation';
 import { reducedMotionQuery } from '../core/media-queries';
-import { activeExperiments } from '../core/performance-experiments';
 import { catalog, getCategory, getPoint, isCollectible } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
 import { selectPoint } from '../album/point-card';
@@ -57,71 +56,80 @@ function createClusterIcon(cluster: Leaflet.MarkerCluster): Leaflet.DivIcon {
   });
 }
 
+// Far away, more grouping so the map does not fill with clusters; close up, less, to see each sticker.
+// No radius goes under 72 px: two clusters do not overlap and each keeps its 44 px touch area. They are 1.5 times the
+// previous radii (48, 52, 72, 96): with fewer clusters and pins in the DOM, the phone stops stuttering at the end of a
+// pinch (decided by Paul on 12 Dec 2026, Codex review 10; zone mixing measured in
+// docs/revisiones/datos-10-fluidez/mezcla-radio.txt).
 function clusterRadiusForZoom(zoom: number): number {
-  const experimentScale = activeExperiments.has('radio') ? 1.5 : activeExperiments.has('radio125') ? 1.25 : 1;
-  if (zoom >= equivalentZoom(4)) return experimentScale * 48;
-  if (zoom >= equivalentZoom(3)) return experimentScale * 52;
-  if (zoom >= equivalentZoom(2)) return experimentScale * 72;
-  return experimentScale * 96;
+  if (zoom >= equivalentZoom(4)) return 72;
+  if (zoom >= equivalentZoom(3)) return 78;
+  if (zoom >= equivalentZoom(2)) return 108;
+  return 144;
 }
+
+// markercluster adds pins in chunks (chunkedLoading) and continues in a setTimeout. If a filter changes meanwhile,
+// removeLayers does not find the pins of the pending chunk and that chunk would add them anyway. So syncs never
+// overlap: one that arrives during a chunked add runs again when it finishes (Codex review 10, N3).
+let chunkedAddInProgress = false;
+let syncRequestedDuringChunks = false;
 
 const clusterGroup = L.markerClusterGroup({
   chunkedLoading: true,
+  // When the last chunk finishes, a sync requested meanwhile runs with the state of that moment.
+  chunkProgress: (processedCount: number, totalCount: number) => {
+    if (processedCount < totalCount) return;
+    chunkedAddInProgress = false;
+    if (syncRequestedDuringChunks) {
+      syncRequestedDuringChunks = false;
+      syncPointMarkers();
+    }
+  },
   showCoverageOnHover: false,
   zoomToBoundsOnClick: false,
   spiderfyOnMaxZoom: false,
-  animate: !reducedMotionQuery.matches && !activeExperiments.has('sinanim'),
-  // Far away, more grouping so the map does not fill with clusters; close up, less, to see each sticker.
-  // No radius goes under 48 px: two clusters do not overlap and each keeps its 44 px touch area.
+  // No animation when clusters merge and split or when the fan opens: the fan still opens, at once. The animation forced
+  // a layout on every level change and was what made zooming stutter the most (Codex review 10).
+  animate: false,
   maxClusterRadius: clusterRadiusForZoom,
   spiderLegPolylineOptions: { weight: 1.5, color: '#14181C', opacity: 0.6 },
   iconCreateFunction: createClusterIcon,
 });
 
-installClusterExperiments();
+// Two tweaks to markercluster 1.5.3 (version pinned in package.json) that use private functions; review them if it is
+// upgraded. Measured in docs/revisiones/datos-10-fluidez.md.
+// 1. On desktop it draws a quarter screen outside the view on each side, instead of a whole screen (nine screens of
+//    clusters in the DOM). On the phone markercluster already adds no margin.
+// 2. While dragging it completes the clusters every 150 ms instead of waiting for release: with little margin, a long
+//    drag left the map empty until release. On the phone it fixes the same thing, which already happened.
+const DESKTOP_OFFSCREEN_MARGIN = 0.25;
+const DRAG_COMPLETION_INTERVAL_MS = 150;
+type ClusterGroupInternals = {
+  _getExpandedVisibleBounds(): Leaflet.LatLngBounds;
+  _checkBoundsMaxLat(bounds: Leaflet.LatLngBounds): Leaflet.LatLngBounds;
+  _moveEnd(): void;
+  _mapBoundsInfinite: Leaflet.LatLngBounds;
+  _inZoomAnimation: number;
+  _map: Leaflet.Map | null;
+  options: Leaflet.MarkerClusterGroupOptions;
+};
+const clusterGroupInternals = clusterGroup as unknown as ClusterGroupInternals;
+clusterGroupInternals._getExpandedVisibleBounds = function (this: ClusterGroupInternals) {
+  if (!this.options.removeOutsideVisibleBounds || !this._map) return this._mapBoundsInfinite;
+  return this._checkBoundsMaxLat(this._map.getBounds().pad(L.Browser.mobile ? 0 : DESKTOP_OFFSCREEN_MARGIN));
+};
 
-function installClusterExperiments(): void {
-  const offscreenMargin = activeExperiments.has('margen50') ? 0.5 : activeExperiments.has('margen') ? 0.25 : null;
-  if (offscreenMargin !== null) {
-    // EXPERIMENT: on desktop, less margin outside the screen (markercluster uses a whole screen).
-    type ClusterGroupInternals = {
-      _getExpandedVisibleBounds(): Leaflet.LatLngBounds;
-      _checkBoundsMaxLat(bounds: Leaflet.LatLngBounds): Leaflet.LatLngBounds;
-      _mapBoundsInfinite: Leaflet.LatLngBounds;
-      _map: Leaflet.Map;
-      options: Leaflet.MarkerClusterGroupOptions;
-    };
-    const internals = clusterGroup as unknown as ClusterGroupInternals;
-    internals._getExpandedVisibleBounds = function (this: ClusterGroupInternals) {
-      if (!this.options.removeOutsideVisibleBounds) return this._mapBoundsInfinite;
-      const padding = L.Browser.mobile && !activeExperiments.has('margenmovil') ? 0 : offscreenMargin;
-      return this._checkBoundsMaxLat(this._map.getBounds().pad(padding));
-    };
-  }
-  if (activeExperiments.has('vivo')) {
-    // EXPERIMENT: complete the clusters while dragging (drag and inertia only, never during zoom).
-    const internals = clusterGroup as unknown as { _moveEnd(): void; _inZoomAnimation: number };
-    const throttleMs = activeExperiments.has('vivo100') ? 100 : activeExperiments.has('vivo60') ? 60 : 150;
-    let lastUpdateMs = 0;
-    let dragging = false;
-    let zooming = false;
-    clusterGroup.on('add', () => {
-      leafletMap.on({
-        dragstart: () => (dragging = true),
-        moveend: () => (dragging = false),
-        zoomstart: () => (zooming = true),
-        zoomend: () => (zooming = false),
-        move: () => {
-          if (!dragging || zooming || internals._inZoomAnimation) return;
-          const nowMs = performance.now();
-          if (nowMs - lastUpdateMs < throttleMs) return;
-          lastUpdateMs = nowMs;
-          internals._moveEnd();
-        },
-      });
-    });
-  }
-  if (activeExperiments.has('ver')) Object.assign(window, { __pilas: clusterGroup, __punto: getPoint });
+// Only between the start of a drag and the end of its movement (inertia included), and never during a zoom: during a
+// zoom markercluster changes level and _moveEnd would mix the stored level with the map's (Codex review 10).
+let dragging = false;
+let zooming = false;
+let lastDragCompletionMs = 0;
+function completeClustersWhileDragging(): void {
+  if (!dragging || zooming || clusterGroupInternals._inZoomAnimation || !clusterGroupInternals._map) return;
+  const nowMs = performance.now();
+  if (nowMs - lastDragCompletionMs < DRAG_COMPLETION_INTERVAL_MS) return;
+  lastDragCompletionMs = nowMs;
+  clusterGroupInternals._moveEnd();
 }
 
 const markersByPointId = new Map<string, PointMarker>();
@@ -181,6 +189,10 @@ const belongsInCluster = (point: MapPoint): boolean =>
 
 /** Brings the markers on the map in line with the filters and the selected point. */
 export function syncPointMarkers(): void {
+  if (chunkedAddInProgress) {
+    syncRequestedDuringChunks = true;
+    return;
+  }
   if (standalonePointId && standalonePointId !== viewerState.selectedPointId) {
     const marker = markersByPointId.get(standalonePointId);
     marker?.unbindTooltip();
@@ -202,16 +214,30 @@ export function syncPointMarkers(): void {
     }
   }
   if (markersToRemove.length) clusterGroup.removeLayers(markersToRemove);
-  if (markersToAdd.length) clusterGroup.addLayers(markersToAdd);
+  if (markersToAdd.length) {
+    // Outside the map markercluster neither processes chunks nor reports the end: there is nothing to wait for.
+    chunkedAddInProgress = leafletMap.hasLayer(clusterGroup);
+    clusterGroup.addLayers(markersToAdd);
+  }
   const selectedId = viewerState.selectedPointId;
   if (selectedId && standalonePointId !== selectedId && !isFaceDown(getPoint(selectedId))) {
     getOrCreateMarker(getPoint(selectedId)).addTo(leafletMap);
     standalonePointId = selectedId;
+    // If this sync arrived late (it waited for a chunked add), selectPoint() is gone: the permanent label and the
+    // selected look are set here (Codex review 10, N7).
+    refreshPointMarker(getPoint(selectedId));
   }
 }
 
 export function installPointMarkers(): void {
   leafletMap.addLayer(clusterGroup);
+  leafletMap.on({
+    dragstart: () => (dragging = true),
+    moveend: () => (dragging = false),
+    zoomstart: () => (zooming = true),
+    zoomend: () => (zooming = false),
+    move: completeClustersWhileDragging,
+  });
   clusterGroup.on('clusterclick', (event) => {
     const cluster = (event as Leaflet.LeafletEvent & { layer: Leaflet.MarkerCluster }).layer;
     const coveredHeight = getCoveredMapHeight();

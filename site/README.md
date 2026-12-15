@@ -30,17 +30,17 @@ cp .env.example .env.local      # y completar; .env.local no se sube
 npm run dev
 ```
 
-| Comando                                            | Qué hace                                                               |
-| -------------------------------------------------- | ---------------------------------------------------------------------- |
+| Comando                                                 | Qué hace                                                               |
+| ------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `npm run lint`, `npm run format:check`, `npm run check` | ESLint, Prettier y tipos                                               |
-| `npm test`                                         | Pruebas unitarias                                                      |
-| `npm run test:e2e`                                 | Pruebas del visor en Chromium (teléfono y escritorio), tras `build`    |
-| `npm run test:emulator`                              | Reglas de Firestore, respaldo y primer moderador contra los emuladores |
-| `npm run backup`                                | Exporta Firestore a `../respaldos/` (fuera de git)                     |
-| `npm run restore -- --archivo <ruta>`            | Restaura un respaldo; se niega si la base tiene datos                  |
-| `npm run rehearse-backup`                          | Respalda, vacía, restaura y compara, solo en `leonidario-dev`          |
-| `npm run first-moderator -- --email <correo>`            | Crea el primer moderador; la cuenta tiene que haber iniciado sesión    |
-| `npm run finish-deletions`                        | Completa los borrados de cuenta que quedaron a medias (D-16)           |
+| `npm test`                                              | Pruebas unitarias                                                      |
+| `npm run test:e2e`                                      | Pruebas del visor en Chromium (teléfono y escritorio), tras `build`    |
+| `npm run test:emulator`                                 | Reglas de Firestore, respaldo y primer moderador contra los emuladores |
+| `npm run backup`                                        | Exporta Firestore a `../respaldos/` (fuera de git)                     |
+| `npm run restore -- --archivo <ruta>`                   | Restaura un respaldo; se niega si la base tiene datos                  |
+| `npm run rehearse-backup`                               | Respalda, vacía, restaura y compara, solo en `leonidario-dev`          |
+| `npm run first-moderator -- --email <correo>`           | Crea el primer moderador; la cuenta tiene que haber iniciado sesión    |
+| `npm run finish-deletions`                              | Completa los borrados de cuenta que quedaron a medias (D-16)           |
 
 Por defecto todo usa `leonidario-dev`, con la llave de `sitio-servidor` (D-10). Producción pide `--prod --confirmar leonidario-prod` y una llave temporal en `FIREBASE_SERVICE_ACCOUNT_PROD`, que se borra al terminar. Los scripts se niegan a correr si heredan variables del emulador. Con la aplicación abierta a escrituras, respaldar y restaurar se hace con las escrituras cerradas (D-20).
 

@@ -46,6 +46,8 @@ export interface ProgressSyncCallbacks {
   onChange: (snapshot: SyncSnapshot) => void;
   /** The account does not accept progress (being deleted or missing): sync stops. */
   onStop: (reason: SyncStopReason) => void;
+  /** The connection with the account changed: offline, or the last send or download failed. */
+  onConnectivityChange?: (failing: boolean) => void;
 }
 
 export type SyncStopReason = 'cuenta' | 'sesion';
@@ -135,6 +137,14 @@ const updateRecord = (transform: (record: LocalSyncRecord) => LocalSyncRecord): 
     return { record, result: record };
   });
 
+/** Offline, or the last exchange with the account failed: what was marked waits in this browser. */
+let connectionFailing = false;
+function reportConnectivity(failingNow: boolean): void {
+  if (failingNow === connectionFailing) return;
+  connectionFailing = failingNow;
+  callbacks?.onConnectivityChange?.(connectionFailing);
+}
+
 function notifyChange(record: LocalSyncRecord): void {
   callbacks?.onChange({
     stuckIds: stuckStickerIds(record),
@@ -187,13 +197,18 @@ async function downloadAccountState(rejection?: Rejection): Promise<boolean> {
   try {
     response = await requestProgressApi('GET');
   } catch {
+    reportConnectivity(true);
     return false;
   }
   if (response.status === 401 || response.status === 403) {
     stopSync(stopReasonForStatus(response.status));
     return false;
   }
-  if (!response.ok) return false;
+  if (!response.ok) {
+    reportConnectivity(true);
+    return false;
+  }
+  reportConnectivity(navigator.onLine === false);
   const accountSnapshot = (await response.json()) as AccountSnapshot;
   const uid = session?.uid;
   const waitingChanges = changesWaitingForSession ?? new Map<string, StickerState>();
@@ -234,10 +249,12 @@ async function sendPendingBatch({ pageHiding = false } = {}): Promise<void> {
     const { resultado } = (await response.json()) as { resultado: BatchResult };
     const record = await updateRecord((current) => applyBatchResult(current, resultado));
     consecutiveFailures = 0;
+    reportConnectivity(navigator.onLine === false);
     notifyChange(record);
     if (unconfirmedChangeCount(record) > 0) scheduleSend(SEND_INTERVAL_MS);
   } catch {
     consecutiveFailures += 1;
+    reportConnectivity(true);
     scheduleSend(Math.min(MAX_BACKOFF_MS, SEND_INTERVAL_MS * 2 ** (consecutiveFailures - 1)));
   } finally {
     sendInFlight = false;
@@ -259,6 +276,7 @@ export async function startProgressSync(
   callbacks = syncCallbacks;
   recordInMemory = null;
   consecutiveFailures = 0;
+  connectionFailing = false;
   lastWriteFailed = false;
   // The last known account state shows right away; the first time the download is awaited, so the screen is not
   // emptied while it arrives.
@@ -326,6 +344,9 @@ export function installProgressSync(): void {
   });
   addEventListener('online', () => {
     if (session) void downloadAccountState().then((downloaded) => downloaded && scheduleSend(0));
+  });
+  addEventListener('offline', () => {
+    if (session) reportConnectivity(true);
   });
   // Another tab changed the record: show the same here.
   addEventListener('storage', (event) => {

@@ -15,6 +15,7 @@ import type {
 
 const UNVERIFIED_FLAG = 1;
 const MISSION_FLAG = 2;
+const ULTIMATE_EDITION_FLAG = 4;
 
 let resolvePointsDataReady: () => void = () => {};
 /** Resolves when the points arrive. Account sync waits for it before showing progress. */
@@ -113,20 +114,39 @@ export function preparePointsCatalog(raw: RawPointsData, target: PointsCatalog =
       area,
       source: itemAt(target.sources, sourceIndex, 'fuente'),
       unverified: (flags & UNVERIFIED_FLAG) === UNVERIFIED_FLAG,
+      ultimateEditionOnly: (flags & ULTIMATE_EDITION_FLAG) === ULTIMATE_EDITION_FLAG,
       isMission: (flags & MISSION_FLAG) === MISSION_FLAG,
       realWorldEquivalent,
     }),
   );
   for (const point of target.points) {
     target.pointsById.set(point.id, point);
-    const key = zoneCategoryKey(point.zoneId, point.categoryId);
-    const pointsInCell = target.pointsByZoneAndCategory.get(key);
-    if (pointsInCell) pointsInCell.push(point);
-    else target.pointsByZoneAndCategory.set(key, [point]);
+    for (const key of [
+      zoneCategoryKey(point.zoneId, point.categoryId),
+      zoneCategoryKey(LEONIDA_ZONE_ID, point.categoryId),
+    ]) {
+      const pointsInCell = target.pointsByZoneAndCategory.get(key);
+      if (pointsInCell) pointsInCell.push(point);
+      else target.pointsByZoneAndCategory.set(key, [point]);
+    }
   }
   if (target === catalog) resolvePointsDataReady();
   return target;
 }
+
+/**
+ * "Leonida": the home page (/) shows the whole map and the page gathers every zone. It is not a zone of the data:
+ * getZone knows it, pointsByZoneAndCategory fills it and zoneExists does not count it (a ?zona=leonida link does not
+ * exist).
+ */
+export const LEONIDA_ZONE_ID = 'leonida';
+export const LEONIDA_ZONE: Zone = {
+  id: LEONIDA_ZONE_ID,
+  name: 'Leonida',
+  shortName: 'Leonida',
+  abbreviation: 'LE',
+  center: [-227.9, 163.2],
+};
 
 function findById<Item extends { id: string }>(items: Item[], id: string, description: string): Item {
   const item = items.find((candidate) => candidate.id === id);
@@ -134,7 +154,8 @@ function findById<Item extends { id: string }>(items: Item[], id: string, descri
   return item;
 }
 
-export const getZone = (id: string): Zone => findById(catalog.zones, id, 'la zona');
+export const getZone = (id: string): Zone =>
+  id === LEONIDA_ZONE_ID ? LEONIDA_ZONE : findById(catalog.zones, id, 'la zona');
 export const getCategory = (id: string): Category => findById(catalog.categories, id, 'la categoría');
 export const getGroup = (id: string): Group => findById(catalog.groups, id, 'el grupo');
 export const zoneExists = (id: string): boolean => catalog.zones.some((zone) => zone.id === id);

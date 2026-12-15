@@ -67,6 +67,7 @@ function cardDetails(point: MapPoint, collectible: boolean, stuck: boolean): [st
     collectible && stuck ? ['En tu álbum', unstickButton] : null,
     point.unverified ? ['Sin verificar', 'nadie lo ha confirmado todavía'] : null,
     point.isMission ? ['Misiones', 'su nota menciona misiones o la historia'] : null,
+    point.ultimateEditionOnly ? ['Edición', 'solo está en la Ultimate Edition del juego'] : null,
     ['Fuente', sourceLink],
   ];
   return rows.filter((row): row is [string, string] => row !== null);

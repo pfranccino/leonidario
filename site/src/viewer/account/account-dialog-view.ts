@@ -1,6 +1,6 @@
 // HTML of the account dialog body, from a snapshot of the dialog state. No side effects.
 import { escapeHtml } from '../core/html';
-import type { AccountSyncStatus } from '../sync/account-progress-bridge';
+import type { AccountSyncStatus } from '../sync/account-sync-status';
 
 export interface AccountDialogViewState {
   /** Email of the signed-in user, '' when signed in without one, or null when signed out. */
