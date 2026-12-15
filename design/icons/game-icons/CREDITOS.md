@@ -2,7 +2,7 @@
 
 Glifos de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/deed.es). Los SVG de esta carpeta son los originales del repositorio [game-icons/icons](https://github.com/game-icons/icons).
 
-Cambios hechos al usarlos en el sitio: `diseno/herramientas/generar_iconos.py` toma solo la silueta, sin el cuadrado de fondo, y el sitio la pinta con sus colores. Qué glifo usa cada categoría lo define `diseno/herramientas/taxonomia.json`; son provisionales (D-03).
+Cambios hechos al usarlos en el sitio: `design/tools/build_icon_assets.py` toma solo la silueta, sin el cuadrado de fondo, y el sitio la pinta con sus colores. Qué glifo usa cada categoría lo define `design/tools/taxonomia.json`; son provisionales (D-03).
 
 | Dónde se usa | Glifo | Autor | Archivo |
 |---|---|---|---|
