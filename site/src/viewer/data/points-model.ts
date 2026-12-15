@@ -1,0 +1,146 @@
+// Types of the Leonida points data. Raw types describe the JSON written by the importer
+// (design/tools/import_sources.py); the rest is the model the viewer works with.
+//
+// DATA FORMAT: the raw JSON keys are in Spanish (zonas, puntos…); only RawPointsData and its parts use them.
+
+export type LatLng = [number, number];
+
+export interface RawZone {
+  id: string;
+  nombre: string;
+  corto: string;
+  sigla: string;
+  centro: LatLng;
+}
+export interface RawGroup {
+  id: string;
+  nombre: string;
+  glifo: string;
+  marcable: boolean;
+}
+export interface RawCategory {
+  id: string;
+  nombre: string;
+  grupo: string;
+  glifo: string;
+}
+export interface RawDataSource {
+  id: string;
+  nombre: string;
+  autor: string;
+  url: string;
+  licencia: string;
+  licenciaUrl?: string;
+  uso: string;
+  aviso?: string;
+}
+
+export interface Zone {
+  id: string;
+  name: string;
+  /** Short name for the tabs. */
+  shortName: string;
+  abbreviation: string;
+  center: LatLng;
+}
+
+export interface Group {
+  id: string;
+  name: string;
+  /** game-icons.net path "author/file" of its glyph. */
+  glyphPath: string;
+  /** Points of a collectible group are stickers that count for the album; the rest are places. */
+  collectible: boolean;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  groupId: string;
+  glyphPath: string;
+}
+
+export interface DataSource {
+  id: string;
+  name: string;
+  author: string;
+  url: string;
+  license: string;
+  licenseUrl?: string;
+  /** What was taken and how it was changed (CC BY asks for it). */
+  usage: string;
+  notice?: string;
+}
+
+/** [name, lat, lng, level] */
+export type MapLabel = [string, number, number, number];
+
+/**
+ * [id, category index, zone index, number, lat, lng, name, type index, text index, area, source index, flags,
+ * real-world equivalent, short name]
+ */
+export type RawPoint = [
+  string,
+  number,
+  number,
+  number,
+  number,
+  number,
+  string,
+  number,
+  number,
+  string,
+  number,
+  number,
+  string,
+  string | number,
+];
+
+export interface RawPointsData {
+  generado: string;
+  zonas: RawZone[];
+  grupos: RawGroup[];
+  categorias: RawCategory[];
+  fuentes: RawDataSource[];
+  poligonos: LatLng[][];
+  rotulos?: MapLabel[];
+  alias?: Record<string, string>;
+  tipos: string[];
+  textos: string[];
+  puntos: RawPoint[];
+}
+
+export interface MapPoint {
+  id: string;
+  categoryId: string;
+  zoneId: string;
+  number: number;
+  latLng: LatLng;
+  name: string;
+  /** Name for the sticker, without the repeated type. */
+  shortName: string;
+  type: string | null;
+  text: string;
+  area: string;
+  source: DataSource;
+  unverified: boolean;
+  /** Its name or note mentions missions or the story. */
+  isMission: boolean;
+  realWorldEquivalent: string;
+  /** Normalized text for search, computed the first time it is needed. */
+  searchText?: string;
+}
+
+export interface PointsCatalog {
+  zones: Zone[];
+  groups: Group[];
+  categories: Category[];
+  sources: DataSource[];
+  zonePolygons: LatLng[][];
+  /** Old id → current id. */
+  currentIdByOldId: Record<string, string>;
+  points: MapPoint[];
+  pointsById: Map<string, MapPoint>;
+  /** "zone|category" → points sorted by number */
+  pointsByZoneAndCategory: Map<string, MapPoint[]>;
+}

@@ -1,0 +1,181 @@
+// The album page: puts together the controls, the index or the open card, and handles the page's clicks.
+import { findElement, requireElement } from '../core/dom';
+import { replayAnimation } from '../core/animation';
+import { PREFERENCE_KEYS, savePreference } from '../core/preferences';
+import { getCategory, getPoint, getZone } from '../data/points-catalog';
+import { equivalentZoom, flyTo, renderGoToZoneButton } from '../map/map-view';
+import { refreshPointMarker, syncPointMarkers } from '../map/point-markers';
+import { syncUrlWithView } from '../state/url-state';
+import { SLOTS_PER_PAGE, viewerState } from '../state/viewer-state';
+import { showToast } from '../ui/toast';
+import { renderCategoryIndex } from './category-index';
+import { renderMissingNearby } from './missing-nearby';
+import { renderGroupFilters, renderProgressBand, renderZoneTabs } from './page-controls';
+import {
+  closePointCard,
+  renderPointCard,
+  revealMission,
+  selectPoint,
+  sharePoint,
+  stickPoint,
+  unstickPoint,
+} from './point-card';
+
+export { renderMissingNearby };
+
+const albumElement = requireElement('#album');
+const pageElement = requireElement('#pagina');
+const indexViewElement = requireElement('#vista');
+const cardElement = requireElement('#ficha');
+
+export function renderAlbumPage({ zoneChanged = false, bounceCounter = false } = {}): void {
+  renderProgressBand({ bounceCounter });
+  if (!viewerState.selectedPointId) renderMissingNearby();
+  renderZoneTabs();
+  renderGroupFilters();
+  const selectedId = viewerState.selectedPointId;
+  pageElement.classList.toggle('con-ficha', Boolean(selectedId));
+  albumElement.dataset['vista'] = selectedId ? 'ficha' : 'pagina';
+  if (selectedId) {
+    indexViewElement.hidden = true;
+    cardElement.hidden = false;
+    renderPointCard(getPoint(selectedId));
+  } else {
+    cardElement.hidden = true;
+    indexViewElement.hidden = false;
+    renderCategoryIndex();
+  }
+  if (zoneChanged) replayAnimation(pageElement, 'cambia');
+  renderGoToZoneButton();
+}
+
+/** Scrolls only the tab row, without moving the page. */
+function scrollZoneTabIntoView(zoneId: string): void {
+  const tab = findElement(`.zona-tab[data-zona="${zoneId}"]`);
+  const tabRow = requireElement('#zonas-lista');
+  if (tab) tabRow.scrollLeft = Math.max(0, tab.offsetLeft - tabRow.offsetLeft - 16);
+}
+
+export function changeZone(zoneId: string, { moveMap }: { moveMap: boolean }): void {
+  const previouslySelectedId = viewerState.selectedPointId;
+  viewerState.zoneId = zoneId;
+  viewerState.selectedPointId = null;
+  viewerState.visibleSlotCount = SLOTS_PER_PAGE;
+  renderAlbumPage({ zoneChanged: true });
+  scrollZoneTabIntoView(zoneId);
+  if (previouslySelectedId) {
+    syncPointMarkers();
+    refreshPointMarker(getPoint(previouslySelectedId));
+  }
+  syncUrlWithView();
+  if (moveMap) flyTo(getZone(zoneId).center, equivalentZoom(2.5));
+}
+
+function toggleCategory(categoryId: string): void {
+  viewerState.openCategoryId = viewerState.openCategoryId === categoryId ? null : categoryId;
+  viewerState.visibleSlotCount = SLOTS_PER_PAGE;
+  renderCategoryIndex();
+  syncPointMarkers();
+  syncUrlWithView();
+  findElement(`.seccion-cabeza[data-seccion="${categoryId}"]`)?.focus({ preventScroll: true });
+}
+
+function toggleGroup(groupId: string): void {
+  if (viewerState.hiddenGroupIds.has(groupId)) viewerState.hiddenGroupIds.delete(groupId);
+  else viewerState.hiddenGroupIds.add(groupId);
+  // An open category of a group being hidden closes with it.
+  const openCategoryId = viewerState.openCategoryId;
+  if (openCategoryId && viewerState.hiddenGroupIds.has(getCategory(openCategoryId).groupId)) {
+    viewerState.openCategoryId = null;
+  }
+  syncPointMarkers();
+  renderGroupFilters();
+  if (!viewerState.selectedPointId) renderCategoryIndex();
+  syncUrlWithView();
+  findElement(`.filtro[data-grupo="${groupId}"]`)?.focus({ preventScroll: true });
+}
+
+function toggleMissions(): void {
+  viewerState.missionsVisible = !viewerState.missionsVisible;
+  savePreference(PREFERENCE_KEYS.missions, viewerState.missionsVisible ? 'visibles' : 'ocultas');
+  viewerState.visibleSlotCount = SLOTS_PER_PAGE;
+  // When hiding them, an open mission card closes too and the ones seen one by one are forgotten.
+  if (!viewerState.missionsVisible) {
+    viewerState.revealedMissionIds.clear();
+    const openPoint = viewerState.selectedPointId ? getPoint(viewerState.selectedPointId) : null;
+    if (openPoint?.isMission) {
+      viewerState.selectedPointId = null;
+      refreshPointMarker(openPoint);
+      syncUrlWithView();
+    }
+  }
+  syncPointMarkers();
+  renderAlbumPage();
+  findElement('[data-misiones]')?.focus({ preventScroll: true });
+  showToast(
+    viewerState.missionsVisible
+      ? 'Misiones a la vista. Bajo tu responsabilidad.'
+      : 'Misiones ocultas. La historia queda intacta.',
+  );
+}
+
+function showMoreSlots(): void {
+  const firstNewSlotIndex = viewerState.visibleSlotCount;
+  viewerState.visibleSlotCount += SLOTS_PER_PAGE;
+  renderCategoryIndex();
+  // Focus moves to the first new sticker, so it does not go back to the top of the list.
+  findElement(`.seccion.es-abierta .casilleros li:nth-child(${firstNewSlotIndex + 1}) .casillero`)?.focus();
+}
+
+function runCardAction(actionButton: HTMLElement): void {
+  if (!viewerState.selectedPointId) return;
+  const point = getPoint(viewerState.selectedPointId);
+  const action = actionButton.dataset['accion'];
+  if (action === 'volver') closePointCard();
+  if (action === 'pegar') stickPoint(point);
+  if (action === 'despegar') unstickPoint(point);
+  if (action === 'compartir') void sharePoint(point);
+  if (action === 'revelar') revealMission(point);
+  if (action === 'siguiente') selectPoint(actionButton.dataset['puntoSiguiente'] ?? '');
+}
+
+function handlePageClick(event: MouseEvent): void {
+  const target = event.target as Element;
+
+  const zoneTab = target.closest<HTMLElement>('.zona-tab');
+  if (zoneTab) {
+    const zoneId = zoneTab.dataset['zona'] ?? viewerState.zoneId;
+    changeZone(zoneId, { moveMap: true });
+    findElement(`.zona-tab[data-zona="${zoneId}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+  const groupFilter = target.closest<HTMLElement>('[data-grupo]');
+  if (groupFilter) return toggleGroup(groupFilter.dataset['grupo'] ?? '');
+  if (target.closest('[data-misiones]')) return toggleMissions();
+  if (target.closest('[data-mostrar-todo]')) {
+    viewerState.hiddenGroupIds.clear();
+    syncPointMarkers();
+    renderAlbumPage();
+    return;
+  }
+  const sectionHeader = target.closest<HTMLElement>('.seccion-cabeza');
+  if (sectionHeader) return toggleCategory(sectionHeader.dataset['seccion'] ?? '');
+  if (target.closest('[data-cerrar-seccion]')) {
+    if (viewerState.openCategoryId) toggleCategory(viewerState.openCategoryId);
+    return;
+  }
+  if (target.closest('[data-mas]')) return showMoreSlots();
+  const slot = target.closest<HTMLElement>('.casillero');
+  if (slot) return selectPoint(slot.dataset['punto'] ?? '');
+  const actionButton = target.closest<HTMLElement>('[data-accion]');
+  if (actionButton) runCardAction(actionButton);
+}
+
+export function installAlbumPage(): void {
+  pageElement.addEventListener('click', handlePageClick);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && viewerState.selectedPointId && !document.querySelector('dialog[open]')) {
+      closePointCard();
+    }
+  });
+}
