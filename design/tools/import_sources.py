@@ -70,17 +70,21 @@ CATEGORY_BY_OGM_KIND = {
     # Since 11 Dec 2026 the source gives its own kind to what used to be "other" with a type.
     "loot": "cajas-botin", "scoop": "contenedores", "easteregg": "secretos", "watch": "relojes", "kittylab": "laboratorios",
     "doubloon": "doblones", "clothing": "ropa",
+    # Since 21 Dec 2026: Bret's hunting target decks.
+    "bret": "mazos-bret",
 }
 CATEGORY_BY_OGM_OTHER_TYPE = {
     "Yellow Loot Box": "cajas-botin", "Scoop Container": "contenedores", "Easter Egg": "secretos",
     "Helipad": "helipuertos", "helipad": "helipuertos", "Luxury Watch": "relojes", "Parking Garage": "estacionamientos",
     "Kitty Litter Lab": "laboratorios", "Wyman Car": "vehiculos", "Waink Noflusher": "waink", "Armor Spawn": "armas",
     "Car Dealership": "tiendas", "Clothing Souvenir": "ropa", "Clothing Sportswear": "ropa", "Shipwreck": "tesoros",
+    "Animal Spawn": "animales",
 }
 
 # Source type (English) -> type shown on the site (Spanish).
 SPANISH_TYPE = {
     "Yellow Loot Box": "Caja amarilla de botín", "Random event": "Evento aleatorio",
+    "Target deck": "Mazo de presas", "Animal Spawn": "Animal",
     "Standout vehicle": "Vehículo destacado", "Safe": "Caja fuerte", "Bus stop": "Parada de bus",
     "Hidden package": "Paquete oculto", "Scoop Container": "Contenedor Scoop", "Under the bridge": "Vuelo bajo puente",
     "ATM": "Cajero automático", "Weapon pickup": "Arma para recoger", "Street food": "Comida callejera",
@@ -153,8 +157,9 @@ MISSION_PATTERN = re.compile(
 
 # A removed point the source replaced leads to the one that remained, so whoever marked it keeps it. The reason says
 # so: "Duplicate of food-and-drink-002", "Misplaced copy of landmark-062", "...; now clothing-pickups-9071" or
-# "...; the yellow loot box there is card-delights-016".
-REPLACEMENT_IN_REASON = re.compile(r"(?:Duplicate of|Misplaced copy of|\bnow|there is) ([A-Za-z][A-Za-z0-9-]*\d)\b")
+# "...; the yellow loot box there is card-delights-016" or "...; standout-vehicle-058 is the same Speedy Boomazoom".
+REPLACEMENT_IN_REASON = re.compile(
+    r"(?:Duplicate of|Misplaced copy of|\bnow|there is) ([A-Za-z][A-Za-z0-9-]*\d)\b|\b([A-Za-z][A-Za-z0-9-]*\d) is the same\b")
 SAME_PLACE_MAX_DISTANCE = 0.1  # units: 3 m
 
 # Map labels: area names that start with a street use the part that follows.
@@ -246,7 +251,7 @@ def import_ogm_locations(read_source, collection):
     removed_ids = {removed["id"] for removed in removed_entries}
     replacement_by_removed_id = {}
     for removed in removed_entries:
-        replacements = REPLACEMENT_IN_REASON.findall(removed.get("reason") or "")
+        replacements = [before or after for before, after in REPLACEMENT_IN_REASON.findall(removed.get("reason") or "")]
         if replacements:
             replacement_by_removed_id[removed["id"]] = replacements[-1]
     for location in locations:
