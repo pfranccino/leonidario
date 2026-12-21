@@ -9,4 +9,4 @@
 export const TERMS_VERSION = '2026-12-10';
 
 /** Date of the last edit of /terminos and /privacidad, as the pages show it. */
-export const LEGAL_TEXTS_DATE = '10 de diciembre de 2026';
+export const LEGAL_TEXTS_DATE = '21 de diciembre de 2026';

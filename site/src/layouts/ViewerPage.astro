@@ -110,6 +110,8 @@ const structuredData = {
     <link rel="preconnect" href={tilesOrigin} />
     <!-- Vercel Web Analytics, Hobby plan: no cookies, 50,000 events a month. -->
     <script is:inline defer src="/_vercel/insights/script.js"></script>
+    <!-- Vercel Speed Insights, Hobby plan: 10,000 events a month; half the visits are measured to stay under it. -->
+    <script is:inline defer data-sample-rate="0.5" src="/_vercel/speed-insights/script.js"></script>
   </head>
   <body>
     <!-- Requests the glyph sprite while reading the HTML. A preload does not help: the browser does not reuse it for <use>. -->
