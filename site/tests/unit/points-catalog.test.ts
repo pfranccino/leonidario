@@ -46,6 +46,13 @@ describe('points catalog', () => {
     expect(ultimateEditionPoints.length).toBeLessThan(100);
   });
 
+  it("brings Bret's target decks and the animals as their own categories (21 Dec sources)", () => {
+    const countIn = (categoryId: string) =>
+      pointsCatalog.points.filter((point) => point.categoryId === categoryId).length;
+    expect(countIn('mazos-bret')).toBe(15);
+    expect(countIn('animales')).toBeGreaterThan(0);
+  });
+
   it('a point the source removed in favour of a replacement leads to the one that remained', () => {
     // "A clothing pickup, not a clothes shop (#157); now clothing-pickups-9071"
     expect(resolveCurrentId('clothing-071', pointsCatalog.currentIdByOldId)).toBe('clothing-pickups-9071');

@@ -17,11 +17,13 @@ Cambios hechos al usarlos en el sitio: `design/tools/build_icon_assets.py` toma 
 | Categoría: Cajas amarillas de botín       | [Wooden crate](https://game-icons.net/1x1/delapouite/wooden-crate.html)           | Delapouite   | `delapouite__wooden-crate.svg`      |
 | Categoría: Meteoritos                     | [Meteor impact](https://game-icons.net/1x1/lorc/meteor-impact.html)               | Lorc         | `lorc__meteor-impact.svg`           |
 | Categoría: Tesoros                        | [Locked chest](https://game-icons.net/1x1/lorc/locked-chest.html)                 | Lorc         | `lorc__locked-chest.svg`            |
+| Categoría: Doblones de oro                | [Two coins](https://game-icons.net/1x1/delapouite/two-coins.html)                 | Delapouite   | `delapouite__two-coins.svg`         |
 | Categoría: Vehículos destacados           | [City car](https://game-icons.net/1x1/delapouite/city-car.html)                   | Delapouite   | `delapouite__city-car.svg`          |
 | Categoría: Revistas, libros y cómics      | [Newspaper](https://game-icons.net/1x1/delapouite/newspaper.html)                 | Delapouite   | `delapouite__newspaper.svg`         |
 | Categoría: Hallazgos de WAiNK             | [Smartphone](https://game-icons.net/1x1/delapouite/smartphone.html)               | Delapouite   | `delapouite__smartphone.svg`        |
 | Categoría: Arte urbano de Ahol            | [Spray](https://game-icons.net/1x1/lorc/spray.html)                               | Lorc         | `lorc__spray.svg`                   |
 | Categoría: Relojes de lujo                | [Watch](https://game-icons.net/1x1/delapouite/watch.html)                         | Delapouite   | `delapouite__watch.svg`             |
+| Categoría: Ropa                           | [T-shirt](https://game-icons.net/1x1/delapouite/t-shirt.html)                     | Delapouite   | `delapouite__t-shirt.svg`           |
 | Categoría: Hallazgos submarinos           | [Diving helmet](https://game-icons.net/1x1/delapouite/diving-helmet.html)         | Delapouite   | `delapouite__diving-helmet.svg`     |
 | Categoría: Intercambio de libros          | [Book pile](https://game-icons.net/1x1/delapouite/book-pile.html)                 | Delapouite   | `delapouite__book-pile.svg`         |
 | Categoría: Listas de música únicas        | [Audio cassette](https://game-icons.net/1x1/delapouite/audio-cassette.html)       | Delapouite   | `delapouite__audio-cassette.svg`    |
@@ -38,6 +40,7 @@ Cambios hechos al usarlos en el sitio: `design/tools/build_icon_assets.py` toma 
 | Categoría: Vuelos de cuchillo             | [Knife thrust](https://game-icons.net/1x1/lorc/knife-thrust.html)                 | Lorc         | `lorc__knife-thrust.svg`            |
 | Categoría: Puntos de pesca                | [Fishing hook](https://game-icons.net/1x1/lorc/fishing-hook.html)                 | Lorc         | `lorc__fishing-hook.svg`            |
 | Categoría: Caza                           | [Deer track](https://game-icons.net/1x1/delapouite/deer-track.html)               | Delapouite   | `delapouite__deer-track.svg`        |
+| Categoría: Mazos de Bret                  | [Hunting horn](https://game-icons.net/1x1/lorc/hunting-horn.html)                 | Lorc         | `lorc__hunting-horn.svg`            |
 | Categoría: Campos de tiro                 | [Bullseye](https://game-icons.net/1x1/skoll/bullseye.html)                        | Skoll        | `skoll__bullseye.svg`               |
 | Categoría: Puntos de meditación           | [Meditation](https://game-icons.net/1x1/lorc/meditation.html)                     | Lorc         | `lorc__meditation.svg`              |
 | Categoría: Cajas fuertes                  | [Strongbox](https://game-icons.net/1x1/delapouite/strongbox.html)                 | Delapouite   | `delapouite__strongbox.svg`         |
@@ -53,6 +56,7 @@ Cambios hechos al usarlos en el sitio: `design/tools/build_icon_assets.py` toma 
 | Categoría: Contenedores Scoop             | [Cargo crate](https://game-icons.net/1x1/delapouite/cargo-crate.html)             | Delapouite   | `delapouite__cargo-crate.svg`       |
 | Categoría: Secretos y easter eggs         | [Easter egg](https://game-icons.net/1x1/delapouite/easter-egg.html)               | Delapouite   | `delapouite__easter-egg.svg`        |
 | Categoría: Otros hallazgos                | [Magnifying glass](https://game-icons.net/1x1/lorc/magnifying-glass.html)         | Lorc         | `lorc__magnifying-glass.svg`        |
+| Categoría: Animales                       | [Cat](https://game-icons.net/1x1/lorc/cat.html)                                   | Lorc         | `lorc__cat.svg`                     |
 | Categoría: Edificios y lugares conocidos  | [Modern city](https://game-icons.net/1x1/delapouite/modern-city.html)             | Delapouite   | `delapouite__modern-city.svg`       |
 | Categoría: Tiendas y servicios            | [Shop](https://game-icons.net/1x1/delapouite/shop.html)                           | Delapouite   | `delapouite__shop.svg`              |
 | Categoría: Comida, bares y clubes         | [Hamburger](https://game-icons.net/1x1/delapouite/hamburger.html)                 | Delapouite   | `delapouite__hamburger.svg`         |
