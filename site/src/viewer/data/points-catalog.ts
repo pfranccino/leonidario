@@ -3,6 +3,8 @@ import type {
   Category,
   DataSource,
   Group,
+  LatLng,
+  MapPlace,
   MapPoint,
   PointsCatalog,
   RawCategory,
@@ -76,6 +78,39 @@ const toDataSource = (raw: RawDataSource): DataSource => ({
 
 export const zoneCategoryKey = (zoneId: string, categoryId: string): string => `${zoneId}|${categoryId}`;
 
+/**
+ * The search's places: the names over the map, plus the areas of the addresses. An area with the name of a label adds
+ * its box to that label; the rest become places of their own, centred on their box.
+ */
+function preparePlaces(raw: RawPointsData, target: PointsCatalog): MapPlace[] {
+  const zoneIdAt = ([lat, lng]: LatLng): string =>
+    itemAt(target.zones, findZoneIndexAt(lat, lng, target.zonePolygons), 'zona').id;
+  const places: MapPlace[] = (raw.rotulos ?? []).map(([name, lat, lng, level]) => ({
+    name,
+    latLng: [lat, lng],
+    level,
+    kind: level === 1 ? 'Zona del mapa' : 'Barrio',
+    onMap: true,
+    zoneId: zoneIdAt([lat, lng]),
+  }));
+  const placesByName = new Map(places.map((place) => [place.name, place]));
+  for (const [name, kind, south, west, north, east] of raw.areas ?? []) {
+    const bounds: [LatLng, LatLng] = [
+      [south, west],
+      [north, east],
+    ];
+    const label = placesByName.get(name);
+    if (label) {
+      label.bounds = bounds;
+      if (label.level === 2) label.kind = kind;
+      continue;
+    }
+    const center: LatLng = [(south + north) / 2, (west + east) / 2];
+    places.push({ name, latLng: center, level: 2, kind, onMap: false, bounds, zoneId: zoneIdAt(center) });
+  }
+  return places;
+}
+
 export function preparePointsCatalog(raw: RawPointsData, target: PointsCatalog = catalog): PointsCatalog {
   target.zones = raw.zonas.map(toZone);
   target.groups = raw.grupos.map(toGroup);
@@ -132,12 +167,7 @@ export function preparePointsCatalog(raw: RawPointsData, target: PointsCatalog =
       else target.pointsByZoneAndCategory.set(key, [point]);
     }
   }
-  target.places = (raw.rotulos ?? []).map(([name, lat, lng, level]) => ({
-    name,
-    latLng: [lat, lng],
-    level,
-    zoneId: itemAt(target.zones, findZoneIndexAt(lat, lng, target.zonePolygons), 'zona').id,
-  }));
+  target.places = preparePlaces(raw, target);
   if (target === catalog) resolvePointsDataReady();
   return target;
 }

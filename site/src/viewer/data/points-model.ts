@@ -75,12 +75,21 @@ export interface DataSource {
 /** [name, lat, lng, level] */
 export type MapLabel = [string, number, number, number];
 
-/** A name written over the map (a district or a neighbourhood) that the search can take you to. */
+/** [name, kind ("Barrio", "Localidad", "Isla", "Condado"), south, west, north, east]: an area for the search. */
+export type RawSearchArea = [string, string, number, number, number, number];
+
+/** A name the search can take you to: one written over the map, or an area from the addresses. */
 export interface MapPlace {
   name: string;
   latLng: LatLng;
   /** 1: district, seen from afar; 2: neighbourhood, seen up close. */
   level: number;
+  /** What it is, as the result says it. */
+  kind: string;
+  /** Its name is written over the map (a label), at latLng. */
+  onMap: boolean;
+  /** [[south, west], [north, east]]: the map frames the whole area. Without it, the map goes to latLng. */
+  bounds?: [LatLng, LatLng];
   zoneId: string;
   /** Normalised name and zone, filled on the first search. */
   searchText?: string;
@@ -115,6 +124,7 @@ export interface RawPointsData {
   fuentes: RawDataSource[];
   poligonos: LatLng[][];
   rotulos?: MapLabel[];
+  areas?: RawSearchArea[];
   alias?: Record<string, string>;
   tipos: string[];
   textos: string[];

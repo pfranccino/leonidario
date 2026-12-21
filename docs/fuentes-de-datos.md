@@ -30,6 +30,8 @@ Cambios en la importación:
 - **Retirados con reemplazo:** también se entiende "<id> is the same …". Así `standout-vehicle-254` queda como alias de `standout-vehicle-058`.
 - De los 11.184 ids publicados antes, 265 ya no existen y 67 quedan como alias de otro punto. Los otros 198: 188 lugares a los que gtadb les quitó el nombre (no cuentan para el álbum) y 10 puntos que la fuente retiró, 7 porque no están en el juego donde se marcaron y 3 marcadores de naufragio (Urca de Cinco Torres, Nuestra Señora Lujuriosa y Urca de Santa Sierra) que estaban encima de sus seis tesoros. El progreso con esos ids queda guardado aparte, como cualquier id que deja de existir.
 
+**Áreas para el buscador** (`areas` en el JSON, desde el 21 dic 2026): de las direcciones de gtadb ("Nombre, Barrio, Localidad") salen 61 áreas (21 barrios, 23 localidades, 12 islas y 5 condados), cada una con el recuadro que ocupan sus lugares (sin el 5 % más alejado de cada lado cuando hay 20 o más). Hacen falta al menos 5 lugares. Por ahora, decidido por Paul, quedan fuera las calles y carreteras (SR-120, I-404, Gellhorn Ave…) y los complejos o lugares sueltos que aparecen como parte de una dirección (Swampy Sal's, Leaf Links, Chateau Cellerica, el autódromo, el aeropuerto…). La lista está en `NOT_AN_AREA` de `import_sources.py`.
+
 El archivo pasó de 1,51 a 1,77 MB. La decisión de no partirlo ni recomprimir las teselas hasta medir la carga sigue en pie.
 
 ### Actualización del 12 dic 2026
