@@ -1,19 +1,22 @@
-// Local search over name, category, zone, area and type, ignoring accents and case (D-15).
+// Local search over name, category, zone, area and type, ignoring accents and case (D-15). The names over the map
+// (districts and neighbourhoods) come first: choosing one takes the map there.
 import { requireElement } from '../core/dom';
 import { escapeHtml } from '../core/html';
 import { formatNumber, normalizeForSearch, padTwoDigits } from '../core/format';
 import { catalog, getCategory, getZone, isCollectible } from '../data/points-catalog';
-import type { MapPoint } from '../data/points-model';
-import { selectPoint } from '../album/point-card';
+import type { MapPlace, MapPoint } from '../data/points-model';
+import { closePointCard, selectPoint } from '../album/point-card';
+import { flyToPlace } from '../map/map-view';
 import { renderUnverifiedMark } from '../album/sticker-html';
 import { isShownByMissionFilter, viewerState } from '../state/viewer-state';
-import { renderCategoryGlyph } from './icons';
+import { renderCategoryGlyph, renderIcon } from './icons';
 
 const searchDialog = requireElement<HTMLDialogElement>('#buscador');
 const searchInput = requireElement<HTMLInputElement>('#buscar');
 const summaryElement = requireElement('#buscador-resumen');
 const resultsElement = requireElement('#resultados');
 const MAX_RESULTS = 40;
+const MAX_PLACE_RESULTS = 5;
 
 function ensureSearchText(): void {
   for (const point of catalog.points) {
@@ -21,6 +24,15 @@ function ensureSearchText(): void {
       `${point.name} ${getCategory(point.categoryId).name} ${getZone(point.zoneId).name} ${point.area} ${point.type ?? ''}`,
     );
   }
+}
+
+/** Places match on their name only: "vice city" should list Vice City, not every neighbourhood inside it. */
+function findPlaces(words: readonly string[], query: string): MapPlace[] {
+  for (const place of catalog.places) place.searchText ??= normalizeForSearch(place.name);
+  return catalog.places
+    .filter((place) => words.every((word) => place.searchText?.includes(word)))
+    .sort((left, right) => Number(!left.searchText?.startsWith(query)) - Number(!right.searchText?.startsWith(query)))
+    .slice(0, MAX_PLACE_RESULTS);
 }
 
 /** Names that start with the query first, then stickers, then places. */
@@ -41,6 +53,15 @@ function summaryText(matchCount: number): string {
   return `${formatNumber(matchCount)} ${matchCount === 1 ? 'resultado' : 'resultados'}.${hiddenMissionsNote}`;
 }
 
+function renderPlaceResult(place: MapPlace): string {
+  const kind = place.level === 1 ? 'Zona del mapa' : 'Barrio';
+  return `<li><button class="resultado" type="button" data-lugar="${catalog.places.indexOf(place)}">
+      <span class="resultado-lugar" aria-hidden="true">${renderIcon('map-pin')}</span>
+      <span><span class="resultado-nombre">${escapeHtml(place.name)}</span>
+      <span class="resultado-meta">${kind} · ${escapeHtml(getZone(place.zoneId).name)} · Ir en el mapa</span></span>
+    </button></li>`;
+}
+
 function renderResult(point: MapPoint): string {
   const zone = getZone(point.zoneId);
   const collectible = isCollectible(point);
@@ -58,7 +79,7 @@ export function runSearch(): void {
   const query = normalizeForSearch(searchInput.value.trim());
   if (!query) {
     summaryElement.textContent = catalog.points.length
-      ? `Escribe para buscar entre ${formatNumber(catalog.points.length)} puntos de toda Leonida.`
+      ? `Escribe un barrio o el nombre de algo entre los ${formatNumber(catalog.points.length)} puntos de Leonida.`
       : 'Los puntos todavía no cargan.';
     resultsElement.innerHTML = '';
     return;
@@ -69,8 +90,14 @@ export function runSearch(): void {
     .filter((point) => words.every((word) => point.searchText?.includes(word)))
     .filter(isShownByMissionFilter);
   matches.sort((left, right) => resultRank(left, query) - resultRank(right, query));
-  summaryElement.textContent = summaryText(matches.length);
-  resultsElement.innerHTML = matches.slice(0, MAX_RESULTS).map(renderResult).join('');
+  const places = findPlaces(words, query);
+  summaryElement.textContent = summaryText(places.length + matches.length);
+  resultsElement.innerHTML =
+    places.map(renderPlaceResult).join('') +
+    matches
+      .slice(0, MAX_RESULTS - places.length)
+      .map(renderResult)
+      .join('');
 }
 
 export function openSearch(): void {
@@ -81,6 +108,14 @@ export function openSearch(): void {
 export function installSearchDialog(): void {
   searchInput.addEventListener('input', runSearch);
   resultsElement.addEventListener('click', (event) => {
+    const placeButton = (event.target as Element).closest<HTMLElement>('[data-lugar]');
+    const place = placeButton ? catalog.places[Number(placeButton.dataset['lugar'])] : undefined;
+    if (place) {
+      searchDialog.close();
+      if (viewerState.selectedPointId) closePointCard();
+      flyToPlace(place);
+      return;
+    }
     const resultButton = (event.target as Element).closest<HTMLElement>('[data-punto]');
     if (!resultButton) return;
     searchDialog.close();
