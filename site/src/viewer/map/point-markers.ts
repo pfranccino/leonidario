@@ -68,6 +68,9 @@ function clusterRadiusForZoom(zoom: number): number {
   return 144;
 }
 
+// Largest cluster that a tap fans out before reaching the maximum zoom; bigger ones are zoomed into.
+const MAX_SPIDERFY_MARKERS = 30;
+
 // markercluster adds pins in chunks (chunkedLoading) and continues in a setTimeout. If a filter changes meanwhile,
 // removeLayers does not find the pins of the pending chunk and that chunk would add them anyway. So syncs never
 // overlap: one that arrives during a chunked add runs again when it finishes (Codex review 10, N3).
@@ -243,14 +246,21 @@ export function installPointMarkers(): void {
     const coveredHeight = getCoveredMapHeight();
     const zoomToFit = leafletMap.getBoundsZoom(cluster.getBounds(), false, L.point(80, 80 + coveredHeight));
     const maxZoom = leafletMap.getMaxZoom();
-    if (leafletMap.getZoom() >= maxZoom || zoomToFit <= leafletMap.getZoom()) {
+    const currentZoom = leafletMap.getZoom();
+    const animate = !reducedMotionQuery.matches;
+    if (currentZoom >= maxZoom) {
       cluster.spiderfy();
+    } else if (zoomToFit <= currentZoom) {
+      // The cluster already fits on screen. A big one is not fanned out: opening thousands of pins at once froze the
+      // phone for seconds (3433 in Vice City). Zooming in on it splits it instead.
+      if (cluster.getChildCount() <= MAX_SPIDERFY_MARKERS) cluster.spiderfy();
+      else leafletMap.setView(cluster.getLatLng(), Math.min(currentZoom + 2, maxZoom), { animate });
     } else {
       leafletMap.fitBounds(cluster.getBounds(), {
         paddingTopLeft: [40, 40],
         paddingBottomRight: [40, 40 + coveredHeight],
         maxZoom,
-        animate: !reducedMotionQuery.matches,
+        animate,
       });
     }
   });
