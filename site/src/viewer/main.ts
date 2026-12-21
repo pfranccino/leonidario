@@ -102,12 +102,12 @@ setSheetPosition('asomada');
 // when the points arrive. These are the centres in data/leonida.json; if the JSON brings another one, loadViewer()
 // recentres.
 const ZONE_CENTERS: Record<string, LatLng> = {
-  'vice-city': [-233.8, 234.3],
-  'leonida-keys': [-383.7, 185.88],
-  grassrivers: [-318.81, 154.06],
-  'mount-kalaga': [-86.76, 171.01],
-  ambrosia: [-157.81, 216.38],
-  'port-gellhorn': [-173.23, 102.32],
+  'vice-city': [-235.41, 232.52],
+  'leonida-keys': [-384.38, 185.41],
+  grassrivers: [-318.47, 153.56],
+  'mount-kalaga': [-86.64, 171.26],
+  ambrosia: [-156.89, 222.32],
+  'port-gellhorn': [-175.91, 102.31],
 };
 const DEFAULT_CENTER: LatLng = [-233.69, 234.12];
 

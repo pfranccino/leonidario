@@ -1813,6 +1813,17 @@ body[data-ir-zona] .aviso-toast {
   width: 26px;
   height: 32px;
 }
+.resultado-lugar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 32px;
+  color: var(--tinta-2);
+}
+.resultado-lugar .ico {
+  width: 22px;
+  height: 22px;
+}
 .resultado-nombre {
   display: block;
   font-weight: 700;

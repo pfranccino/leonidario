@@ -208,6 +208,12 @@
       "glifo": "delapouite/deer-track"
     },
     {
+      "id": "mazos-bret",
+      "nombre": "Mazos de Bret",
+      "grupo": "actividades",
+      "glifo": "lorc/hunting-horn"
+    },
+    {
       "id": "tiro",
       "nombre": "Campos de tiro",
       "grupo": "actividades",
@@ -296,6 +302,12 @@
       "nombre": "Otros hallazgos",
       "grupo": "otros",
       "glifo": "lorc/magnifying-glass"
+    },
+    {
+      "id": "animales",
+      "nombre": "Animales",
+      "grupo": "otros",
+      "glifo": "lorc/cat"
     },
     {
       "id": "edificios",

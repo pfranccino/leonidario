@@ -44,6 +44,20 @@ test('searches without accents and opens the result', async ({ page }) => {
   await expect(page.locator('#ficha-nombre')).toBeVisible();
 });
 
+test('searching a neighbourhood takes the map there', async ({ page }) => {
+  await page.goto('/');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await page.locator('[data-abre="buscador"]').click();
+  await page.locator('#buscar').fill('downtown');
+  const placeResult = page.locator('#resultados [data-lugar]').first();
+  await expect(placeResult).toContainText('Downtown');
+  await placeResult.click();
+  await expect(page.locator('#buscador')).not.toBeVisible();
+  // Up close the neighbourhood names show, and Downtown's is on screen.
+  await expect(page.locator('#mapa')).toHaveClass(/mapa--rotulos-2/);
+  await expect(page.locator('.rotulo--2', { hasText: 'Downtown' })).toBeInViewport();
+});
+
 test('an old link to a zone and category opens that page and moves to its own address', async ({ page }) => {
   await page.goto('/?zona=leonida-keys&cat=flamencos');
   await expect(page.locator('#zona-nombre')).toHaveText('Leonida Keys');

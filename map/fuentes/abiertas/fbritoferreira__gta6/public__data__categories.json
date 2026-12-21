@@ -7,13 +7,23 @@
       "colour": "#ff6fae",
       "icon": "🦩",
       "group": "Collectibles",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "card",
       "name": "Collectible cards",
       "colour": "#ffd166",
       "icon": "🃏",
+      "group": "Collectibles",
+      "pinnable": true,
+      "completion": true
+    },
+    {
+      "key": "scoop",
+      "name": "SCOOP containers",
+      "colour": "#fb8500",
+      "icon": "🧰",
       "group": "Collectibles",
       "pinnable": true
     },
@@ -23,7 +33,8 @@
       "colour": "#7ae582",
       "icon": "📷",
       "group": "Collectibles",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "magazine",
@@ -31,7 +42,8 @@
       "colour": "#c77dff",
       "icon": "📚",
       "group": "Collectibles",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "meditation",
@@ -39,7 +51,8 @@
       "colour": "#4cc9f0",
       "icon": "🧘",
       "group": "Activities",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "underwater",
@@ -47,15 +60,8 @@
       "colour": "#2a9df4",
       "icon": "🐚",
       "group": "Collectibles",
-      "pinnable": true
-    },
-    {
-      "key": "kenton",
-      "name": "Kenton sets",
-      "colour": "#f4a261",
-      "icon": "🎯",
-      "group": "Collectibles",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "playlist",
@@ -63,7 +69,8 @@
       "colour": "#e76f51",
       "icon": "🎵",
       "group": "Collectibles",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "hoop",
@@ -71,7 +78,8 @@
       "colour": "#fb8500",
       "icon": "🏀",
       "group": "Activities",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "bret",
@@ -79,7 +87,8 @@
       "colour": "#a3b18a",
       "icon": "🦌",
       "group": "Activities",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "stunt",
@@ -87,7 +96,8 @@
       "colour": "#ef476f",
       "icon": "🏍",
       "group": "Activities",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "race",
@@ -95,7 +105,8 @@
       "colour": "#06d6a0",
       "icon": "🏁",
       "group": "Activities",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "drone",
@@ -103,7 +114,8 @@
       "colour": "#90e0ef",
       "icon": "🛸",
       "group": "Activities",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "range",
@@ -111,7 +123,8 @@
       "colour": "#adb5bd",
       "icon": "🔫",
       "group": "Activities",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "arcade",
@@ -119,7 +132,8 @@
       "colour": "#b8c0ff",
       "icon": "🕹",
       "group": "Activities",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "gang",
@@ -127,7 +141,8 @@
       "colour": "#d62828",
       "icon": "💀",
       "group": "Crime",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "bank",
@@ -135,7 +150,8 @@
       "colour": "#e9c46a",
       "icon": "🏦",
       "group": "Crime",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "smash",
@@ -143,7 +159,8 @@
       "colour": "#f77f00",
       "icon": "💎",
       "group": "Crime",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "store",
@@ -151,7 +168,8 @@
       "colour": "#8ecae6",
       "icon": "🏪",
       "group": "Crime",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "fence",
@@ -159,6 +177,55 @@
       "colour": "#9a8c98",
       "icon": "🔧",
       "group": "Crime",
+      "pinnable": true,
+      "completion": true
+    },
+    {
+      "key": "kittylab",
+      "name": "Kitty Litter labs",
+      "colour": "#c86bfa",
+      "icon": "🐱",
+      "group": "Crime",
+      "pinnable": true
+    },
+    {
+      "key": "loot",
+      "name": "Yellow loot boxes",
+      "colour": "#ffe066",
+      "icon": "🎁",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "doubloon",
+      "name": "Doubloons",
+      "colour": "#d4a373",
+      "icon": "🪙",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "watch",
+      "name": "Luxury watches",
+      "colour": "#e0e1dd",
+      "icon": "⌚",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "clothing",
+      "name": "Clothing pickups",
+      "colour": "#f28482",
+      "icon": "👕",
+      "group": "Collectibles",
+      "pinnable": true
+    },
+    {
+      "key": "easteregg",
+      "name": "Secrets and easter eggs",
+      "colour": "#b5e48c",
+      "icon": "🥚",
+      "group": "Other",
       "pinnable": true
     },
     {
@@ -191,7 +258,8 @@
       "colour": "#e0a100",
       "icon": "💰",
       "group": "Collectibles",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "bottle",
@@ -207,7 +275,8 @@
       "colour": "#9d4edd",
       "icon": "📖",
       "group": "Collectibles",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "mural",
@@ -231,7 +300,8 @@
       "colour": "#f72585",
       "icon": "🚗",
       "group": "Collectibles",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "bridge",
@@ -239,7 +309,8 @@
       "colour": "#4361ee",
       "icon": "🌉",
       "group": "Activities",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "knife",
@@ -247,7 +318,8 @@
       "colour": "#4895ef",
       "icon": "🔪",
       "group": "Activities",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "basejump",
@@ -255,7 +327,8 @@
       "colour": "#3a86ff",
       "icon": "🪂",
       "group": "Activities",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "fishing",
@@ -303,7 +376,8 @@
       "colour": "#bc6c25",
       "icon": "💵",
       "group": "Crime",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "weapon",
@@ -311,7 +385,8 @@
       "colour": "#8d99ae",
       "icon": "🧨",
       "group": "Crime",
-      "pinnable": true
+      "pinnable": true,
+      "completion": true
     },
     {
       "key": "safehouse",

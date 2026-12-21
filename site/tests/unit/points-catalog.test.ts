@@ -16,6 +16,7 @@ const createEmptyCatalog = (): PointsCatalog => ({
   zonePolygons: [],
   currentIdByOldId: {},
   points: [],
+  places: [],
   pointsById: new Map(),
   pointsByZoneAndCategory: new Map(),
 });
@@ -44,6 +45,20 @@ describe('points catalog', () => {
     const ultimateEditionPoints = pointsCatalog.points.filter((point) => point.ultimateEditionOnly);
     expect(ultimateEditionPoints.length).toBeGreaterThan(0);
     expect(ultimateEditionPoints.length).toBeLessThan(100);
+  });
+
+  it("brings Bret's target decks and the animals as their own categories (21 Dec sources)", () => {
+    const countIn = (categoryId: string) =>
+      pointsCatalog.points.filter((point) => point.categoryId === categoryId).length;
+    expect(countIn('mazos-bret')).toBe(15);
+    expect(countIn('animales')).toBeGreaterThan(0);
+  });
+
+  it('keeps the names over the map as places for the search, each in its zone', () => {
+    expect(pointsCatalog.places.length).toBeGreaterThan(30);
+    const downtown = pointsCatalog.places.find((place) => place.name === 'Downtown');
+    expect(downtown?.level).toBe(2);
+    expect(downtown?.zoneId).toBe('vice-city');
   });
 
   it('a point the source removed in favour of a replacement leads to the one that remained', () => {
