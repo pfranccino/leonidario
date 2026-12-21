@@ -28,6 +28,9 @@ const { title, description, path } = Astro.props;
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline src="/boot/apply-saved-theme.js"></script>
+    <!-- Same Vercel Web Analytics and Speed Insights as the viewer (ViewerPage.astro). -->
+    <script is:inline defer src="/_vercel/insights/script.js"></script>
+    <script is:inline defer data-sample-rate="0.5" src="/_vercel/speed-insights/script.js"></script>
   </head>
   <body>
     <main class="texto">
