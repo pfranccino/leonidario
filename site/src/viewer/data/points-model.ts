@@ -75,6 +75,17 @@ export interface DataSource {
 /** [name, lat, lng, level] */
 export type MapLabel = [string, number, number, number];
 
+/** A name written over the map (a district or a neighbourhood) that the search can take you to. */
+export interface MapPlace {
+  name: string;
+  latLng: LatLng;
+  /** 1: district, seen from afar; 2: neighbourhood, seen up close. */
+  level: number;
+  zoneId: string;
+  /** Normalised name and zone, filled on the first search. */
+  searchText?: string;
+}
+
 /**
  * [id, category index, zone index, number, lat, lng, name, type index, text index, area, source index, flags,
  * real-world equivalent, short name]
@@ -142,6 +153,8 @@ export interface PointsCatalog {
   /** Old id → current id. */
   currentIdByOldId: Record<string, string>;
   points: MapPoint[];
+  /** The names over the map, for the search. */
+  places: MapPlace[];
   pointsById: Map<string, MapPoint>;
   /** "zone|category" → points sorted by number; "leonida|category" holds every zone */
   pointsByZoneAndCategory: Map<string, MapPoint[]>;

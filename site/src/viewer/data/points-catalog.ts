@@ -12,6 +12,7 @@ import type {
   RawZone,
   Zone,
 } from './points-model';
+import { findZoneIndexAt } from './zone-geometry';
 
 const UNVERIFIED_FLAG = 1;
 const MISSION_FLAG = 2;
@@ -32,6 +33,7 @@ export const catalog: PointsCatalog = {
   zonePolygons: [],
   currentIdByOldId: {},
   points: [],
+  places: [],
   pointsById: new Map(),
   pointsByZoneAndCategory: new Map(),
 };
@@ -130,6 +132,12 @@ export function preparePointsCatalog(raw: RawPointsData, target: PointsCatalog =
       else target.pointsByZoneAndCategory.set(key, [point]);
     }
   }
+  target.places = (raw.rotulos ?? []).map(([name, lat, lng, level]) => ({
+    name,
+    latLng: [lat, lng],
+    level,
+    zoneId: itemAt(target.zones, findZoneIndexAt(lat, lng, target.zonePolygons), 'zona').id,
+  }));
   if (target === catalog) resolvePointsDataReady();
   return target;
 }

@@ -3,7 +3,7 @@ import { findElement, requireElement } from '../core/dom';
 import { escapeHtml } from '../core/html';
 import { reducedMotionQuery } from '../core/media-queries';
 import { catalog, getPoint, LEONIDA_ZONE_ID } from '../data/points-catalog';
-import type { LatLng, MapLabel, Zone } from '../data/points-model';
+import type { LatLng, MapLabel, MapPlace, Zone } from '../data/points-model';
 import { findZoneIndexAt } from '../data/zone-geometry';
 import { changeZone } from '../album/album-page';
 import { requestMissingNearbyRefresh } from '../album/missing-nearby';
@@ -115,6 +115,15 @@ function zoomTowardsVisibleArea(direction: 1 | -1, event?: MouseEvent): void {
     ? L.latLng(getPoint(viewerState.selectedPointId).latLng)
     : getVisibleMapCenter();
   flyTo(focus, targetZoom, { quick: true });
+}
+
+// Zoom for a place found in the search: a district fits whole; a neighbourhood is shown up close, where its name and
+// its pins can be read (the labels of each level show from these zooms, see updateLabelLevels).
+const PLACE_ZOOM_BY_LEVEL: Record<number, number> = { 1: equivalentZoom(2.5), 2: equivalentZoom(4) };
+
+/** Takes the map to a place from the search, centred in the visible part of the map. */
+export function flyToPlace(place: MapPlace): void {
+  flyTo(place.latLng, PLACE_ZOOM_BY_LEVEL[place.level] ?? equivalentZoom(4));
 }
 
 /** All of Leonida, in the part of the map the sheet does not cover. */
