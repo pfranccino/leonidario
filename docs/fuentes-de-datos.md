@@ -1,20 +1,36 @@
 # Fuentes de datos abiertas
 
-Cómo llegan al prototipo los puntos de la comunidad: qué fuentes se usan, qué se descartó y por qué, cómo se pasan al póster y cómo se repite la importación. Revisado el 5 dic 2026; fuentes actualizadas el 12 dic 2026.
+Cómo llegan al prototipo los puntos de la comunidad: qué fuentes se usan, qué se descartó y por qué, cómo se pasan al póster y cómo se repite la importación. Revisado el 5 dic 2026; fuentes actualizadas el 21 dic 2026.
 
 ## Resultado
 
-11.184 puntos en `site/src/data/leonida.json` (1,51 MB), con las fuentes copiadas el 12 dic 2026:
+12.965 puntos en `site/src/data/leonida.json` (1,77 MB), con las fuentes copiadas el 21 dic 2026:
 
 | Grupo | Puntos | Cuentan para el álbum |
 |---|---|---|
-| Coleccionables | 3.777 | sí |
-| Actividades | 1.687 | sí |
-| Crimen | 1.048 | sí |
-| Otros | 639 | sí |
-| Lugares | 4.033 | no |
+| Coleccionables | 4.395 | sí |
+| Actividades | 2.004 | sí |
+| Crimen | 1.086 | sí |
+| Otros | 770 | sí |
+| Lugares | 4.710 | no |
 
-Por zona: Vice City 4.903, Port Gellhorn 2.153, Grassrivers 1.237, Leonida Keys 1.012, Ambrosia 968 y Mount Kalaga 911. Hay 36 puntos marcados "sin verificar", 169 con contenido de misiones y 11 que solo están en la Ultimate Edition.
+Por zona: Vice City 5.732, Port Gellhorn 2.394, Grassrivers 1.435, Ambrosia 1.233, Leonida Keys 1.181 y Mount Kalaga 990. Hay 44 puntos marcados "sin verificar", 195 con contenido de misiones y 10 que solo están en la Ultimate Edition.
+
+### Actualización del 21 dic 2026
+
+Las fuentes cambiaron desde la copia del 12 de diciembre:
+
+- **Open GTA 6 Map:** 1.206 puntos nuevos (de 8.797 a 9.964), sobre todo eventos (248), vehículos (241), cajas de botín (225) y paquetes (111); 39 quitados y 42 más en `removed.json`. Agrega el tipo `bret`: los 15 mazos de presas que Bret manda en sus encargos de caza.
+- **gtadb:** 890 lugares nuevos (627 con nombre), 643 movidos más de 2 m y 1.185 nombres corregidos.
+- **Leonida Secrets:** cambió su archivo de pines; de ahí se siguen usando los mismos 5 secretos.
+
+Cambios en la importación:
+
+- Dos categorías nuevas, decididas por Paul: **Mazos de Bret** (15, en Actividades) y **Animales** (1, en Otros; por ahora un gato con chaleco naranja dentro de una tienda). Glifos `lorc/hunting-horn` y `lorc/cat` de game-icons.net.
+- **Retirados con reemplazo:** también se entiende "<id> is the same …". Así `standout-vehicle-254` queda como alias de `standout-vehicle-058`.
+- De los 11.184 ids publicados antes, 265 ya no existen y 67 quedan como alias de otro punto. Los otros 198: 188 lugares a los que gtadb les quitó el nombre (no cuentan para el álbum) y 10 puntos que la fuente retiró, 7 porque no están en el juego donde se marcaron y 3 marcadores de naufragio (Urca de Cinco Torres, Nuestra Señora Lujuriosa y Urca de Santa Sierra) que estaban encima de sus seis tesoros. El progreso con esos ids queda guardado aparte, como cualquier id que deja de existir.
+
+El archivo pasó de 1,51 a 1,77 MB. La decisión de no partirlo ni recomprimir las teselas hasta medir la carga sigue en pie.
 
 ### Actualización del 12 dic 2026
 

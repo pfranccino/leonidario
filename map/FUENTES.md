@@ -70,6 +70,17 @@ Bajados el 5 dic 2026 desde la rama `main` de cada repositorio (la API de GitHub
 | `gta6map__gta6map.github.io/readme.md` | `dedfbad080feafd2` |
 | `gta6map__gta6map.github.io/data__landmarks.json` | `8dc3eacdbbf61c57` |
 
+Copias nuevas bajadas el 21 dic 2026 desde la rama `main` (no se anotó el commit: la huella identifica cada archivo). La copia del 12 dic no quedó registrada aquí; está en el historial de git. Los archivos que no aparecen siguen iguales.
+
+| Archivo en `fuentes/abiertas/` | SHA-256 (16) |
+|---|---|
+| `fbritoferreira__gta6/public__data__locations.json` | `3b474b6badb89757` |
+| `fbritoferreira__gta6/public__data__places.json` | `70e5565ec7c271d5` |
+| `fbritoferreira__gta6/public__data__removed.json` | `76fe5e063fae797e` |
+| `fbritoferreira__gta6/public__data__categories.json` | `c2d3615d17f98ce6` |
+| `rolux__gtadb.org/map__data__6__landmarks.json` | `5765ad8f494b78b2` |
+| `ruchira-edirisinghe__leonida-secrets/public__data__pins.json` | `51e1be2d60e2d97f` |
+
 Descartadas pero guardadas como referencia: `duanhesen__gta6-leonida-map-data`, `MussadiqKhan10__gta6-map-data` y `crlsmartnruiz__gta6-data` (motivos en `docs/fuentes-de-datos.md`).
 
 ## Evaluaciones
