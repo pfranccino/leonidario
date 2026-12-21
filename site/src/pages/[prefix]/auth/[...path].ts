@@ -9,6 +9,7 @@ export const prerender = false;
 const FIREBASE_PROJECT = import.meta.env.PUBLIC_FIREBASE_PROJECT === 'prod' ? 'prod' : 'dev';
 
 export const ALL: APIRoute = ({ params, url, request }) => {
-  if (params['prefijo'] !== '__') return new Response(null, { status: 404 });
-  return forwardAuthRequest(FIREBASE_PROJECT, params['ruta'] ?? '', url.search, request);
+  // The param names must match the file name ([prefix], [...path]).
+  if (params.prefix !== '__') return new Response(null, { status: 404 });
+  return forwardAuthRequest(FIREBASE_PROJECT, params.path ?? '', url.search, request);
 };
