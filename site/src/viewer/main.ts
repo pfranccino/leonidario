@@ -17,6 +17,7 @@ import {
   zoneExists,
 } from './data/points-catalog';
 import type { LatLng, RawPointsData } from './data/points-model';
+import { fetchTranslatedTexts } from './data/translated-texts';
 import { installBottomSheet, setSheetHeightChangeListener, setSheetPosition } from './layout/bottom-sheet';
 import { installBaseTilesLayer } from './map/base-tiles-layer';
 import {
@@ -47,7 +48,7 @@ import { installNewVersionNotice } from './ui/new-version-notice';
 import { installSearchDialog } from './ui/search-dialog';
 import { applyTheme, installThemeToggle } from './ui/theme-toggle';
 import { installToast, showToast } from './ui/toast';
-import { text } from './core/i18n';
+import { locale, text } from './core/i18n';
 
 const emptyStateElement = requireElement('#vacio');
 const legacyDomainImport = takeLegacyDomainImport();
@@ -168,8 +169,9 @@ function applyLinkParameters(): string | null {
 async function loadViewer(): Promise<void> {
   emptyStateElement.hidden = false;
   emptyStateElement.innerHTML = `<p>${text.app.sortingStickers}</p>`;
-  const rawPointsData = await fetchPointsData();
+  const [rawPointsData, translatedTexts] = await Promise.all([fetchPointsData(), fetchTranslatedTexts(locale)]);
   if (!rawPointsData) return showPointsLoadError();
+  if (translatedTexts) rawPointsData.textosTraducidos = translatedTexts;
   preparePointsCatalog(rawPointsData);
   drawMapLabels(rawPointsData.rotulos ?? []);
   viewerState.stuckIds = browserProgressStore.load(catalogIdResolver);

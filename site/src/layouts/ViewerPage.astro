@@ -7,6 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import '../styles/viewer.css';
 import pointsDataUrl from '../data/leonida.json?url';
+import { TRANSLATED_TEXTS_URL } from '../viewer/data/translated-texts';
 import bodyFontUrl from '../fonts/sofia-sans-v20-latin.woff2?url';
 import headingFontUrl from '../fonts/sofia-sans-extra-condensed-v6-latin.woff2?url';
 import { getZoneSummary, LEONIDA_SUMMARY, ZONE_SUMMARIES } from '../build/zone-summaries';
@@ -27,6 +28,8 @@ interface Props {
 }
 const { zoneId, path, locale, title: PAGE_TITLE, description: PAGE_DESCRIPTION } = Astro.props;
 const t = messagesFor(locale);
+// The notes in this page's language, when the sources' English needs a translation (D-24, stage 3).
+const translatedTextsUrl = TRANSLATED_TEXTS_URL[locale];
 const SITE_ORIGIN = 'https://leonidario.app';
 const canonicalUrl = `${SITE_ORIGIN}${localizedPath(path, locale)}`;
 const otherLocale: Locale = locale === 'en' ? 'es' : 'en';
@@ -117,6 +120,7 @@ const structuredData = {
     <link rel="preload" href={headingFontUrl} as="font" type="font/woff2" crossorigin />
     <!-- The points are requested right away, without waiting for the JavaScript: on a weak signal it saves over a second. -->
     <link rel="preload" href={pointsDataUrl} as="fetch" crossorigin />
+    {translatedTextsUrl && <link rel="preload" href={translatedTextsUrl} as="fetch" crossorigin />}
     <link rel="preconnect" href={tilesOrigin} />
     <!-- Vercel Web Analytics, Hobby plan: no cookies, 50,000 events a month. -->
     <script is:inline defer src="/_vercel/insights/script.js"></script>

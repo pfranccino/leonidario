@@ -132,9 +132,10 @@ Con Python 3, numpy y Pillow:
 python design/tools/calibrate_ogm.py map/fuentes/abiertas/fbritoferreira__gta6/public__data__land.json map/fuentes/imprimible/Leonida_Map_Poster_Printable_sRGB.jpg map/calibracion_ogm.json
 python design/tools/import_sources.py map/fuentes/abiertas map/calibracion_ogm.json design/tools/taxonomia.json site/src/data/leonida.json
 python design/tools/build_icon_assets.py
+python design/tools/translate_texts.py es --translate
 ```
 
-El importador escribe los datos directo en el sitio, y la última línea genera el sprite de glifos y los íconos de la interfaz en `site/src/viewer/ui/` (`site/README.md`, sección Visor).
+El importador escribe los datos directo en el sitio, y `build_icon_assets.py` genera el sprite de glifos y los íconos de la interfaz en `site/src/viewer/ui/` (`site/README.md`, sección Visor). La última línea traduce al español las notas nuevas o cambiadas y reescribe `site/src/data/textos-es.json` (D-24); necesita `ANTHROPIC_API_KEY` en `site/.env.local`, y sin `--translate` solo usa el caché.
 
 Para actualizar una fuente, se reemplazan sus archivos en `map/fuentes/abiertas/` y se corre de nuevo el importador. La calibración solo se repite si Open GTA 6 Map cambia `land.json` o si cambia el póster.
 

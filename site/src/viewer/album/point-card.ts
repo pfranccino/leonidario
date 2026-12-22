@@ -17,6 +17,7 @@ import { renderIcon } from '../ui/icons';
 import { showToast } from '../ui/toast';
 import { renderAlbumPage } from './album-page';
 import { findNextMissingNear } from './missing-nearby';
+import { renderNoteBody } from './note-html';
 import { renderSticker } from './sticker-html';
 import { text } from '../core/i18n';
 
@@ -25,6 +26,18 @@ const cardElement = requireElement('#ficha');
 
 const backButton = (zoneName: string): string =>
   `<button class="ficha-volver" type="button" data-accion="volver">${renderIcon('arrow-left')} ${escapeHtml(text.card.backToZone(zoneName))}</button>`;
+
+/**
+ * The source's note. Translated (D-24, stage 3), it says so and keeps the English original one tap away: the
+ * translation is automatic and the original is what the source wrote.
+ */
+function renderNote(point: MapPoint): string {
+  if (!point.originalText) {
+    return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.noteTitle(point.source.name))}</p><div class="ficha-nota-texto" lang="en">${renderNoteBody(point.text)}</div></div>`;
+  }
+  return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.translatedNoteTitle(point.source.name))}</p><div class="ficha-nota-texto">${renderNoteBody(point.text)}</div>
+    <details class="ficha-nota-original"><summary>${text.card.showOriginal}</summary><div class="ficha-nota-texto" lang="en">${renderNoteBody(point.originalText)}</div></details></div>`;
+}
 
 // Face-down sticker: the category and zone show, never the name or the note, until the person decides.
 function renderFaceDownCard(point: MapPoint): void {
@@ -90,9 +103,7 @@ export function renderPointCard(point: MapPoint): void {
   const actionsHtml = collectible
     ? `<div class="ficha-acciones">${stuck ? renderActionAfterSticking(point) : stickButton}</div>`
     : `<p class="ficha-lugar">${text.card.placeNotSticker}</p>`;
-  const noteHtml = point.text
-    ? `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.noteTitle(point.source.name))}</p><p lang="en">${escapeHtml(point.text)}</p></div>`
-    : '';
+  const noteHtml = point.text ? renderNote(point) : '';
   cardElement.innerHTML = `
     <div class="ficha-cabeza">
       ${backButton(zone.name)}
