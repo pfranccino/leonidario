@@ -31,7 +31,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 | D-21 Zonas | propuesta; Codex la sostiene; pendiente de ti |
 | D-22 Progreso en la cuenta | aceptada el 9 dic 2026; implementada en `develop`, falta la revisión de Codex antes de producción |
 | D-23 Mapa propio detallado | etapa A en uso (teselas "day" alojadas por nosotros); etapa B pausada por ti el 8 dic 2026 |
-| D-24 Multilenguaje | propuesta el 21 dic 2026 con tus respuestas; falta la revisión de Codex |
+| D-24 Multilenguaje | etapas 1 y 2 hechas el 21 dic 2026 (inglés en `/en`, legales traducidas); etapa 3 (descripciones en español) pendiente; Codex revisa el PR en hasta dos vueltas |
 
 ---
 
@@ -423,7 +423,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 ## D-24. Multilenguaje
 
-- Estado: propuesta el 21 dic 2026. Las cuatro respuestas de abajo son tuyas; falta la revisión de Codex antes de escribir código.
+- Estado: etapas 1 y 2 implementadas el 21 dic 2026. Paul pidió hacer la traducción y que Codex revise el resultado en hasta dos vueltas, en vez de revisar la decisión antes del código. La etapa 3 (descripciones en español) queda pendiente: necesita elegir el servicio de traducción.
 - Lo que hay hoy (medido el 21 dic 2026):
   - La interfaz está en español: unos 300 a 400 textos repartidos en 26 archivos TypeScript del visor y en `ViewerPage.astro`, más los nombres de las 57 categorías y los 139 tipos, que traduce el importador (`SPANISH_TYPE`).
   - El contenido de los puntos viene de las fuentes en inglés: 12.965 nombres y 6.438 descripciones. Hoy quien lee en español ya los ve en inglés.
@@ -458,4 +458,9 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   5. ¿Qué pasa con una descripción que la fuente corrige: se retraduce sola y se pierde una corrección manual?
   6. ¿Las reglas para las partes genéricas de los nombres ("card", rarezas) cubren los casos sin traducir mal un nombre propio que contenga esas palabras?
   7. ¿Los textos legales traducidos con "prevalece el español" bastan para el inglés?
-- Historial: 21 dic 2026, propuesta con las respuestas de Paul (inglés, prefijo `/en`, descripciones traducidas automáticamente, legales traducidas con prevalencia del español). Ese día Paul notó que las cartas muestran textos en inglés en la versión en español: se suman las partes genéricas de los nombres y las indicaciones para llegar. Paul decidió que las direcciones reales queden como vienen.
+- Lo implementado (21 dic 2026):
+  - `site/src/i18n/`: `locale.ts` (idiomas, prefijo `/en`, direcciones de las páginas legales en cada idioma), `es.ts` (los textos de la interfaz, sacados del código tal cual) y `en.ts` (las mismas claves; TypeScript falla si falta una). El visor lee el idioma de `<html lang>` (`site/src/viewer/core/i18n.ts`).
+  - Páginas: `/en`, `/en/<zona>`, `/en/terms`, `/en/privacy` y `/en/licenses`, con `hreflang`, `og:locale` y el sitemap con los dos idiomas. El enlace "English"/"Español" de la cabecera lleva a la misma página en el otro idioma, con el punto o la categoría abiertos.
+  - Datos: el importador escribe `nombreEn` en grupos y categorías (`taxonomia.json`), `tiposEn` (el tipo original de la fuente, o una tabla para los tipos propios) y `usoEn` en las fuentes. El visor en inglés los usa; en español, nada cambia.
+  - Los mensajes internos de error y los del servidor siguen en español: no los ve quien usa el sitio.
+- Historial: 21 dic 2026, propuesta con las respuestas de Paul (inglés, prefijo `/en`, descripciones traducidas automáticamente, legales traducidas con prevalencia del español). Ese día Paul notó que las cartas muestran textos en inglés en la versión en español: se suman las partes genéricas de los nombres y las indicaciones para llegar. Paul decidió que las direcciones reales queden como vienen. Ese día Paul pidió implementar sin esperar la revisión previa: se hicieron las etapas 1 y 2.
