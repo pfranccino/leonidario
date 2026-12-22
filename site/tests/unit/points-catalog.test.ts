@@ -61,6 +61,27 @@ describe('points catalog', () => {
     expect(downtown?.zoneId).toBe('vice-city');
   });
 
+  it('adds the areas of the addresses to the places, each with the box it covers', () => {
+    const byName = new Map(pointsCatalog.places.map((place) => [place.name, place]));
+    // A label that is also an area keeps its position and gains the box.
+    expect(byName.get('Downtown')?.bounds).toBeDefined();
+    // An area without a label becomes a place of its own, inside its box.
+    const sabalPalms = byName.get('Sabal Palms');
+    expect(sabalPalms?.kind).toBe('Barrio');
+    const [[south, west], [north, east]] = sabalPalms?.bounds ?? [
+      [0, 0],
+      [0, 0],
+    ];
+    expect(south).toBeLessThan(north);
+    expect(west).toBeLessThan(east);
+    expect(byName.get('Kelly County')?.kind).toBe('Condado');
+    expect(byName.get('Draper Island')?.kind).toBe('Isla');
+    // Left out for now: streets, roads and complexes (21 Dec 2026).
+    for (const name of ['SR-120', 'I-404', 'Gellhorn Ave', "Swampy Sal's", 'Leaf Links']) {
+      expect(byName.has(name)).toBe(false);
+    }
+  });
+
   it('a point the source removed in favour of a replacement leads to the one that remained', () => {
     // "A clothing pickup, not a clothes shop (#157); now clothing-pickups-9071"
     expect(resolveCurrentId('clothing-071', pointsCatalog.currentIdByOldId)).toBe('clothing-pickups-9071');

@@ -1,5 +1,6 @@
 // Local search over name, category, zone, area and type, ignoring accents and case (D-15). The names over the map
-// (districts and neighbourhoods) come first: choosing one takes the map there.
+// and the areas of the addresses (neighbourhoods, towns, islands, counties) come first: choosing one takes the map
+// there.
 import { requireElement } from '../core/dom';
 import { escapeHtml } from '../core/html';
 import { formatNumber, normalizeForSearch, padTwoDigits } from '../core/format';
@@ -54,11 +55,10 @@ function summaryText(matchCount: number): string {
 }
 
 function renderPlaceResult(place: MapPlace): string {
-  const kind = place.level === 1 ? 'Zona del mapa' : 'Barrio';
   return `<li><button class="resultado" type="button" data-lugar="${catalog.places.indexOf(place)}">
       <span class="resultado-lugar" aria-hidden="true">${renderIcon('map-pin')}</span>
       <span><span class="resultado-nombre">${escapeHtml(place.name)}</span>
-      <span class="resultado-meta">${kind} · ${escapeHtml(getZone(place.zoneId).name)} · Ir en el mapa</span></span>
+      <span class="resultado-meta">${escapeHtml(place.kind)} · ${escapeHtml(getZone(place.zoneId).name)} · Ir en el mapa</span></span>
     </button></li>`;
 }
 

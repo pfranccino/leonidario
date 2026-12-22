@@ -121,9 +121,27 @@ function zoomTowardsVisibleArea(direction: 1 | -1, event?: MouseEvent): void {
 // its pins can be read (the labels of each level show from these zooms, see updateLabelLevels).
 const PLACE_ZOOM_BY_LEVEL: Record<number, number> = { 1: equivalentZoom(2.5), 2: equivalentZoom(4) };
 
-/** Takes the map to a place from the search, centred in the visible part of the map. */
+// From this zoom the neighbourhood names show (updateLabelLevels).
+const NEIGHBOURHOOD_LABEL_ZOOM = equivalentZoom(3.5);
+// A small area is not shown closer than this: the pins around it still give context.
+const PLACE_MAX_ZOOM = equivalentZoom(4.5);
+
+/** Takes the map to a place from the search: the whole area when it has one, in the part the sheet does not cover. */
 export function flyToPlace(place: MapPlace): void {
-  flyTo(place.latLng, PLACE_ZOOM_BY_LEVEL[place.level] ?? equivalentZoom(4));
+  if (!place.bounds) {
+    flyTo(place.latLng, PLACE_ZOOM_BY_LEVEL[place.level] ?? equivalentZoom(4));
+    return;
+  }
+  const bounds = L.latLngBounds(place.bounds);
+  const zoomToFit = Math.min(
+    leafletMap.getBoundsZoom(bounds, false, L.point(80, 80 + getCoveredMapHeight())),
+    PLACE_MAX_ZOOM,
+  );
+  // A neighbourhood with its name on the map is never shown from further than where that name reads: on a narrow phone
+  // a big one (Downtown) does not fit whole, and then the map centres on its name.
+  const labelZoom = place.onMap && place.level === 2 ? NEIGHBOURHOOD_LABEL_ZOOM : -Infinity;
+  if (zoomToFit < labelZoom) flyTo(place.latLng, labelZoom);
+  else flyTo(bounds.getCenter(), zoomToFit);
 }
 
 /** All of Leonida, in the part of the map the sheet does not cover. */
@@ -180,7 +198,7 @@ export function drawMapLabels(labels: readonly MapLabel[]): void {
 function updateLabelLevels(): void {
   const zoom = leafletMap.getZoom();
   mapContainer.classList.toggle('mapa--rotulos-1', zoom >= equivalentZoom(1) && zoom < equivalentZoom(4));
-  mapContainer.classList.toggle('mapa--rotulos-2', zoom >= equivalentZoom(3.5));
+  mapContainer.classList.toggle('mapa--rotulos-2', zoom >= NEIGHBOURHOOD_LABEL_ZOOM);
 }
 
 export function updateFarZoomClass(): void {

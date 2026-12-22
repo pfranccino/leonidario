@@ -167,6 +167,18 @@ STREET_SUFFIX = re.compile(r"\b(St|Ave|Blvd|Dr|Cir|Rd|Ln|Way|Ct|Pl|Pkwy|Hwy|Rout
 
 GENERIC_SHORT_NAME_MIN_REPEATS = 4
 
+# Areas for the search (stage 2): neighbourhoods, towns, islands and counties taken from gtadb addresses
+# ("Name, Neighbourhood, Town"), each with the box its places cover. Left out for now (decided by Paul, 21 Dec 2026):
+# streets and roads, and complexes or single places that read like an address part. An area needs this many places.
+SEARCH_AREA_MIN_PLACES = 5
+ROAD_NAME = re.compile(r"\d|&|\b(St|Ave|Blvd|Dr|Cir|Rd|Ln|Way|Ct|Pl|Pkwy|Hwy|Route|Ter|Trl)\.?$")
+NOT_AN_AREA = {
+    "Leonida", "Swampy Sal's", "Leaf Links", "Chateau Cellerica", "Woodland Cabins", "Prison",
+    "Belville Breeders Auctions", "Switchback Point Off-Road Resort", "Gellhorn International Raceway",
+    "Vice City International Airport",
+}
+ISLAND_NAME = re.compile(r"\b(Island|Islands|Isle|Key|Keys)$")
+
 untranslated_types = collections.Counter()
 skipped_counts = collections.Counter()
 
@@ -542,6 +554,40 @@ def build_map_labels(read_source, places, to_map):
     return labels
 
 
+def build_search_areas(gtadb_landmarks, to_map):
+    """[name, kind, south, west, north, east] for each area of the gtadb addresses. The box leaves out the 5 % of
+    places furthest on each side when there are 20 or more, so one misplaced address does not stretch it."""
+    positions_by_name = collections.defaultdict(list)
+    kind_by_name = {}
+    for full_name, coordinates, *_ in gtadb_landmarks.values():
+        parts = [part.strip() for part in full_name.split(",")]
+        if len(coordinates) != 2 or len(parts) < 2:
+            continue
+        lat_lng = to_map(*game_to_ogm_units(*coordinates))
+        # The last part is the town (or county); the one before, when there are three, the neighbourhood.
+        named_parts = [(parts[-1], "Localidad")] + ([(parts[-2], "Barrio")] if len(parts) >= 3 else [])
+        for area_name, kind in named_parts:
+            area_name = {"Decor District": "Vice Decor District"}.get(area_name, area_name)
+            if not area_name or area_name in NOT_AN_AREA or ROAD_NAME.search(area_name):
+                continue
+            positions_by_name[area_name].append(lat_lng)
+            kind_by_name.setdefault(area_name, kind)
+    areas = []
+    for area_name, positions in sorted(positions_by_name.items()):
+        if len(positions) < SEARCH_AREA_MIN_PLACES:
+            continue
+        kind = kind_by_name[area_name]
+        if area_name.endswith(" County"):
+            kind = "Condado"
+        elif ISLAND_NAME.search(area_name):
+            kind = "Isla"
+        trim = len(positions) // 20 if len(positions) >= 20 else 0
+        lats = sorted(lat for lat, _ in positions)[trim:len(positions) - trim]
+        lngs = sorted(lng for _, lng in positions)[trim:len(positions) - trim]
+        areas.append([area_name, kind, lats[0], lngs[0], lats[-1], lngs[-1]])
+    return areas
+
+
 def print_summary(points, output_path, labels, current_id_by_old_id, categories_by_id, generic_count,
                   gtadb_moved_count):
     print(f"lugares de Open GTA 6 Map con la posición de gtadb: {gtadb_moved_count}")
@@ -643,6 +689,8 @@ def main():
         for point in points
     ]
     labels = build_map_labels(read_source, places, to_map)
+    search_areas = build_search_areas(gtadb_landmarks, to_map)
+    print("áreas para el buscador:", len(search_areas), collections.Counter(area[1] for area in search_areas))
 
     output = {
         "generado": datetime.date.today().isoformat(),
@@ -653,6 +701,7 @@ def main():
         "zonas": ZONES,
         "poligonos": output_polygons,
         "rotulos": labels,
+        "areas": search_areas,
         "alias": current_id_by_old_id,
         "tipos": types_table.values,
         "textos": texts_table.values,

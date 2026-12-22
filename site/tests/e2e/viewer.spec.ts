@@ -58,6 +58,21 @@ test('searching a neighbourhood takes the map there', async ({ page }) => {
   await expect(page.locator('.rotulo--2', { hasText: 'Downtown' })).toBeInViewport();
 });
 
+test('searching a neighbourhood that is not written on the map frames its area', async ({ page }) => {
+  await page.goto('/');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  // The home page shows all of Leonida, from afar.
+  await expect(page.locator('#mapa')).toHaveClass(/mapa--lejos/);
+  await page.locator('[data-abre="buscador"]').click();
+  await page.locator('#buscar').fill('sabal palms');
+  const placeResult = page.locator('#resultados [data-lugar]').first();
+  await expect(placeResult).toContainText('Sabal Palms');
+  await expect(placeResult).toContainText('Barrio');
+  await placeResult.click();
+  await expect(page.locator('#buscador')).not.toBeVisible();
+  await expect(page.locator('#mapa')).not.toHaveClass(/mapa--lejos/);
+});
+
 test('an old link to a zone and category opens that page and moves to its own address', async ({ page }) => {
   await page.goto('/?zona=leonida-keys&cat=flamencos');
   await expect(page.locator('#zona-nombre')).toHaveText('Leonida Keys');
