@@ -2,7 +2,7 @@
 // Layout of the text pages. Static: they ship with the rest of the site and query nothing. Each one exists in Spanish
 // and in English (D-24), with its own address in each.
 import '../styles/text-page.css';
-import { HTML_LANG, LOCALES, localizedPath, OG_LOCALE, type Locale } from '../i18n/locale';
+import { HTML_LANG, LANGUAGE_NAMES, LOCALES, localizedPath, OG_LOCALE, type Locale } from '../i18n/locale';
 
 interface Props {
   title: string;
@@ -15,8 +15,6 @@ const { title, description, locale, paths } = Astro.props;
 const SITE_ORIGIN = 'https://leonidario.app';
 const path = paths[locale];
 const backToMap = locale === 'en' ? '← Back to the map' : '← Volver al mapa';
-const otherLocale: Locale = locale === 'en' ? 'es' : 'en';
-const otherLanguageName = otherLocale === 'en' ? 'English' : 'Español';
 ---
 
 <!doctype html>
@@ -51,14 +49,20 @@ const otherLanguageName = otherLocale === 'en' ? 'English' : 'Español';
         <a class="texto-volver" href={localizedPath('/', locale)}>
           {backToMap}
         </a>
-        <a
-          class="texto-idioma"
-          href={paths[otherLocale]}
-          hreflang={HTML_LANG[otherLocale]}
-          lang={HTML_LANG[otherLocale]}
-        >
-          {otherLanguageName}
-        </a>
+        <span class="texto-idiomas" role="group" aria-label={locale === 'en' ? 'Language' : 'Idioma'}>
+          {LOCALES.map((language) => (
+            <a
+              class="texto-idioma"
+              href={paths[language]}
+              hreflang={HTML_LANG[language]}
+              lang={HTML_LANG[language]}
+              aria-label={LANGUAGE_NAMES[language]}
+              aria-current={language === locale ? 'page' : undefined}
+            >
+              {language.toUpperCase()}
+            </a>
+          ))}
+        </span>
       </nav>
       <slot />
     </main>

@@ -87,11 +87,14 @@ test('the English version (/en) shows the interface and the data in English and 
   await expect(firstMissingSlot(page)).toBeVisible();
   await expect(page.locator('#contador-total')).toHaveText(/^\s*of /);
   await expect(page.locator('.filtro-nombre', { hasText: 'Collectibles' })).toBeVisible();
-  await expect(page.locator('#cambiar-idioma')).toHaveText('Español');
-  await expect(page.locator('#cambiar-idioma')).toHaveAttribute('href', /^\/vice-city/);
+  // The switch shows both languages, with English marked as the current one.
+  await expect(page.locator('a[data-idioma="en"]')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('a[data-idioma="es"]')).not.toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('a[data-idioma="es"]')).toHaveAttribute('href', /^\/vice-city/);
   // Changing area keeps the English address.
   await page.locator('a.zona-tab[data-zona="ambrosia"]').click();
   await expect(page).toHaveURL(/\/en\/ambrosia/);
+  await expect(page.locator('a[data-idioma="es"]')).toHaveAttribute('href', /^\/ambrosia/);
   await page.locator('[data-abre="buscador"]').click();
   await expect(page.locator('#buscar')).toHaveAttribute('placeholder', /For example/);
   expect(pageErrors).toEqual([]);
@@ -99,10 +102,13 @@ test('the English version (/en) shows the interface and the data in English and 
 
 test('the Spanish legal pages link to their English versions and back', async ({ page }) => {
   await page.goto('/terminos');
-  await page.locator('.texto-idioma').click();
+  await expect(page.locator('.texto-idioma[lang="es"]')).toHaveAttribute('aria-current', 'page');
+  await page.locator('.texto-idioma[lang="en"]').click();
   await expect(page).toHaveURL(/\/en\/terms$/);
   await expect(page.locator('h1')).toHaveText('Terms of use');
-  await expect(page.locator('.texto-idioma')).toHaveText('Español');
+  await expect(page.locator('.texto-idioma[lang="en"]')).toHaveAttribute('aria-current', 'page');
+  await page.locator('.texto-idioma[lang="es"]').click();
+  await expect(page).toHaveURL(/\/terminos$/);
 });
 
 test('an old link to a zone and category opens that page and moves to its own address', async ({ page }) => {
