@@ -1,0 +1,155 @@
+---
+// Privacy policy in English (D-24): a translation of ../privacidad.astro. The Spanish version prevails; change both
+// together, and the date in src/shared/legal-terms.ts.
+import TextPage from '../../layouts/TextPage.astro';
+import { TEXT_PAGE_PATHS } from '../../i18n/locale';
+import { legalTextsDate } from '../../shared/legal-terms';
+
+export const prerender = true;
+
+const CONTACT_EMAIL = 'paul.ayala023@gmail.com';
+---
+
+<TextPage
+  title="Privacy policy"
+  description="What data Leonidario stores, why, who it is shared with and how to delete it."
+  locale="en"
+  paths={TEXT_PAGE_PATHS.privacy}
+>
+  <h1>Privacy policy</h1>
+  <p class="texto-fecha">In effect since {legalTextsDate('en')}.</p>
+  <p class="texto-fecha">
+    This is a translation. If it differs from the{' '}
+    <a href={TEXT_PAGE_PATHS.privacy.es} hreflang="es">
+      Spanish version
+    </a>
+    , the Spanish version prevails.
+  </p>
+
+  <p>
+    Leonidario is a fan-made GTA VI map to track your progress. This page explains what data of yours we store, why, who
+    it is shared with and how to ask us to delete it. We store the minimum the site needs to work: there are no ads, we
+    do not sell data and we do not build profiles.
+  </p>
+
+  <h2>Who is responsible</h2>
+  <p>
+    Leonidario is run by one person, pfranccino, from Chile. For any question about your data, write to{' '}
+    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+  </p>
+
+  <h2>If you use the site without an account</h2>
+  <ul>
+    <li>
+      <strong>Your progress and your preferences</strong> (stickers stuck, light or dark theme, whether you see
+      missions) are stored only in your browser. They do not leave your device and we do not see them.
+    </li>
+    <li>
+      <strong>Technical logs.</strong> Like any site, the servers that publish it (Vercel for the pages and Cloudflare
+      for the map images) log each request: IP address, browser and page requested. We use them only to keep the site
+      working and to detect abuse, and the providers keep them for a short time.
+    </li>
+    <li>
+      <strong>Visit statistics.</strong> We use Vercel Web Analytics, which counts visits without cookies and without
+      identifying you. Vercel Speed Insights measures, also without cookies, how long the page takes to load and respond
+      on your device.
+    </li>
+  </ul>
+  <p>
+    The site does not use cookies of its own. If you sign in with Google, the Google window uses Google’s cookies, under
+    its own rules.
+  </p>
+
+  <h2>If you sign in with your Google account</h2>
+  <p>When you sign in, we store the data Google gives us and the data your use of the site generates:</p>
+  <div class="texto-tabla">
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Why</th>
+          <th>Where</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Email, name and photo of your Google account, and an identifier</td>
+          <td>
+            To recognize you when you sign in again. We do not show them to anyone: only you see your email, in your
+            account window.
+          </td>
+          <td>Firebase Authentication (Google)</td>
+        </tr>
+        <tr>
+          <td>Your progress: which stickers you have stuck and how many times you changed each one</td>
+          <td>To save it in your account and carry it from one device to another.</td>
+          <td>Cloud Firestore (Google), in Virginia, United States</td>
+        </tr>
+        <tr>
+          <td>For each device you sync with: a random code and the date of the last sync</td>
+          <td>So a change is not applied twice when the connection drops.</td>
+          <td>Cloud Firestore (Google)</td>
+        </tr>
+        <tr>
+          <td>The date you created the account and, if you ever have one, your moderation role</td>
+          <td>To run the site.</td>
+          <td>Cloud Firestore (Google)</td>
+        </tr>
+        <tr>
+          <td>Which version of the terms of use you accepted and when</td>
+          <td>To be able to show you accepted them and ask you to accept a new version if they change.</td>
+          <td>Cloud Firestore (Google)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The light or dark theme and whether you see missions are still stored only in your browser, even with an account.
+  </p>
+  <p>
+    We process your account data with your consent, which you give by ticking the box before signing in with Google for
+    the first time. Without this data we cannot save your progress in your account. You can withdraw your consent at any
+    time by deleting your account. Technical logs are processed to keep the site working and secure.
+  </p>
+
+  <h2>Who it is shared with</h2>
+  <p>
+    With no one other than the providers that make the site work and process the data on our behalf: Google (Firebase),
+    Vercel and Cloudflare. Their servers may be outside your country, mainly in the United States, and each applies its
+    own data protection terms. We do not sell or hand over data to anyone.
+  </p>
+
+  <h2>How long we keep it</h2>
+  <ul>
+    <li>Your account data and your progress, while the account exists.</li>
+    <li>
+      When you delete your account, it is blocked immediately and we remove your Firebase Authentication user (with your
+      email, name and photo), your progress and your record in the database, including the record of the terms you
+      accepted. If something fails halfway, the account stays blocked and we finish the deletion later. If we ever
+      restore a backup, deleted accounts do not come back.
+    </li>
+    <li>
+      The progress saved in your browser stays there until you erase it from the site or clear the browser’s data.
+    </li>
+  </ul>
+
+  <h2>Your rights</h2>
+  <p>
+    You can ask us for access to your data, a copy, to correct it or to delete it, and you can object to its use. To
+    delete everything in your account you do not need to write to us: sign in, open your account window (the person icon
+    at the top right) and tap <strong>Delete my account</strong>. For anything else, write to{' '}
+    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we will answer within 30 days.
+  </p>
+
+  <h2>Minimum age</h2>
+  <p>
+    You must be at least 14 years old to create an account. If you are younger, you can use the map without an account:
+    your progress stays in your browser.
+  </p>
+
+  <h2>Changes</h2>
+  <p>
+    If what we store or how we use it changes, we update this page and its date. If the change is important, we announce
+    it on the site before it takes effect.
+  </p>
+</TextPage>

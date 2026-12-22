@@ -1,27 +1,40 @@
 ---
-// Layout of the text pages. Static: they ship with the rest of the site and query nothing.
+// Layout of the text pages. Static: they ship with the rest of the site and query nothing. Each one exists in Spanish
+// and in English (D-24), with its own address in each.
 import '../styles/text-page.css';
+import { HTML_LANG, LOCALES, localizedPath, OG_LOCALE, type Locale } from '../i18n/locale';
 
 interface Props {
   title: string;
   description: string;
-  path: string;
+  locale: Locale;
+  /** The page's address in each language: { es: '/terminos', en: '/en/terms' }. */
+  paths: Record<Locale, string>;
 }
-const { title, description, path } = Astro.props;
+const { title, description, locale, paths } = Astro.props;
+const SITE_ORIGIN = 'https://leonidario.app';
+const path = paths[locale];
+const backToMap = locale === 'en' ? '← Back to the map' : '← Volver al mapa';
+const otherLocale: Locale = locale === 'en' ? 'es' : 'en';
+const otherLanguageName = otherLocale === 'en' ? 'English' : 'Español';
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={HTML_LANG[locale]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} | Leonidario</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={`https://leonidario.app${path}`} />
-    <meta property="og:url" content={`https://leonidario.app${path}`} />
+    <link rel="canonical" href={`${SITE_ORIGIN}${path}`} />
+    {LOCALES.map((language) => (
+      <link rel="alternate" hreflang={HTML_LANG[language]} href={`${SITE_ORIGIN}${paths[language]}`} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`${SITE_ORIGIN}${paths.es}`} />
+    <meta property="og:url" content={`${SITE_ORIGIN}${path}`} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Leonidario" />
-    <meta property="og:locale" content="es_419" />
+    <meta property="og:locale" content={OG_LOCALE[locale]} />
     <meta property="og:title" content={`${title} | Leonidario`} />
     <meta property="og:description" content={description} />
     <meta name="twitter:card" content="summary" />
@@ -34,9 +47,19 @@ const { title, description, path } = Astro.props;
   </head>
   <body>
     <main class="texto">
-      <a class="texto-volver" href="/">
-        ← Volver al mapa
-      </a>
+      <nav class="texto-navegacion">
+        <a class="texto-volver" href={localizedPath('/', locale)}>
+          {backToMap}
+        </a>
+        <a
+          class="texto-idioma"
+          href={paths[otherLocale]}
+          hreflang={HTML_LANG[otherLocale]}
+          lang={HTML_LANG[otherLocale]}
+        >
+          {otherLanguageName}
+        </a>
+      </nav>
       <slot />
     </main>
   </body>

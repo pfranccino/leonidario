@@ -31,6 +31,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 | D-21 Zonas | propuesta; Codex la sostiene; pendiente de ti |
 | D-22 Progreso en la cuenta | aceptada el 9 dic 2026; implementada en `develop`, falta la revisión de Codex antes de producción |
 | D-23 Mapa propio detallado | etapa A en uso (teselas "day" alojadas por nosotros); etapa B pausada por ti el 8 dic 2026 |
+| D-24 Multilenguaje | etapas 1 y 2 hechas el 21 dic 2026 (inglés en `/en`, legales traducidas); etapa 3 (descripciones en español) pendiente; Codex revisa el PR en hasta dos vueltas |
 
 ---
 
@@ -420,3 +421,46 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   6. ¿Qué pasa si gtadb retira o cambia las teselas "day"?
 - Historial: 8 dic 2026, propuesta (clasificar y redibujar). Ese día, revisión Codex 07: la clasificación puede inventar edificios y hay que medirla por objeto; el recuento de archivos estaba corto y PMTiles no sirve en Workers Static Assets; servir "day" tal cual gana por mantenimiento; el zoom 7 no agrega información; una tesela que falla parece mar. Cambiada: primero la etapa A, agrupando 4 × 4; el estilo propio queda como etapa B, condicionado a un ensayo. 8 dic 2026, revisión Codex 08: aprueba solo un piloto con cambios (referencia anotada por Paul sin ver B, emparejamiento uno a uno, contorno en los dos sentidos, resultados aleatorios y difíciles por separado, puertas de utilidad y mantenimiento, cadena de B corregida antes de medir) y corrige la redacción de la fidelidad de A. Si se hace B, lo decide Paul. Ese día Paul pausó la etapa B para probar primero cómo rinde la A.
 
+## D-24. Multilenguaje
+
+- Estado: etapas 1 y 2 implementadas el 21 dic 2026. Paul pidió hacer la traducción y que Codex revise el resultado en hasta dos vueltas, en vez de revisar la decisión antes del código. La etapa 3 (descripciones en español) queda pendiente: necesita elegir el servicio de traducción.
+- Lo que hay hoy (medido el 21 dic 2026):
+  - La interfaz está en español: unos 300 a 400 textos repartidos en 26 archivos TypeScript del visor y en `ViewerPage.astro`, más los nombres de las 57 categorías y los 139 tipos, que traduce el importador (`SPANISH_TYPE`).
+  - El contenido de los puntos viene de las fuentes en inglés: 12.965 nombres y 6.438 descripciones. Hoy quien lee en español ya los ve en inglés.
+  - Las páginas legales (`/terminos`, `/privacidad`) suman unas 1.500 palabras; `/licencias`, unas 130.
+  - `<html lang="es">` fijo; Astro no tiene configurado `i18n`.
+- Decidido por Paul el 21 dic 2026:
+  1. **Idiomas:** español e inglés. El español sigue siendo el idioma principal.
+  2. **Direcciones:** el español queda como hoy (`/vice-city`), sin romper ningún enlace; el inglés lleva el prefijo `/en` (`/en/vice-city`, `/en/terms`…). Cada página declara su par con `hreflang` y el sitemap lista las dos. No se redirige según el idioma del navegador (los buscadores y los enlaces compartidos verían otra página); un selector en la cabecera cambia de idioma y se recuerda en el navegador.
+  3. **Descripciones de los puntos en español:** se traducen automáticamente en el importador, también las de las cartas y las que explican cómo llegar ("Inside the back room of the gas station…"). Paul pidió el 21 dic 2026 que nada quede en inglés en la versión en español sin una razón.
+     - **Nombres de los puntos:** el nombre propio no se traduce (es el del juego), pero sí sus partes genéricas, con reglas en el importador: "America's Next Top Hooker card: Boris (Bronze)" pasa a "Carta America's Next Top Hooker: Boris (Bronce)", y lo mismo con las rarezas (Standard, Bronze, Silver, Gold) y otras palabras sueltas que se repitan.
+     - **Direcciones reales** (el equivalente en Florida de 1.137 puntos, "6365 Collins Ave, Miami Beach, FL"): quedan como vienen, decidido por Paul el 21 dic 2026. Así hacen los mapas con las direcciones de otro país, y traducidas costaría más encontrarlas.
+  4. **Páginas legales en inglés:** traducidas, con un aviso de que la versión en español prevalece si difieren.
+- Cómo se haría, en etapas que se publican por separado:
+  1. **Base e interfaz en inglés:** rutas `/en` con el `i18n` de Astro; los textos de la interfaz salen de un diccionario por idioma (`es`, `en`) en vez de estar escritos en cada archivo; categorías y tipos con nombre en los dos idiomas (en inglés, el tipo original de la fuente); el visor lee el idioma de la página. El progreso guardado (`leonidario:*`, Firestore) es el mismo en los dos idiomas: las claves no cambian.
+  2. **Páginas legales y de licencias en inglés**, con el aviso de que prevalece el español.
+  3. **Descripciones traducidas al español:** el importador manda a traducir solo los textos nuevos o cambiados y guarda cada traducción en un archivo del repositorio, por huella del texto en inglés (`map/traducciones/es.json`). Así una actualización de las fuentes traduce solo lo que cambió, y una traducción mala se corrige a mano en ese archivo y no se pisa. La ficha avisa "Traducción automática" y deja ver el original. El servicio (un modelo de IA por API, por ejemplo Claude Haiku, o una API de traducción) y su costo se fijan antes de la primera corrida [verificar], con una prueba sobre 50 descripciones que revisas tú.
+- Alternativas:
+  - A. **Un solo dominio sin prefijo y un botón de idioma.** Más simple, pero los buscadores ven un solo idioma y un enlace compartido no dice en qué idioma abre.
+  - B. **Detectar el idioma del navegador y redirigir.** Cómodo para quien llega, pero confunde a los buscadores y a quien comparte un enlace; se descarta en favor del selector.
+  - C. **Dejar las descripciones en inglés también en español.** Cero costo y cero mantenimiento; lo descartaste porque quien lee en español debería entender la descripción.
+  - D. **Traducir en el navegador al vuelo.** Sin costo de importación, pero depende de un servicio externo en cada visita, es más lento y expone las búsquedas a un tercero.
+- Riesgos y costos:
+  - Cada texto nuevo de la interfaz hay que escribirlo en los dos idiomas; una prueba falla si falta una clave en alguno.
+  - El archivo de datos crece por las descripciones en español (las descripciones en inglés ocupan 0,47 MB del JSON; en español serían algo más, si viajan en el mismo archivo). Antes de decidir si va en el mismo archivo o en uno por idioma, se mide (memoria "rendimiento sin comprimir": no recomprimir hasta un benchmark).
+  - Una traducción automática puede equivocar un nombre del juego o una instrucción. El aviso en la ficha y el archivo de correcciones lo acotan.
+  - Las páginas legales en inglés son una traducción; vale lo ya anotado en D-16: revisarlas con un abogado antes de abrir aportes de la comunidad.
+- Para refutar:
+  1. ¿El prefijo `/en` con el español sin prefijo deja bien parados a los buscadores, o conviene `/es` explícito?
+  2. ¿Hace falta recordar el idioma elegido, o basta con la dirección?
+  3. ¿Las descripciones en español van en el mismo JSON (más peso para quien lee en inglés) o en un archivo por idioma?
+  4. ¿Qué servicio traduce mejor nombres y jerga del juego por menos costo, y cómo se mide la calidad antes de traducir las 6.438?
+  5. ¿Qué pasa con una descripción que la fuente corrige: se retraduce sola y se pierde una corrección manual?
+  6. ¿Las reglas para las partes genéricas de los nombres ("card", rarezas) cubren los casos sin traducir mal un nombre propio que contenga esas palabras?
+  7. ¿Los textos legales traducidos con "prevalece el español" bastan para el inglés?
+- Lo implementado (21 dic 2026):
+  - `site/src/i18n/`: `locale.ts` (idiomas, prefijo `/en`, direcciones de las páginas legales en cada idioma), `es.ts` (los textos de la interfaz, sacados del código tal cual) y `en.ts` (las mismas claves; TypeScript falla si falta una). El visor lee el idioma de `<html lang>` (`site/src/viewer/core/i18n.ts`).
+  - Páginas: `/en`, `/en/<zona>`, `/en/terms`, `/en/privacy` y `/en/licenses`, con `hreflang`, `og:locale` y el sitemap con los dos idiomas. El enlace "English"/"Español" de la cabecera lleva a la misma página en el otro idioma, con el punto o la categoría abiertos.
+  - Datos: el importador escribe `nombreEn` en grupos y categorías (`taxonomia.json`), `tiposEn` (el tipo original de la fuente, o una tabla para los tipos propios) y `usoEn` en las fuentes. El visor en inglés los usa; en español, nada cambia.
+  - Los mensajes internos de error y los del servidor siguen en español: no los ve quien usa el sitio.
+- Historial: 21 dic 2026, propuesta con las respuestas de Paul (inglés, prefijo `/en`, descripciones traducidas automáticamente, legales traducidas con prevalencia del español). Ese día Paul notó que las cartas muestran textos en inglés en la versión en español: se suman las partes genéricas de los nombres y las indicaciones para llegar. Paul decidió que las direcciones reales queden como vienen. Ese día Paul pidió implementar sin esperar la revisión previa: se hicieron las etapas 1 y 2.

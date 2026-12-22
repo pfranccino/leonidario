@@ -3,6 +3,7 @@
 import { requireElement } from '../core/dom';
 import { reducedMotionQuery, sideBySideLayoutQuery } from '../core/media-queries';
 import { viewerState, type SheetPosition } from '../state/viewer-state';
+import { text } from '../core/i18n';
 
 const albumElement = requireElement('#album');
 const pageElement = requireElement('#pagina');
@@ -66,9 +67,9 @@ const NEXT_POSITION: Record<SheetPosition, SheetPosition> = {
   minima: 'asomada',
 };
 const HANDLE_LABEL_FOR_TARGET: Record<SheetPosition, string> = {
-  abierta: 'Abrir la página completa',
-  minima: 'Minimizar la página',
-  asomada: 'Mostrar la página',
+  abierta: text.layout.openFullPage,
+  minima: text.layout.minimizePage,
+  asomada: text.layout.showPage,
 };
 
 function nextSheetPosition(position: SheetPosition): SheetPosition {

@@ -1,0 +1,108 @@
+---
+// Terms of use in English (D-24): a translation of ../terminos.astro. The Spanish version prevails; change both
+// together, and the date in src/shared/legal-terms.ts.
+import TextPage from '../../layouts/TextPage.astro';
+import { TEXT_PAGE_PATHS } from '../../i18n/locale';
+import { legalTextsDate } from '../../shared/legal-terms';
+
+export const prerender = true;
+
+const CONTACT_EMAIL = 'paul.ayala023@gmail.com';
+---
+
+<TextPage
+  title="Terms of use"
+  description="The rules for using Leonidario, the fan-made GTA VI map."
+  locale="en"
+  paths={TEXT_PAGE_PATHS.terms}
+>
+  <h1>Terms of use</h1>
+  <p class="texto-fecha">In effect since {legalTextsDate('en')}.</p>
+  <p class="texto-fecha">
+    This is a translation. If it differs from the{' '}
+    <a href={TEXT_PAGE_PATHS.terms.es} hreflang="es">
+      Spanish version
+    </a>
+    , the Spanish version prevails.
+  </p>
+
+  <p>
+    By using Leonidario you accept these rules. They are short on purpose. If something is unclear, write to{' '}
+    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+  </p>
+
+  <h2>What Leonidario is</h2>
+  <p>
+    An interactive map of Leonida to track your progress in GTA VI, made by fans. It is an unofficial site, not
+    affiliated with Rockstar Games or Take-Two Interactive. GTA, Grand Theft Auto, Leonida and the names in the game are
+    trademarks of their owners. The base map is Rockstar Games’ official map, taken from the tiles published by
+    gtadb.org: we join them into larger images and recompress them, and the dark theme shows them darkened. We use it
+    only as a reference to place the points, non-commercially and without Rockstar’s authorization, and we will take it
+    down if its owners ask.
+  </p>
+
+  <h2>Free to use, no warranties</h2>
+  <p>
+    The site is free and offered as is. The points come from open community projects and may have errors or be out of
+    date. We may change, pause or close the site at any time. To the extent the law allows, we are not liable for
+    damages arising from using it or from being unable to use it.
+  </p>
+
+  <h2>Your account</h2>
+  <ul>
+    <li>
+      To create an account you must tick that you accept these terms. We store which version you accepted and when. If
+      we change them in an important way, we ask you to accept the new version.
+    </li>
+    <li>You must be at least 14 years old to create an account.</li>
+    <li>You sign in with your Google account and are responsible for what is done with it.</li>
+    <li>
+      You can delete your account whenever you want from your account window. What data is stored and how it is deleted
+      is in the <a href={TEXT_PAGE_PATHS.privacy.en}>privacy policy</a>.
+    </li>
+  </ul>
+
+  <h2>What is not allowed</h2>
+  <ul>
+    <li>Trying to get into other people’s accounts or into parts of the site that are not public.</li>
+    <li>
+      Making requests that overload the site or get around its access limits, by hand or with automated programs, for
+      example bulk-downloading the map images. This does not limit what the data licenses allow you: the points can be
+      downloaded from their original sources, listed under "Sources and credits".
+    </li>
+    <li>Using the site for anything illegal.</li>
+  </ul>
+  <p>If someone does this, we may block their account or their access.</p>
+
+  <h2>Content and licenses</h2>
+  <ul>
+    <li>
+      The points on the map come from open projects and keep their license and attribution. The list is under "Sources
+      and credits", inside the map.
+    </li>
+    <li>The site’s code is published on GitHub under the MIT license.</li>
+    <li>
+      When it becomes possible to suggest points, these terms will say under which license contributions are published.
+      They will be updated before that feature opens.
+    </li>
+  </ul>
+
+  <h2>Rights claims</h2>
+  <p>
+    If you believe something on the site infringes your rights, write to{' '}
+    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> saying which content it is and why. We will review it and,
+    if appropriate, take it down.
+  </p>
+
+  <h2>Governing law</h2>
+  <p>
+    These terms are governed by the law of Chile, without taking away the rights the law of your country gives you as a
+    user or consumer.
+  </p>
+
+  <h2>Changes</h2>
+  <p>
+    If we change these terms, we update this page and its date. If the change is important, we announce it on the site
+    before it takes effect.
+  </p>
+</TextPage>

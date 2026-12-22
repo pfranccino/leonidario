@@ -2,6 +2,7 @@
 // whether changes are waiting, or whether saving is failing. Each state has its own shape in viewer.css (tick, ring,
 // sign), not just its colour, and the button's name says it in words. No DOM: tested with Vitest.
 import type { AccountSyncStatus } from '../sync/account-sync-status';
+import { text } from '../core/i18n';
 
 /** STYLE VALUES: written to data-estado, which viewer.css reads. */
 export type AccountBadgeState = 'guardado' | 'pendiente' | 'problema';
@@ -21,24 +22,24 @@ export function accountStatusBadge({
   syncStatus: AccountSyncStatus;
 }): AccountBadge | null {
   if (!receivingProgress) return null;
-  if (syncStatus.stoppedMessage) return { state: 'problema', description: 'no se está guardando en tu cuenta' };
+  if (syncStatus.stoppedMessage) return { state: 'problema', description: text.account.badgeNotSaving };
   if (syncStatus.conflictCount > 0) {
     return {
       state: 'problema',
       description:
         syncStatus.conflictCount === 1
-          ? 'una lámina cambió en otro dispositivo'
-          : `${syncStatus.conflictCount} láminas cambiaron en otro dispositivo`,
+          ? text.account.badgeOneConflict
+          : text.account.badgeConflicts(syncStatus.conflictCount),
     };
   }
   const pendingCount = syncStatus.unconfirmedCount;
-  const pendingText = pendingCount === 1 ? '1 cambio espera' : `${pendingCount} cambios esperan`;
+  const pendingText = text.account.badgePending(pendingCount);
   if (syncStatus.offline) {
     return {
       state: 'problema',
-      description: pendingCount > 0 ? `sin conexión, ${pendingText} en este navegador` : 'sin conexión',
+      description: pendingCount > 0 ? text.account.badgeOfflinePending(pendingText) : text.account.badgeOffline,
     };
   }
-  if (pendingCount > 0) return { state: 'pendiente', description: `guardando, ${pendingText}` };
-  return { state: 'guardado', description: 'todo guardado' };
+  if (pendingCount > 0) return { state: 'pendiente', description: text.account.badgeSaving(pendingText) };
+  return { state: 'guardado', description: text.account.badgeAllSaved };
 }

@@ -26,6 +26,7 @@ import { registerSession, requestAccountDeletion } from './account-api';
 import { accountStatusBadge } from './account-status-badge';
 import { renderAccountDialogBody } from './account-dialog-view';
 import type * as FirebaseAuthClient from './firebase-auth-client';
+import { text } from '../core/i18n';
 
 const accountButton = requireElement<HTMLButtonElement>('#boton-cuenta');
 const accountDialog = requireElement<HTMLDialogElement>('#cuenta');
@@ -33,8 +34,7 @@ const dialogBody = requireElement('#cuenta-cuerpo');
 
 const CONFIRMATION_WINDOW_MS = 5000;
 const IDLE_FALLBACK_DELAY_MS = 2000;
-const RELOAD_FOR_NEW_TERMS =
-  'Los términos de uso cambiaron mientras tenías la página abierta. Recárgala para ver la versión nueva.';
+const RELOAD_FOR_NEW_TERMS = text.account.reloadForNewTerms;
 
 let authClient: typeof FirebaseAuthClient | null = null;
 let authClientLoading: Promise<typeof FirebaseAuthClient> | null = null;
@@ -60,10 +60,12 @@ function renderStatusBadge(): void {
   if (!statusBadgeElement.isConnected) accountButton.append(statusBadgeElement);
   statusBadgeElement.hidden = badge === null;
   statusBadgeElement.dataset['estado'] = badge?.state ?? '';
-  const accessibleName = currentUser ? `Tu cuenta: ${badge?.description ?? 'sesión iniciada'}` : 'Entrar con tu cuenta';
+  const accessibleName = currentUser
+    ? text.account.buttonSignedIn(badge?.description ?? text.account.signedInFallback)
+    : text.layout.signIn;
   if (accountButton.getAttribute('aria-label') !== accessibleName)
     accountButton.setAttribute('aria-label', accessibleName);
-  accountButton.title = badge ? `Tu cuenta: ${badge.description}` : '';
+  accountButton.title = badge ? text.account.buttonSignedIn(badge.description) : '';
 }
 
 function renderAccountButton(): void {
@@ -127,14 +129,13 @@ async function connectAccount(user: FirebaseAuthClient.User): Promise<void> {
     if (registration === 'terms-outdated') errorMessage = RELOAD_FOR_NEW_TERMS;
     renderAccountDialog();
     if (!accountDialog.open) {
-      showToast('Para seguir usando tu cuenta tienes que aceptar los términos de uso.', {
-        action: { label: 'Revisar', run: () => accountButton.click() },
+      showToast(text.account.mustAcceptTerms, {
+        action: { label: text.account.review, run: () => accountButton.click() },
       });
     }
   }
   if (registration === 'error') {
-    errorMessage =
-      'Entraste con Google, pero no pudimos registrar tu cuenta. Se vuelve a intentar la próxima vez que abras el sitio.';
+    errorMessage = text.account.registrationFailed;
     renderAccountDialog();
   }
   // Without a server answer it tries anyway: /api/progreso decides whether the account can save.
@@ -151,22 +152,21 @@ async function acceptTerms(): Promise<void> {
   busy = false;
   if (registration === 'terms-current') {
     termsMissing = false;
-    showToast('Listo, aceptaste los términos de uso.');
+    showToast(text.account.termsAccepted);
   } else if (registration === 'terms-outdated') {
     errorMessage = RELOAD_FOR_NEW_TERMS;
   } else {
-    errorMessage = 'No pudimos guardar tu aceptación. Revisa tu conexión y vuelve a intentar.';
+    errorMessage = text.account.termsSaveFailed;
   }
   renderAccountDialog();
 }
 
 function signInErrorMessage(errorCode: string): string {
   if (errorCode === 'auth/popup-closed-by-user' || errorCode === 'auth/cancelled-popup-request') return '';
-  if (errorCode === 'auth/popup-blocked')
-    return 'Tu navegador bloqueó la ventana de Google. Permite las ventanas emergentes para este sitio y vuelve a intentar.';
-  if (errorCode === 'auth/network-request-failed') return 'No pudimos conectar con Google. Revisa tu conexión.';
-  if (errorCode === 'auth/unauthorized-domain') return 'Esta dirección no está autorizada para iniciar sesión.';
-  return 'No pudimos iniciar sesión. Vuelve a intentar.';
+  if (errorCode === 'auth/popup-blocked') return text.account.popupBlocked;
+  if (errorCode === 'auth/network-request-failed') return text.account.networkFailed;
+  if (errorCode === 'auth/unauthorized-domain') return text.account.unauthorizedDomain;
+  return text.account.signInFailed;
 }
 
 async function signIn(): Promise<void> {
@@ -177,7 +177,7 @@ async function signIn(): Promise<void> {
   renderAccountDialog();
   try {
     await authClient.signInWithGoogle();
-    showToast('Listo, entraste a tu cuenta.');
+    showToast(text.account.signedIn);
   } catch (error) {
     termsVersionToSendOnSignIn = null;
     errorMessage = signInErrorMessage(authClient.firebaseErrorCode(error));
@@ -194,9 +194,9 @@ async function signOut(): Promise<void> {
   try {
     await authClient.signOutOfFirebase();
     accountDialog.close();
-    showToast('Cerraste sesión. Tu progreso sigue en este navegador.');
+    showToast(text.account.signedOut);
   } catch {
-    errorMessage = 'No pudimos cerrar la sesión. Vuelve a intentar.';
+    errorMessage = text.account.signOutFailed;
   } finally {
     busy = false;
     renderAccountDialog();
@@ -224,11 +224,11 @@ async function deleteAccount(): Promise<void> {
     forgetAccount(user.uid);
     await authClient.signOutOfFirebase().catch(() => {});
     accountDialog.close();
-    showToast('Tu cuenta y su progreso se borraron. Lo marcado sigue en este navegador.', {
-      action: { label: 'Entendido', run: () => {} },
+    showToast(text.account.deleted, {
+      action: { label: text.account.understood, run: () => {} },
     });
   } catch {
-    errorMessage = 'No pudimos borrar tu cuenta. Revisa tu conexión y vuelve a intentar.';
+    errorMessage = text.account.deleteFailed;
   } finally {
     busy = false;
     renderAccountDialog();
@@ -261,7 +261,7 @@ export function installAccountDialog(): void {
     loadAuthClient()
       .then(renderAccountDialog)
       .catch(() => {
-        errorMessage = 'No pudimos cargar el inicio de sesión. Revisa tu conexión y vuelve a abrir esta ventana.';
+        errorMessage = text.account.clientLoadFailed;
         renderAccountDialog();
       });
   });

@@ -21,6 +21,7 @@ import {
   type ProgressSyncCallbacks,
   type SyncStopReason,
 } from './progress-sync';
+import { text } from '../core/i18n';
 
 const conflictsNoticeElement = requireElement('#aviso-conflictos');
 
@@ -42,9 +43,9 @@ function showAccountStuckIds(accountStuckIds: string[]): void {
 }
 
 function conflictExplanation(conflict: Conflict | undefined): string {
-  if (conflict?.alias) return 'Quedó pegada con su nombre anterior y despegada con el actual.';
-  if (conflict?.pedido === 1) return 'La pegaste aquí y se despegó en otro dispositivo.';
-  return 'La despegaste aquí y sigue pegada en otro dispositivo.';
+  if (conflict?.alias) return text.sync.conflictAlias;
+  if (conflict?.pedido === 1) return text.sync.conflictStuckHere;
+  return text.sync.conflictUnstuckHere;
 }
 
 function renderConflictsNotice(conflicts: Record<string, Conflict>): void {
@@ -60,22 +61,19 @@ function renderConflictsNotice(conflicts: Record<string, Conflict>): void {
       const description = `${getCategory(point.categoryId).name} ${padTwoDigits(point.number)}: ${point.name}, ${getZone(point.zoneId).name}`;
       return `<li><p><strong>${escapeHtml(description)}</strong>. ${conflictExplanation(conflicts[id])}</p>
         <div class="aviso-conflictos-acciones">
-          <button class="boton boton-secundario" type="button" data-conflicto="${escapeHtml(id)}" data-estado="1">Pegada</button>
-          <button class="boton boton-secundario" type="button" data-conflicto="${escapeHtml(id)}" data-estado="0">Despegada</button>
+          <button class="boton boton-secundario" type="button" data-conflicto="${escapeHtml(id)}" data-estado="1">${text.sync.conflictStuck}</button>
+          <button class="boton boton-secundario" type="button" data-conflicto="${escapeHtml(id)}" data-estado="0">${text.sync.conflictUnstuck}</button>
         </div></li>`;
     })
     .join('');
-  const title =
-    conflictIds.length === 1
-      ? 'Esta lámina cambió en otro dispositivo. ¿Cómo la dejamos?'
-      : `Estas ${conflictIds.length} láminas cambiaron en otro dispositivo. ¿Cómo las dejamos?`;
+  const title = conflictIds.length === 1 ? text.sync.conflictOne : text.sync.conflictMany(conflictIds.length);
   conflictsNoticeElement.innerHTML = `<p class="aviso-conflictos-titulo">${title}</p><ul>${rows}</ul>
-    <button class="boton-texto" type="button" data-conflicto-cerrar>Dejarlas como están en mi cuenta</button>`;
+    <button class="boton-texto" type="button" data-conflicto-cerrar>${text.sync.conflictKeepAccount}</button>`;
 }
 
 const STOP_MESSAGES: Record<SyncStopReason, string> = {
-  cuenta: 'Tu cuenta no está aceptando progreso. Lo que marques se guarda solo en este navegador.',
-  sesion: 'Tu sesión venció. Vuelve a entrar para guardar tu progreso en la cuenta.',
+  cuenta: text.sync.stoppedAccount,
+  sesion: text.sync.stoppedSession,
 };
 
 const syncCallbacks: ProgressSyncCallbacks = {

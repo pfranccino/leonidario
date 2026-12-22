@@ -42,7 +42,13 @@ body {
   margin: 0 auto;
   padding: 24px 20px 64px;
 }
-.texto-volver {
+.texto-navegacion {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.texto-volver,
+.texto-idioma {
   display: inline-flex;
   align-items: center;
   min-height: 44px;

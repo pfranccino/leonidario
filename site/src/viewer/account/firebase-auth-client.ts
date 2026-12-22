@@ -14,6 +14,7 @@ import {
 } from 'firebase/auth';
 import { resolveAuthDomain } from '../../shared/auth-domain';
 import { getFirebaseWebConfig } from '../../shared/firebase-web-config';
+import { text } from '../core/i18n';
 
 // On our own domain, Google's helper page is served from the same site (src/server/auth-proxy.ts, codex-09 P1).
 const firebaseConfig = getFirebaseWebConfig();
@@ -29,7 +30,7 @@ const auth = initializeAuth(firebaseApp, {
   persistence: [indexedDBLocalPersistence, browserLocalPersistence],
   popupRedirectResolver: browserPopupRedirectResolver,
 });
-auth.languageCode = 'es';
+auth.languageCode = text.account.googleLanguage;
 
 export type { User };
 

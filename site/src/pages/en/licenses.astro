@@ -1,0 +1,38 @@
+---
+// Licenses of the third-party works the site uses, in English (D-24). The full texts are in public/licencias/ and
+// stay in their original language.
+import TextPage from '../../layouts/TextPage.astro';
+import { TEXT_PAGE_PATHS } from '../../i18n/locale';
+
+export const prerender = true;
+
+const THIRD_PARTY_LICENSES = [
+  ['Leaflet 1.9.4 (BSD 2-clause)', 'leaflet.txt'],
+  ['Leaflet.markercluster 1.5.3 (MIT)', 'leaflet-markercluster.txt'],
+  ['Sofia Sans (SIL Open Font License 1.1)', 'OFL-sofia-sans.txt'],
+  ['Sofia Sans Extra Condensed (SIL Open Font License 1.1)', 'OFL-sofia-sans-extra-condensed.txt'],
+  ['Phosphor Icons (MIT)', 'phosphor.txt'],
+  ['game-icons.net glyphs (CC BY 3.0): authors and changes, in Spanish', 'game-icons.md'],
+];
+---
+
+<TextPage
+  title="Licenses"
+  description="The third-party works Leonidario uses and their licenses."
+  locale="en"
+  paths={TEXT_PAGE_PATHS.licenses}
+>
+  <h1>Licenses</h1>
+  <p>Leonidario uses these third-party works. Each link leads to the full text of its license.</p>
+  <ul>
+    {THIRD_PARTY_LICENSES.map(([workName, licenseFile]) => (
+      <li>
+        <a href={`/licencias/${licenseFile}`}>{workName}</a>
+      </li>
+    ))}
+  </ul>
+  <p>
+    Leonidario’s code is published under the MIT license, on{' '}
+    <a href="https://github.com/pfranccino/leonidario">GitHub</a>.
+  </p>
+</TextPage>
