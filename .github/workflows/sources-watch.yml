@@ -1,5 +1,7 @@
 # Daily sources watch: downloads the open sources again and, if the points changed, imports them, translates the new
 # notes and opens (or updates) one pull request against develop. Nothing is merged here: Paul reviews and merges.
+# CI on that pull request waits for approval, because github-actions[bot] opened it: "Approve and run workflows" on
+# the pull request starts it, and only that run counts as the "site" check develop requires.
 #
 # Safety, on a public repository:
 # - It only runs on a schedule or by hand, never from a pull request, so a fork cannot run it or read its secrets.
@@ -38,7 +40,6 @@ jobs:
     permissions:
       contents: write # push the bot's branch
       pull-requests: write # open or update its pull request
-      actions: write # start CI on that branch: a push made with GITHUB_TOKEN does not start it
       id-token: write # the identity token the Claude API accepts instead of a key
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -112,6 +113,7 @@ jobs:
               echo '> Cambió `land.json` de Open GTA 6 Map: conviene repetir la calibración (`calibrate_ogm.py`).'
             fi
             echo
+            echo 'El CI de este PR espera aprobación: "Approve and run workflows" en el PR.'
             echo 'Revisar el diff de `map/traducciones/es.json` y mergear a mano. No se mergea solo.'
           } > "$RUNNER_TEMP/body.md"
 
@@ -121,4 +123,3 @@ jobs:
           else
             gh pr create --base develop --head "$BRANCH" --title 'chore(data): sources update' --body-file "$RUNNER_TEMP/body.md"
           fi
-          gh workflow run ci.yml --ref "$BRANCH"
