@@ -31,6 +31,9 @@ export function pageLocale(): Locale {
   return typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'es';
 }
 
+/** Each language's name, written in that language, for the language switch. */
+export const LANGUAGE_NAMES: Record<Locale, string> = { es: 'Español', en: 'English' };
+
 /** Language code for Intl, <html lang> and og:locale. */
 export const HTML_LANG: Record<Locale, string> = { es: 'es', en: 'en' };
 export const OG_LOCALE: Record<Locale, string> = { es: 'es_419', en: 'en_US' };

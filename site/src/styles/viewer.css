@@ -258,26 +258,44 @@ button {
   align-items: center;
 }
 
-/* Language switch (D-24): the other language's name, written in that language, with the icons' touch area. */
+/* Language switch (D-24): both languages side by side, the one being read filled in. Each link keeps the icons'
+   44 px touch height; the visible chip inside it is smaller. */
+.idiomas {
+  display: flex;
+  align-items: center;
+  margin-right: 4px;
+}
 .idioma {
   display: inline-grid;
   place-items: center;
-  min-width: 44px;
+  min-width: 34px;
   height: 44px;
-  padding: 0 8px;
+  text-decoration: none;
+  color: var(--tinta-2);
+}
+.idioma > span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 6px;
   border-radius: var(--radio);
   font-family: var(--f-cond);
   font-weight: 800;
   font-size: 16px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--tinta);
-  text-decoration: none;
-  transition: background-color 150ms ease;
+  letter-spacing: 0.04em;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
-.idioma:hover {
-  background: var(--hoja-2);
+.idioma:hover > span {
+  color: var(--tinta);
   box-shadow: inset 0 0 0 1.5px var(--linea-fuerte);
+}
+.idioma[aria-current='page'] > span {
+  background: var(--tinta);
+  color: var(--hoja);
+  box-shadow: none;
 }
 
 /* Estado del guardado en la cuenta, sobre el ícono de la cuenta. Forma distinta por estado: visto (guardado),

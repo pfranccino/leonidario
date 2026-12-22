@@ -14,7 +14,15 @@ import { getZoneSummary, LEONIDA_SUMMARY, ZONE_SUMMARIES } from '../build/zone-s
 import { TILES_BASE_URL } from '../viewer/data/tiles-inventory';
 import { categoryGlyphsUrl, renderIcon } from '../viewer/ui/icons';
 import { messagesFor } from '../i18n';
-import { HTML_LANG, LOCALES, localizedPath, OG_LOCALE, TEXT_PAGE_PATHS, type Locale } from '../i18n/locale';
+import {
+  HTML_LANG,
+  LANGUAGE_NAMES,
+  LOCALES,
+  localizedPath,
+  OG_LOCALE,
+  TEXT_PAGE_PATHS,
+  type Locale,
+} from '../i18n/locale';
 
 interface Props {
   /** Zone the page opens with. */
@@ -141,16 +149,21 @@ const structuredData = {
         Leonidario
       </a>
       <div class="barra-acciones">
-        <a
-          class="idioma"
-          id="cambiar-idioma"
-          href={localizedPath(path, otherLocale)}
-          hreflang={HTML_LANG[otherLocale]}
-          lang={HTML_LANG[otherLocale]}
-          aria-label={t.layout.otherLanguageLabel}
-        >
-          {t.layout.otherLanguageName}
-        </a>
+        <nav class="idiomas" aria-label={t.layout.languageMenu}>
+          {LOCALES.map((language) => (
+            <a
+              class="idioma"
+              data-idioma={language}
+              href={localizedPath(path, language)}
+              hreflang={HTML_LANG[language]}
+              lang={HTML_LANG[language]}
+              aria-label={LANGUAGE_NAMES[language]}
+              aria-current={language === locale ? 'page' : undefined}
+            >
+              <span>{language.toUpperCase()}</span>
+            </a>
+          ))}
+        </nav>
         <button class="boton-icono" type="button" data-abre="buscador" aria-label={t.layout.openSearch}>
           <Fragment set:html={renderIcon('magnifying-glass')} />
         </button>
