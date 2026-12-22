@@ -1,10 +1,7 @@
 // The address and the document metadata follow the view.
-import {
-  HOME_PAGE_DESCRIPTION,
-  HOME_PAGE_TITLE,
-  zonePageDescription,
-  zonePageTitle,
-} from '../../shared/zone-page-texts';
+import { homePageDescription, homePageTitle, zonePageDescription, zonePageTitle } from '../../shared/zone-page-texts';
+import { LOCALES, localizedPath } from '../../i18n/locale';
+import { locale, pagePath } from '../core/i18n';
 import { catalog, getZone, isCollectible, LEONIDA_ZONE_ID } from '../data/points-catalog';
 import { viewerState } from './viewer-state';
 
@@ -27,9 +24,9 @@ export function syncPageMetadata(): void {
   const stickerCount = catalog.points.filter(
     (point) => (isHomePage || point.zoneId === zone.id) && isCollectible(point) && !point.isMission,
   ).length;
-  const title = isHomePage ? HOME_PAGE_TITLE : zonePageTitle(zone.name);
-  const description = isHomePage ? HOME_PAGE_DESCRIPTION : zonePageDescription(zone.name, stickerCount);
-  const canonicalUrl = isHomePage ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}/${zone.id}`;
+  const title = isHomePage ? homePageTitle(locale) : zonePageTitle(zone.name, locale);
+  const description = isHomePage ? homePageDescription(locale) : zonePageDescription(zone.name, stickerCount, locale);
+  const canonicalUrl = `${SITE_ORIGIN}${pagePath(isHomePage ? '/' : `/${zone.id}`)}`;
   if (document.title !== title) document.title = title;
   setHeadAttribute('meta[name="description"]', 'content', description);
   setHeadAttribute('link[rel="canonical"]', 'href', canonicalUrl);
@@ -38,12 +35,30 @@ export function syncPageMetadata(): void {
   setHeadAttribute('meta[property="og:description"]', 'content', description);
   setHeadAttribute('meta[name="twitter:title"]', 'content', title);
   setHeadAttribute('meta[name="twitter:description"]', 'content', description);
+  syncLanguageLinks(isHomePage ? '/' : `/${zone.id}`);
+}
+
+/** The page in each language (hreflang) and the language switch follow the region shown. */
+function syncLanguageLinks(pathWithoutLanguage: string): void {
+  for (const language of LOCALES) {
+    setHeadAttribute(
+      `link[rel="alternate"][hreflang="${language}"]`,
+      'href',
+      `${SITE_ORIGIN}${localizedPath(pathWithoutLanguage, language)}`,
+    );
+  }
+  setHeadAttribute('link[rel="alternate"][hreflang="x-default"]', 'href', `${SITE_ORIGIN}${pathWithoutLanguage}`);
+  const languageSwitch = document.querySelector<HTMLAnchorElement>('#cambiar-idioma');
+  if (languageSwitch) {
+    const otherLanguage = locale === 'en' ? 'es' : 'en';
+    languageSwitch.href = `${localizedPath(pathWithoutLanguage, otherLanguage)}${location.search}`;
+  }
 }
 
 /** The address reflects the view: the zone's page (/vice-city, ...) and the open point or category. */
 export function syncUrlWithView(): void {
   const url = new URL(location.href);
-  url.pathname = viewerState.zoneId === LEONIDA_ZONE_ID ? '/' : `/${viewerState.zoneId}`;
+  url.pathname = pagePath(viewerState.zoneId === LEONIDA_ZONE_ID ? '/' : `/${viewerState.zoneId}`);
   url.search = '';
   // The query names are public URLs.
   if (viewerState.selectedPointId) url.searchParams.set('punto', viewerState.selectedPointId);

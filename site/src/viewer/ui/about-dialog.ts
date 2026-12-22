@@ -10,6 +10,7 @@ import { saveBrowserProgress } from '../progress/save-progress-notice';
 import { viewerState } from '../state/viewer-state';
 import { isSyncingWithAccount, resetAccountAlbum } from '../sync/progress-sync';
 import { showToast } from './toast';
+import { text } from '../core/i18n';
 
 const GLYPH_AUTHOR_NAMES: Record<string, string> = {
   lorc: 'Lorc',
@@ -19,7 +20,7 @@ const GLYPH_AUTHOR_NAMES: Record<string, string> = {
   andymeneely: 'Andy Meneely',
 };
 const CONFIRMATION_WINDOW_MS = 5000;
-const ERASE_BUTTON_LABEL = 'Borrar mi progreso';
+const ERASE_BUTTON_LABEL = text.layout.eraseProgress;
 
 const externalLink = (url: string, text: string): string =>
   `<a href="${safeHttpsUrl(url)}" target="_blank" rel="noopener">${escapeHtml(text)}</a>`;
@@ -28,9 +29,14 @@ function renderSourceCredits(): string {
   return catalog.sources
     .map((source) => {
       const license = source.licenseUrl ? externalLink(source.licenseUrl, source.license) : escapeHtml(source.license);
-      const notice = source.notice ? ` Aviso de la fuente: “${escapeHtml(source.notice)}”.` : '';
-      return `<li>${externalLink(source.url, source.name)},
-      de ${escapeHtml(source.author)}. Licencia ${license}. ${escapeHtml(source.usage)}${notice}</li>`;
+      const credit = text.about.sourceCredit(
+        externalLink(source.url, source.name),
+        escapeHtml(source.author),
+        license,
+        escapeHtml(source.usage),
+        source.notice ? escapeHtml(source.notice) : '',
+      );
+      return `<li>${credit}</li>`;
     })
     .join('');
 }
@@ -46,7 +52,7 @@ function renderGlyphCredits(): string {
       const [author = '', fileName = ''] = glyphPath.split('/');
       const title = fileName.replace(/-/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
       const link = externalLink(`https://game-icons.net/1x1/${author}/${fileName}.html`, title);
-      return `<li>${escapeHtml(name)}: ${link}, de ${escapeHtml(GLYPH_AUTHOR_NAMES[author] ?? author)}</li>`;
+      return `<li>${text.about.glyphCredit(escapeHtml(name), link, escapeHtml(GLYPH_AUTHOR_NAMES[author] ?? author))}</li>`;
     })
     .join('');
 }
@@ -63,7 +69,7 @@ export function renderAboutCredits(): void {
 async function eraseAllProgress(): Promise<void> {
   // With a session, the account album is reset too. If that fails, nothing is erased.
   if (isSyncingWithAccount() && !(await resetAccountAlbum())) {
-    showToast('No pudimos borrar el progreso de tu cuenta. Revisa tu conexión y vuelve a intentar.');
+    showToast(text.about.eraseAccountFailed);
     return;
   }
   const previouslyStuckIds = [...viewerState.stuckIds];
@@ -73,11 +79,7 @@ async function eraseAllProgress(): Promise<void> {
   renderAlbumPage();
   previouslyStuckIds.forEach((id) => refreshPointMarker(getPoint(id)));
   requireElement<HTMLDialogElement>('#acerca').close();
-  showToast(
-    browserProgressStore.hasUnsavedChanges
-      ? 'Álbum en blanco en esta página, pero no pudimos guardarlo.'
-      : 'Progreso borrado. Álbum en blanco otra vez.',
-  );
+  showToast(browserProgressStore.hasUnsavedChanges ? text.about.erasedUnsaved : text.about.erased);
 }
 
 export function installAboutDialog(): void {
@@ -86,7 +88,7 @@ export function installAboutDialog(): void {
   let confirmationTimer: ReturnType<typeof setTimeout> | null = null;
   eraseButton.addEventListener('click', async () => {
     if (!confirmationTimer) {
-      eraseButton.textContent = 'Toca otra vez para borrar todo';
+      eraseButton.textContent = text.about.eraseConfirm;
       confirmationTimer = setTimeout(() => {
         eraseButton.textContent = ERASE_BUTTON_LABEL;
         confirmationTimer = null;

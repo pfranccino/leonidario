@@ -255,6 +255,29 @@ button {
 .barra-acciones {
   margin-left: auto;
   display: flex;
+  align-items: center;
+}
+
+/* Language switch (D-24): the other language's name, written in that language, with the icons' touch area. */
+.idioma {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: var(--radio);
+  font-family: var(--f-cond);
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--tinta);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+.idioma:hover {
+  background: var(--hoja-2);
+  box-shadow: inset 0 0 0 1.5px var(--linea-fuerte);
 }
 
 /* Estado del guardado en la cuenta, sobre el ícono de la cuenta. Forma distinta por estado: visto (guardado),
@@ -1290,11 +1313,35 @@ button {
   font-weight: 600;
   color: var(--tinta-2);
 }
-.ficha-nota p[lang] {
-  margin: 0;
+.ficha-nota-texto {
   max-width: 60ch;
   font-size: 15px;
   line-height: 1.5;
+}
+.ficha-nota-texto p {
+  margin: 0;
+}
+/* The source's fixed fields (security, take value…), one per line under the description. */
+.ficha-nota-datos {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ficha-nota-datos strong {
+  font-weight: 600;
+}
+/* The English original of a translated note: closed, one tap away. */
+.ficha-nota-original {
+  margin-top: 8px;
+  color: var(--tinta-2);
+}
+.ficha-nota-original summary {
+  padding: 6px 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ficha-nota-original .ficha-nota-texto {
+  margin-top: 4px;
 }
 
 /* La acción va antes de la descripción y a todo el ancho: con la hoja asomada se alcanza con el pulgar. */

@@ -29,19 +29,23 @@ SOURCES = [
     {"id": "ogm", "nombre": "Open GTA 6 Map", "autor": "fbritoferreira y colaboradores",
      "url": "https://github.com/fbritoferreira/gta6", "licencia": "CC BY 4.0", "licenciaUrl": CC_BY_URL,
      "aviso": "Map data from Open GTA 6 Map (fbritoferreira), CC BY 4.0",
-     "uso": "Coleccionables, actividades, crimen y lugares. Posiciones ajustadas al póster, categorías traducidas y reagrupadas, duplicados unidos."},
+     "uso": "Coleccionables, actividades, crimen y lugares. Posiciones ajustadas al póster, categorías traducidas y reagrupadas, duplicados unidos.",
+     "usoEn": "Collectibles, activities, crime and places. Positions fitted to the poster, categories regrouped, duplicates merged."},
     {"id": "gtadb", "nombre": "GTA VI Landmarks Data", "autor": "gtadb.org y colaboradores",
      "url": "https://map.gtadb.org", "licencia": "CC BY 4.0", "licenciaUrl": CC_BY_URL,
      "aviso": "GTA VI Landmarks Data (CC BY 4.0), https://map.gtadb.org",
-     "uso": "Lugares con nombre. Coordenadas del juego pasadas al póster, etiquetas convertidas en categorías, notas de edición descartadas."},
+     "uso": "Lugares con nombre. Coordenadas del juego pasadas al póster, etiquetas convertidas en categorías, notas de edición descartadas.",
+     "usoEn": "Named places. Game coordinates moved onto the poster, tags turned into categories, editing notes dropped."},
     {"id": "ls", "nombre": "Leonida Secrets", "autor": "Ruchira Edirisinghe",
      "url": "https://github.com/ruchira-edirisinghe/leonida-secrets", "licencia": "CC BY 4.0", "licenciaUrl": CC_BY_URL,
      "aviso": "Leonida Secrets, CC BY 4.0",
-     "uso": "Secretos con su texto original en inglés. Su posición es la de un lugar cercano, no la exacta, y por eso se marcan sin verificar."},
+     "uso": "Secretos con su texto original en inglés. Su posición es la de un lugar cercano, no la exacta, y por eso se marcan sin verificar.",
+     "usoEn": "Secrets with their original text. Their position is that of a nearby place, not the exact one, so they are marked unverified."},
     {"id": "gta6map", "nombre": "gta6map", "autor": "colaboradores de gta6map.github.io",
      "url": "https://github.com/gta6map/gta6map.github.io", "licencia": "Dominio público", "licenciaUrl": "",
      "aviso": "",
-     "uso": "Lugares con nombre que no estaban en gtadb, marcados sin verificar."},
+     "uso": "Lugares con nombre que no estaban en gtadb, marcados sin verificar.",
+     "usoEn": "Named places that were not in gtadb, marked unverified."},
 ]
 SOURCE_INDEX = {source["id"]: index for index, source in enumerate(SOURCES)}
 
@@ -180,6 +184,19 @@ NOT_AN_AREA = {
 ISLAND_NAME = re.compile(r"\b(Island|Islands|Isle|Key|Keys)$")
 
 untranslated_types = collections.Counter()
+# English name of each type shown on the site (D-24): the source's own type when it came in English, or this table for
+# the types the importer names itself (gtadb tags, Leonida Secrets).
+english_type_by_spanish = {}
+ENGLISH_TYPE_OF_OWN_TYPES = {
+    "Parada de bus": "Bus stop", "Estación de tren": "Train station", "Estación de metro": "Metro station",
+    "Estación de Metromover": "Metromover station", "Aeropuerto": "Airport", "Marina": "Marina",
+    "Gasolinera": "Gas station", "Supermercado": "Supermarket", "Tienda de ropa": "Clothes shop",
+    "Peluquería": "Hair salon", "Zapatería": "Shoe store", "Tienda de electrónica": "Electronics store",
+    "Tatuajes": "Tattoo parlor", "Vendedor callejero": "Street vendor", "Taller de modificaciones": "Mod shop",
+    "Armería": "Gun store", "Comida": "Food", "Bar": "Bar", "Estación de policía": "Police station",
+    "Perista": "Fence", "Refugio": "Safehouse", "Cancha de tenis": "Tennis court", "Autódromo": "Racetrack",
+    "Escultura": "Sculpture", "Lugar conocido": "Landmark", "Curiosidad": "Curiosity", "Secreto": "Secret",
+}
 skipped_counts = collections.Counter()
 
 
@@ -193,12 +210,18 @@ def spanish_type(source_type):
     if not source_type:
         return None
     if source_type in SPANISH_TYPE:
-        return SPANISH_TYPE[source_type]
-    card_match = re.fullmatch(r"(.+) card", source_type)
-    if card_match:
-        return f"Carta: {card_match.group(1)}"
-    untranslated_types[source_type] += 1
-    return source_type
+        result = SPANISH_TYPE[source_type]
+    elif card_match := re.fullmatch(r"(.+) card", source_type):
+        result = f"Carta: {card_match.group(1)}"
+    else:
+        untranslated_types[source_type] += 1
+        result = source_type
+    english_type_by_spanish.setdefault(result, source_type)
+    return result
+
+
+def english_type(spanish):
+    return english_type_by_spanish.get(spanish) or ENGLISH_TYPE_OF_OWN_TYPES.get(spanish) or spanish
 
 
 def game_to_ogm_units(game_x, game_y):
@@ -697,13 +720,14 @@ def main():
         "formato": "puntos: [id, categoría, zona, número, lat, lng, nombre, tipo, texto, área, fuente, marcas (1 sin verificar, 2 contenido de misiones, 4 solo Ultimate Edition), equivalente real, nombre corto o -1 si es el mismo]",
         "fuentes": SOURCES,
         "grupos": taxonomy["grupos"],
-        "categorias": [{key: category[key] for key in ("id", "nombre", "grupo", "glifo")} for category in taxonomy["categorias"]],
+        "categorias": [{key: category[key] for key in ("id", "nombre", "nombreEn", "grupo", "glifo")} for category in taxonomy["categorias"]],
         "zonas": ZONES,
         "poligonos": output_polygons,
         "rotulos": labels,
         "areas": search_areas,
         "alias": current_id_by_old_id,
         "tipos": types_table.values,
+        "tiposEn": [english_type(spanish) for spanish in types_table.values],
         "textos": texts_table.values,
         "puntos": output_rows,
     }

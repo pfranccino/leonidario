@@ -6,6 +6,7 @@ import type {
   LatLng,
   MapPlace,
   MapPoint,
+  PlaceKind,
   PointsCatalog,
   RawCategory,
   RawDataSource,
@@ -15,6 +16,7 @@ import type {
   Zone,
 } from './points-model';
 import { findZoneIndexAt } from './zone-geometry';
+import { pageLocale, type Locale } from '../../i18n/locale';
 
 const UNVERIFIED_FLAG = 1;
 const MISSION_FLAG = 2;
@@ -53,30 +55,43 @@ const toZone = (raw: RawZone): Zone => ({
   abbreviation: raw.sigla,
   center: raw.centro,
 });
-const toGroup = (raw: RawGroup): Group => ({
+// Names in the page's language (D-24): the English one when the page is in English and the data has it.
+const localized = (spanish: string, english: string | undefined, locale: Locale): string =>
+  locale === 'en' && english ? english : spanish;
+
+const toGroup = (raw: RawGroup, locale: Locale): Group => ({
   id: raw.id,
-  name: raw.nombre,
+  name: localized(raw.nombre, raw.nombreEn, locale),
   glyphPath: raw.glifo,
   collectible: raw.marcable,
 });
-const toCategory = (raw: RawCategory): Category => ({
+const toCategory = (raw: RawCategory, locale: Locale): Category => ({
   id: raw.id,
-  name: raw.nombre,
+  name: localized(raw.nombre, raw.nombreEn, locale),
   groupId: raw.grupo,
   glyphPath: raw.glifo,
 });
-const toDataSource = (raw: RawDataSource): DataSource => ({
+const toDataSource = (raw: RawDataSource, locale: Locale): DataSource => ({
   id: raw.id,
   name: raw.nombre,
   author: raw.autor,
   url: raw.url,
   license: raw.licencia,
-  usage: raw.uso,
+  usage: localized(raw.uso, raw.usoEn, locale),
   ...(raw.licenciaUrl === undefined ? {} : { licenseUrl: raw.licenciaUrl }),
   ...(raw.aviso === undefined ? {} : { notice: raw.aviso }),
 });
 
 export const zoneCategoryKey = (zoneId: string, categoryId: string): string => `${zoneId}|${categoryId}`;
+
+// The importer writes each area's kind in Spanish (import_sources.py, build_search_areas).
+const PLACE_KIND_BY_IMPORTER_NAME: Record<string, PlaceKind> = {
+  Barrio: 'neighbourhood',
+  Localidad: 'town',
+  Isla: 'island',
+  Condado: 'county',
+};
+const placeKindOf = (importerName: string): PlaceKind => PLACE_KIND_BY_IMPORTER_NAME[importerName] ?? 'neighbourhood';
 
 /**
  * The search's places: the names over the map, plus the areas of the addresses. An area with the name of a label adds
@@ -89,7 +104,7 @@ function preparePlaces(raw: RawPointsData, target: PointsCatalog): MapPlace[] {
     name,
     latLng: [lat, lng],
     level,
-    kind: level === 1 ? 'Zona del mapa' : 'Barrio',
+    kind: level === 1 ? 'district' : 'neighbourhood',
     onMap: true,
     zoneId: zoneIdAt([lat, lng]),
   }));
@@ -102,20 +117,46 @@ function preparePlaces(raw: RawPointsData, target: PointsCatalog): MapPlace[] {
     const label = placesByName.get(name);
     if (label) {
       label.bounds = bounds;
-      if (label.level === 2) label.kind = kind;
+      if (label.level === 2) label.kind = placeKindOf(kind);
       continue;
     }
     const center: LatLng = [(south + north) / 2, (west + east) / 2];
-    places.push({ name, latLng: center, level: 2, kind, onMap: false, bounds, zoneId: zoneIdAt(center) });
+    places.push({
+      name,
+      latLng: center,
+      level: 2,
+      kind: placeKindOf(kind),
+      onMap: false,
+      bounds,
+      zoneId: zoneIdAt(center),
+    });
   }
   return places;
 }
 
-export function preparePointsCatalog(raw: RawPointsData, target: PointsCatalog = catalog): PointsCatalog {
+/** The note to show and, when it is a translation, the original it came from. */
+function noteTexts(
+  texts: string[],
+  translatedTexts: readonly string[] | null,
+  textIndex: number,
+): Pick<MapPoint, 'text' | 'originalText'> {
+  if (textIndex < 0) return { text: '', originalText: null };
+  const original = itemAt(texts, textIndex, 'texto');
+  const translated = translatedTexts?.[textIndex];
+  return translated ? { text: translated, originalText: original } : { text: original, originalText: null };
+}
+
+export function preparePointsCatalog(
+  raw: RawPointsData,
+  target: PointsCatalog = catalog,
+  locale: Locale = pageLocale(),
+): PointsCatalog {
   target.zones = raw.zonas.map(toZone);
-  target.groups = raw.grupos.map(toGroup);
-  target.categories = raw.categorias.map(toCategory);
-  target.sources = raw.fuentes.map(toDataSource);
+  target.groups = raw.grupos.map((group) => toGroup(group, locale));
+  target.categories = raw.categorias.map((category) => toCategory(category, locale));
+  target.sources = raw.fuentes.map((source) => toDataSource(source, locale));
+  const types = locale === 'en' && raw.tiposEn?.length === raw.tipos.length ? raw.tiposEn : raw.tipos;
+  const translatedTexts = raw.textosTraducidos?.length === raw.textos.length ? raw.textosTraducidos : null;
   target.zonePolygons = raw.poligonos;
   target.currentIdByOldId = raw.alias ?? {};
   target.pointsById = new Map();
@@ -146,8 +187,8 @@ export function preparePointsCatalog(raw: RawPointsData, target: PointsCatalog =
       // The sticker shows the name without the repeated type; if the name is generic, the area (or nothing).
       // Without a short name (it repeated the category), the sticker shows the full name: it is what identifies it.
       shortName: shortName === -1 || !shortName ? name : String(shortName),
-      type: typeIndex >= 0 ? itemAt(raw.tipos, typeIndex, 'tipo') : null,
-      text: textIndex >= 0 ? itemAt(raw.textos, textIndex, 'texto') : '',
+      type: typeIndex >= 0 ? itemAt(types, typeIndex, 'tipo') : null,
+      ...noteTexts(raw.textos, translatedTexts, textIndex),
       area,
       source: itemAt(target.sources, sourceIndex, 'fuente'),
       unverified: (flags & UNVERIFIED_FLAG) === UNVERIFIED_FLAG,

@@ -11,6 +11,7 @@ import { getCoveredMapHeight } from '../layout/bottom-sheet';
 import { viewerState } from '../state/viewer-state';
 import { renderIcon } from '../ui/icons';
 import { L, type Leaflet } from './leaflet-global';
+import { text } from '../core/i18n';
 
 // The points frame: pixels of zoom 3 of the first base map (the cropped poster), divided by 8. The data stores lat and
 // lng in this frame (D-07), so it does not change even if the map image changes.
@@ -221,8 +222,8 @@ function installZoomControl(): void {
     position: 'topright',
     zoomInText: renderIcon('plus'),
     zoomOutText: renderIcon('minus'),
-    zoomInTitle: 'Acercar',
-    zoomOutTitle: 'Alejar',
+    zoomInTitle: text.map.zoomIn,
+    zoomOutTitle: text.map.zoomOut,
   }).addTo(leafletMap);
 }
 

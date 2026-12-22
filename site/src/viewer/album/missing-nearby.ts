@@ -2,13 +2,13 @@
 // It respects hidden groups, missions and the open category, just like the map.
 import { requireElement } from '../core/dom';
 import { escapeHtml } from '../core/html';
-import { formatNumber } from '../core/format';
 import { catalog, getZone } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
 import { findZoneAt, getVisibleMapCenter } from '../map/map-view';
 import { viewerState, visiblePointsIn } from '../state/viewer-state';
 import { renderSticker } from './sticker-html';
 import { slotLabel } from './sticker-labels';
+import { text } from '../core/i18n';
 
 const MAX_MISSING_SHOWN = 24;
 
@@ -85,16 +85,16 @@ export function renderMissingNearby(): void {
   const missingCount = missingPoints.length;
   if (missingCount === 0) {
     listElement.innerHTML = '';
-    titleElement.textContent = 'No te falta nada a la vista';
+    titleElement.textContent = text.nearby.nothingInView;
     return;
   }
   // "Cerca" is only true if the map shows this zone; if it shows another, the title names the page's zone.
   const mapCenter = getVisibleMapCenter();
   const mapShowsOtherZone = catalog.zonePolygons.length > 0 && findZoneAt(mapCenter)?.id !== zone.id;
   const nearestMissing = sortByDistance(missingPoints, mapCenter.lat, mapCenter.lng).slice(0, MAX_MISSING_SHOWN);
-  if (mapShowsOtherZone) titleElement.textContent = `Te faltan en ${zone.name}`;
-  else if (missingCount > MAX_MISSING_SHOWN) titleElement.textContent = 'Te faltan cerca';
-  else titleElement.textContent = `Te ${missingCount === 1 ? 'falta' : 'faltan'} ${formatNumber(missingCount)} aquí`;
+  if (mapShowsOtherZone) titleElement.textContent = text.nearby.missingInZone(zone.name);
+  else if (missingCount > MAX_MISSING_SHOWN) titleElement.textContent = text.nearby.missingNearby;
+  else titleElement.textContent = text.nearby.missingHere(missingCount);
   listElement.innerHTML = nearestMissing
     .map(
       (point) =>

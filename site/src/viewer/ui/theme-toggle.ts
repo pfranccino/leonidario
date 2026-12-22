@@ -3,6 +3,7 @@ import { requireElement } from '../core/dom';
 import { PREFERENCE_KEYS, savePreference } from '../core/preferences';
 import type { ThemeName } from '../progress/legacy-domain-import';
 import { renderIcon } from './icons';
+import { text } from '../core/i18n';
 
 const themeButton = requireElement('#boton-tema');
 
@@ -11,7 +12,7 @@ const currentTheme = (): ThemeName => (document.documentElement.dataset['tema'] 
 function renderThemeButton(): void {
   const isDark = currentTheme() === 'oscuro';
   themeButton.innerHTML = renderIcon(isDark ? 'sun' : 'moon');
-  themeButton.setAttribute('aria-label', isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+  themeButton.setAttribute('aria-label', isDark ? text.layout.switchToLight : text.layout.switchToDark);
 }
 
 export function applyTheme(theme: ThemeName): void {

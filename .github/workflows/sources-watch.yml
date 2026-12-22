@@ -1,0 +1,124 @@
+# Daily sources watch: downloads the open sources again and, if the points changed, imports them, translates the new
+# notes and opens (or updates) one pull request against develop. Nothing is merged here: Paul reviews and merges.
+#
+# Safety, on a public repository:
+# - It only runs on a schedule or by hand, never from a pull request, so a fork cannot run it or read its secrets.
+# - There is no API key. The translation step asks GitHub for a short-lived identity token for this run and the
+#   Claude API trades it for an access token of minutes (workload identity federation). The Console rule only
+#   accepts tokens of this repository's "traduccion" environment, which only main may use. The ids below are not
+#   secrets: without a token signed by GitHub for this repository they are worth nothing.
+# - The downloaded files are read as data (fetch_sources.py fixes the list), and the pull request text only carries
+#   counts and our own category names.
+# - Actions are pinned by commit and Python packages by hash, so an update by a third party cannot change what runs
+#   next to the key.
+name: Sources watch
+
+on:
+  schedule:
+    - cron: '17 11 * * *' # every day, 08:17 in Chile
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sources-watch
+  cancel-in-progress: false
+
+env:
+  BRANCH: chore/sources-update
+  # Upper bound of new pieces translated in one run: the whole data set fits (about US$0.20 with Claude Haiku 5.5).
+  TRANSLATION_LIMIT: 7000
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: traduccion
+    permissions:
+      contents: write # push the bot's branch
+      pull-requests: write # open or update its pull request
+      actions: write # start CI on that branch: a push made with GITHUB_TOKEN does not start it
+      id-token: write # the identity token the Claude API accepts instead of a key
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --require-hashes --no-deps -r design/tools/requirements-sources-watch.txt
+
+      - id: fetch
+        run: python -I design/tools/fetch_sources.py map/fuentes/abiertas --summary "$RUNNER_TEMP/sources.md"
+
+      - if: steps.fetch.outputs.data_changed == 'true'
+        run: |
+          cp site/src/data/leonida.json "$RUNNER_TEMP/before.json"
+          python -I design/tools/import_sources.py map/fuentes/abiertas map/calibracion_ogm.json design/tools/taxonomia.json site/src/data/leonida.json
+
+      # First from the cache alone, without the API, so the translations always match the new points. If the API step
+      # below fails (no credit, rule changed), the pull request still comes out, with the new notes in English.
+      - if: steps.fetch.outputs.data_changed == 'true'
+        run: python -I design/tools/translate_texts.py es
+
+      - if: steps.fetch.outputs.data_changed == 'true'
+        continue-on-error: true
+        env:
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+        run: python -I design/tools/translate_texts.py es --translate --limit "$TRANSLATION_LIMIT"
+
+      - id: compare
+        if: steps.fetch.outputs.data_changed == 'true'
+        run: >-
+          python -I design/tools/compare_data.py "$RUNNER_TEMP/before.json" site/src/data/leonida.json
+          site/src/data/textos-es.json --summary "$RUNNER_TEMP/points.md"
+
+      - if: steps.compare.outputs.points_changed == 'true' || steps.fetch.outputs.license_changed == 'true' || steps.fetch.outputs.calibration_changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LICENSE_CHANGED: ${{ steps.fetch.outputs.license_changed }}
+          CALIBRATION_CHANGED: ${{ steps.fetch.outputs.calibration_changed }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C "$BRANCH"
+          git add map/fuentes/abiertas map/alias-historicos.json map/traducciones site/src/data
+          git commit -q -m "chore(data): sources update of $(date -u +%F)"
+          # The branch belongs to this workflow: every run starts again from develop.
+          git push --force origin "$BRANCH"
+
+          {
+            echo "Actualización automática de las fuentes abiertas del $(date -u +%F) (\`sources-watch.yml\`)."
+            echo
+            echo '### Archivos de las fuentes que cambiaron'
+            cat "$RUNNER_TEMP/sources.md"
+            if [ -f "$RUNNER_TEMP/points.md" ]; then
+              echo
+              echo '### Puntos'
+              cat "$RUNNER_TEMP/points.md"
+            fi
+            if [ "$LICENSE_CHANGED" = 'true' ]; then
+              echo
+              echo '> [!WARNING]'
+              echo '> Cambió la licencia de una fuente. Hay que leerla antes de mergear (docs/fuentes-de-datos.md, Atribución).'
+            fi
+            if [ "$CALIBRATION_CHANGED" = 'true' ]; then
+              echo
+              echo '> [!NOTE]'
+              echo '> Cambió `land.json` de Open GTA 6 Map: conviene repetir la calibración (`calibrate_ogm.py`).'
+            fi
+            echo
+            echo 'Revisar el diff de `map/traducciones/es.json` y mergear a mano. No se mergea solo.'
+          } > "$RUNNER_TEMP/body.md"
+
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base develop --head "$BRANCH" --title 'chore(data): sources update' --body-file "$RUNNER_TEMP/body.md"
+          fi
+          gh workflow run ci.yml --ref "$BRANCH"

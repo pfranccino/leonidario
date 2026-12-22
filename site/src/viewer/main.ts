@@ -5,7 +5,6 @@ import { requestMissingNearbyRefresh } from './album/missing-nearby';
 import { selectPoint } from './album/point-card';
 import { installAccountDialog } from './account/account-dialog';
 import { findElement, requireElement } from './core/dom';
-import { formatNumber } from './core/format';
 import { PREFERENCE_KEYS, readPreference, savePreference } from './core/preferences';
 import {
   catalog,
@@ -18,6 +17,7 @@ import {
   zoneExists,
 } from './data/points-catalog';
 import type { LatLng, RawPointsData } from './data/points-model';
+import { fetchTranslatedTexts } from './data/translated-texts';
 import { installBottomSheet, setSheetHeightChangeListener, setSheetPosition } from './layout/bottom-sheet';
 import { installBaseTilesLayer } from './map/base-tiles-layer';
 import {
@@ -48,6 +48,7 @@ import { installNewVersionNotice } from './ui/new-version-notice';
 import { installSearchDialog } from './ui/search-dialog';
 import { applyTheme, installThemeToggle } from './ui/theme-toggle';
 import { installToast, showToast } from './ui/toast';
+import { locale, text } from './core/i18n';
 
 const emptyStateElement = requireElement('#vacio');
 const legacyDomainImport = takeLegacyDomainImport();
@@ -67,11 +68,11 @@ function applyLegacyDomainImport({ stuckIds, theme, missions, failed }: LegacyDo
   }
   const importedCount = stuckIds.filter((id) => catalog.pointsById.has(resolveCurrentId(id))).length;
   let detail = '';
-  if (failed) detail = ' No pudimos traer tu progreso de la dirección anterior, pero allá sigue intacto.';
-  else if (importedCount === 1) detail = ' Trajimos tu lámina pegada.';
-  else if (importedCount > 1) detail = ` Trajimos tus ${formatNumber(importedCount)} láminas pegadas.`;
-  showToast(`Leonidario ahora está en leonidario.app.${detail} Guarda esta dirección.`, {
-    action: { label: 'Entendido', run: () => {} },
+  if (failed) detail = text.app.legacyImportFailed;
+  else if (importedCount === 1) detail = text.app.legacyImportedOne;
+  else if (importedCount > 1) detail = text.app.legacyImportedMany(importedCount);
+  showToast(text.app.movedDomain(detail), {
+    action: { label: text.app.understood, run: () => {} },
   });
 }
 
@@ -148,8 +149,8 @@ async function fetchPointsData(): Promise<RawPointsData | null> {
 }
 
 function showPointsLoadError(): void {
-  emptyStateElement.innerHTML = `<p>No pudimos cargar los puntos. Revisa tu conexión y vuelve a intentar.</p>
-      <button class="boton boton-secundario" type="button" id="reintentar-datos">${renderIcon('arrow-clockwise')} Reintentar</button>`;
+  emptyStateElement.innerHTML = `<p>${text.app.pointsLoadFailed}</p>
+      <button class="boton boton-secundario" type="button" id="reintentar-datos">${renderIcon('arrow-clockwise')} ${text.app.retry}</button>`;
   requireElement('#reintentar-datos').addEventListener('click', () => void loadViewer(), { once: true });
 }
 
@@ -167,9 +168,10 @@ function applyLinkParameters(): string | null {
 
 async function loadViewer(): Promise<void> {
   emptyStateElement.hidden = false;
-  emptyStateElement.innerHTML = '<p>Ordenando las láminas de Leonida.</p>';
-  const rawPointsData = await fetchPointsData();
+  emptyStateElement.innerHTML = `<p>${text.app.sortingStickers}</p>`;
+  const [rawPointsData, translatedTexts] = await Promise.all([fetchPointsData(), fetchTranslatedTexts(locale)]);
   if (!rawPointsData) return showPointsLoadError();
+  if (translatedTexts) rawPointsData.textosTraducidos = translatedTexts;
   preparePointsCatalog(rawPointsData);
   drawMapLabels(rawPointsData.rotulos ?? []);
   viewerState.stuckIds = browserProgressStore.load(catalogIdResolver);

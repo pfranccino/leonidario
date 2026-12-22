@@ -13,6 +13,7 @@ import { getCoveredMapHeight } from '../layout/bottom-sheet';
 import { isFaceDown, isShownByMissionFilter, viewerState } from '../state/viewer-state';
 import { L, type Leaflet } from './leaflet-global';
 import { equivalentZoom, leafletMap } from './map-view';
+import { text } from '../core/i18n';
 
 type PointMarker = Leaflet.Marker & { options: Leaflet.MarkerOptions & { pointId: string } };
 
@@ -46,13 +47,12 @@ function createClusterIcon(cluster: Leaflet.MarkerCluster): Leaflet.DivIcon {
   const badgeSize = clusterBadgeSize(markerCount);
   const touchTargetSize = Math.max(MIN_TOUCH_TARGET_PX, badgeSize + 10);
   const progress = collectibleCount ? stuckCount / collectibleCount : 0;
-  const stuckNote = collectibleCount ? `, ${stuckCount} de ${collectibleCount} láminas pegadas` : '';
   return L.divIcon({
     className: 'pila-pin',
     iconSize: [touchTargetSize, touchTargetSize],
     // A pile of stickers, not a sticker: the number is plain text (how many points there are) and the bottom strip
     // shows how much of that pile is already stuck, in the zone colour.
-    html: `<span class="pila${complete ? ' es-completa' : ''}" data-zona="${dominantZoneId}" style="--tam:${badgeSize}px;--avance:${progress}">${formatNumber(markerCount)}<span class="pila-avance" aria-hidden="true"></span><span class="visualmente-oculto"> puntos juntos${stuckNote}. Acercar</span></span>`,
+    html: `<span class="pila${complete ? ' es-completa' : ''}" data-zona="${dominantZoneId}" style="--tam:${badgeSize}px;--avance:${progress}">${formatNumber(markerCount)}<span class="pila-avance" aria-hidden="true"></span><span class="visualmente-oculto">${text.map.clusterLabel(stuckCount, collectibleCount)}</span></span>`,
   });
 }
 

@@ -73,6 +73,38 @@ test('searching a neighbourhood that is not written on the map frames its area',
   await expect(page.locator('#mapa')).not.toHaveClass(/mapa--lejos/);
 });
 
+test('the English version (/en) shows the interface and the data in English and links to Spanish (D-24)', async ({
+  page,
+}) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(String(error)));
+  await page.goto('/en/vice-city');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute(
+    'href',
+    'https://leonidario.app/vice-city',
+  );
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await expect(page.locator('#contador-total')).toHaveText(/^\s*of /);
+  await expect(page.locator('.filtro-nombre', { hasText: 'Collectibles' })).toBeVisible();
+  await expect(page.locator('#cambiar-idioma')).toHaveText('Español');
+  await expect(page.locator('#cambiar-idioma')).toHaveAttribute('href', /^\/vice-city/);
+  // Changing area keeps the English address.
+  await page.locator('a.zona-tab[data-zona="ambrosia"]').click();
+  await expect(page).toHaveURL(/\/en\/ambrosia/);
+  await page.locator('[data-abre="buscador"]').click();
+  await expect(page.locator('#buscar')).toHaveAttribute('placeholder', /For example/);
+  expect(pageErrors).toEqual([]);
+});
+
+test('the Spanish legal pages link to their English versions and back', async ({ page }) => {
+  await page.goto('/terminos');
+  await page.locator('.texto-idioma').click();
+  await expect(page).toHaveURL(/\/en\/terms$/);
+  await expect(page.locator('h1')).toHaveText('Terms of use');
+  await expect(page.locator('.texto-idioma')).toHaveText('Español');
+});
+
 test('an old link to a zone and category opens that page and moves to its own address', async ({ page }) => {
   await page.goto('/?zona=leonida-keys&cat=flamencos');
   await expect(page.locator('#zona-nombre')).toHaveText('Leonida Keys');
@@ -424,3 +456,18 @@ function requireText(text: string | null): string {
   if (!text) throw new Error('missing text');
   return text.trim();
 }
+
+test('a translated note shows in Spanish with the English original one tap away (D-24)', async ({ page }) => {
+  await page.goto('/vice-city?punto=bank-013');
+  const note = page.locator('#ficha .ficha-nota');
+  await expect(note).toContainText('traducida automáticamente del inglés');
+  await expect(note.locator('.ficha-nota-datos').first()).toContainText('Seguridad: Media');
+  const original = note.locator('.ficha-nota-original');
+  await expect(original.locator('[lang="en"]')).toBeHidden();
+  await original.locator('summary').click();
+  await expect(original.locator('[lang="en"]')).toContainText('Security: Medium');
+
+  await page.goto('/en/vice-city?punto=bank-013');
+  await expect(page.locator('#ficha .ficha-nota')).toContainText('Security: Medium');
+  await expect(page.locator('#ficha .ficha-nota-original')).toHaveCount(0);
+});

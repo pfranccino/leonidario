@@ -7,27 +7,38 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import '../styles/viewer.css';
 import pointsDataUrl from '../data/leonida.json?url';
+import { TRANSLATED_TEXTS_URL } from '../viewer/data/translated-texts';
 import bodyFontUrl from '../fonts/sofia-sans-v20-latin.woff2?url';
 import headingFontUrl from '../fonts/sofia-sans-extra-condensed-v6-latin.woff2?url';
 import { getZoneSummary, LEONIDA_SUMMARY, ZONE_SUMMARIES } from '../build/zone-summaries';
 import { TILES_BASE_URL } from '../viewer/data/tiles-inventory';
 import { categoryGlyphsUrl, renderIcon } from '../viewer/ui/icons';
+import { messagesFor } from '../i18n';
+import { HTML_LANG, LOCALES, localizedPath, OG_LOCALE, TEXT_PAGE_PATHS, type Locale } from '../i18n/locale';
 
 interface Props {
   /** Zone the page opens with. */
   zoneId: string;
-  /** The page's address, which is also its canonical one: '/' or '/vice-city'. */
+  /** The page's address without the language prefix: '/' or '/vice-city'. */
   path: string;
+  /** Language of the page (D-24): Spanish at /, English at /en. */
+  locale: Locale;
   title: string;
   description: string;
 }
-const { zoneId, path, title: PAGE_TITLE, description: PAGE_DESCRIPTION } = Astro.props;
-const canonicalUrl = `https://leonidario.app${path}`;
+const { zoneId, path, locale, title: PAGE_TITLE, description: PAGE_DESCRIPTION } = Astro.props;
+const t = messagesFor(locale);
+// The notes in this page's language, when the sources' English needs a translation (D-24, stage 3).
+const translatedTextsUrl = TRANSLATED_TEXTS_URL[locale];
+const SITE_ORIGIN = 'https://leonidario.app';
+const canonicalUrl = `${SITE_ORIGIN}${localizedPath(path, locale)}`;
+const otherLocale: Locale = locale === 'en' ? 'es' : 'en';
+const zonePath = (id: string): string => localizedPath(id === LEONIDA_SUMMARY.id ? '/' : `/${id}`, locale);
 
 const tilesOrigin = new URL(TILES_BASE_URL).origin;
 // The zone the page opens with. Its totals go in the HTML; personal progress is set by the viewer once it reads it.
 const initialZone = getZoneSummary(zoneId);
-const formatNumber = (value: number): string => new Intl.NumberFormat('es').format(value);
+const formatNumber = t.number;
 // Schema.org: the site and who publishes it, with the same name as the privacy policy.
 const structuredData = {
   '@context': 'https://schema.org',
@@ -37,7 +48,7 @@ const structuredData = {
       '@id': 'https://leonidario.app/#sitio',
       name: 'Leonidario',
       url: 'https://leonidario.app/',
-      inLanguage: 'es',
+      inLanguage: HTML_LANG[locale],
       description: PAGE_DESCRIPTION,
       publisher: { '@id': 'https://leonidario.app/#responsable' },
     },
@@ -47,10 +58,10 @@ const structuredData = {
       name: 'Leonidario',
       url: 'https://leonidario.app/',
       description: PAGE_DESCRIPTION,
-      inLanguage: 'es',
+      inLanguage: HTML_LANG[locale],
       applicationCategory: 'ReferenceApplication',
       operatingSystem: 'Web',
-      browserRequirements: 'Requiere JavaScript',
+      browserRequirements: t.pages.javascriptRequired,
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       image: 'https://leonidario.app/compartir.jpg',
@@ -67,7 +78,7 @@ const structuredData = {
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={HTML_LANG[locale]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -78,19 +89,21 @@ const structuredData = {
     <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href={canonicalUrl} />
+    {LOCALES.map((language) => (
+      <link rel="alternate" hreflang={HTML_LANG[language]} href={`${SITE_ORIGIN}${localizedPath(path, language)}`} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`${SITE_ORIGIN}${path}`} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Leonidario" />
-    <meta property="og:locale" content="es_419" />
+    <meta property="og:locale" content={OG_LOCALE[locale]} />
+    <meta property="og:locale:alternate" content={OG_LOCALE[otherLocale]} />
     <meta property="og:title" content={PAGE_TITLE} />
     <meta property="og:description" content={PAGE_DESCRIPTION} />
     <meta property="og:image" content="https://leonidario.app/compartir.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Leonidario, mapa de GTA 6 en español, junto a una vista del mapa de Vice City"
-    />
+    <meta property="og:image:alt" content={t.pages.shareImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://leonidario.app/compartir.jpg" />
     <meta name="twitter:title" content={PAGE_TITLE} />
@@ -107,6 +120,7 @@ const structuredData = {
     <link rel="preload" href={headingFontUrl} as="font" type="font/woff2" crossorigin />
     <!-- The points are requested right away, without waiting for the JavaScript: on a weak signal it saves over a second. -->
     <link rel="preload" href={pointsDataUrl} as="fetch" crossorigin />
+    {translatedTextsUrl && <link rel="preload" href={translatedTextsUrl} as="fetch" crossorigin />}
     <link rel="preconnect" href={tilesOrigin} />
     <!-- Vercel Web Analytics, Hobby plan: no cookies, 50,000 events a month. -->
     <script is:inline defer src="/_vercel/insights/script.js"></script>
@@ -119,27 +133,31 @@ const structuredData = {
       <use href={`${categoryGlyphsUrl}#g-coleccionables`}></use>
     </svg>
     <a class="saltar" href="#album">
-      Ir a la página del álbum
+      {t.layout.skipToAlbum}
     </a>
 
     <header class="barra">
-      <a class="marca" href="/" aria-label="Leonidario, inicio">
+      <a class="marca" href={localizedPath('/', locale)} aria-label={t.layout.homeLink}>
         Leonidario
       </a>
       <div class="barra-acciones">
-        <button class="boton-icono" type="button" data-abre="buscador" aria-label="Buscar en Leonida">
+        <a
+          class="idioma"
+          id="cambiar-idioma"
+          href={localizedPath(path, otherLocale)}
+          hreflang={HTML_LANG[otherLocale]}
+          lang={HTML_LANG[otherLocale]}
+          aria-label={t.layout.otherLanguageLabel}
+        >
+          {t.layout.otherLanguageName}
+        </a>
+        <button class="boton-icono" type="button" data-abre="buscador" aria-label={t.layout.openSearch}>
           <Fragment set:html={renderIcon('magnifying-glass')} />
         </button>
-        <button class="boton-icono" type="button" id="boton-tema" aria-label="Cambiar a modo oscuro">
+        <button class="boton-icono" type="button" id="boton-tema" aria-label={t.layout.switchToDark}>
           <Fragment set:html={renderIcon('moon')} />
         </button>
-        <button
-          class="boton-icono"
-          type="button"
-          id="boton-cuenta"
-          data-abre="cuenta"
-          aria-label="Entrar con tu cuenta"
-        >
+        <button class="boton-icono" type="button" id="boton-cuenta" data-abre="cuenta" aria-label={t.layout.signIn}>
           <Fragment set:html={renderIcon('user-circle')} />
         </button>
       </div>
@@ -151,11 +169,11 @@ const structuredData = {
           id="mapa"
           class="mapa"
           role="region"
-          aria-roledescription="mapa"
-          aria-label="Mapa de Leonida. Usa las flechas para moverte y más o menos para acercar."
+          aria-roledescription={t.layout.mapRoleDescription}
+          aria-label={t.layout.mapLabel}
         ></div>
         <div class="mapa-estado" id="mapa-estado" role="status">
-          <span id="mapa-estado-texto">Desplegando el mapa</span>
+          <span id="mapa-estado-texto">{t.layout.mapLoading}</span>
         </div>
         <button class="ir-zona" type="button" id="ir-zona" hidden>
           <span class="ir-zona-color" aria-hidden="true"></span>
@@ -171,7 +189,7 @@ const structuredData = {
         data-zona={initialZone.id}
         tabindex="-1"
       >
-        <button class="asa" type="button" id="asa" aria-controls="album" aria-label="Abrir la página completa">
+        <button class="asa" type="button" id="asa" aria-controls="album" aria-label={t.layout.openFullPage}>
           <span class="asa-barra" aria-hidden="true"></span>
         </button>
 
@@ -185,48 +203,43 @@ const structuredData = {
                 …
               </span>
               <span class="contador-total" id="contador-total">
-                de {formatNumber(initialZone.stickerCount)}
+                {t.layout.counterTotal(initialZone.stickerCount)}
               </span>
-              <span class="contador-etiqueta">pegadas</span>
+              <span class="contador-etiqueta">{t.layout.stuckLabel}</span>
             </p>
           </div>
           <div class="avance" aria-hidden="true">
             <span class="avance-relleno" id="avance-relleno"></span>
           </div>
           <p class="banda-frase" id="banda-frase">
-            Hay {formatNumber(initialZone.stickerCount)} láminas en {initialZone.name}.
+            {t.layout.zoneStickerCount(initialZone.stickerCount, initialZone.name)}
           </p>
         </header>
 
         <div class="aviso-guardado" id="aviso-guardado" role="alert" hidden></div>
-        <section
-          class="aviso-conflictos"
-          id="aviso-conflictos"
-          aria-label="Láminas que cambiaron en otro dispositivo"
-          hidden
-        ></section>
+        <section class="aviso-conflictos" id="aviso-conflictos" aria-label={t.layout.conflictsLabel} hidden></section>
 
         <div class="pagina" id="pagina">
           <section class="faltan" id="faltan" aria-labelledby="faltan-titulo">
             <div class="faltan-cabeza">
               <h2 class="faltan-titulo" id="faltan-titulo">
-                Te faltan cerca
+                {t.layout.missingNearbyTitle}
               </h2>
               <button class="faltan-ver" type="button" id="faltan-ver">
-                Ver por categoría
+                {t.layout.viewByCategory}
               </button>
             </div>
             <ol class="faltan-lista cargando" id="faltan-lista"></ol>
           </section>
 
-          <nav class="zonas" id="zonas" aria-label="Zonas de Leonida" tabindex="-1">
+          <nav class="zonas" id="zonas" aria-label={t.layout.zonesLabel} tabindex="-1">
             <!-- Links to each region's page, already in the HTML; the viewer rebuilds them with the progress. -->
             <ul class="zonas-lista" id="zonas-lista">
               {[LEONIDA_SUMMARY, ...ZONE_SUMMARIES].map((zone) => (
                 <li>
                   <a
                     class="zona-tab"
-                    href={zone.id === LEONIDA_SUMMARY.id ? '/' : `/${zone.id}`}
+                    href={zonePath(zone.id)}
                     data-zona={zone.id}
                     aria-current={zone.id === initialZone.id ? 'page' : undefined}
                   >
@@ -237,12 +250,12 @@ const structuredData = {
             </ul>
           </nav>
 
-          <div class="filtros" role="group" aria-label="Grupos visibles">
+          <div class="filtros" role="group" aria-label={t.layout.groupsLabel}>
             <ul class="filtros-lista" id="filtros-lista"></ul>
           </div>
 
           <div class="vista" id="vista">
-            <h2 class="visualmente-oculto">Categorías de la zona</h2>
+            <h2 class="visualmente-oculto">{t.layout.zoneCategoriesHeading}</h2>
             <div class="indice" id="indice"></div>
             <div class="vacio" id="vacio" role="status" hidden></div>
           </div>
@@ -253,11 +266,7 @@ const structuredData = {
     </main>
 
     <footer class="visualmente-oculto">
-      <p>
-        Leonidario, creado por pfranccino, es un sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two
-        Interactive. Usa puntos de proyectos abiertos de la comunidad y el mapa oficial de Leonida de Rockstar Games;
-        las atribuciones completas están en "fuentes y créditos", sobre el mapa.
-      </p>
+      <p>{t.layout.footerDisclaimer}</p>
     </footer>
 
     <div class="aviso-toast" id="toast" role="status" aria-live="polite"></div>
@@ -265,14 +274,14 @@ const structuredData = {
     <dialog class="dialogo" id="buscador" aria-labelledby="buscador-titulo">
       <div class="dialogo-cabeza">
         <h2 class="dialogo-titulo" id="buscador-titulo">
-          Buscar en Leonida
+          {t.layout.searchTitle}
         </h2>
-        <button class="boton-icono" type="button" data-cierra aria-label="Cerrar la búsqueda">
+        <button class="boton-icono" type="button" data-cierra aria-label={t.layout.closeSearch}>
           <Fragment set:html={renderIcon('x')} />
         </button>
       </div>
       <label class="campo-etiqueta" for="buscar">
-        Nombre, categoría o zona
+        {t.layout.searchFieldLabel}
       </label>
       <input
         class="campo"
@@ -280,7 +289,7 @@ const structuredData = {
         type="search"
         autocomplete="off"
         spellcheck="false"
-        placeholder="Por ejemplo: Downtown, flamenco, Fleeca"
+        placeholder={t.layout.searchPlaceholder}
       />
       <p class="buscador-resumen" id="buscador-resumen" role="status"></p>
       <ul class="resultados" id="resultados"></ul>
@@ -289,9 +298,9 @@ const structuredData = {
     <dialog class="dialogo" id="cuenta" aria-labelledby="cuenta-titulo">
       <div class="dialogo-cabeza">
         <h2 class="dialogo-titulo" id="cuenta-titulo">
-          Tu cuenta
+          {t.layout.accountTitle}
         </h2>
-        <button class="boton-icono" type="button" data-cierra aria-label="Cerrar">
+        <button class="boton-icono" type="button" data-cierra aria-label={t.layout.close}>
           <Fragment set:html={renderIcon('x')} />
         </button>
       </div>
@@ -301,62 +310,35 @@ const structuredData = {
     <dialog class="dialogo" id="acerca" aria-labelledby="acerca-titulo">
       <div class="dialogo-cabeza">
         <h2 class="dialogo-titulo" id="acerca-titulo">
-          Fuentes y créditos
+          {t.layout.aboutTitle}
         </h2>
-        <button class="boton-icono" type="button" data-cierra aria-label="Cerrar">
+        <button class="boton-icono" type="button" data-cierra aria-label={t.layout.close}>
           <Fragment set:html={renderIcon('x')} />
         </button>
       </div>
       <div class="acerca-texto">
-        <p>Tu progreso se guarda en este navegador y, si entras con tu cuenta de Google, también en ella.</p>
-        <p>
-          Creado por <a href="https://github.com/pfranccino">pfranccino</a>. El código, el plan y las decisiones están
-          en <a href="https://github.com/pfranccino/leonidario">GitHub</a>.
-        </p>
-        <p>
-          Los <span id="acerca-cuantos">0</span> puntos vienen de proyectos abiertos de la comunidad. Ajustamos sus
-          posiciones al mapa, tradujimos las categorías y unimos los repetidos. Los nombres y las notas siguen como los
-          escribieron sus autores, casi siempre en inglés.
-        </p>
-        <h3 class="acerca-subtitulo">Fuentes de los puntos</h3>
+        <p>{t.about.progressStorage}</p>
+        <p set:html={t.about.createdByHtml} />
+        <p set:html={t.about.pointsOriginHtml} />
+        <h3 class="acerca-subtitulo">{t.about.sourcesHeading}</h3>
         <ul class="acerca-fuentes" id="fuentes-lista"></ul>
-        <h3 class="acerca-subtitulo">Contenido de misiones</h3>
-        <p>
-          <span id="acerca-misiones">0</span> puntos mencionan misiones, capítulos o la historia en su nombre o en la
-          nota de su fuente. Para no arruinarte nada, empiezan ocultos: los muestras con el interruptor "Misiones" de la
-          página. Los marcamos buscando palabras como mission, chapter o story en los textos de las fuentes, así que
-          alguno se nos puede escapar.
-        </p>
-        <p>Las seis zonas son aproximadas: las trazamos a mano sobre los condados del póster.</p>
-        <p>
-          Mapa: el mapa oficial de Leonida de Rockstar Games, en las teselas que publica{' '}
-          <a href="https://map.gtadb.org">gtadb.org</a> (GTA VI Map Tiles, licencia{' '}
-          <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a> para su trabajo). Cambios:
-          juntamos sus teselas de a 16 en imágenes más grandes, sin cambiar el dibujo, y encima ponemos los nombres de
-          distritos y barrios, sacados de los datos de{' '}
-          <a href="https://github.com/fbritoferreira/gta6">Open GTA 6 Map</a> (CC BY 4.0). El dibujo es de Rockstar y
-          aquí se usa sin fines comerciales.
-        </p>
-        <p>
-          Glifos de categorías: <a href="https://game-icons.net">game-icons.net</a>, de Lorc, Delapouite, John Colburn,
-          Skoll y Andy Meneely, con licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es">CC BY 3.0</a>
-          . Cambios: usamos solo la silueta, sin el fondo cuadrado, pintada con los colores del sitio. Íconos de la
-          interfaz: Phosphor Icons, con licencia MIT. Mapa interactivo: <a href="https://leafletjs.com">Leaflet</a>{' '}
-          (licencia BSD de 2 cláusulas) y Leaflet.markercluster (licencia MIT). Tipografía: Sofia Sans y Sofia Sans
-          Extra Condensed, de Lettersoup, con licencia SIL Open Font License. Las licencias completas están en{' '}
-          <a href="/licencias">/licencias</a>.
-        </p>
+        <h3 class="acerca-subtitulo">{t.about.missionsHeading}</h3>
+        <p set:html={t.about.missionsHtml} />
+        <p>{t.about.zonesNote}</p>
+        <p set:html={t.about.mapCreditHtml} />
+        <p set:html={t.about.glyphCreditHtml(TEXT_PAGE_PATHS.licenses[locale])} />
         <details class="acerca-detalle">
-          <summary>Glifo de cada categoría</summary>
+          <summary>{t.about.glyphListSummary}</summary>
           <ul class="acerca-fuentes" id="glifos-lista"></ul>
         </details>
-        <p>Sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two Interactive.</p>
+        <p>{t.about.fanSite}</p>
         <p>
-          <a href="/terminos">Términos de uso</a> · <a href="/privacidad">Política de privacidad</a>
+          <a href={TEXT_PAGE_PATHS.terms[locale]}>{t.about.termsLink}</a> ·{' '}
+          <a href={TEXT_PAGE_PATHS.privacy[locale]}>{t.about.privacyLink}</a>
         </p>
       </div>
       <button class="boton boton-secundario" type="button" id="reiniciar">
-        Borrar mi progreso
+        {t.layout.eraseProgress}
       </button>
     </dialog>
 

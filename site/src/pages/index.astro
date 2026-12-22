@@ -1,10 +1,10 @@
 ---
 // Home page: all of Leonida, with the whole map and the page of every zone. Each region also has its own page
-// ([zona].astro).
+// ([zona].astro). The English twin is en/index.astro (D-24).
 import ViewerPage from '../layouts/ViewerPage.astro';
-import { HOME_PAGE_DESCRIPTION, HOME_PAGE_TITLE } from '../shared/zone-page-texts';
+import { homePageDescription, homePageTitle } from '../shared/zone-page-texts';
 
 export const prerender = true;
 ---
 
-<ViewerPage zoneId="leonida" path="/" title={HOME_PAGE_TITLE} description={HOME_PAGE_DESCRIPTION} />
+<ViewerPage zoneId="leonida" path="/" locale="es" title={homePageTitle('es')} description={homePageDescription('es')} />

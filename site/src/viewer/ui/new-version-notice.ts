@@ -2,6 +2,7 @@
 // (astro.config.mjs) and published at /version.json. When the tab comes back, if it changed, a reload is offered;
 // with unsaved changes the browser asks first (beforeunload).
 import { showToast } from './toast';
+import { text } from '../core/i18n';
 
 const BUILD_VERSION = import.meta.env['PUBLIC_VERSION'] as string | undefined;
 const MIN_CHECK_INTERVAL_MS = 5 * 60 * 1000;
@@ -15,7 +16,7 @@ async function checkForNewVersion(): Promise<void> {
     const response = await fetch('/version.json', { cache: 'no-store' });
     const { version } = (await response.json()) as { version?: string };
     if (version && version !== BUILD_VERSION) {
-      showToast('Hay una versión nueva del mapa.', { action: { label: 'Recargar', run: () => location.reload() } });
+      showToast(text.app.newVersion, { action: { label: text.app.reload, run: () => location.reload() } });
     }
   } catch {
     /* offline: try again next time */

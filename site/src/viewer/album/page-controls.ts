@@ -7,6 +7,7 @@ import { catalog, getCategory, getZone, LEONIDA_ZONE, LEONIDA_ZONE_ID } from '..
 import { allPointsIn, countStickers, viewerState, visiblePointsInZone } from '../state/viewer-state';
 import { renderGroupGlyph } from '../ui/icons';
 import { progressPhrase } from './sticker-labels';
+import { pagePath, text } from '../core/i18n';
 
 const albumElement = requireElement('#album');
 
@@ -16,7 +17,7 @@ export function renderProgressBand({ bounceCounter = false } = {}): void {
   albumElement.dataset['zona'] = zone.id;
   requireElement('#zona-nombre').textContent = zone.name;
   requireElement('#contador-num').textContent = formatNumber(stuck);
-  requireElement('#contador-total').textContent = ` de ${formatNumber(total)}`;
+  requireElement('#contador-total').textContent = ` ${text.layout.counterTotal(total)}`;
   requireElement('#avance-relleno').style.setProperty('--avance', total ? String(stuck / total) : '0');
   requireElement('#banda-frase').textContent = progressPhrase(stuck, total);
   if (bounceCounter) replayAnimation(requireElement('#contador-num'), 'salta');
@@ -29,13 +30,13 @@ export function renderZoneTabs(): void {
       const counts = `${formatNumber(stuck)}/${formatNumber(total)}`;
       // A link to the region's page: it can be opened in another tab or copied. A normal click changes zone here.
       // The link carries the open category, like the zone change here (R11-3).
-      const path = zone.id === LEONIDA_ZONE_ID ? '/' : `/${zone.id}`;
+      const path = pagePath(zone.id === LEONIDA_ZONE_ID ? '/' : `/${zone.id}`);
       const categoryQuery = viewerState.openCategoryId ? `?cat=${encodeURIComponent(viewerState.openCategoryId)}` : '';
       const current = zone.id === viewerState.zoneId ? ' aria-current="page"' : '';
       // The accessible name is what shows ("Keys 0/652"); the detail goes in the description.
       return `<li><a class="zona-tab" href="${path}${categoryQuery}" data-zona="${zone.id}"${current}
       aria-describedby="desc-zona-${zone.id}"><span>${escapeHtml(zone.shortName)}</span> <span class="zona-tab-cuenta">${counts}</span></a>
-      <span id="desc-zona-${zone.id}" hidden>${escapeHtml(zone.name)}: ${formatNumber(stuck)} de ${formatNumber(total)} láminas pegadas.</span></li>`;
+      <span id="desc-zona-${zone.id}" hidden>${escapeHtml(text.controls.zoneTabDescription(zone.name, stuck, total))}</span></li>`;
     })
     .join('');
 }
@@ -49,11 +50,11 @@ function renderMissionsSwitch(): string {
     ? `<span class="filtro-cuenta">${formatNumber(missionCountInZone)}</span>`
     : '';
   const stateDescription = viewerState.missionsVisible
-    ? `Visibles, ${missionCountInZone} en esta zona`
-    : 'Ocultas para no arruinarte la historia';
+    ? text.controls.missionsVisible(missionCountInZone)
+    : text.controls.missionsHidden;
   return `<li><button class="filtro filtro--misiones" type="button" data-misiones aria-pressed="${viewerState.missionsVisible}" aria-describedby="desc-misiones">
-    <span class="filtro-nombre">Misiones</span> ${countBadge}</button>
-    <span id="desc-misiones" hidden>Contenido de misiones: ${stateDescription}.</span></li>`;
+    <span class="filtro-nombre">${text.controls.missions}</span> ${countBadge}</button>
+    <span id="desc-misiones" hidden>${text.controls.missionsDescription(stateDescription)}</span></li>`;
 }
 
 export function renderGroupFilters(): void {
@@ -65,9 +66,9 @@ export function renderGroupFilters(): void {
       const visible = !viewerState.hiddenGroupIds.has(group.id);
       const countBadge = group.collectible ? `${formatNumber(stuck)}/${formatNumber(total)}` : formatNumber(all);
       const spokenCount = group.collectible
-        ? `${stuck} de ${total} pegadas en esta zona`
-        : `${all} en esta zona, no cuentan para el álbum`;
-      const visibility = visible ? 'Se ven en el mapa y en la página.' : 'Ocultos en el mapa y en la página.';
+        ? text.controls.groupStuckInZone(stuck, total)
+        : text.controls.groupPlacesInZone(all);
+      const visibility = visible ? text.controls.groupVisible : text.controls.groupHidden;
       return `<li><button class="filtro" type="button" data-grupo="${group.id}" aria-pressed="${visible}" aria-describedby="desc-grupo-${group.id}">
       <span class="filtro-icono">${renderGroupGlyph(group.id)}</span><span class="filtro-nombre">${escapeHtml(group.name)}</span> <span class="filtro-cuenta">${countBadge}</span></button>
       <span id="desc-grupo-${group.id}" hidden>${spokenCount}. ${visibility}</span></li>`;

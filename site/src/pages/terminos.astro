@@ -2,7 +2,8 @@
 // Términos de uso (D-16). Cuando se abran los aportes de la comunidad (Etapa 3) se agregan sus reglas y la licencia
 // de los aportes, antes de habilitarlos. Revisarlos con un abogado antes de abrir aportes.
 import TextPage from '../layouts/TextPage.astro';
-import { LEGAL_TEXTS_DATE } from '../shared/legal-terms';
+import { TEXT_PAGE_PATHS } from '../i18n/locale';
+import { legalTextsDate } from '../shared/legal-terms';
 
 export const prerender = true;
 
@@ -12,10 +13,11 @@ const CONTACT_EMAIL = 'paul.ayala023@gmail.com';
 <TextPage
   title="Términos de uso"
   description="Las reglas para usar Leonidario, el mapa de fans de GTA VI en español."
-  path="/terminos"
+  locale="es"
+  paths={TEXT_PAGE_PATHS.terms}
 >
   <h1>Términos de uso</h1>
-  <p class="texto-fecha">Vigentes desde el {LEGAL_TEXTS_DATE}.</p>
+  <p class="texto-fecha">Vigentes desde el {legalTextsDate('es')}.</p>
 
   <p>
     Al usar Leonidario aceptas estas reglas. Son cortas a propósito. Si algo no queda claro, escribe a{' '}

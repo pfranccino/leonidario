@@ -8,6 +8,7 @@ import { countStickers, SLOTS_PER_PAGE, viewerState, visiblePointsIn } from '../
 import { renderCategoryGlyph, renderIcon } from '../ui/icons';
 import { renderSticker } from './sticker-html';
 import { slotLabel } from './sticker-labels';
+import { text } from '../core/i18n';
 
 const indexElement = requireElement('#indice');
 const emptyStateElement = requireElement('#vacio');
@@ -15,8 +16,8 @@ const emptyStateElement = requireElement('#vacio');
 function renderCategorySlots(category: Category, zone: Zone): string {
   const points = visiblePointsIn(zone.id, category.id);
   if (points.length === 0) {
-    return `<p class="seccion-nota">No hay ${escapeHtml(category.name.toLowerCase())} en ${escapeHtml(zone.name)}. El mapa sigue mostrando solo esta categoría en toda Leonida.</p>
-      <button class="boton boton-secundario" type="button" data-cerrar-seccion>Ver todas las categorías</button>`;
+    return `<p class="seccion-nota">${escapeHtml(text.index.noneInZone(category.name, zone.name))}</p>
+      <button class="boton boton-secundario" type="button" data-cerrar-seccion>${text.index.viewAllCategories}</button>`;
   }
   const shownPoints = points.slice(0, viewerState.visibleSlotCount);
   const remainingCount = points.length - shownPoints.length;
@@ -29,9 +30,9 @@ function renderCategorySlots(category: Category, zone: Zone): string {
     .join('');
   const showMoreButton =
     remainingCount > 0
-      ? `<button class="boton boton-secundario mas" type="button" data-mas>Ver ${formatNumber(Math.min(remainingCount, SLOTS_PER_PAGE))} más de ${formatNumber(remainingCount)}</button>`
+      ? `<button class="boton boton-secundario mas" type="button" data-mas>${text.index.showMore(Math.min(remainingCount, SLOTS_PER_PAGE), remainingCount)}</button>`
       : '';
-  return `<p class="seccion-nota">El mapa muestra solo esta categoría.</p>
+  return `<p class="seccion-nota">${text.index.mapShowsCategory}</p>
     <ol class="casilleros">${slots}</ol>
     ${showMoreButton}`;
 }
@@ -41,7 +42,7 @@ function renderCategorySection(category: Category, zone: Zone, groupCollectible:
   const isOpen = viewerState.openCategoryId === category.id;
   const isComplete = groupCollectible && total > 0 && stuck === total;
   const countBadge = groupCollectible ? `${formatNumber(stuck)}/${formatNumber(total)}` : formatNumber(all);
-  const spokenCount = groupCollectible ? `${stuck} de ${total} pegadas` : `${all} lugares`;
+  const spokenCount = groupCollectible ? text.index.stuckOfTotal(stuck, total) : text.index.placesCount(all);
   const progress = groupCollectible && total ? stuck / total : 0;
   return `<li class="seccion${isOpen ? ' es-abierta' : ''}${isComplete ? ' es-completa' : ''}">
         <button class="seccion-cabeza" type="button" data-seccion="${category.id}" aria-expanded="${isOpen}" aria-controls="seccion-${category.id}"
@@ -56,11 +57,11 @@ function renderCategorySection(category: Category, zone: Zone, groupCollectible:
 function renderEmptyState(visibleGroupCount: number, indexHtml: string, zone: Zone): void {
   if (visibleGroupCount === 0) {
     emptyStateElement.hidden = false;
-    emptyStateElement.innerHTML = `<p>Ocultaste todos los grupos. No queda ninguna lámina a la vista en esta página.</p>
-      <button class="boton boton-secundario" type="button" data-mostrar-todo>Mostrar los cinco grupos</button>`;
+    emptyStateElement.innerHTML = `<p>${text.index.allGroupsHidden}</p>
+      <button class="boton boton-secundario" type="button" data-mostrar-todo>${text.index.showAllGroups}</button>`;
   } else if (!indexHtml) {
     emptyStateElement.hidden = false;
-    emptyStateElement.innerHTML = `<p>Esta página está en blanco: no hay láminas en ${escapeHtml(zone.name)} con estos grupos.</p>`;
+    emptyStateElement.innerHTML = `<p>${escapeHtml(text.index.blankPage(zone.name))}</p>`;
   } else {
     emptyStateElement.hidden = true;
     emptyStateElement.innerHTML = '';
@@ -79,7 +80,7 @@ export function renderCategoryIndex(): void {
       );
       if (categories.length === 0) return '';
       const sections = categories.map((category) => renderCategorySection(category, zone, group.collectible)).join('');
-      const notCountedNote = group.collectible ? '' : ' <span>(no cuentan para el álbum)</span>';
+      const notCountedNote = group.collectible ? '' : ` <span>${text.index.notCounted}</span>`;
       return `<h3 class="indice-grupo">${escapeHtml(group.name)}${notCountedNote}</h3><ul class="secciones">${sections}</ul>`;
     })
     .join('');
