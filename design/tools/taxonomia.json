@@ -4,30 +4,35 @@
     {
       "id": "coleccionables",
       "nombre": "Coleccionables",
+      "nombreEn": "Collectibles",
       "glifo": "lorc/trophy",
       "marcable": true
     },
     {
       "id": "actividades",
       "nombre": "Actividades",
+      "nombreEn": "Activities",
       "glifo": "delapouite/checkered-flag",
       "marcable": true
     },
     {
       "id": "crimen",
       "nombre": "Crimen",
+      "nombreEn": "Crime",
       "glifo": "delapouite/robber",
       "marcable": true
     },
     {
       "id": "otros",
       "nombre": "Otros",
+      "nombreEn": "Other",
       "glifo": "lorc/magnifying-glass",
       "marcable": true
     },
     {
       "id": "lugares",
       "nombre": "Lugares",
+      "nombreEn": "Places",
       "glifo": "delapouite/position-marker",
       "marcable": false
     }
@@ -36,342 +41,399 @@
     {
       "id": "flamencos",
       "nombre": "Flamencos de cocaína",
+      "nombreEn": "Cocaine flamingos",
       "grupo": "coleccionables",
       "glifo": "delapouite/flamingo"
     },
     {
       "id": "cartas",
       "nombre": "Cartas coleccionables",
+      "nombreEn": "Collectible cards",
       "grupo": "coleccionables",
       "glifo": "delapouite/card-joker"
     },
     {
       "id": "paquetes",
       "nombre": "Paquetes ocultos",
+      "nombreEn": "Hidden packages",
       "grupo": "coleccionables",
       "glifo": "delapouite/cardboard-box"
     },
     {
       "id": "cajas-botin",
       "nombre": "Cajas amarillas de botín",
+      "nombreEn": "Yellow loot boxes",
       "grupo": "coleccionables",
       "glifo": "delapouite/wooden-crate"
     },
     {
       "id": "meteoritos",
       "nombre": "Meteoritos",
+      "nombreEn": "Meteorites",
       "grupo": "coleccionables",
       "glifo": "lorc/meteor-impact"
     },
     {
       "id": "tesoros",
       "nombre": "Tesoros",
+      "nombreEn": "Treasures",
       "grupo": "coleccionables",
       "glifo": "lorc/locked-chest"
     },
     {
       "id": "doblones",
       "nombre": "Doblones de oro",
+      "nombreEn": "Gold doubloons",
       "grupo": "coleccionables",
       "glifo": "delapouite/two-coins"
     },
     {
       "id": "vehiculos",
       "nombre": "Vehículos destacados",
+      "nombreEn": "Standout vehicles",
       "grupo": "coleccionables",
       "glifo": "delapouite/city-car"
     },
     {
       "id": "revistas",
       "nombre": "Revistas, libros y cómics",
+      "nombreEn": "Magazines, books and comics",
       "grupo": "coleccionables",
       "glifo": "delapouite/newspaper"
     },
     {
       "id": "waink",
       "nombre": "Hallazgos de WAiNK",
+      "nombreEn": "WAiNK finds",
       "grupo": "coleccionables",
       "glifo": "delapouite/smartphone"
     },
     {
       "id": "arte-urbano",
       "nombre": "Arte urbano de Ahol",
+      "nombreEn": "Ahol street art",
       "grupo": "coleccionables",
       "glifo": "lorc/spray"
     },
     {
       "id": "relojes",
       "nombre": "Relojes de lujo",
+      "nombreEn": "Luxury watches",
       "grupo": "coleccionables",
       "glifo": "delapouite/watch"
     },
     {
       "id": "ropa",
       "nombre": "Ropa",
+      "nombreEn": "Clothing",
       "grupo": "coleccionables",
       "glifo": "delapouite/t-shirt"
     },
     {
       "id": "submarinos",
       "nombre": "Hallazgos submarinos",
+      "nombreEn": "Underwater finds",
       "grupo": "coleccionables",
       "glifo": "delapouite/diving-helmet"
     },
     {
       "id": "libros",
       "nombre": "Intercambio de libros",
+      "nombreEn": "Book swaps",
       "grupo": "coleccionables",
       "glifo": "delapouite/book-pile"
     },
     {
       "id": "playlists",
       "nombre": "Listas de música únicas",
+      "nombreEn": "Unique playlists",
       "grupo": "coleccionables",
       "glifo": "delapouite/audio-cassette"
     },
     {
       "id": "botellas",
       "nombre": "Mensajes en una botella",
+      "nombreEn": "Messages in a bottle",
       "grupo": "coleccionables",
       "glifo": "lorc/tied-scroll"
     },
     {
       "id": "murales",
       "nombre": "Murales 1010",
+      "nombreEn": "1010 murals",
       "grupo": "coleccionables",
       "glifo": "delapouite/paint-roller"
     },
     {
       "id": "eventos",
       "nombre": "Eventos aleatorios",
+      "nombreEn": "Random events",
       "grupo": "actividades",
       "glifo": "lorc/surprised"
     },
     {
       "id": "puentes",
       "nombre": "Vuelos bajo puentes",
+      "nombreEn": "Under-the-bridge flights",
       "grupo": "actividades",
       "glifo": "delapouite/suspension-bridge"
     },
     {
       "id": "saltos",
       "nombre": "Saltos acrobáticos",
+      "nombreEn": "Stunt jumps",
       "grupo": "actividades",
       "glifo": "delapouite/jump-across"
     },
     {
       "id": "aros",
       "nombre": "Aros de baloncesto",
+      "nombreEn": "Basketball hoops",
       "grupo": "actividades",
       "glifo": "delapouite/basketball-basket"
     },
     {
       "id": "carreras",
       "nombre": "Carreras",
+      "nombreEn": "Races",
       "grupo": "actividades",
       "glifo": "delapouite/checkered-flag"
     },
     {
       "id": "arcade",
       "nombre": "Videojuegos, billar y minigolf",
+      "nombreEn": "Arcades, pool and minigolf",
       "grupo": "actividades",
       "glifo": "delapouite/joystick"
     },
     {
       "id": "paracaidas",
       "nombre": "Saltos BASE y paracaídas",
+      "nombreEn": "BASE jumps and parachuting",
       "grupo": "actividades",
       "glifo": "lorc/parachute"
     },
     {
       "id": "drones",
       "nombre": "Contrarreloj con dron",
+      "nombreEn": "Drone time trials",
       "grupo": "actividades",
       "glifo": "delapouite/delivery-drone"
     },
     {
       "id": "cuchillo",
       "nombre": "Vuelos de cuchillo",
+      "nombreEn": "Knife flights",
       "grupo": "actividades",
       "glifo": "lorc/knife-thrust"
     },
     {
       "id": "pesca",
       "nombre": "Puntos de pesca",
+      "nombreEn": "Fishing spots",
       "grupo": "actividades",
       "glifo": "lorc/fishing-hook"
     },
     {
       "id": "caza",
       "nombre": "Caza",
+      "nombreEn": "Hunting",
       "grupo": "actividades",
       "glifo": "delapouite/deer-track"
     },
     {
       "id": "mazos-bret",
       "nombre": "Mazos de Bret",
+      "nombreEn": "Bret's target decks",
       "grupo": "actividades",
       "glifo": "lorc/hunting-horn"
     },
     {
       "id": "tiro",
       "nombre": "Campos de tiro",
+      "nombreEn": "Shooting ranges",
       "grupo": "actividades",
       "glifo": "skoll/bullseye"
     },
     {
       "id": "meditacion",
       "nombre": "Puntos de meditación",
+      "nombreEn": "Meditation spots",
       "grupo": "actividades",
       "glifo": "lorc/meditation"
     },
     {
       "id": "cajas-fuertes",
       "nombre": "Cajas fuertes",
+      "nombreEn": "Safes",
       "grupo": "crimen",
       "glifo": "delapouite/strongbox"
     },
     {
       "id": "armas",
       "nombre": "Armas",
+      "nombreEn": "Weapons",
       "grupo": "crimen",
       "glifo": "john-colburn/pistol-gun"
     },
     {
       "id": "cajeros",
       "nombre": "Cajeros para arrastrar",
+      "nombreEn": "Towable ATMs",
       "grupo": "crimen",
       "glifo": "delapouite/tow-truck"
     },
     {
       "id": "asaltos",
       "nombre": "Tiendas para asaltar",
+      "nombreEn": "Stores to rob",
       "grupo": "crimen",
       "glifo": "delapouite/robber-mask"
     },
     {
       "id": "bancos",
       "nombre": "Bancos y bóvedas",
+      "nombreEn": "Banks and vaults",
       "grupo": "crimen",
       "glifo": "delapouite/bank"
     },
     {
       "id": "pandillas",
       "nombre": "Operaciones de pandillas",
+      "nombreEn": "Gang operations",
       "grupo": "crimen",
       "glifo": "delapouite/bandana"
     },
     {
       "id": "vitrinas",
       "nombre": "Robos de vitrina",
+      "nombreEn": "Smash and grabs",
       "grupo": "crimen",
       "glifo": "lorc/shattered-glass"
     },
     {
       "id": "peristas",
       "nombre": "Peristas y talleres de pintura",
+      "nombreEn": "Fences and paint shops",
       "grupo": "crimen",
       "glifo": "lorc/swap-bag"
     },
     {
       "id": "laboratorios",
       "nombre": "Laboratorios de Kitty Litter",
+      "nombreEn": "Kitty Litter labs",
       "grupo": "crimen",
       "glifo": "lorc/round-bottom-flask"
     },
     {
       "id": "prestamistas",
       "nombre": "Préstamos rápidos",
+      "nombreEn": "Payday loans",
       "grupo": "crimen",
       "glifo": "lorc/cash"
     },
     {
       "id": "contenedores",
       "nombre": "Contenedores Scoop",
+      "nombreEn": "Scoop containers",
       "grupo": "otros",
       "glifo": "delapouite/cargo-crate"
     },
     {
       "id": "secretos",
       "nombre": "Secretos y easter eggs",
+      "nombreEn": "Secrets and easter eggs",
       "grupo": "otros",
       "glifo": "delapouite/easter-egg"
     },
     {
       "id": "varios",
       "nombre": "Otros hallazgos",
+      "nombreEn": "Other finds",
       "grupo": "otros",
       "glifo": "lorc/magnifying-glass"
     },
     {
       "id": "animales",
       "nombre": "Animales",
+      "nombreEn": "Animals",
       "grupo": "otros",
       "glifo": "lorc/cat"
     },
     {
       "id": "edificios",
       "nombre": "Edificios y lugares conocidos",
+      "nombreEn": "Buildings and landmarks",
       "grupo": "lugares",
       "glifo": "delapouite/modern-city"
     },
     {
       "id": "tiendas",
       "nombre": "Tiendas y servicios",
+      "nombreEn": "Shops and services",
       "grupo": "lugares",
       "glifo": "delapouite/shop"
     },
     {
       "id": "comida",
       "nombre": "Comida, bares y clubes",
+      "nombreEn": "Food, bars and clubs",
       "grupo": "lugares",
       "glifo": "delapouite/hamburger"
     },
     {
       "id": "transporte",
       "nombre": "Transporte",
+      "nombreEn": "Transport",
       "grupo": "lugares",
       "glifo": "delapouite/bus"
     },
     {
       "id": "servicios-publicos",
       "nombre": "Policía, hospitales y gobierno",
+      "nombreEn": "Police, hospitals and government",
       "grupo": "lugares",
       "glifo": "andymeneely/police-badge"
     },
     {
       "id": "hoteles",
       "nombre": "Hoteles",
+      "nombreEn": "Hotels",
       "grupo": "lugares",
       "glifo": "delapouite/bed"
     },
     {
       "id": "ocio",
       "nombre": "Ocio y deporte",
+      "nombreEn": "Leisure and sports",
       "grupo": "lugares",
       "glifo": "delapouite/tennis-racket"
     },
     {
       "id": "naturaleza",
       "nombre": "Naturaleza",
+      "nombreEn": "Nature",
       "grupo": "lugares",
       "glifo": "delapouite/palm-tree"
     },
     {
       "id": "helipuertos",
       "nombre": "Helipuertos",
+      "nombreEn": "Helipads",
       "grupo": "lugares",
       "glifo": "delapouite/helicopter"
     },
     {
       "id": "estacionamientos",
       "nombre": "Estacionamientos",
+      "nombreEn": "Parking garages",
       "grupo": "lugares",
       "glifo": "delapouite/home-garage"
     },
     {
       "id": "refugios",
       "nombre": "Refugios",
+      "nombreEn": "Safehouses",
       "grupo": "lugares",
       "glifo": "delapouite/house"
     }

@@ -8,6 +8,7 @@ import { viewerState } from '../state/viewer-state';
 import { renderIcon } from '../ui/icons';
 import { showToast } from '../ui/toast';
 import { browserProgressStore, type PointIdResolver } from './browser-progress-store';
+import { text } from '../core/i18n';
 
 const albumElement = requireElement('#album');
 const noticeElement = requireElement('#aviso-guardado');
@@ -23,32 +24,29 @@ export function saveBrowserProgress(): void {
 }
 
 function noticeContent(): { message: string; actions: string } {
-  const retryButton = `<button class="boton boton-secundario" type="button" data-guardado="reintentar">${renderIcon('arrow-clockwise')} Volver a intentar</button>`;
+  const retryButton = `<button class="boton boton-secundario" type="button" data-guardado="reintentar">${renderIcon('arrow-clockwise')} ${text.saving.retry}</button>`;
   if (browserProgressStore.mode === 'protected') {
     return {
-      message:
-        'No pudimos leer tu progreso guardado ni hacer una copia, así que lo dejamos como estaba. Lo que marques ahora no se va a guardar.',
-      actions: `${retryButton}<button class="boton boton-secundario" type="button" data-guardado="cero">Empezar de cero</button>`,
+      message: text.saving.unreadableNoCopy,
+      actions: `${retryButton}<button class="boton boton-secundario" type="button" data-guardado="cero">${text.saving.startOver}</button>`,
     };
   }
   if (browserProgressStore.mode === 'no-access') {
     return {
-      message:
-        'Este navegador no nos deja leer ni guardar tu progreso. Puedes marcar láminas, pero se pierden al recargar o cerrar la página.',
+      message: text.saving.noAccess,
       actions: retryButton,
     };
   }
   if (browserProgressStore.lastWriteFailed) {
     return {
-      message:
-        'No pudimos guardar tu progreso en este navegador. Hay cambios sin guardar que pueden perderse al recargar o cerrar esta página.',
+      message: text.saving.saveFailed,
       actions: retryButton,
     };
   }
   if (browserProgressStore.unreadableProgressBackedUp) {
     return {
-      message: 'No pudimos leer tu progreso guardado. Guardamos una copia del original y empezamos de cero.',
-      actions: '<button class="boton boton-secundario" type="button" data-guardado="entendido">Entendido</button>',
+      message: text.saving.unreadableCopied,
+      actions: `<button class="boton boton-secundario" type="button" data-guardado="entendido">${text.saving.understood}</button>`,
     };
   }
   return { message: '', actions: '' };
@@ -72,12 +70,11 @@ function retrySaving(): void {
     addedIds.forEach((id) => refreshPointMarker(getPoint(id))),
   );
   renderSaveProgressNotice();
-  if (outcome === 'still-no-access') return showToast('El navegador sigue sin dejarnos guardar.');
-  if (outcome === 'backup-failed')
-    return showToast('Todavía no pudimos hacer la copia. Tu progreso guardado sigue intacto.');
-  if (outcome === 'save-failed') return showToast('Todavía no pudimos guardar. Tus cambios siguen en esta página.');
+  if (outcome === 'still-no-access') return showToast(text.saving.stillNoAccess);
+  if (outcome === 'backup-failed') return showToast(text.saving.copyStillFailed);
+  if (outcome === 'save-failed') return showToast(text.saving.saveStillFailed);
   renderAlbumPage();
-  showToast('Listo. Tu progreso quedó guardado.');
+  showToast(text.saving.saved);
 }
 
 // Protected mode only: replaces the saved progress that could not be read. It asks for a second tap.
@@ -86,7 +83,7 @@ let startOverConfirmationTimer: ReturnType<typeof setTimeout> | null = null;
 
 function startOver(button: HTMLElement): void {
   if (!startOverConfirmationTimer) {
-    button.textContent = 'Toca otra vez para reemplazarlo';
+    button.textContent = text.saving.replaceConfirm;
     startOverConfirmationTimer = setTimeout(() => {
       startOverConfirmationTimer = null;
       renderSaveProgressNotice();
@@ -97,7 +94,7 @@ function startOver(button: HTMLElement): void {
   startOverConfirmationTimer = null;
   browserProgressStore.startOver(viewerState.stuckIds);
   renderSaveProgressNotice();
-  if (!browserProgressStore.lastWriteFailed) showToast('Empezamos de cero. Lo que marques se guarda desde ahora.');
+  if (!browserProgressStore.lastWriteFailed) showToast(text.saving.startedOver);
 }
 
 export function installSaveProgressNotice(): void {

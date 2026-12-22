@@ -1,0 +1,22 @@
+---
+// One page per region in English (/en/vice-city, ...), twin of ../[zona].astro (D-24).
+import { ZONE_SUMMARIES, type ZoneSummary } from '../../build/zone-summaries';
+import ViewerPage from '../../layouts/ViewerPage.astro';
+import { zonePageDescription, zonePageTitle } from '../../shared/zone-page-texts';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return ZONE_SUMMARIES.map((zone) => ({ params: { zona: zone.id }, props: { zone } }));
+}
+
+const { zone } = Astro.props as { zone: ZoneSummary };
+---
+
+<ViewerPage
+  zoneId={zone.id}
+  path={`/${zone.id}`}
+  locale="en"
+  title={zonePageTitle(zone.name, 'en')}
+  description={zonePageDescription(zone.name, zone.stickerCount, 'en')}
+/>

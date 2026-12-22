@@ -1,6 +1,7 @@
 ---
 // Licenses of the third-party works the site uses. The full texts are in public/licencias/.
 import TextPage from '../layouts/TextPage.astro';
+import { TEXT_PAGE_PATHS } from '../i18n/locale';
 
 export const prerender = true;
 
@@ -14,7 +15,12 @@ const THIRD_PARTY_LICENSES = [
 ];
 ---
 
-<TextPage title="Licencias" description="Las obras de terceros que usa Leonidario y sus licencias." path="/licencias">
+<TextPage
+  title="Licencias"
+  description="Las obras de terceros que usa Leonidario y sus licencias."
+  locale="es"
+  paths={TEXT_PAGE_PATHS.licenses}
+>
   <h1>Licencias</h1>
   <p>Leonidario usa estas obras de terceros. Cada enlace lleva al texto completo de su licencia.</p>
   <ul>

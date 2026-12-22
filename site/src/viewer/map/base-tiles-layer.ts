@@ -15,6 +15,7 @@ import { getCoveredMapHeight } from '../layout/bottom-sheet';
 import { renderIcon } from '../ui/icons';
 import { L, type Leaflet } from './leaflet-global';
 import { leafletMap, mapBounds } from './map-view';
+import { text } from '../core/i18n';
 
 const TILE_URL_TEMPLATE = `${TILES_BASE_URL}{z}/{x}/{y}.webp`;
 const existingTiles = parseTilesInventory(tilesInventoryV4);
@@ -76,7 +77,7 @@ const baseTilesLayer = new InventoryAwareTileLayer(TILE_URL_TEMPLATE, {
   // map and a lot of memory on a phone.
   keepBuffer: 1,
   errorTileUrl: FAILED_TILE_IMAGE,
-  attribution: 'Mapa: gtadb.org · <a href="#acerca" data-abre="acerca">fuentes y créditos</a>',
+  attribution: text.map.attributionHtml,
 }) as TileLayerInternals;
 
 // Requests every tile again. It does not use baseTilesLayer.redraw(): in Leaflet 1.9 that does not round a fractional
@@ -98,9 +99,9 @@ const someTileGaveUp = (): boolean =>
 async function diagnoseTileFailure(key: string): Promise<string> {
   try {
     const response = await fetch(`${TILES_BASE_URL}${key}.webp`, { cache: 'no-store' });
-    return `imagen ${key}: HTTP ${response.status}`;
+    return text.map.tileHttp(key, response.status);
   } catch {
-    return `imagen ${key}: sin respuesta`;
+    return text.map.tileNoResponse(key);
   }
 }
 
@@ -111,10 +112,10 @@ function showTilesFailure(message: string, diagnosis = ''): void {
   mapStatusElement.classList.add('es-falla');
   // The diagnosis (what the server answered) goes in the title: useful for a report without lengthening the line.
   mapStatusElement.innerHTML = `<span title="${escapeHtml(diagnosis)}">${message}</span>
-    <button class="boton boton-secundario" type="button" id="reintentar">${renderIcon('arrow-clockwise')} Reintentar</button>`;
+    <button class="boton boton-secundario" type="button" id="reintentar">${renderIcon('arrow-clockwise')} ${text.map.retry}</button>`;
   requireElement('#reintentar').addEventListener('click', () => {
     mapStatusElement.classList.remove('es-falla');
-    mapStatusElement.innerHTML = '<span>Desplegando el mapa</span>';
+    mapStatusElement.innerHTML = `<span>${text.map.loading}</span>`;
     failedAttemptsByTile.clear();
     reloadBaseTiles();
     setTimeout(checkFirstTilesLoaded, RETRY_LOAD_CHECK_MS);
@@ -123,7 +124,7 @@ function showTilesFailure(message: string, diagnosis = ''): void {
 
 function checkFirstTilesLoaded(): void {
   if (loadedTileCount > 0 || someTileGaveUp()) return;
-  showTilesFailure('No cargó el mapa.');
+  showTilesFailure(text.map.notLoaded);
 }
 
 // With the map still, the next level's tiles for what is visible are downloaded silently. When zooming in, the sharp
@@ -192,8 +193,7 @@ function handleTileError(event: Leaflet.TileErrorEvent): void {
     return;
   }
   void diagnoseTileFailure(key).then((diagnosis) => {
-    if ((failedAttemptsByTile.get(key) ?? 0) > MAX_RETRIES_PER_TILE)
-      showTilesFailure('Falta una parte del mapa.', diagnosis);
+    if ((failedAttemptsByTile.get(key) ?? 0) > MAX_RETRIES_PER_TILE) showTilesFailure(text.map.partMissing, diagnosis);
   });
 }
 

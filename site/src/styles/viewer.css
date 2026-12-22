@@ -255,6 +255,29 @@ button {
 .barra-acciones {
   margin-left: auto;
   display: flex;
+  align-items: center;
+}
+
+/* Language switch (D-24): the other language's name, written in that language, with the icons' touch area. */
+.idioma {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: var(--radio);
+  font-family: var(--f-cond);
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--tinta);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+.idioma:hover {
+  background: var(--hoja-2);
+  box-shadow: inset 0 0 0 1.5px var(--linea-fuerte);
 }
 
 /* Estado del guardado en la cuenta, sobre el ícono de la cuenta. Forma distinta por estado: visto (guardado),

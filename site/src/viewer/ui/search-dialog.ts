@@ -3,7 +3,7 @@
 // there.
 import { requireElement } from '../core/dom';
 import { escapeHtml } from '../core/html';
-import { formatNumber, normalizeForSearch, padTwoDigits } from '../core/format';
+import { normalizeForSearch, padTwoDigits } from '../core/format';
 import { catalog, getCategory, getZone, isCollectible } from '../data/points-catalog';
 import type { MapPlace, MapPoint } from '../data/points-model';
 import { closePointCard, selectPoint } from '../album/point-card';
@@ -11,6 +11,7 @@ import { flyToPlace } from '../map/map-view';
 import { renderUnverifiedMark } from '../album/sticker-html';
 import { isShownByMissionFilter, viewerState } from '../state/viewer-state';
 import { renderCategoryGlyph, renderIcon } from './icons';
+import { text } from '../core/i18n';
 
 const searchDialog = requireElement<HTMLDialogElement>('#buscador');
 const searchInput = requireElement<HTMLInputElement>('#buscar');
@@ -42,23 +43,21 @@ const resultRank = (point: MapPoint, query: string): number =>
 
 function summaryText(matchCount: number): string {
   // With missions hidden, it does not say whether there are matches among them: that also tells something.
-  const hiddenMissionsNote = viewerState.missionsVisible ? '' : ' Las misiones están ocultas.';
+  const hiddenMissionsNote = viewerState.missionsVisible ? '' : text.search.missionsHiddenNote;
   if (matchCount === 0) {
-    return viewerState.missionsVisible
-      ? 'Nada con ese nombre. Prueba con otra palabra.'
-      : 'Nada con ese nombre. Si buscas algo de una misión, actívalas con el interruptor "Misiones" de la página.';
+    return viewerState.missionsVisible ? text.search.noResults : text.search.noResultsMissionsHidden;
   }
   if (matchCount > MAX_RESULTS) {
-    return `${formatNumber(matchCount)} resultados. Te muestro los primeros ${MAX_RESULTS}: escribe más para afinar.${hiddenMissionsNote}`;
+    return `${text.search.tooMany(matchCount, MAX_RESULTS)}${hiddenMissionsNote}`;
   }
-  return `${formatNumber(matchCount)} ${matchCount === 1 ? 'resultado' : 'resultados'}.${hiddenMissionsNote}`;
+  return `${text.search.results(matchCount)}${hiddenMissionsNote}`;
 }
 
 function renderPlaceResult(place: MapPlace): string {
   return `<li><button class="resultado" type="button" data-lugar="${catalog.places.indexOf(place)}">
       <span class="resultado-lugar" aria-hidden="true">${renderIcon('map-pin')}</span>
       <span><span class="resultado-nombre">${escapeHtml(place.name)}</span>
-      <span class="resultado-meta">${escapeHtml(place.kind)} · ${escapeHtml(getZone(place.zoneId).name)} · Ir en el mapa</span></span>
+      <span class="resultado-meta">${escapeHtml(text.search.placeKinds[place.kind])} · ${escapeHtml(getZone(place.zoneId).name)} · ${text.search.goOnMap}</span></span>
     </button></li>`;
 }
 
@@ -71,7 +70,7 @@ function renderResult(point: MapPoint): string {
   return `<li><button class="resultado" type="button" data-punto="${escapeHtml(point.id)}">
       <span class="${stickerClasses}" data-zona="${point.zoneId}" aria-hidden="true">${renderCategoryGlyph(point.categoryId)}${renderUnverifiedMark(point)}</span>
       <span><span class="resultado-nombre">${escapeHtml(point.name)}</span>
-      <span class="resultado-meta">${escapeHtml(getCategory(point.categoryId).name)}${numberText} · ${escapeHtml(zone.name)}${stuck ? ' · pegada' : ''}</span></span>
+      <span class="resultado-meta">${escapeHtml(getCategory(point.categoryId).name)}${numberText} · ${escapeHtml(zone.name)}${stuck ? ` · ${text.search.stuck}` : ''}</span></span>
     </button></li>`;
 }
 
@@ -79,8 +78,8 @@ export function runSearch(): void {
   const query = normalizeForSearch(searchInput.value.trim());
   if (!query) {
     summaryElement.textContent = catalog.points.length
-      ? `Escribe un barrio o el nombre de algo entre los ${formatNumber(catalog.points.length)} puntos de Leonida.`
-      : 'Los puntos todavía no cargan.';
+      ? text.search.prompt(catalog.points.length)
+      : text.search.notLoaded;
     resultsElement.innerHTML = '';
     return;
   }

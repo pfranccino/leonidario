@@ -18,12 +18,13 @@ import { showToast } from '../ui/toast';
 import { renderAlbumPage } from './album-page';
 import { findNextMissingNear } from './missing-nearby';
 import { renderSticker } from './sticker-html';
+import { text } from '../core/i18n';
 
 const pageElement = requireElement('#pagina');
 const cardElement = requireElement('#ficha');
 
 const backButton = (zoneName: string): string =>
-  `<button class="ficha-volver" type="button" data-accion="volver">${renderIcon('arrow-left')} Página de ${escapeHtml(zoneName)}</button>`;
+  `<button class="ficha-volver" type="button" data-accion="volver">${renderIcon('arrow-left')} ${escapeHtml(text.card.backToZone(zoneName))}</button>`;
 
 // Face-down sticker: the category and zone show, never the name or the note, until the person decides.
 function renderFaceDownCard(point: MapPoint): void {
@@ -35,12 +36,12 @@ function renderFaceDownCard(point: MapPoint): void {
     <div class="ficha-cuerpo">
       <span class="lamina lamina--grande es-tapada" aria-hidden="true">${renderIcon('question')}</span>
       <div>
-        <h2 class="ficha-nombre" id="ficha-nombre" tabindex="-1">Lámina con contenido de misiones</h2>
-        <p class="ficha-tapada-texto">Su nombre o su nota hablan de misiones o de la historia. Si todavía no llegas ahí, mejor no mirar.</p>
-        <dl class="ficha-datos"><div><dt>Categoría</dt><dd>${escapeHtml(category.name)}</dd></div><div><dt>Zona</dt><dd>${escapeHtml(zone.name)}</dd></div></dl>
+        <h2 class="ficha-nombre" id="ficha-nombre" tabindex="-1">${text.card.faceDownTitle}</h2>
+        <p class="ficha-tapada-texto">${text.card.faceDownText}</p>
+        <dl class="ficha-datos"><div><dt>${text.card.category}</dt><dd>${escapeHtml(category.name)}</dd></div><div><dt>${text.card.zone}</dt><dd>${escapeHtml(zone.name)}</dd></div></dl>
       </div>
     </div>
-    <div class="ficha-acciones ficha-acciones--en-linea"><button class="boton boton-secundario" type="button" data-accion="revelar">Ver esta lámina igual</button></div>`;
+    <div class="ficha-acciones ficha-acciones--en-linea"><button class="boton boton-secundario" type="button" data-accion="revelar">${text.card.revealAnyway}</button></div>`;
 }
 
 // With the sticker stuck, the "La encontré" spot shows the next missing one nearby: an extra tap opens another sticker
@@ -48,9 +49,9 @@ function renderFaceDownCard(point: MapPoint): void {
 function renderActionAfterSticking(point: MapPoint): string {
   const nextMissing = findNextMissingNear(point);
   if (!nextMissing)
-    return '<button class="boton boton-secundario" type="button" data-accion="volver">Volver a la página</button>';
+    return `<button class="boton boton-secundario" type="button" data-accion="volver">${text.card.backToPage}</button>`;
   return `<button class="boton boton-principal" type="button" data-accion="siguiente" data-punto-siguiente="${escapeHtml(nextMissing.id)}">
-    Siguiente que te falta cerca</button>`;
+    ${text.card.nextMissingNearby}</button>`;
 }
 
 /** Definition-list rows of the card: [term, already-escaped HTML]. */
@@ -58,17 +59,17 @@ function cardDetails(point: MapPoint, collectible: boolean, stuck: boolean): [st
   const category = getCategory(point.categoryId);
   const inspiredBy = point.realWorldEquivalent ? (point.realWorldEquivalent.split(',')[0] ?? '') : '';
   const sourceLink = `<a href="${safeHttpsUrl(point.source.url)}" target="_blank" rel="noopener">${escapeHtml(point.source.name)}</a>`;
-  const unstickButton = `Pegada <button class="ficha-despegar" type="button" data-accion="despegar">Despegar</button>`;
+  const unstickButton = `${text.card.stuck} <button class="ficha-despegar" type="button" data-accion="despegar">${text.card.unstick}</button>`;
   const rows: ([string, string] | null)[] = [
-    ['Categoría', escapeHtml(category.name)],
-    point.type && point.type !== category.name ? ['Tipo', escapeHtml(point.type)] : null,
-    point.area ? ['Sector', escapeHtml(point.area)] : null,
-    inspiredBy ? ['Inspirado en', escapeHtml(inspiredBy)] : null,
-    collectible && stuck ? ['En tu álbum', unstickButton] : null,
-    point.unverified ? ['Sin verificar', 'nadie lo ha confirmado todavía'] : null,
-    point.isMission ? ['Misiones', 'su nota menciona misiones o la historia'] : null,
-    point.ultimateEditionOnly ? ['Edición', 'solo está en la Ultimate Edition del juego'] : null,
-    ['Fuente', sourceLink],
+    [text.card.category, escapeHtml(category.name)],
+    point.type && point.type !== category.name ? [text.card.type, escapeHtml(point.type)] : null,
+    point.area ? [text.card.area, escapeHtml(point.area)] : null,
+    inspiredBy ? [text.card.inspiredBy, escapeHtml(inspiredBy)] : null,
+    collectible && stuck ? [text.card.inYourAlbum, unstickButton] : null,
+    point.unverified ? [text.card.unverified, text.card.unverifiedDetail] : null,
+    point.isMission ? [text.card.missions, text.card.missionsDetail] : null,
+    point.ultimateEditionOnly ? [text.card.edition, text.card.ultimateEditionDetail] : null,
+    [text.card.source, sourceLink],
   ];
   return rows.filter((row): row is [string, string] => row !== null);
 }
@@ -83,19 +84,19 @@ export function renderPointCard(point: MapPoint): void {
     .map(([term, description]) => `<div><dt>${term}</dt><dd>${description}</dd></div>`)
     .join('');
   const hiddenNumber = collectible
-    ? `<span class="visualmente-oculto">Número ${padTwoDigits(point.number)}: </span>`
+    ? `<span class="visualmente-oculto">${text.card.hiddenNumber(padTwoDigits(point.number))}</span>`
     : '';
-  const stickButton = `<button class="boton boton-principal" type="button" data-accion="pegar">${renderIcon('check')} La encontré</button>`;
+  const stickButton = `<button class="boton boton-principal" type="button" data-accion="pegar">${renderIcon('check')} ${text.card.foundIt}</button>`;
   const actionsHtml = collectible
     ? `<div class="ficha-acciones">${stuck ? renderActionAfterSticking(point) : stickButton}</div>`
-    : '<p class="ficha-lugar">Es un lugar del mapa, no una lámina: no cuenta para tu álbum.</p>';
+    : `<p class="ficha-lugar">${text.card.placeNotSticker}</p>`;
   const noteHtml = point.text
-    ? `<div class="ficha-nota"><p class="ficha-nota-titulo">Nota de ${escapeHtml(point.source.name)}, en inglés</p><p lang="en">${escapeHtml(point.text)}</p></div>`
+    ? `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.noteTitle(point.source.name))}</p><p lang="en">${escapeHtml(point.text)}</p></div>`
     : '';
   cardElement.innerHTML = `
     <div class="ficha-cabeza">
       ${backButton(zone.name)}
-      <button class="boton-icono" type="button" data-accion="compartir" aria-label="Compartir este punto" title="Compartir">${renderIcon('share-network')}</button>
+      <button class="boton-icono" type="button" data-accion="compartir" aria-label="${text.card.sharePoint}" title="${text.card.share}">${renderIcon('share-network')}</button>
     </div>
     <div class="ficha-cuerpo">
       ${renderSticker(point, { large: true })}
@@ -165,12 +166,12 @@ export function stickPoint(point: MapPoint): void {
   const zoneCounts = countStickers(visiblePointsInZone(point.zoneId));
   const categoryCounts = countStickers(visiblePointsIn(point.zoneId, point.categoryId));
   if (zoneCounts.stuck === zoneCounts.total) {
-    showToast(`Página de ${zone.name} completa. Ni la policía te sigue el ritmo.`);
+    showToast(text.card.zoneComplete(zone.name));
   } else if (categoryCounts.stuck === categoryCounts.total) {
-    showToast(`${getCategory(point.categoryId).name} de ${zone.name}: completo. Siguiente.`);
+    showToast(text.card.categoryComplete(getCategory(point.categoryId).name, zone.name));
   } else {
-    showToast('Pegada. Una menos.', {
-      action: { label: 'Deshacer', run: () => unstickPoint(point, { undoing: true }) },
+    showToast(text.card.stuckToast, {
+      action: { label: text.card.undo, run: () => unstickPoint(point, { undoing: true }) },
     });
   }
 }
@@ -182,7 +183,7 @@ export function unstickPoint(point: MapPoint, { undoing = false } = {}): void {
   renderAlbumPage();
   refreshPointMarker(point);
   findElement('[data-accion="pegar"]')?.focus({ preventScroll: true });
-  showToast(undoing ? 'Listo, la despegamos.' : 'Despegada. Pasa en las mejores familias.');
+  showToast(undoing ? text.card.undoneToast : text.card.unstuckToast);
 }
 
 export async function sharePoint(point: MapPoint): Promise<void> {
@@ -190,8 +191,8 @@ export async function sharePoint(point: MapPoint): Promise<void> {
   const categoryName = getCategory(point.categoryId).name;
   const zoneName = getZone(point.zoneId).name;
   const shareText = isCollectible(point)
-    ? `${categoryName} ${padTwoDigits(point.number)} de ${zoneName}: ${point.name}`
-    : `${point.name}, ${zoneName}`;
+    ? text.card.shareSticker(categoryName, padTwoDigits(point.number), zoneName, point.name)
+    : text.card.sharePlace(point.name, zoneName);
   if ('share' in navigator) {
     try {
       await navigator.share({ title: `${point.name} | Leonidario`, text: shareText, url });
@@ -203,8 +204,8 @@ export async function sharePoint(point: MapPoint): Promise<void> {
   }
   try {
     await navigator.clipboard.writeText(url);
-    showToast('Enlace copiado. Pásaselo a quien quieras.');
+    showToast(text.card.linkCopied);
   } catch {
-    showToast('No pudimos copiar el enlace. Cópialo desde la barra de direcciones.');
+    showToast(text.card.linkCopyFailed);
   }
 }

@@ -20,6 +20,7 @@ import {
   stickPoint,
   unstickPoint,
 } from './point-card';
+import { text } from '../core/i18n';
 
 export { renderMissingNearby };
 
@@ -119,11 +120,7 @@ function toggleMissions(): void {
   syncPointMarkers();
   renderAlbumPage();
   findElement('[data-misiones]')?.focus({ preventScroll: true });
-  showToast(
-    viewerState.missionsVisible
-      ? 'Misiones a la vista. Bajo tu responsabilidad.'
-      : 'Misiones ocultas. La historia queda intacta.',
-  );
+  showToast(viewerState.missionsVisible ? text.controls.missionsShownToast : text.controls.missionsHiddenToast);
 }
 
 function showMoreSlots(): void {

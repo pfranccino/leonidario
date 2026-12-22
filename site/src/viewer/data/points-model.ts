@@ -15,12 +15,16 @@ export interface RawZone {
 export interface RawGroup {
   id: string;
   nombre: string;
+  /** English name (D-24). */
+  nombreEn?: string;
   glifo: string;
   marcable: boolean;
 }
 export interface RawCategory {
   id: string;
   nombre: string;
+  /** English name (D-24). */
+  nombreEn?: string;
   grupo: string;
   glifo: string;
 }
@@ -32,6 +36,8 @@ export interface RawDataSource {
   licencia: string;
   licenciaUrl?: string;
   uso: string;
+  /** What was taken and how it was changed, in English (D-24). */
+  usoEn?: string;
   aviso?: string;
 }
 
@@ -78,14 +84,17 @@ export type MapLabel = [string, number, number, number];
 /** [name, kind ("Barrio", "Localidad", "Isla", "Condado"), south, west, north, east]: an area for the search. */
 export type RawSearchArea = [string, string, number, number, number, number];
 
+/** What a place of the search is; each language names it in its dictionary (search.placeKinds). */
+export type PlaceKind = 'district' | 'neighbourhood' | 'town' | 'island' | 'county';
+
 /** A name the search can take you to: one written over the map, or an area from the addresses. */
 export interface MapPlace {
   name: string;
   latLng: LatLng;
   /** 1: district, seen from afar; 2: neighbourhood, seen up close. */
   level: number;
-  /** What it is, as the result says it. */
-  kind: string;
+  /** What it is: the result says it in the page's language. */
+  kind: PlaceKind;
   /** Its name is written over the map (a label), at latLng. */
   onMap: boolean;
   /** [[south, west], [north, east]]: the map frames the whole area. Without it, the map goes to latLng. */
@@ -127,6 +136,8 @@ export interface RawPointsData {
   areas?: RawSearchArea[];
   alias?: Record<string, string>;
   tipos: string[];
+  /** The same types in English, index by index (D-24). */
+  tiposEn?: string[];
   textos: string[];
   puntos: RawPoint[];
 }

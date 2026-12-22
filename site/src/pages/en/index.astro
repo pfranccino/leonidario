@@ -1,0 +1,9 @@
+---
+// Home page in English (D-24): the same map as index.astro, under /en.
+import ViewerPage from '../../layouts/ViewerPage.astro';
+import { homePageDescription, homePageTitle } from '../../shared/zone-page-texts';
+
+export const prerender = true;
+---
+
+<ViewerPage zoneId="leonida" path="/" locale="en" title={homePageTitle('en')} description={homePageDescription('en')} />

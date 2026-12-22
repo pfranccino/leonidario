@@ -67,19 +67,31 @@ describe('points catalog', () => {
     expect(byName.get('Downtown')?.bounds).toBeDefined();
     // An area without a label becomes a place of its own, inside its box.
     const sabalPalms = byName.get('Sabal Palms');
-    expect(sabalPalms?.kind).toBe('Barrio');
+    expect(sabalPalms?.kind).toBe('neighbourhood');
     const [[south, west], [north, east]] = sabalPalms?.bounds ?? [
       [0, 0],
       [0, 0],
     ];
     expect(south).toBeLessThan(north);
     expect(west).toBeLessThan(east);
-    expect(byName.get('Kelly County')?.kind).toBe('Condado');
-    expect(byName.get('Draper Island')?.kind).toBe('Isla');
+    expect(byName.get('Kelly County')?.kind).toBe('county');
+    expect(byName.get('Draper Island')?.kind).toBe('island');
     // Left out for now: streets, roads and complexes (21 Dec 2026).
     for (const name of ['SR-120', 'I-404', 'Gellhorn Ave', "Swampy Sal's", 'Leaf Links']) {
       expect(byName.has(name)).toBe(false);
     }
+  });
+
+  it('in English, groups, categories, types and source notes come in English (D-24)', () => {
+    const englishCatalog = preparePointsCatalog(rawPointsData, createEmptyCatalog(), 'en');
+    expect(englishCatalog.groups.find((group) => group.id === 'coleccionables')?.name).toBe('Collectibles');
+    expect(englishCatalog.categories.find((category) => category.id === 'mazos-bret')?.name).toBe("Bret's target decks");
+    const flamingo = englishCatalog.points.find((point) => point.categoryId === 'flamencos' && point.type);
+    expect(flamingo?.type).toBe('Cocaine Flamingo');
+    expect(englishCatalog.sources[0]?.usage).toMatch(/^Collectibles, activities/);
+    // Every category and every type has its English name.
+    expect(rawPointsData.categorias.every((category) => category.nombreEn)).toBe(true);
+    expect(rawPointsData.tiposEn).toHaveLength(rawPointsData.tipos.length);
   });
 
   it('a point the source removed in favour of a replacement leads to the one that remained', () => {
