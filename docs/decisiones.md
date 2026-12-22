@@ -31,7 +31,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 | D-21 Zonas | propuesta; Codex la sostiene; pendiente de ti |
 | D-22 Progreso en la cuenta | aceptada el 9 dic 2026; implementada en `develop`, falta la revisión de Codex antes de producción |
 | D-23 Mapa propio detallado | etapa A en uso (teselas "day" alojadas por nosotros); etapa B pausada por ti el 8 dic 2026 |
-| D-24 Multilenguaje | etapas 1 y 2 hechas el 21 dic 2026 (inglés en `/en`, legales traducidas); etapa 3 (descripciones en español) pendiente; Codex revisa el PR en hasta dos vueltas |
+| D-24 Multilenguaje | etapas 1 y 2 hechas el 21 dic 2026 (inglés en `/en`, legales traducidas); etapa 3 armada el 22 dic 2026 (notas traducidas con Claude Haiku 5.5 y caché), con 50 notas de prueba revisadas y el resto por traducir; Codex revisa el PR en hasta dos vueltas |
 
 ---
 
@@ -423,7 +423,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 ## D-24. Multilenguaje
 
-- Estado: etapas 1 y 2 implementadas el 21 dic 2026. Paul pidió hacer la traducción y que Codex revise el resultado en hasta dos vueltas, en vez de revisar la decisión antes del código. La etapa 3 (descripciones en español) queda pendiente: necesita elegir el servicio de traducción.
+- Estado: etapas 1 y 2 implementadas el 21 dic 2026. Paul pidió hacer la traducción y que Codex revise el resultado en hasta dos vueltas, en vez de revisar la decisión antes del código. La etapa 3 (notas en español) quedó armada el 22 dic 2026: Paul eligió Claude Haiku 5.5 por API y revisó primero una prueba de 50 notas.
 - Lo que hay hoy (medido el 21 dic 2026):
   - La interfaz está en español: unos 300 a 400 textos repartidos en 26 archivos TypeScript del visor y en `ViewerPage.astro`, más los nombres de las 57 categorías y los 139 tipos, que traduce el importador (`SPANISH_TYPE`).
   - El contenido de los puntos viene de las fuentes en inglés: 12.965 nombres y 6.438 descripciones. Hoy quien lee en español ya los ve en inglés.
@@ -463,4 +463,12 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   - Páginas: `/en`, `/en/<zona>`, `/en/terms`, `/en/privacy` y `/en/licenses`, con `hreflang`, `og:locale` y el sitemap con los dos idiomas. El enlace "English"/"Español" de la cabecera lleva a la misma página en el otro idioma, con el punto o la categoría abiertos.
   - Datos: el importador escribe `nombreEn` en grupos y categorías (`taxonomia.json`), `tiposEn` (el tipo original de la fuente, o una tabla para los tipos propios) y `usoEn` en las fuentes. El visor en inglés los usa; en español, nada cambia.
   - Los mensajes internos de error y los del servidor siguen en español: no los ve quien usa el sitio.
-- Historial: 21 dic 2026, propuesta con las respuestas de Paul (inglés, prefijo `/en`, descripciones traducidas automáticamente, legales traducidas con prevalencia del español). Ese día Paul notó que las cartas muestran textos en inglés en la versión en español: se suman las partes genéricas de los nombres y las indicaciones para llegar. Paul decidió que las direcciones reales queden como vienen. Ese día Paul pidió implementar sin esperar la revisión previa: se hicieron las etapas 1 y 2.
+- Etapa 3, armada el 22 dic 2026:
+  - `design/tools/translate_texts.py <idioma>` parte cada nota en piezas. Las etiquetas de los campos fijos ("Security:", "Take value:"…) y los valores repetidos ("High", "Teller", "$15,000", "Chapter 2") se traducen por regla; el texto libre lo traduce Claude Haiku 5.5, con una guía de estilo por idioma (español latino neutro, de tú, nombres propios del juego en inglés).
+  - Caché en `map/traducciones/<idioma>.json`, por un hash de la pieza en inglés: cada pieza se paga una sola vez y una actualización de datos solo manda lo nuevo. Una corrección a mano lleva `"origin": "manual"` y no se pisa.
+  - Sale `site/src/data/textos-<idioma>.json`, índice por índice con `textos` y con la huella de los textos en inglés de los que salió; una prueba unitaria falla si quedó viejo. Solo la versión en español lo descarga: la inglesa no paga ese peso.
+  - La ficha dice "traducida automáticamente del inglés" y guarda el original a un toque. Los campos fijos se muestran uno por línea en los dos idiomas (antes quedaban pegados: "…tinta.; Security: High").
+  - Sin clave de API, el script reconstruye la salida desde el caché y dice cuánto falta y cuánto costaría. Con `--translate` traduce lo que falta (unas 6.350 piezas, estimado en US$0,17 la primera vez).
+  - Falta: las partes genéricas de los nombres de las cartas ("card", rarezas), que van por regla en otro paso.
+  - Para sumar otro idioma: una entrada en `LANGUAGES` del script, su diccionario en `site/src/i18n` y su URL en `TRANSLATED_TEXTS_URL`.
+- Historial: 21 dic 2026, propuesta con las respuestas de Paul (inglés, prefijo `/en`, descripciones traducidas automáticamente, legales traducidas con prevalencia del español). Ese día Paul notó que las cartas muestran textos en inglés en la versión en español: se suman las partes genéricas de los nombres y las indicaciones para llegar. Paul decidió que las direcciones reales queden como vienen. Ese día Paul pidió implementar sin esperar la revisión previa: se hicieron las etapas 1 y 2. 22 dic 2026: Paul eligió Claude Haiku 5.5 con clave de API (frente a DeepL, Google o traducirlas en la sesión), revisó 50 notas traducidas de prueba y pidió armar el servicio pensando en sumar más idiomas.

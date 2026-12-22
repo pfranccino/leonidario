@@ -139,6 +139,11 @@ export interface RawPointsData {
   /** The same types in English, index by index (D-24). */
   tiposEn?: string[];
   textos: string[];
+  /**
+   * The notes in the page's language, index by index with textos; "" where a note is not translated yet. Not in
+   * leonida.json: the viewer adds them from textos-<language>.json (D-24, stage 3).
+   */
+  textosTraducidos?: string[];
   puntos: RawPoint[];
 }
 
@@ -152,7 +157,10 @@ export interface MapPoint {
   /** Name for the sticker, without the repeated type. */
   shortName: string;
   type: string | null;
+  /** The note as the card shows it: translated into the page's language when there is a translation. */
   text: string;
+  /** The source's English note when text is a translation; null when text is already the original. */
+  originalText: string | null;
   area: string;
   source: DataSource;
   unverified: boolean;

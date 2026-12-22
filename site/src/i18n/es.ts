@@ -60,7 +60,7 @@ export const es = {
     createdByHtml:
       'Creado por <a href="https://github.com/pfranccino">pfranccino</a>. El código, el plan y las decisiones están en <a href="https://github.com/pfranccino/leonidario">GitHub</a>.',
     pointsOriginHtml:
-      'Los <span id="acerca-cuantos">0</span> puntos vienen de proyectos abiertos de la comunidad. Ajustamos sus posiciones al mapa, tradujimos las categorías y unimos los repetidos. Los nombres y las notas siguen como los escribieron sus autores, casi siempre en inglés.',
+      'Los <span id="acerca-cuantos">0</span> puntos vienen de proyectos abiertos de la comunidad. Ajustamos sus posiciones al mapa, tradujimos las categorías y unimos los repetidos. Los nombres siguen como los escribieron sus autores. Sus notas vienen en inglés: las que ya tienen traducción automática muestran también el original.',
     sourcesHeading: 'Fuentes de los puntos',
     missionsHeading: 'Contenido de misiones',
     missionsHtml:
@@ -127,6 +127,8 @@ export const es = {
     foundIt: 'La encontré',
     placeNotSticker: 'Es un lugar del mapa, no una lámina: no cuenta para tu álbum.',
     noteTitle: (sourceName: string) => `Nota de ${sourceName}, en inglés`,
+    translatedNoteTitle: (sourceName: string) => `Nota de ${sourceName}, traducida automáticamente del inglés`,
+    showOriginal: 'Ver el original en inglés',
     sharePoint: 'Compartir este punto',
     share: 'Compartir',
     zoneComplete: (zoneName: string) => `Página de ${zoneName} completa. Ni la policía te sigue el ritmo.`,

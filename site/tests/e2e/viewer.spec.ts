@@ -456,3 +456,18 @@ function requireText(text: string | null): string {
   if (!text) throw new Error('missing text');
   return text.trim();
 }
+
+test('a translated note shows in Spanish with the English original one tap away (D-24)', async ({ page }) => {
+  await page.goto('/vice-city?punto=bank-013');
+  const note = page.locator('#ficha .ficha-nota');
+  await expect(note).toContainText('traducida automáticamente del inglés');
+  await expect(note.locator('.ficha-nota-datos').first()).toContainText('Seguridad: Media');
+  const original = note.locator('.ficha-nota-original');
+  await expect(original.locator('[lang="en"]')).toBeHidden();
+  await original.locator('summary').click();
+  await expect(original.locator('[lang="en"]')).toContainText('Security: Medium');
+
+  await page.goto('/en/vice-city?punto=bank-013');
+  await expect(page.locator('#ficha .ficha-nota')).toContainText('Security: Medium');
+  await expect(page.locator('#ficha .ficha-nota-original')).toHaveCount(0);
+});

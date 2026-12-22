@@ -134,6 +134,18 @@ function preparePlaces(raw: RawPointsData, target: PointsCatalog): MapPlace[] {
   return places;
 }
 
+/** The note to show and, when it is a translation, the original it came from. */
+function noteTexts(
+  texts: string[],
+  translatedTexts: readonly string[] | null,
+  textIndex: number,
+): Pick<MapPoint, 'text' | 'originalText'> {
+  if (textIndex < 0) return { text: '', originalText: null };
+  const original = itemAt(texts, textIndex, 'texto');
+  const translated = translatedTexts?.[textIndex];
+  return translated ? { text: translated, originalText: original } : { text: original, originalText: null };
+}
+
 export function preparePointsCatalog(
   raw: RawPointsData,
   target: PointsCatalog = catalog,
@@ -144,6 +156,7 @@ export function preparePointsCatalog(
   target.categories = raw.categorias.map((category) => toCategory(category, locale));
   target.sources = raw.fuentes.map((source) => toDataSource(source, locale));
   const types = locale === 'en' && raw.tiposEn?.length === raw.tipos.length ? raw.tiposEn : raw.tipos;
+  const translatedTexts = raw.textosTraducidos?.length === raw.textos.length ? raw.textosTraducidos : null;
   target.zonePolygons = raw.poligonos;
   target.currentIdByOldId = raw.alias ?? {};
   target.pointsById = new Map();
@@ -175,7 +188,7 @@ export function preparePointsCatalog(
       // Without a short name (it repeated the category), the sticker shows the full name: it is what identifies it.
       shortName: shortName === -1 || !shortName ? name : String(shortName),
       type: typeIndex >= 0 ? itemAt(types, typeIndex, 'tipo') : null,
-      text: textIndex >= 0 ? itemAt(raw.textos, textIndex, 'texto') : '',
+      ...noteTexts(raw.textos, translatedTexts, textIndex),
       area,
       source: itemAt(target.sources, sourceIndex, 'fuente'),
       unverified: (flags & UNVERIFIED_FLAG) === UNVERIFIED_FLAG,
