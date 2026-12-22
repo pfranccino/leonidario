@@ -3,8 +3,10 @@
 #
 # Safety, on a public repository:
 # - It only runs on a schedule or by hand, never from a pull request, so a fork cannot run it or read its secrets.
-# - ANTHROPIC_API_KEY lives in the "traduccion" environment, which only main may use, and only the translation step
-#   receives it. The key is a dedicated one, with a low spending limit in the Claude Console.
+# - There is no API key. The translation step asks GitHub for a short-lived identity token for this run and the
+#   Claude API trades it for an access token of minutes (workload identity federation). The Console rule only
+#   accepts tokens of this repository's "traduccion" environment, which only main may use. The ids below are not
+#   secrets: without a token signed by GitHub for this repository they are worth nothing.
 # - The downloaded files are read as data (fetch_sources.py fixes the list), and the pull request text only carries
 #   counts and our own category names.
 # - Actions are pinned by commit and Python packages by hash, so an update by a third party cannot change what runs
@@ -37,6 +39,7 @@ jobs:
       contents: write # push the bot's branch
       pull-requests: write # open or update its pull request
       actions: write # start CI on that branch: a push made with GITHUB_TOKEN does not start it
+      id-token: write # the identity token the Claude API accepts instead of a key
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,15 +57,18 @@ jobs:
           cp site/src/data/leonida.json "$RUNNER_TEMP/before.json"
           python -I design/tools/import_sources.py map/fuentes/abiertas map/calibracion_ogm.json design/tools/taxonomia.json site/src/data/leonida.json
 
-      # First from the cache alone, without the key, so the translations always match the new points. If the API step
-      # below fails (no credit, key revoked), the pull request still comes out, with the new notes in English.
+      # First from the cache alone, without the API, so the translations always match the new points. If the API step
+      # below fails (no credit, rule changed), the pull request still comes out, with the new notes in English.
       - if: steps.fetch.outputs.data_changed == 'true'
         run: python -I design/tools/translate_texts.py es
 
       - if: steps.fetch.outputs.data_changed == 'true'
         continue-on-error: true
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
         run: python -I design/tools/translate_texts.py es --translate --limit "$TRANSLATION_LIMIT"
 
       - id: compare

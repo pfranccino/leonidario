@@ -153,7 +153,7 @@ La rama `chore/sources-update` es del workflow: cada día se rehace desde develo
 Seguridad, con el repositorio público:
 
 - Solo corre con horario o a mano, nunca desde un PR: un fork no puede ejecutarlo ni leer sus secretos.
-- `ANTHROPIC_API_KEY` está en el environment `traduccion` de GitHub, que solo puede usar main, y solo la recibe el paso de traducción. Es una key exclusiva para esto, con límite de gasto en la Console. Los logs de un repositorio público se ven, pero GitHub tapa el secreto y los scripts solo imprimen conteos.
+- No hay key guardada en GitHub. El paso de traducción le pide a GitHub un token de identidad de esa ejecución y la API de Claude lo cambia por uno de acceso que dura minutos (federación de identidad de cargas de trabajo, en la Console: Workload identity). La regla de la Console solo acepta tokens del environment `traduccion` de este repositorio, que solo puede usar main, y da el alcance `workspace:inference` en un workspace propio con límite de gasto. Los ids de la regla van como variables del environment: no son secretos. Los logs de un repositorio público se ven, y los scripts solo imprimen conteos.
 - Las actions van fijadas por commit y los paquetes de Python por hash (`design/tools/requirements-sources-watch.txt`).
 - El texto del PR solo lleva conteos y nombres de categoría propios, nada escrito por las fuentes.
 
