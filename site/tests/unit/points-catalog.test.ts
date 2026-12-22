@@ -85,7 +85,9 @@ describe('points catalog', () => {
   it('in English, groups, categories, types and source notes come in English (D-24)', () => {
     const englishCatalog = preparePointsCatalog(rawPointsData, createEmptyCatalog(), 'en');
     expect(englishCatalog.groups.find((group) => group.id === 'coleccionables')?.name).toBe('Collectibles');
-    expect(englishCatalog.categories.find((category) => category.id === 'mazos-bret')?.name).toBe("Bret's target decks");
+    expect(englishCatalog.categories.find((category) => category.id === 'mazos-bret')?.name).toBe(
+      "Bret's target decks",
+    );
     const flamingo = englishCatalog.points.find((point) => point.categoryId === 'flamencos' && point.type);
     expect(flamingo?.type).toBe('Cocaine Flamingo');
     expect(englishCatalog.sources[0]?.usage).toMatch(/^Collectibles, activities/);
