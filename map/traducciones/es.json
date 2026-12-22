@@ -17,10 +17,30 @@
    "text": "Un submarino en el fondo del mar; debajo hay un fragmento de meteorito.",
    "origin": "claude-opus-5-5 (prueba revisada)"
   },
+  "04048fbef23fda6c": {
+   "en": "In front of Zotico's Bar.",
+   "text": "Frente al Bar de Zotico's.",
+   "origin": "claude-haiku-5-5"
+  },
+  "04f37848e59bb754": {
+   "en": "A flamingo floaty with cocaine underneath.",
+   "text": "Un flotador de flamenco con cocaína debajo.",
+   "origin": "claude-haiku-5-5"
+  },
+  "06ab26856a0f25ea": {
+   "en": "By the garbage bins.",
+   "text": "Junto a los contenedores de basura.",
+   "origin": "claude-haiku-5-5"
+  },
   "087ecd480cf4d77f": {
    "en": "Land the jump inside the LPL parking lot.",
    "text": "aterriza el salto dentro del estacionamiento de LPL.",
    "origin": "claude-opus-5-5 (prueba revisada)"
+  },
+  "0f4835835dc43351": {
+   "en": "On the edge of the river.",
+   "text": "En el borde del río.",
+   "origin": "claude-haiku-5-5"
   },
   "115298d5993a1df5": {
    "en": "Plenty of Largemouth Bass in and around this spot.",
@@ -42,20 +62,45 @@
    "text": "Un pueblo del condado de Vice-Dale. Está basado en Homestead, Florida.",
    "origin": "claude-opus-5-5 (prueba revisada)"
   },
+  "210e950c1d1da205": {
+   "en": "South of the bathroom.",
+   "text": "Al sur del baño.",
+   "origin": "claude-haiku-5-5"
+  },
   "23960c022d09c591": {
    "en": "The code is right under the collectible card.",
    "text": "El código está justo debajo de la carta coleccionable.",
    "origin": "claude-opus-5-5 (prueba revisada)"
+  },
+  "2ad5e07c862a8a2b": {
+   "en": "In the parking lot with a bucket and a shovel.",
+   "text": "En el estacionamiento, con un balde y una pala.",
+   "origin": "claude-haiku-5-5"
   },
   "2c8688fc394b0f1b": {
    "en": "Mod shop offering a range of custom parts and high-end cosmetics",
    "text": "Taller de modificaciones con una variedad de piezas personalizadas y estética de alta gama",
    "origin": "claude-opus-5-5 (prueba revisada)"
   },
+  "2f4f97dc945e108c": {
+   "en": "In the garage.",
+   "text": "En el garaje.",
+   "origin": "claude-haiku-5-5"
+  },
   "2fb43acc1ae15567": {
    "en": "On the roof, up the ladder near the food carts.",
    "text": "En el techo, subiendo por la escalera junto a los carritos de comida.",
    "origin": "claude-opus-5-5 (prueba revisada)"
+  },
+  "3687176a0172a097": {
+   "en": "Members report two flamingos here.",
+   "text": "Los miembros reportan dos flamencos aquí.",
+   "origin": "claude-haiku-5-5"
+  },
+  "385bb6334174c667": {
+   "en": "On the rooftop of the Art District building with the Nola clothes shop; use the ramp to the east. Among a few other flamingos.",
+   "text": "En la azotea del edificio del Distrito de Arte con la tienda de ropa Nola; usa la rampa al este. Entre algunos otros flamencos.",
+   "origin": "claude-haiku-5-5"
   },
   "394705449a3c2546": {
    "en": "Across the street from the BuckMe building, in front of a parking spot.",
@@ -67,20 +112,60 @@
    "text": "Dentro del estacionamiento.",
    "origin": "claude-opus-5-5 (prueba revisada)"
   },
+  "3c660043b75d1696": {
+   "en": "In front of the house.",
+   "text": "Frente a la casa.",
+   "origin": "claude-haiku-5-5"
+  },
   "3dca17a3bfee7c3f": {
    "en": "Large bank with marked bills on site. A viable robbery target now that you have a dye pack jammer.",
    "text": "Banco grande con billetes marcados en el lugar. Es un objetivo de robo viable ahora que tienes un bloqueador de bolsas de tinta.",
    "origin": "claude-opus-5-5 (prueba revisada)"
+  },
+  "415d9a57d9b2aaec": {
+   "en": "In the store lockup.",
+   "text": "En el depósito de la tienda.",
+   "origin": "claude-haiku-5-5"
   },
   "42069d15600809d9": {
    "en": "3 laps, 10 racers, off-road rating 500-780.",
    "text": "3 vueltas, 10 corredores, nivel todoterreno 500-780.",
    "origin": "claude-opus-5-5 (prueba revisada)"
   },
+  "4215453306ac8fc1": {
+   "en": "In front of the white house.",
+   "text": "Frente a la casa blanca.",
+   "origin": "claude-haiku-5-5"
+  },
   "4c0e0979ce297578": {
    "en": "Inside the main marina building, in the office.",
    "text": "Dentro del edificio principal de la marina, en la oficina.",
    "origin": "claude-opus-5-5 (prueba revisada)"
+  },
+  "4d5f00b3cf84369b": {
+   "en": "In the back room of the Xero Food Mart in La Perle.",
+   "text": "En el cuarto trasero del Xero Food Mart en La Perle.",
+   "origin": "claude-haiku-5-5"
+  },
+  "4e3a8e2e90b3b14c": {
+   "en": "On the railing of the second-floor balcony of the pink apartment complex.",
+   "text": "En la baranda del balcón del segundo piso del complejo de departamentos rosa.",
+   "origin": "claude-haiku-5-5"
+  },
+  "4ef797efeeb99937": {
+   "en": "On the very top floor: take the front stairs all the way up to a hangout area with a desk. A member says: run along the balcony to a gate, go through it, and the card is on a set of drawers.",
+   "text": "En el piso más alto: sube por las escaleras delanteras hasta un área de descanso con un escritorio. Un miembro dice: corre por el balcón hasta una puerta, cruzala, y la carta está sobre una cómoda.",
+   "origin": "claude-haiku-5-5"
+  },
+  "5157c6ffa883d746": {
+   "en": "Take the elevator in the building up to the chess game.",
+   "text": "Toma el ascensor del edificio hasta el juego de ajedrez.",
+   "origin": "claude-haiku-5-5"
+  },
+  "57709fc423585842": {
+   "en": "Just below the For Sale / For Lease sign.",
+   "text": "Justo debajo del letrero de En Venta / En Alquiler.",
+   "origin": "claude-haiku-5-5"
   },
   "5dfa4280c804a0d3": {
    "en": "A metro station in Peacock Bay, Vice City.",
@@ -91,6 +176,21 @@
    "en": "Follow the path through the trailer park to the parked car, then climb in through the open window of the white trailer.",
    "text": "Sigue el camino por el parque de casas rodantes hasta el auto estacionado y entra por la ventana abierta de la casa rodante blanca.",
    "origin": "claude-opus-5-5 (prueba revisada)"
+  },
+  "6238f90942dc5f3e": {
+   "en": "On the roof, next to a football net and ball.",
+   "text": "En el techo, junto a una red y un balón de fútbol.",
+   "origin": "claude-haiku-5-5"
+  },
+  "6627d2a93b39362b": {
+   "en": "On the red balcony on the second floor of the building: take the stairs on the east side. On the second-floor balcony.",
+   "text": "En el balcón rojo del segundo piso del edificio: sube por las escaleras del lado este. En el balcón del segundo piso.",
+   "origin": "claude-haiku-5-5"
+  },
+  "67e66df59432a90e": {
+   "en": "Inside the back room of the gas station, on a dirty mattress (not on the roof).",
+   "text": "Dentro del cuarto trasero de la gasolinera, sobre un colchón sucio (no en el techo).",
+   "origin": "claude-haiku-5-5"
   },
   "691d9cfe4f34ad5c": {
    "en": "A member reports a weapon variant in the fireplace.",
@@ -107,6 +207,11 @@
    "text": "Junto a una de las patas de la Underwater Facility 5.",
    "origin": "claude-opus-5-5 (prueba revisada)"
   },
+  "7c9c3669da8677f9": {
+   "en": "On a shelf beneath a gnome statue, in a small alley in the market.",
+   "text": "En un estante debajo de una estatua de gnomo, en un pequeño callejón del mercado.",
+   "origin": "claude-haiku-5-5"
+  },
   "80d48b3c32b40591": {
    "en": "A gold doubloon on the sea floor, about 23 m under water.",
    "text": "Un doblón de oro en el fondo del mar, a unos 23 m de profundidad.",
@@ -116,6 +221,11 @@
    "en": "Meet the Dodos Rising protesters outside the Vice City Oceanarium on Catalan Key, then wait for Rosebud's message.",
    "text": "Reúnete con los manifestantes de Dodos Rising frente al Vice City Oceanarium, en Catalan Key, y espera el mensaje de Rosebud.",
    "origin": "claude-opus-5-5 (prueba revisada)"
+  },
+  "913041e7f1745bff": {
+   "en": "Behind the fence by the road.",
+   "text": "Detrás de la valla junto a la carretera.",
+   "origin": "claude-haiku-5-5"
   },
   "9667b470f93c0ff5": {
    "en": "On the eastern side of the small hill, on the south part of the island.",
@@ -136,6 +246,16 @@
    "en": "Shirley offers two side jobs during the chapter: bring her a bottle of rum, and steal her friend's scooter. In return you may use her car.",
    "text": "Shirley ofrece dos trabajos durante el capítulo: llevarle una botella de ron y robarle el scooter a su amiga. A cambio, puedes usar su auto.",
    "origin": "claude-opus-5-5 (prueba revisada)"
+  },
+  "a26e88e40b915a58": {
+   "en": "On the balcony behind the elevator: 2nd floor according to the elevator (first floor in British English).",
+   "text": "En el balcón detrás del ascensor: segundo piso según el ascensor (primer piso en inglés británico).",
+   "origin": "claude-haiku-5-5"
+  },
+  "a67398dd03aeb8f3": {
+   "en": "In a Scoop cargo container",
+   "text": "En un contenedor de carga de Scoop.",
+   "origin": "claude-haiku-5-5"
   },
   "a7edb953bb6f5d4b": {
    "en": "On the roof of the building, near some lawn chairs.",
@@ -162,20 +282,55 @@
    "text": "Entre los dos edificios, detrás de la tienda.",
    "origin": "claude-opus-5-5 (prueba revisada)"
   },
+  "b1628f51453e6f9c": {
+   "en": "On the shelf unit inside the gas station office.",
+   "text": "En el estante dentro de la oficina de la gasolinera.",
+   "origin": "claude-haiku-5-5"
+  },
   "b2857fcc5c8c4368": {
    "en": "A cat in an orange vest, inside the store near the staff doors.",
    "text": "Un gato con chaleco naranja, dentro de la tienda, cerca de las puertas del personal.",
    "origin": "claude-opus-5-5 (prueba revisada)"
+  },
+  "b286cc2174c06e96": {
+   "en": "On Bonita Court, behind the bush.",
+   "text": "En Bonita Court, detrás del arbusto.",
+   "origin": "claude-haiku-5-5"
+  },
+  "b37be4801f3c143b": {
+   "en": "Two flamingos in front of the house: the right one.",
+   "text": "Dos flamencos frente a la casa: el de la derecha.",
+   "origin": "claude-haiku-5-5"
   },
   "b396c5fc823c3e01": {
    "en": "At the back of the house, next to a bong on the porch.",
    "text": "En la parte de atrás de la casa, junto a un bong en el porche.",
    "origin": "claude-opus-5-5 (prueba revisada)"
   },
+  "b435cbd6f94bacfb": {
+   "en": "Hidden in the alley.",
+   "text": "Escondido en el callejón.",
+   "origin": "claude-haiku-5-5"
+  },
+  "b5d95d272d3b1ab7": {
+   "en": "Inside the orange/red lifeguard hut.",
+   "text": "Dentro de la caseta de salvavidas naranja/roja.",
+   "origin": "claude-haiku-5-5"
+  },
   "c07c0bfa99f5f38c": {
    "en": "A pawn shop in Crosstown, Vice City.",
    "text": "Una casa de empeño en Crosstown, Vice City.",
    "origin": "claude-opus-5-5 (prueba revisada)"
+  },
+  "c14a21de9f4bd4ce": {
+   "en": "In a group of flamingos by the fence/concrete barrier on the north side, near potted plants.",
+   "text": "En un grupo de flamencos junto a la valla/barrera de concreto del lado norte, cerca de macetas.",
+   "origin": "claude-haiku-5-5"
+  },
+  "c18613fe51e38b2a": {
+   "en": "On top of the wooden scaffolding/staircase.",
+   "text": "Encima de los andamios/escalera de madera.",
+   "origin": "claude-haiku-5-5"
   },
   "c476fd8aee604f04": {
    "en": "In a turtle bookcase by the road, in front of a house. Killer Prom by H.C. Griggs.",
@@ -197,6 +352,21 @@
    "text": "En la pequeña cueva al costado del camino.",
    "origin": "claude-opus-5-5 (prueba revisada)"
   },
+  "cab2ce7f5d90eae1": {
+   "en": "Next to the green Makenzi Souvenirs cart. There is one on each side.",
+   "text": "Junto al carrito verde de souvenirs Makenzi. Hay uno a cada lado.",
+   "origin": "claude-haiku-5-5"
+  },
+  "d1719ca3631d3dd0": {
+   "en": "In the 1st floor apartment, in front of the living room TV.",
+   "text": "En el departamento del primer piso, frente al televisor de la sala.",
+   "origin": "claude-haiku-5-5"
+  },
+  "d33adc6a1be509e0": {
+   "en": "Inside the warehouse: follow the robotic voice saying Daddy, and the card is next to the computer. Second spot for this card.",
+   "text": "Dentro del almacén: sigue la voz robótica que dice Daddy, y la carta está junto a la computadora. Segunda ubicación para esta carta.",
+   "origin": "claude-haiku-5-5"
+  },
   "d934e42e6b01b69b": {
    "en": "Found on the side of the diner",
    "text": "En un costado de la cafetería.",
@@ -206,6 +376,11 @@
    "en": "Target deck 5 of 15. Targets: Black Coyote, Black Fox, Leonida Black Panther. The circles are approximate: Bret marks the exact search areas on the map once he sends the deck.",
    "text": "Mazo de presas 5 de 15. Presas: Black Coyote, Black Fox, Leonida Black Panther. Los círculos son aproximados: Bret marca en el mapa las zonas exactas de búsqueda cuando te envía el mazo.",
    "origin": "claude-opus-5-5 (prueba revisada)"
+  },
+  "de58d194d204515a": {
+   "en": "In the back of the plant nursery.",
+   "text": "En la parte trasera del vivero.",
+   "origin": "claude-haiku-5-5"
   },
   "e07064d92349e4aa": {
    "en": "Luxury",
@@ -217,15 +392,30 @@
    "text": "Un vecino contó que siguen apareciendo cadáveres junto a este edificio de departamentos y se rumorea que San4San está metida.",
    "origin": "claude-opus-5-5 (prueba revisada)"
   },
+  "e3164c95a60121a4": {
+   "en": "On Emory Ave.",
+   "text": "En Emory Ave.",
+   "origin": "claude-haiku-5-5"
+  },
   "e3fdb2caa2b1c9e3": {
    "en": "Loan store with marked bills on site. A viable robbery target now that you have a dye pack jammer.",
    "text": "Tienda de préstamos con billetes marcados en el lugar. Es un objetivo de robo viable ahora que tienes un bloqueador de bolsas de tinta.",
    "origin": "claude-opus-5-5 (prueba revisada)"
   },
+  "e50247e16072f4a7": {
+   "en": "Right in front of the cabana, on the boardwalk.",
+   "text": "Justo frente a la cabaña, en el malecón.",
+   "origin": "claude-haiku-5-5"
+  },
   "e573952b0c4d6a82": {
    "en": "Spotted on a median strip, among some bushes.",
    "text": "Vista en el separador central de la calle, entre unos arbustos.",
    "origin": "claude-opus-5-5 (prueba revisada)"
+  },
+  "ea2ad540b1d39b31": {
+   "en": "In front of the brick and white house with the hearts.",
+   "text": "Frente a la casa de ladrillo y blanca con los corazones.",
+   "origin": "claude-haiku-5-5"
   },
   "eb563859678a5d08": {
    "en": "Pawn shop that buys collectibles, like cards, doubloons and meteorites.",
@@ -242,10 +432,20 @@
    "text": "Una estación de policía en Port Gellhorn.",
    "origin": "claude-opus-5-5 (prueba revisada)"
   },
+  "f41ab50e5b661a84": {
+   "en": "On the basketball court near the chair: the piece of paper on the floor.",
+   "text": "En la cancha de baloncesto junto a la silla: el papel en el suelo.",
+   "origin": "claude-haiku-5-5"
+  },
   "f53693373929b0e3": {
    "en": "Near the staircase upstairs. Can contain a card.",
    "text": "Cerca de la escalera, en el piso de arriba. Puede traer una carta.",
    "origin": "claude-opus-5-5 (prueba revisada)"
+  },
+  "f7a422ef4a4a1433": {
+   "en": "Star Rookie card.",
+   "text": "Carta Star Rookie.",
+   "origin": "claude-haiku-5-5"
   },
   "fbb4b22fe6b9b475": {
    "en": "Two older men flirt with you and compete with each other, then start arguing.",
