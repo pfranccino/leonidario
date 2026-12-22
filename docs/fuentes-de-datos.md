@@ -139,6 +139,24 @@ El importador escribe los datos directo en el sitio, y `build_icon_assets.py` ge
 
 Para actualizar una fuente, se reemplazan sus archivos en `map/fuentes/abiertas/` y se corre de nuevo el importador. La calibración solo se repite si Open GTA 6 Map cambia `land.json` o si cambia el póster.
 
+## Revisión diaria de las fuentes
+
+Desde el 22 dic 2026, `.github/workflows/sources-watch.yml` corre todos los días a las 08:17 de Chile (y a mano desde la pestaña Actions):
+
+1. `design/tools/fetch_sources.py` descarga de nuevo los archivos que lee el importador, más las licencias y `land.json`. La lista está fija en el script; lo descargado se lee como datos.
+2. Si cambiaron los datos, corre el importador, rearma las traducciones desde el caché y traduce las notas nuevas con la API (D-24). Si la API falla, el PR sale igual, con esas notas en inglés.
+3. `design/tools/compare_data.py` resume el cambio: puntos nuevos, quitados y movidos, categorías y notas sin traducir. Si el archivo solo cambió de fecha, no hay PR.
+4. Abre o actualiza un único PR contra develop desde la rama `chore/sources-update`, y lanza el CI en esa rama. Avisa si cambió una licencia o la calibración. **No se mergea solo.**
+
+La rama `chore/sources-update` es del workflow: cada día se rehace desde develop, así que no hay que subirle commits a mano.
+
+Seguridad, con el repositorio público:
+
+- Solo corre con horario o a mano, nunca desde un PR: un fork no puede ejecutarlo ni leer sus secretos.
+- No hay key guardada en GitHub. El paso de traducción le pide a GitHub un token de identidad de esa ejecución y la API de Claude lo cambia por uno de acceso que dura minutos (federación de identidad de cargas de trabajo, en la Console: Workload identity). La regla de la Console solo acepta tokens del environment `traduccion` de este repositorio, que solo puede usar main, y da el alcance `workspace:inference` en un workspace propio con límite de gasto. Los ids de la regla van como variables del environment: no son secretos. Los logs de un repositorio público se ven, y los scripts solo imprimen conteos.
+- Las actions van fijadas por commit y los paquetes de Python por hash (`design/tools/requirements-sources-watch.txt`).
+- El texto del PR solo lleva conteos y nombres de categoría propios, nada escrito por las fuentes.
+
 ## Atribución
 
 CC BY 4.0 pide crédito, enlace a la licencia y decir si hubo cambios. El prototipo lo resuelve en dos lugares:

@@ -15,7 +15,9 @@ Usage:
   python translate_texts.py es --translate --limit 50
 
 The API key is read from ANTHROPIC_API_KEY or from site/.env.local (ANTHROPIC_API_KEY=...). Keeping it in that file,
-and not exported in the shell, stops other tools on the machine from picking it up.
+and not exported in the shell, stops other tools on the machine from picking it up. In GitHub Actions there is no key:
+with ANTHROPIC_FEDERATION_RULE_ID and ANTHROPIC_ORGANIZATION_ID set and the id-token permission, each request uses a
+short-lived token that GitHub signs for that run (workload identity federation, sources-watch.yml).
 """
 import argparse
 import concurrent.futures
@@ -25,6 +27,7 @@ import os
 import re
 import sys
 import threading
+import urllib.request
 from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parents[2]
@@ -180,6 +183,33 @@ def read_api_key():
     return None
 
 
+def github_identity_token():
+    """A fresh GitHub Actions identity token for the Claude API. Each one lasts minutes and is used once."""
+    url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=https://api.anthropic.com"
+    request = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response)["value"]
+
+
+def make_client():
+    """The API key on this machine, or in GitHub Actions the workload identity federation: no key stored there."""
+    import anthropic
+
+    api_key = read_api_key()
+    if api_key:
+        return anthropic.Anthropic(api_key=api_key)
+    if os.environ.get("ANTHROPIC_FEDERATION_RULE_ID") and os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL"):
+        credentials = anthropic.WorkloadIdentityCredentials(
+            identity_token_provider=github_identity_token,
+            federation_rule_id=os.environ["ANTHROPIC_FEDERATION_RULE_ID"],
+            organization_id=os.environ["ANTHROPIC_ORGANIZATION_ID"],
+            service_account_id=os.environ.get("ANTHROPIC_SERVICE_ACCOUNT_ID") or None,
+            workspace_id=os.environ.get("ANTHROPIC_WORKSPACE_ID") or None,
+        )
+        return anthropic.Anthropic(credentials=credentials)
+    return None
+
+
 def estimated_cost(pieces):
     """A rough estimate: about 4 characters per token, the answer a little longer than the question."""
     characters = sum(len(english) + len(context) + 60 for english, context, _ in pieces)
@@ -189,11 +219,11 @@ def estimated_cost(pieces):
 
 
 class Translator:
-    def __init__(self, language, api_key):
+    def __init__(self, language, client):
         import anthropic
 
         self.anthropic = anthropic
-        self.client = anthropic.Anthropic(api_key=api_key)
+        self.client = client
         self.system_prompt = SYSTEM_PROMPT.format(language=language["name"], guide=language["guide"])
         self.input_tokens = 0
         self.output_tokens = 0
@@ -212,7 +242,10 @@ class Translator:
                 output_config={"effort": "low", "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA}},
             )
         except self.anthropic.AuthenticationError:
-            raise SystemExit("La clave de la API no sirve: revisa ANTHROPIC_API_KEY en site/.env.local.")
+            raise SystemExit("La clave de la API no sirve: revisa ANTHROPIC_API_KEY en site/.env.local.") from None
+        except self.anthropic.CredentialsError as error:
+            # Workload identity federation: the rule did not accept GitHub's token (see the Console's history tab).
+            raise SystemExit(f"La federación con GitHub falló: {error}") from None
         except self.anthropic.APIStatusError as error:
             print(f"  petición fallida ({error.status_code}): {error.message}", file=sys.stderr)
             return {}
@@ -271,12 +304,12 @@ def main():
         print(f"costo estimado de traducir lo que falta con {MODEL}: US${estimated_cost(missing_pieces):.2f}")
 
     if arguments.translate and missing_pieces:
-        api_key = read_api_key()
-        if not api_key:
+        client = make_client()
+        if not client:
             raise SystemExit("Falta ANTHROPIC_API_KEY: ponla en site/.env.local (ANTHROPIC_API_KEY=...).")
         if arguments.limit:
             missing_pieces = missing_pieces[:arguments.limit]
-        translator = Translator(language, api_key)
+        translator = Translator(language, client)
         batches = [missing_pieces[start:start + PIECES_PER_REQUEST]
                    for start in range(0, len(missing_pieces), PIECES_PER_REQUEST)]
         with concurrent.futures.ThreadPoolExecutor(PARALLEL_REQUESTS) as executor:
