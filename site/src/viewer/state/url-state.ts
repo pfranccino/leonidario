@@ -48,10 +48,9 @@ function syncLanguageLinks(pathWithoutLanguage: string): void {
     );
   }
   setHeadAttribute('link[rel="alternate"][hreflang="x-default"]', 'href', `${SITE_ORIGIN}${pathWithoutLanguage}`);
-  const languageSwitch = document.querySelector<HTMLAnchorElement>('#cambiar-idioma');
-  if (languageSwitch) {
-    const otherLanguage = locale === 'en' ? 'es' : 'en';
-    languageSwitch.href = `${localizedPath(pathWithoutLanguage, otherLanguage)}${location.search}`;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-idioma]')) {
+    const language = link.dataset.idioma === 'en' ? 'en' : 'es';
+    link.href = `${localizedPath(pathWithoutLanguage, language)}${location.search}`;
   }
 }
 
