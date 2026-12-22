@@ -146,7 +146,9 @@ Desde el 22 dic 2026, `.github/workflows/sources-watch.yml` corre todos los día
 1. `design/tools/fetch_sources.py` descarga de nuevo los archivos que lee el importador, más las licencias y `land.json`. La lista está fija en el script; lo descargado se lee como datos.
 2. Si cambiaron los datos, corre el importador, rearma las traducciones desde el caché y traduce las notas nuevas con la API (D-24). Si la API falla, el PR sale igual, con esas notas en inglés.
 3. `design/tools/compare_data.py` resume el cambio: puntos nuevos, quitados y movidos, categorías y notas sin traducir. Si el archivo solo cambió de fecha, no hay PR.
-4. Abre o actualiza un único PR contra develop desde la rama `chore/sources-update`, y lanza el CI en esa rama. Avisa si cambió una licencia o la calibración. **No se mergea solo.**
+4. Abre o actualiza un único PR contra develop desde la rama `chore/sources-update`. Avisa si cambió una licencia o la calibración. **No se mergea solo.**
+
+Como el PR lo abre `github-actions[bot]`, GitHub deja su CI esperando aprobación: hay que apretar "Approve and run workflows" en el PR. Solo esa ejecución cuenta como el check `site` que exige develop.
 
 La rama `chore/sources-update` es del workflow: cada día se rehace desde develop, así que no hay que subirle commits a mano.
 
