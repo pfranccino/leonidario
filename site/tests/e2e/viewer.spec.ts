@@ -183,6 +183,20 @@ test('the home page shows all of Leonida, and its tab brings you back from a reg
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://leonidario.app/');
 });
 
+test("the current zone's tab stays in view on opening its page and after closing a card", async ({ page }) => {
+  const currentTab = page.locator('.zona-tab[aria-current="page"]');
+  await page.goto('/port-gellhorn');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await expect(currentTab).toBeInViewport({ ratio: 0.9 });
+  // A card opened from all of Leonida changes the page to the point's zone.
+  await page.goto('/');
+  await expect(page.locator('#zona-nombre')).toHaveText('Leonida');
+  await firstMissingSlot(page).click();
+  await page.locator('#ficha [data-accion="volver"]').first().click();
+  await expect(page.locator('#zona-nombre')).not.toHaveText('Leonida');
+  await expect(currentTab).toBeInViewport({ ratio: 0.9 });
+});
+
 test("a region's page opens on it, and switching tabs changes the address", async ({ page }) => {
   await page.goto('/port-gellhorn');
   await expect(firstMissingSlot(page)).toBeVisible();
