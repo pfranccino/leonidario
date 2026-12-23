@@ -1,0 +1,118 @@
+---
+// A category's list for reading and for search engines: how many there are in each zone, where, and the way to the map.
+// No JavaScript: marking what you found happens on the map. The pages are categoria/[slug].astro and its English twin.
+import '../styles/category-page.css';
+import { CATEGORY_PAGES, POINTS_DATE, type CategoryPage } from '../build/category-pages';
+import { messagesFor } from '../i18n';
+import { HTML_LANG, localizedPath, TEXT_PAGE_PATHS, type Locale } from '../i18n/locale';
+import { sourceCreditHtml } from '../i18n/source-credit';
+import TextPage from './TextPage.astro';
+
+interface Props {
+  category: CategoryPage;
+  locale: Locale;
+}
+const { category, locale } = Astro.props;
+const t = messagesFor(locale);
+const SITE_ORIGIN = 'https://leonidario.app';
+const pointsDate = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: 'long', timeZone: 'UTC' }).format(
+  new Date(POINTS_DATE),
+);
+const siblings = CATEGORY_PAGES[locale].filter((page) => page.groupId === category.groupId && page.id !== category.id);
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    ['Leonidario', localizedPath('/', locale)],
+    [t.categoryPages.indexTitle, TEXT_PAGE_PATHS.categories[locale]],
+    [category.name, category.paths[locale]],
+  ].map(([name, path], index) => ({ '@type': 'ListItem', position: index + 1, name, item: `${SITE_ORIGIN}${path}` })),
+};
+---
+
+<TextPage
+  title={t.categoryPages.title(category.name, category.pointCount)}
+  description={t.categoryPages.description(category.name, category.pointCount, category.collectible)}
+  locale={locale}
+  paths={category.paths}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumb)} />
+  <h1>{t.categoryPages.heading(category.name)}</h1>
+  <p>
+    {t.categoryPages.summary(category.pointCount, category.zones.length)}{' '}
+    {category.collectible ? t.categoryPages.howToMark : t.categoryPages.howToOpen}
+  </p>
+  <p>
+    <a class="lista-boton" href={category.mapPath}>
+      {t.categoryPages.openMap}
+    </a>
+  </p>
+  <ul class="lista-zonas" aria-label={t.categoryPages.zonesLabel}>
+    {category.zones.map((zone) => (
+      <li>
+        <a href={`#${zone.id}`} data-zona={zone.id}>
+          {zone.name} <span>{t.number(zone.pointCount)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="lista-aviso">
+    {t.categoryPages.dataNote(pointsDate)}
+    {category.hasTranslatedNotes && ` ${t.categoryPages.translatedNotes}`}
+    {category.hidesMissions && ` ${t.categoryPages.missionsLeftOut}`}
+  </p>
+
+  {category.zones.map((zone) => (
+    <section class="lista-zona" data-zona={zone.id} aria-labelledby={zone.id}>
+      <h2 id={zone.id}>
+        {zone.name} <span>{t.number(zone.pointCount)}</span>
+      </h2>
+      <p>
+        <a class="lista-enlace" href={zone.mapPath} rel="nofollow">
+          {t.categoryPages.openZoneMap(zone.name)}
+        </a>
+      </p>
+      <ul class="lista-puntos">
+        {/* nofollow: thousands of addresses that are the same page to a search engine. */}
+        {zone.entries.map((entry) => (
+          <li>
+            <a class="lista-enlace" href={entry.mapPath} rel="nofollow">
+              {entry.name}
+            </a>
+            {entry.count > 1 && <span> × {t.number(entry.count)}</span>}
+            {entry.area && <span> · {entry.area}</span>}
+            {entry.unverified && <span> · {t.card.unverified}</span>}
+            {entry.ultimateEditionOnly && <span> · {t.categoryPages.ultimateEdition}</span>}
+            {entry.note && <p>{entry.note}</p>}
+          </li>
+        ))}
+      </ul>
+      {zone.unnamedCount > 0 && <p>{t.categoryPages.unnamed(zone.unnamedCount)}</p>}
+    </section>
+  ))}
+
+  <h2>{t.categoryPages.moreFromGroup(category.groupName)}</h2>
+  <ul class="lista-categorias">
+    {siblings.map((page) => (
+      <li>
+        <a class="lista-enlace" href={page.paths[locale]}>
+          {page.name}
+        </a>{' '}
+        <span>{t.number(page.pointCount)}</span>
+      </li>
+    ))}
+  </ul>
+  <p>
+    <a class="lista-enlace" href={TEXT_PAGE_PATHS.categories[locale]}>
+      {t.categoryPages.allCategories}
+    </a>
+  </p>
+
+  <h2>{t.about.sourcesHeading}</h2>
+  <ul>
+    {category.sources.map((source) => (
+      <li set:html={sourceCreditHtml(source, locale)} />
+    ))}
+  </ul>
+  <p>{t.about.fanSite}</p>
+</TextPage>

@@ -33,6 +33,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 | D-23 Mapa propio detallado | etapa A en uso (teselas "day" alojadas por nosotros); etapa B pausada por ti el 8 dic 2026 |
 | D-24 Multilenguaje | etapas 1 y 2 hechas el 21 dic 2026 (inglés en `/en`, legales traducidas); etapa 3 armada el 22 dic 2026 (notas traducidas con Claude Haiku 5.5 y caché), con 50 notas de prueba revisadas y el resto por traducir; Codex revisa el PR en hasta dos vueltas |
 | D-25 Mapa sin conexión | implementada el 23 dic 2026 en `develop`; falta probarla en un teléfono |
+| D-26 Páginas por categoría | implementada el 23 dic 2026; Codex no la ha revisado |
 
 ---
 
@@ -492,3 +493,14 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   - En iOS, la aplicación agregada a la pantalla de inicio guarda sus datos aparte de Safari: el progreso local no pasa solo, hay que entrar con la cuenta.
   - Entrar con Google dentro de la aplicación instalada no está probado en un teléfono.
 - `/privacidad` y `/en/privacy` nombran desde el 23 dic 2026 la copia y las preferencias nuevas del navegador (grupos ocultos y "Solo lo que me falta"), a pedido de Paul. Cambió la fecha de los textos, no `TERMS_VERSION`: son datos que no salen del navegador y no piden un consentimiento nuevo.
+
+## D-26. Páginas por categoría
+
+- Estado: implementada el 23 dic 2026. Paul aprobó la idea; Codex no la ha revisado.
+- Motivo: el 23 dic 2026 los primeros resultados de "flamencos de cocaína GTA 6 ubicaciones" eran páginas dedicadas a esa categoría. Leonidario solo tenía la portada y las seis zonas.
+- Decisión: una página estática por categoría con puntos, en cada idioma (`/categoria/flamencos`, `/en/category/cocaine-flamingos`), y una que las lista todas (`/categorias`, `/en/categories`). Salen de los mismos datos que el mapa, así que la actualización diaria también las actualiza.
+- La dirección en español usa el id de la categoría, que no cambia. La inglesa usa el nombre en inglés: si `nombreEn` cambia, cambia la dirección y hay que agregar una redirección en `vercel.json`.
+- No nombran ni cuentan los puntos que mencionan misiones; la página avisa que quedaron fuera. Los puntos sin nombre se cuentan pero no se listan.
+- Los puntos con el mismo nombre y barrio, sin nota, van en una sola línea con su cantidad.
+- Los enlaces a cada punto (`?punto=`) llevan `nofollow`: para un buscador son la misma página de la zona.
+- Alternativa descartada: una página por punto. Serían más de 13.000 por idioma, casi todas con una línea de contenido.

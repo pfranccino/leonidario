@@ -23,6 +23,38 @@ export const en: Messages = {
     javascriptRequired: 'Requires JavaScript',
   },
 
+  categoryPages: {
+    title: (categoryName: string, count: number) =>
+      `${categoryName} in GTA 6: map with ${number(count)} ${plural(count, 'location', 'locations')}`,
+    description: (categoryName: string, count: number, collectible: boolean) =>
+      `${categoryName} in GTA 6: ${number(count)} locations by area, each linked to the map. ${
+        collectible ? 'Mark what you have found and see what is still missing.' : 'See which one is closest to you.'
+      }`,
+    heading: (categoryName: string) => `${categoryName} in GTA 6`,
+    summary: (count: number, zoneCount: number) =>
+      `The map has ${number(count)} locations, in ${zoneCount === 1 ? 'one area' : `${zoneCount} areas`}.`,
+    howToMark: 'Tap a name to see it on the map, and mark it when you find it.',
+    howToOpen: 'Tap a name to see it on the map.',
+    openMap: 'Open the map',
+    openZoneMap: (zoneName: string) => `See ${zoneName} on the map`,
+    zonesLabel: 'Go to an area of the list',
+    dataNote: (date: string) =>
+      `Data from ${date}, from open community projects. There may be mistakes or missing points.`,
+    translatedNotes: 'The notes are machine translated from English.',
+    missionsLeftOut: 'Points that mention missions are not on this list.',
+    ultimateEdition: 'Ultimate Edition only',
+    unnamed: (count: number) =>
+      `There ${plural(count, 'is one more point', `are ${number(count)} more points`)} without a name on the map.`,
+    moreFromGroup: (groupName: string) => `More from ${groupName}`,
+    allCategories: 'All categories',
+    indexTitle: 'Categories',
+    indexPageTitle: 'Everything on the GTA 6 map, by category',
+    indexHeading: 'What is on the map',
+    indexDescription:
+      'Collectibles, activities, robberies and places of GTA 6 in lists by area, each linked to its spot on the map.',
+    indexIntro: 'Each list has the points by area, with community notes and a link to their spot on the map.',
+  },
+
   layout: {
     skipToAlbum: 'Skip to the album page',
     homeLink: 'Leonidario, home',
@@ -46,6 +78,7 @@ export const en: Messages = {
     zonesLabel: 'Areas of Leonida',
     groupsLabel: 'Visible groups',
     zoneCategoriesHeading: 'Categories in this area',
+    categoryLists: 'Lists of every category',
     footerDisclaimer:
       'Leonidario, made by pfranccino, is an unofficial fan site, not affiliated with Rockstar Games or Take-Two Interactive. It uses points from open community projects and Rockstar Games’ official map of Leonida; full attributions are under "sources and credits", on the map.',
     searchTitle: 'Search Leonida',

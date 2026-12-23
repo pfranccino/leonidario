@@ -21,6 +21,40 @@ export const es = {
     javascriptRequired: 'Requiere JavaScript',
   },
 
+  categoryPages: {
+    title: (categoryName: string, count: number) =>
+      `${categoryName} en GTA 6: mapa con ${number(count)} ${count === 1 ? 'ubicación' : 'ubicaciones'}`,
+    description: (categoryName: string, count: number, collectible: boolean) =>
+      `${categoryName} en GTA 6: ${number(count)} ubicaciones por zona, con enlace al mapa. ${
+        collectible ? 'Marca lo que ya encontraste y mira lo que te falta.' : 'Mira cuál te queda más cerca.'
+      }`,
+    heading: (categoryName: string) => `${categoryName} en GTA 6`,
+    summary: (count: number, zoneCount: number) =>
+      `El mapa tiene ${number(count)} ubicaciones, en ${zoneCount === 1 ? 'una zona' : `${zoneCount} zonas`}.`,
+    howToMark: 'Toca un nombre para verlo en el mapa y márcalo cuando lo encuentres.',
+    howToOpen: 'Toca un nombre para verlo en el mapa.',
+    openMap: 'Abrir el mapa',
+    openZoneMap: (zoneName: string) => `Ver ${zoneName} en el mapa`,
+    zonesLabel: 'Ir a una zona de la lista',
+    dataNote: (date: string) =>
+      `Datos del ${date}, de proyectos abiertos de la comunidad. Puede haber errores o faltar puntos.`,
+    translatedNotes: 'Las notas están traducidas automáticamente del inglés.',
+    missionsLeftOut: 'Los puntos que mencionan misiones no están en esta lista.',
+    ultimateEdition: 'solo en la Ultimate Edition',
+    unnamed: (count: number) =>
+      count === 1
+        ? 'Hay un punto más sin nombre en el mapa.'
+        : `Hay ${number(count)} puntos más sin nombre en el mapa.`,
+    moreFromGroup: (groupName: string) => `Más de ${groupName}`,
+    allCategories: 'Todas las categorías',
+    indexTitle: 'Categorías',
+    indexPageTitle: 'Todo lo que hay en el mapa de GTA 6, por categoría',
+    indexHeading: 'Qué hay en el mapa',
+    indexDescription:
+      'Coleccionables, actividades, robos y lugares de GTA 6 en listas por zona, con enlace a su ubicación en el mapa.',
+    indexIntro: 'Cada lista tiene los puntos por zona, con notas de la comunidad y un enlace a su lugar en el mapa.',
+  },
+
   layout: {
     skipToAlbum: 'Ir a la página del álbum',
     homeLink: 'Leonidario, inicio',
@@ -44,6 +78,7 @@ export const es = {
     zonesLabel: 'Zonas de Leonida',
     groupsLabel: 'Grupos visibles',
     zoneCategoriesHeading: 'Categorías de la zona',
+    categoryLists: 'Listas de todas las categorías',
     footerDisclaimer:
       'Leonidario, creado por pfranccino, es un sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two Interactive. Usa puntos de proyectos abiertos de la comunidad y el mapa oficial de Leonida de Rockstar Games; las atribuciones completas están en "fuentes y créditos", sobre el mapa.',
     searchTitle: 'Buscar en Leonida',
