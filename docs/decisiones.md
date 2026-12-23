@@ -32,6 +32,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 | D-22 Progreso en la cuenta | aceptada el 9 dic 2026; implementada en `develop`, falta la revisión de Codex antes de producción |
 | D-23 Mapa propio detallado | etapa A en uso (teselas "day" alojadas por nosotros); etapa B pausada por ti el 8 dic 2026 |
 | D-24 Multilenguaje | etapas 1 y 2 hechas el 21 dic 2026 (inglés en `/en`, legales traducidas); etapa 3 armada el 22 dic 2026 (notas traducidas con Claude Haiku 5.5 y caché), con 50 notas de prueba revisadas y el resto por traducir; Codex revisa el PR en hasta dos vueltas |
+| D-25 Mapa sin conexión | implementada el 23 dic 2026 en `develop`; el ícono de la aplicación, pendiente de ti |
 
 ---
 
@@ -472,3 +473,20 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   - Falta: las partes genéricas de los nombres de las cartas ("card", rarezas), que van por regla en otro paso.
   - Para sumar otro idioma: una entrada en `LANGUAGES` del script, su diccionario en `site/src/i18n` y su URL en `TRANSLATED_TEXTS_URL`.
 - Historial: 21 dic 2026, propuesta con las respuestas de Paul (inglés, prefijo `/en`, descripciones traducidas automáticamente, legales traducidas con prevalencia del español). Ese día Paul notó que las cartas muestran textos en inglés en la versión en español: se suman las partes genéricas de los nombres y las indicaciones para llegar. Paul decidió que las direcciones reales queden como vienen. Ese día Paul pidió implementar sin esperar la revisión previa: se hicieron las etapas 1 y 2. 22 dic 2026: Paul eligió Claude Haiku 5.5 con clave de API (frente a DeepL, Google o traducirlas en la sesión), revisó 50 notas traducidas de prueba y pidió armar el servicio pensando en sumar más idiomas.
+
+## D-25. Mapa sin conexión
+
+- Estado: implementada el 23 dic 2026. Paul aprobó la función; Codex no la ha revisado.
+- Decisión: un service worker propio (`site/public/sw.js`), sin biblioteca, con dos cachés:
+  1. **Copia del sitio:** las siete páginas del mapa en el idioma de la visita y los archivos que usan (código, estilos, fuentes, glifos, puntos y notas). Una por versión del sitio; la anterior se borra cuando la nueva está completa.
+  2. **Imágenes del mapa ya vistas:** hasta 240, unos 20 MB. No se descarga el mapa entero.
+- Con conexión, las páginas vienen siempre de la red. La copia se usa si la red falla o si tarda más de 4 segundos.
+- Nunca guarda `/api/`, `/__/`, los scripts de Vercel ni `/version.json`.
+- La copia se pide con el mapa ya en pantalla, así que no frena la primera carga: 3,72 s hasta los pines, igual que sin ella (`docs/revisiones/datos-14-carga.md`). Con ahorro de datos activado no se descarga.
+- Manifiesto por idioma (`/manifest-es.webmanifest`, `/manifest-en.webmanifest`), sin íconos: la "L" está aprobada solo como ícono de pestaña (`PRODUCT.md`). Sin íconos, Chrome no ofrece instalar el sitio.
+- Alternativas descartadas: Workbox (una dependencia más para unas 150 líneas) y descargar todas las imágenes del mapa (peso y cuota del Worker).
+- Riesgos:
+  - Un error en `sw.js` queda en el navegador de cada persona hasta su próxima visita. `site/README.md` dice cómo apagarlo.
+  - En iOS, la aplicación agregada a la pantalla de inicio guarda sus datos aparte de Safari: el progreso local no pasa solo, hay que entrar con la cuenta.
+  - Entrar con Google dentro de la aplicación instalada no está probado en un teléfono.
+- Pendiente de ti: el ícono, y si `/privacidad` y `/en/privacy` deben nombrar la copia y las preferencias nuevas del navegador (grupos ocultos y "Solo lo que me falta"). Cambiar ese texto cambia su fecha y pide aceptar los términos de nuevo.

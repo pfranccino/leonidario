@@ -324,6 +324,7 @@ export const en: Messages = {
   app: {
     newVersion: 'There is a new version of the map.',
     reload: 'Reload',
+    offline: 'No connection: you are using the saved copy. What you stick stays in this browser.',
     legacyImportFailed: ' We could not bring your progress from the old address, but it is still there, untouched.',
     legacyImportedOne: ' We brought your stuck sticker.',
     legacyImportedMany: (count: number) => ` We brought your ${number(count)} stuck stickers.`,

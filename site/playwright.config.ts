@@ -8,7 +8,8 @@ export default defineConfig({
   fullyParallel: true,
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? 'github' : 'list',
-  use: { baseURL: 'http://localhost:4321' },
+  // Without the service worker: it would answer requests that the tests intercept. offline.spec.ts turns it on.
+  use: { baseURL: 'http://localhost:4321', serviceWorkers: 'block' },
   projects: [
     { name: 'android', use: { ...devices['Pixel 7'] } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

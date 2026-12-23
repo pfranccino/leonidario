@@ -51,13 +51,15 @@ Por defecto todo usa `leonidario-dev`, con la llave de `sitio-servidor` (D-10). 
 - `src/domain/`: lógica pura, sin red ni DOM (el protocolo del progreso, D-22).
 - `src/server/`: lo que corre en las rutas `/api` y en los scripts (sesión, perfil, borrado de cuenta, respaldo, proxy de auth).
 - `src/shared/`: lo que usan el navegador y el servidor (versión de los términos, configuración web de Firebase).
-- `src/viewer/`: el visor, en carpetas por responsabilidad (`core`, `data`, `state`, `progress`, `sync`, `account`, `map`, `album`, `layout`, `ui`).
+- `src/viewer/`: el visor, en carpetas por responsabilidad (`core`, `data`, `state`, `progress`, `sync`, `account`, `map`, `album`, `layout`, `offline`, `ui`).
 
 Cada archivo hace una cosa y su nombre lo dice (`map/point-markers.ts`, `album/point-card.ts`). Los módulos solo declaran; `main.ts` los instala en orden. `data/`, `progress/browser-progress-store.ts` y `progress/legacy-domain-import.ts` no tocan el DOM y tienen pruebas unitarias. Las claves que ya se guardan en el navegador, en Firestore o que viajan por la red (`leonidario:*`, `epoca`, `disp`…) siguen en español a propósito: cambiarlas borraría el progreso guardado.
 
 Todo lo que pide la página sale con huella en el nombre y caché de un año (`/_astro/`): el JavaScript (Leaflet y markercluster incluidos, desde npm), los estilos, las fuentes, el sprite de glifos y los puntos. La versión del aviso "Hay una versión nueva" es la huella de `src/`, `public/` y las dependencias (`astro.config.mjs`), publicada en `/version.json`. Ya no hace falta `versionar.py`.
 
 El progreso usa la clave y el formato del prototipo (`leonidario:encontrados`), así que al mudar el dominio nadie pierde nada.
+
+Sin conexión (D-25): `public/sw.js` guarda una copia de las páginas del mapa en el idioma de la visita, con los archivos que usan, y hasta 240 imágenes del mapa ya vistas. La página la pide al terminar de cargar (`src/viewer/offline/offline-copy.ts`), solo en el sitio construido: con `astro dev` no hay service worker. Con conexión, las páginas siempre vienen de la red. Para apagarlo en todos los navegadores, se publica un `sw.js` que borre las cachés y llame a `registration.unregister()`. Las pruebas corren sin él, salvo `tests/e2e/offline.spec.ts`.
 
 Datos e íconos, después de correr las herramientas de `design/tools/` (`docs/fuentes-de-datos.md`):
 
