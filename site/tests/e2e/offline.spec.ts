@@ -93,3 +93,22 @@ test('a new version replaces the copy of the previous one', async ({ page }) => 
     .poll(async () => (await page.evaluate(() => caches.keys())).filter((name) => name.startsWith('leonidario-sitio-')))
     .toEqual([currentCopy]);
 });
+
+test('no more than 240 map images are kept, and the oldest go first', async ({ page }) => {
+  await page.goto(`${siteUrl}/vice-city`);
+  await waitForCopy(page);
+  const readTiles = () =>
+    page.evaluate(async () => (await (await caches.open('leonidario-teselas-v4')).keys()).map(({ url }) => url));
+  await page.evaluate(async () => {
+    const cache = await caches.open('leonidario-teselas-v4');
+    for (let index = 0; index < 240; index += 1) await cache.put(`/relleno-${index}`, new Response(''));
+  });
+  // A new image, asked by the page like the map does.
+  const newTile = 'https://leonidario-teselas.paul-ayala023.workers.dev/v4/6/1/1.webp';
+  await page.evaluate((url) => {
+    new Image().src = url;
+  }, newTile);
+  await expect.poll(readTiles).toContain(newTile);
+  await expect.poll(async () => (await readTiles()).length).toBe(240);
+  expect((await readTiles()).some((url) => url.endsWith('/relleno-0'))).toBe(false);
+});

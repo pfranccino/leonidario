@@ -14,7 +14,6 @@ const TILES_CACHE = 'leonidario-teselas-v4';
 const TILES_ORIGIN = 'https://leonidario-teselas.paul-ayala023.workers.dev';
 /** About 20 MB: map images weigh between 40 and 190 KB. */
 const MAX_TILES = 240;
-const TILES_BETWEEN_TRIMS = 20;
 /** With a signal too weak to answer in this time, the saved page opens. */
 const PAGE_TIMEOUT_MS = 4000;
 const NETWORK_ONLY_PATHS = ['/api/', '/__/', '/_vercel/', '/version.json', '/sw.js'];
@@ -50,14 +49,10 @@ async function answerNavigation(event) {
 
 const answerFromCopy = async (request) => (await caches.match(request, { ignoreVary: true })) ?? fetch(request);
 
-let tilesSinceTrim = TILES_BETWEEN_TRIMS;
-
 async function saveTile(url, response) {
   const cache = await caches.open(TILES_CACHE);
   await cache.put(url, response);
-  tilesSinceTrim += 1;
-  if (tilesSinceTrim < TILES_BETWEEN_TRIMS) return;
-  tilesSinceTrim = 0;
+  // After each image: /privacidad names this limit.
   const savedTiles = await cache.keys(); // in the order they were saved
   await Promise.all(savedTiles.slice(0, -MAX_TILES).map((oldTile) => cache.delete(oldTile)));
 }
