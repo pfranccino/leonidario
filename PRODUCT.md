@@ -41,7 +41,7 @@ Se consulta en medio de una partida, en sesiones cortas e interrumpidas, con la 
 
 ## Brand Commitments
 
-- Nombre: Leonidario, escrito en texto. El 6 dic 2026 el dueño aprobó usar la "L" de la marca, en su tipografía, como ícono de pestaña: es el primer logo y no se amplía a otros usos sin pedirlo.
+- Nombre: Leonidario, escrito en texto. El 6 dic 2026 el dueño aprobó usar la "L" de la marca, en su tipografía, como ícono de pestaña: es el primer logo. El 23 dic 2026 aprobó usar la misma "L" como ícono de la aplicación instalada. No se amplía a otros usos sin pedirlo.
 - Voz: español neutro, tuteo, con humor de GTA (guiños e ironía ligera) sin perder claridad.
 - Sitio de fans no oficial, sin relación con Rockstar Games ni Take-Two Interactive.
 - Se sentiría equivocado: imitar el estilo de Rockstar o de la web oficial del juego; parecer una app genérica de mapas; una interfaz que tape el mapa; parecer un portal de noticias gamer lleno de cajas.

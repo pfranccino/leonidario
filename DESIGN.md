@@ -395,7 +395,7 @@ Láminas cercanas agrupadas, dibujadas como un montón: una mini lámina blanca 
 - **Don't** usar borde discontinuo en etiquetas, avisos o botones: el discontinuo significa solo "aquí falta algo".
 - **Don't** poner sombra a un casillero vacío ni a superficies planas de interfaz.
 - **Don't** usar sprites, logos ni tipografía del juego, ni imitar el estilo de Rockstar o de la web oficial.
-- **Don't** crear ni reemplazar el logo: "Leonidario" va escrito en texto. La única excepción, aprobada por el dueño el 6 dic 2026, es el ícono de pestaña: la "L" de la marca (Sofia Sans Extra Condensed 900) en blanco sobre una lámina de tinta con margen de troquel (`favicon.svg` y `favicon.ico`). No se usa en otros lugares sin pedirlo.
+- **Don't** crear ni reemplazar el logo: "Leonidario" va escrito en texto. La única excepción es el ícono de pestaña, aprobado por el dueño el 6 dic 2026, que desde el 23 dic 2026 es también el de la aplicación instalada: la "L" de la marca (Sofia Sans Extra Condensed 900) en blanco sobre una lámina de tinta con margen de troquel (`favicon.svg`, `favicon.ico` y `app-icons/`; donde el sistema recorta el ícono, la lámina va entera sobre fondo de tinta). No se usa en otros lugares sin pedirlo.
 - **Don't** tapar el mapa con paneles fijos en el celular: la página es una hoja que se asoma.
 - **Don't** usar rayas largas ni emojis en los textos de la interfaz.
 

@@ -32,7 +32,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 | D-22 Progreso en la cuenta | aceptada el 9 dic 2026; implementada en `develop`, falta la revisión de Codex antes de producción |
 | D-23 Mapa propio detallado | etapa A en uso (teselas "day" alojadas por nosotros); etapa B pausada por ti el 8 dic 2026 |
 | D-24 Multilenguaje | etapas 1 y 2 hechas el 21 dic 2026 (inglés en `/en`, legales traducidas); etapa 3 armada el 22 dic 2026 (notas traducidas con Claude Haiku 5.5 y caché), con 50 notas de prueba revisadas y el resto por traducir; Codex revisa el PR en hasta dos vueltas |
-| D-25 Mapa sin conexión | implementada el 23 dic 2026 en `develop`; el ícono de la aplicación, pendiente de ti |
+| D-25 Mapa sin conexión | implementada el 23 dic 2026 en `develop`; falta probarla en un teléfono |
 
 ---
 
@@ -483,10 +483,10 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Con conexión, las páginas vienen siempre de la red. La copia se usa si la red falla o si tarda más de 4 segundos.
 - Nunca guarda `/api/`, `/__/`, los scripts de Vercel ni `/version.json`.
 - La copia se pide con el mapa ya en pantalla, así que no frena la primera carga: 3,72 s hasta los pines, igual que sin ella (`docs/revisiones/datos-14-carga.md`). Con ahorro de datos activado no se descarga.
-- Manifiesto por idioma (`/manifest-es.webmanifest`, `/manifest-en.webmanifest`), sin íconos: la "L" está aprobada solo como ícono de pestaña (`PRODUCT.md`). Sin íconos, Chrome no ofrece instalar el sitio.
+- Manifiesto por idioma (`/manifest-es.webmanifest`, `/manifest-en.webmanifest`). El ícono es la "L" de la pestaña, aprobada por Paul para esto el 23 dic 2026; los archivos salen de `site/scripts/build-app-icons.mjs`.
 - Alternativas descartadas: Workbox (una dependencia más para unas 150 líneas) y descargar todas las imágenes del mapa (peso y cuota del Worker).
 - Riesgos:
   - Un error en `sw.js` queda en el navegador de cada persona hasta su próxima visita. `site/README.md` dice cómo apagarlo.
   - En iOS, la aplicación agregada a la pantalla de inicio guarda sus datos aparte de Safari: el progreso local no pasa solo, hay que entrar con la cuenta.
   - Entrar con Google dentro de la aplicación instalada no está probado en un teléfono.
-- Pendiente de ti: el ícono, y si `/privacidad` y `/en/privacy` deben nombrar la copia y las preferencias nuevas del navegador (grupos ocultos y "Solo lo que me falta"). Cambiar ese texto cambia su fecha y pide aceptar los términos de nuevo.
+- Pendiente de ti: si `/privacidad` y `/en/privacy` deben nombrar la copia y las preferencias nuevas del navegador (grupos ocultos y "Solo lo que me falta"). Cambiar ese texto cambia su fecha y pide aceptar los términos de nuevo.
