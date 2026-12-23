@@ -2,7 +2,7 @@
 import { requireElement } from '../core/dom';
 import { escapeHtml } from '../core/html';
 import { formatNumber } from '../core/format';
-import { catalog, getZone } from '../data/points-catalog';
+import { catalog, getZone, LEONIDA_ZONE_ID } from '../data/points-catalog';
 import type { Category, Zone } from '../data/points-model';
 import { countStickers, SLOTS_PER_PAGE, viewerState, visiblePointsIn } from '../state/viewer-state';
 import { renderCategoryGlyph, renderIcon } from '../ui/icons';
@@ -29,7 +29,7 @@ function renderCategorySlots(category: Category, zone: Zone): string {
       ? `<button class="boton boton-secundario mas" type="button" data-mas>${text.index.showMore(Math.min(remainingCount, SLOTS_PER_PAGE), remainingCount)}</button>`
       : '';
   return `<p class="seccion-nota">${text.index.mapShowsCategory}</p>
-    ${renderRouteButton()}
+    <div class="seccion-acciones">${renderRouteButton()}${renderShareProgressButton(category)}</div>
     <ol class="casilleros">${slots}</ol>
     ${showMoreButton}`;
 }
@@ -40,6 +40,12 @@ function renderRouteButton(): string {
   const { stopCount, coversAll } = possibleRoute;
   const label = coversAll ? text.route.startWithAll(stopCount) : text.route.startWithNearest(stopCount);
   return `<button class="boton boton-secundario" type="button" data-recorrido>${label}</button>`;
+}
+
+/** Only with something to show: a sticker of this category stuck anywhere, since the image counts all of Leonida. */
+function renderShareProgressButton(category: Category): string {
+  if (countStickers(visiblePointsIn(LEONIDA_ZONE_ID, category.id)).stuck === 0) return '';
+  return `<button class="boton boton-secundario" type="button" data-compartir-avance>${renderIcon('share-network')} ${text.shareProgress.button}</button>`;
 }
 
 function renderCategorySection(category: Category, zone: Zone, groupCollectible: boolean): string {

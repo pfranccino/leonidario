@@ -163,8 +163,8 @@ export const en: Messages = {
     hiddenNumber: (numberText: string) => `Number ${numberText}: `,
     foundIt: 'Found it',
     placeNotSticker: 'This is a place on the map, not a sticker: it does not count for your album.',
-    noteTitle: (sourceName: string) => `Note from ${sourceName}`,
-    translatedNoteTitle: (sourceName: string) => `Note from ${sourceName}, machine-translated from English`,
+    noteCredit: (sourceLinkHtml: string) => `Note from ${sourceLinkHtml}`,
+    translatedNoteCredit: (sourceLinkHtml: string) => `Note from ${sourceLinkHtml}, machine-translated from English`,
     noteLoading: 'Loading the note…',
     noteFailed: 'The note could not be loaded. Open the point again to retry.',
     showOriginal: 'Show the English original',
@@ -181,6 +181,26 @@ export const en: Messages = {
     sharePlace: (pointName: string, zoneName: string) => `${pointName}, ${zoneName}`,
     linkCopied: 'Link copied. Send it to whoever you want.',
     linkCopyFailed: 'We could not copy the link. Copy it from the address bar.',
+  },
+
+  shareProgress: {
+    button: 'Share my progress',
+    shortButton: 'Share',
+    dialogTitle: 'Share your progress',
+    share: 'Share image',
+    save: 'Save image',
+    copyLink: 'Copy link',
+    drawing: 'Preparing the image…',
+    drawFailed: 'We could not make the image. You can still copy the link.',
+    shareFailed: 'It could not be shared. Save the image and send it from your gallery.',
+    fileName: 'my-leonidario-progress.png',
+    soFar: 'So far',
+    complete: 'Complete',
+    inAllLeonida: 'across all of Leonida',
+    albumStickers: 'stickers in the album',
+    siteLine: 'GTA 6 map made by fans',
+    message: (stuck: number, total: number, title: string) =>
+      `${title}: I have ${number(stuck)} of ${number(total)} in GTA 6.`,
   },
 
   index: {
@@ -246,6 +266,7 @@ export const en: Messages = {
     prompt: (count: number) => `Type a neighborhood or the name of something among Leonida’s ${number(count)} points.`,
     notLoaded: 'The points have not loaded yet.',
     goOnMap: 'Go on the map',
+    wholeCategory: (count: number) => `Category · ${number(count)} in Leonida · See all`,
     stuck: 'stuck',
     placeKinds: {
       district: 'Map area',

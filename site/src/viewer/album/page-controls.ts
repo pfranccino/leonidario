@@ -20,6 +20,7 @@ export function renderProgressBand({ bounceCounter = false } = {}): void {
   requireElement('#contador-total').textContent = ` ${text.layout.counterTotal(total)}`;
   requireElement('#avance-relleno').style.setProperty('--avance', total ? String(stuck / total) : '0');
   requireElement('#banda-frase').textContent = progressPhrase(stuck, total);
+  requireElement('#banda-compartir').hidden = stuck === 0;
   if (bounceCounter) replayAnimation(requireElement('#contador-num'), 'salta');
 }
 

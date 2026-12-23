@@ -504,3 +504,31 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Los puntos con el mismo nombre y barrio, sin nota, van en una sola línea con su cantidad.
 - Los enlaces a cada punto (`?punto=`) llevan `nofollow`: para un buscador son la misma página de la zona.
 - Alternativa descartada: una página por punto. Serían más de 13.000 por idioma, casi todas con una línea de contenido.
+
+## D-27. Correcciones propias sobre los datos importados
+
+- Estado: implementada el 23 dic 2026 para los flamencos. Paul aprobó revisarlos; Codex no la ha revisado.
+- Motivo: el mapa mostraba 132 flamencos de cocaína y el juego cuenta 125 (pide 100 para el 100 %). Con repetidos, quien los encuentra todos nunca completa la categoría.
+- Cómo se encontraron: PowerPyx y Sortir à Paris publican la lista numerada del 1 al 125 con el mismo reparto por condado (Mariana 37, Vice-Dale 39, Kelly 19, Leonard 13, Lummox 17). Puesta al lado de nuestros puntos, lugar por lugar, sobran 7. Las capturas de Open GTA 6 Map confirman las parejas de la casa y del estante junto a la reja.
+- Decisión: `map/correcciones.json`, aparte de las fuentes y con el motivo de cada una. El importador la aplica en cada corrida, así que la actualización diaria no deshace nada:
+  - `duplicates`: el punto repetido sale y su id queda como alias del que queda. Lo marcado y los enlaces se conservan. Solo se aplica mientras el otro punto siga en la fuente.
+  - `categories`: el punto cambia de categoría y conserva su id.
+- Repetidos (5): `cocaine-flamingo-020`, `cocaine-flamingo-061`, `cocaine-flamingo-068`, `hidden-package-110` y `hidden-package-155`.
+- No son del conteo (2): la fogata de flamencos (`easter-egg-199`) pasa a Secretos y el flotador inflable (`cocaine-flamingo-016`) a Otros hallazgos.
+- Lo menos seguro: `hidden-package-155` no tiene captura; se decidió por su nota, los 41 m de distancia y los dos flamencos que la lista da para esa isla. El flotador no aparece en la lista, pero nadie lo probó en el juego.
+- D-18 sigue en pie: nada se fusiona solo por posición. Cada corrección se revisa a mano.
+- Una prueba falla si la categoría pasa de 125: el PR diario avisa si entra otro repetido.
+- Otras tres parejas, corregidas el mismo día con el visto bueno de Paul: `book-swap-010` → `book-swap-007` (quedan 7 intercambios de libros, los que cuenta el juego), `luxury-watch-014` → `luxury-watch-050` y `waink-curiosity-074` → `waink-curiosity-048`. Las capturas del reloj y del cartel muestran el mismo lugar; queda el punto con la nota más completa.
+
+## D-28. Compartir el avance como imagen
+
+- Estado: implementada el 23 dic 2026. Paul aprobó la idea; Codex no la ha revisado.
+- Motivo: que quien juega muestre lo que lleva ("40 de 125 flamencos") y que la imagen traiga gente al sitio.
+- Decisión: un botón en la banda (la zona en pantalla) y otro en cada categoría abierta. Abren un diálogo con la imagen antes de que salga a ninguna parte, y ahí se comparte, se guarda o se copia el enlace.
+- La imagen de una categoría cuenta toda Leonida, también desde la página de una zona: el total que la gente conoce es el del juego. La de la banda cuenta la zona.
+- Los botones aparecen con al menos una lámina pegada.
+- Lleva una casilla por lámina, del color de su zona cuando está pegada. No muestra nombres ni ubicaciones, y las láminas de misiones solo cuentan si la persona las tiene visibles.
+- Se dibuja en el navegador (`site/src/viewer/share/`). No se envía ni se guarda nada en un servidor, así que la política de privacidad no cambia.
+- "Compartir imagen" solo aparece donde el sistema acepta archivos (casi todos los teléfonos). En el resto, la acción principal es guardarla.
+- Alternativas descartadas: generar la imagen en el servidor (costo por uso y el avance viajaría en la dirección) y usar el mapa de fondo (arte de Rockstar en una imagen que circula sin créditos).
+- No probado: compartir desde un teléfono real a WhatsApp o Instagram. Las pruebas automáticas simulan el menú del sistema.

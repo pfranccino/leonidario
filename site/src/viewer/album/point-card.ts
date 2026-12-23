@@ -3,10 +3,10 @@
 import { findElement, requireElement } from '../core/dom';
 import { escapeHtml, safeHttpsUrl } from '../core/html';
 import { padTwoDigits } from '../core/format';
-import { getCategory, getZone, isCollectible, noteOf } from '../data/points-catalog';
+import { getCategory, getZone, isCollectible, LEONIDA_ZONE_ID, noteOf } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
 import { areNoteTextsPending, hasAllNoteTexts, requestNoteTexts } from '../data/note-texts';
-import { isFaceDown, routeStopNumber, viewerState } from '../state/viewer-state';
+import { allPointsIn, isFaceDown, routeStopNumber, viewerState } from '../state/viewer-state';
 import { renderIcon } from '../ui/icons';
 import { findNextRouteStop } from './route-stops';
 import { findNextMissingNear } from './missing-nearby';
@@ -19,8 +19,11 @@ const cardElement = requireElement('#ficha');
 const backButton = (zoneName: string): string =>
   `<button class="ficha-volver" type="button" data-accion="volver">${renderIcon('arrow-left')} ${escapeHtml(text.card.backToZone(zoneName))}</button>`;
 
+const sourceLink = (point: MapPoint): string =>
+  `<a href="${safeHttpsUrl(point.source.url)}" target="_blank" rel="noopener">${escapeHtml(point.source.name)}</a>`;
+
 /**
- * The source's note. Translated (D-24, stage 3), it says so and keeps the English original one tap away: the
+ * The source's note, which usually says how to find it: it goes above the button, and who wrote it below. Translated (D-24, stage 3), it says so and keeps the English original one tap away: the
  * translation is automatic and the original is what the source wrote. The notes arrive after the points: until then
  * the note waits, so it does not show in English and switch while someone reads it.
  */
@@ -28,15 +31,17 @@ function renderNote(point: MapPoint): string {
   if (point.textIndex < 0) return '';
   const note = noteOf(point);
   if (!note?.isTranslation && areNoteTextsPending()) return renderNoteStatus(text.card.noteLoading);
-  if (!note) return renderNoteStatus(text.card.noteFailed);
+  if (!note) return renderNoteStatus(text.card.noteFailed, `${text.card.source}: ${sourceLink(point)}`);
   if (!note.isTranslation) {
-    return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.noteTitle(point.source.name))}</p><div class="ficha-nota-texto" lang="en">${renderNoteBody(note.text)}</div></div>`;
+    return `<div class="ficha-nota"><div class="ficha-nota-texto" lang="en">${renderNoteBody(note.text)}</div>${renderNoteCredit(text.card.noteCredit(sourceLink(point)))}</div>`;
   }
-  return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.translatedNoteTitle(point.source.name))}</p><div class="ficha-nota-texto">${renderNoteBody(note.text)}</div>${renderOriginalNote(note.originalText)}</div>`;
+  return `<div class="ficha-nota"><div class="ficha-nota-texto">${renderNoteBody(note.text)}</div>${renderNoteCredit(text.card.translatedNoteCredit(sourceLink(point)))}${renderOriginalNote(note.originalText)}</div>`;
 }
 
-const renderNoteStatus = (message: string): string =>
-  `<div class="ficha-nota"><p class="ficha-nota-titulo">${message}</p></div>`;
+const renderNoteCredit = (creditHtml: string): string => `<p class="ficha-nota-credito">${creditHtml}</p>`;
+
+const renderNoteStatus = (message: string, creditHtml = ''): string =>
+  `<div class="ficha-nota"><p>${message}</p>${creditHtml ? renderNoteCredit(creditHtml) : ''}</div>`;
 
 const renderOriginalNote = (originalText: string | null): string =>
   originalText
@@ -83,22 +88,26 @@ function renderActionAfterSticking(point: MapPoint): string {
     ${nextStop ? text.route.goToStop(routeStopNumber(nextStop.id)) : text.card.nextMissingNearby}</button>`;
 }
 
+/** "Tipo: Flamenco de cocaína" under "Flamencos de cocaína" says nothing: a type shows if its category has several. */
+const typeTellsPointsApart = (point: MapPoint): boolean =>
+  allPointsIn(LEONIDA_ZONE_ID, point.categoryId).some((other) => other.type !== point.type);
+
 /** Definition-list rows of the card: [term, already-escaped HTML]. */
 function cardDetails(point: MapPoint, collectible: boolean, stuck: boolean): [string, string][] {
   const category = getCategory(point.categoryId);
   const inspiredBy = point.realWorldEquivalent ? (point.realWorldEquivalent.split(',')[0] ?? '') : '';
-  const sourceLink = `<a href="${safeHttpsUrl(point.source.url)}" target="_blank" rel="noopener">${escapeHtml(point.source.name)}</a>`;
   const unstickButton = `${text.card.stuck} <button class="ficha-despegar" type="button" data-accion="despegar">${text.card.unstick}</button>`;
   const rows: ([string, string] | null)[] = [
     [text.card.category, escapeHtml(category.name)],
-    point.type && point.type !== category.name ? [text.card.type, escapeHtml(point.type)] : null,
+    point.type && typeTellsPointsApart(point) ? [text.card.type, escapeHtml(point.type)] : null,
     point.area ? [text.card.area, escapeHtml(point.area)] : null,
     inspiredBy ? [text.card.inspiredBy, escapeHtml(inspiredBy)] : null,
     collectible && stuck ? [text.card.inYourAlbum, unstickButton] : null,
     point.unverified ? [text.card.unverified, text.card.unverifiedDetail] : null,
     point.isMission ? [text.card.missions, text.card.missionsDetail] : null,
     point.ultimateEditionOnly ? [text.card.edition, text.card.ultimateEditionDetail] : null,
-    [text.card.source, sourceLink],
+    // With a note, its credit already names and links the source.
+    point.textIndex < 0 ? [text.card.source, sourceLink(point)] : null,
   ];
   return rows.filter((row): row is [string, string] => row !== null);
 }
@@ -131,7 +140,7 @@ export function renderPointCard(point: MapPoint): void {
         <dl class="ficha-datos">${detailsHtml}</dl>
       </div>
     </div>
-    ${actionsHtml}
-    ${renderNote(point)}`;
+    ${renderNote(point)}
+    ${actionsHtml}`;
   completeNoteWhenTextsArrive(point);
 }

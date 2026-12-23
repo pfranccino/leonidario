@@ -11,6 +11,7 @@ import { equivalentZoom, flyTo, leafletMap } from '../map/map-view';
 import { refreshPointMarker, refreshStuckMarkers, syncPointMarkers } from '../map/point-markers';
 import { syncUrlWithView } from '../state/url-state';
 import { isFaceDown, viewerState } from '../state/viewer-state';
+import { copyLink } from '../ui/copy-link';
 import { showToast } from '../ui/toast';
 import { renderAlbumPage } from './album-page';
 import { announceStuck, recordSticker } from './stick-actions';
@@ -96,10 +97,5 @@ export async function sharePoint(point: MapPoint): Promise<void> {
       // If the system does not allow sharing, the link is copied.
     }
   }
-  try {
-    await navigator.clipboard.writeText(url);
-    showToast(text.card.linkCopied);
-  } catch {
-    showToast(text.card.linkCopyFailed);
-  }
+  await copyLink(url);
 }

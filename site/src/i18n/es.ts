@@ -163,8 +163,8 @@ export const es = {
     hiddenNumber: (numberText: string) => `Número ${numberText}: `,
     foundIt: 'La encontré',
     placeNotSticker: 'Es un lugar del mapa, no una lámina: no cuenta para tu álbum.',
-    noteTitle: (sourceName: string) => `Nota de ${sourceName}, en inglés`,
-    translatedNoteTitle: (sourceName: string) => `Nota de ${sourceName}, traducida automáticamente del inglés`,
+    noteCredit: (sourceLinkHtml: string) => `Nota de ${sourceLinkHtml}, en inglés`,
+    translatedNoteCredit: (sourceLinkHtml: string) => `Nota de ${sourceLinkHtml}, traducida automáticamente del inglés`,
     noteLoading: 'Cargando la nota…',
     noteFailed: 'No se pudo cargar la nota. Vuelve a abrir el punto para intentarlo otra vez.',
     showOriginal: 'Ver el original en inglés',
@@ -182,6 +182,26 @@ export const es = {
     sharePlace: (pointName: string, zoneName: string) => `${pointName}, ${zoneName}`,
     linkCopied: 'Enlace copiado. Pásaselo a quien quieras.',
     linkCopyFailed: 'No pudimos copiar el enlace. Cópialo desde la barra de direcciones.',
+  },
+
+  shareProgress: {
+    button: 'Compartir mi avance',
+    shortButton: 'Compartir',
+    dialogTitle: 'Comparte tu avance',
+    share: 'Compartir imagen',
+    save: 'Guardar imagen',
+    copyLink: 'Copiar enlace',
+    drawing: 'Preparando la imagen…',
+    drawFailed: 'No pudimos crear la imagen. Puedes copiar el enlace igual.',
+    shareFailed: 'No se pudo compartir. Guarda la imagen y envíala desde tu galería.',
+    fileName: 'mi-avance-leonidario.png',
+    soFar: 'Llevo',
+    complete: 'Completo',
+    inAllLeonida: 'en toda Leonida',
+    albumStickers: 'láminas del álbum',
+    siteLine: 'Mapa de GTA 6 hecho por fans',
+    message: (stuck: number, total: number, title: string) =>
+      `${title}: llevo ${number(stuck)} de ${number(total)} en GTA 6.`,
   },
 
   index: {
@@ -247,6 +267,7 @@ export const es = {
     prompt: (count: number) => `Escribe un barrio o el nombre de algo entre los ${number(count)} puntos de Leonida.`,
     notLoaded: 'Los puntos todavía no cargan.',
     goOnMap: 'Ir en el mapa',
+    wholeCategory: (count: number) => `Categoría · ${number(count)} en Leonida · Ver todo`,
     stuck: 'pegada',
     placeKinds: {
       district: 'Zona del mapa',

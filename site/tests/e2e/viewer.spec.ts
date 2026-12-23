@@ -40,7 +40,7 @@ test('searches without accents and opens the result', async ({ page }) => {
   await page.locator('[data-abre="buscador"]').click();
   await page.locator('#buscar').fill('cocaina');
   await expect(page.locator('#resultados li').first()).toBeVisible();
-  await page.locator('#resultados .resultado').first().click();
+  await page.locator('#resultados .resultado[data-punto]').first().click();
   await expect(page.locator('#ficha-nombre')).toBeVisible();
 });
 
@@ -775,4 +775,87 @@ test('the app manifest of each language declares icons that exist at their size'
       expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(sizes);
     }
   }
+});
+
+const stickInAdvance = (page: Page, pointIds: string[]) =>
+  page.addInitScript((ids) => localStorage.setItem('leonidario:encontrados', JSON.stringify(ids)), pointIds);
+
+test('the progress is shared as an image only when there is something to show', async ({ page }) => {
+  await page.goto('/?cat=flamencos');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await expect(page.locator('.seccion.es-abierta .casillero').first()).toBeVisible();
+  await expect(page.locator('#banda-compartir')).toBeHidden();
+  await expect(page.locator('[data-compartir-avance]')).toHaveCount(0);
+});
+
+test('saves the image of a category with the count of all of Leonida', async ({ page }) => {
+  // One in Vice City and one in Leonida Keys: from Vice City's page both count.
+  await stickInAdvance(page, ['cocaine-flamingo-001', 'hidden-package-029']);
+  await page.goto('/vice-city?cat=flamencos');
+  await page.locator('[data-compartir-avance]').click();
+  const preview = page.locator('#avance-imagen');
+  await expect(preview).toBeVisible();
+  await expect(preview).toHaveAttribute('alt', /^Flamencos de cocaína: llevo 2 de \d+ en GTA 6\.$/);
+  expect(await preview.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight])).toEqual([
+    1080, 1350,
+  ]);
+  const download = page.waitForEvent('download');
+  await page.locator('#avance-guardar').click();
+  expect((await download).suggestedFilename()).toBe('mi-avance-leonidario.png');
+});
+
+test("shares the zone's image with its link where the system takes files", async ({ page }) => {
+  await stickInAdvance(page, ['cocaine-flamingo-001']);
+  await page.addInitScript(() => {
+    const shared: unknown[] = [];
+    Object.assign(window, { shared });
+    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
+    Object.defineProperty(navigator, 'share', {
+      value: async ({ files, text }: { files: File[]; text: string }) => {
+        shared.push({ type: files[0]?.type, hasContent: (files[0]?.size ?? 0) > 5000, text });
+      },
+      configurable: true,
+    });
+  });
+  await page.goto('/vice-city');
+  await page.locator('#banda-compartir').click();
+  await page.locator('#avance-compartir').click();
+  await expect(page.locator('#compartir-avance')).toBeHidden();
+  const shared = await page.evaluate(() => (window as unknown as { shared: { text: string }[] }).shared);
+  expect(shared).toHaveLength(1);
+  expect(shared[0]).toMatchObject({ type: 'image/png', hasContent: true });
+  expect(shared[0]?.text).toMatch(/^Vice City: llevo 1 de [\d.]+ en GTA 6\. http:\/\/localhost:4321\/vice-city$/);
+});
+
+test('searching a category offers it whole first, and opens it in all of Leonida', async ({ page }) => {
+  await page.goto('/ambrosia?punto=cocaine-flamingo-033');
+  await expect(page.locator('#ficha-nombre')).toBeVisible();
+  await page.locator('[data-abre="buscador"]').click();
+  await page.locator('#buscar').fill('flamenco');
+  const firstResult = page.locator('#resultados li').first();
+  await expect(firstResult).toContainText('Flamencos de cocaína');
+  await expect(firstResult).toContainText(/Categoría · \d+ en Leonida/);
+  await firstResult.locator('button').click();
+  await expect(page.locator('#buscador')).toBeHidden();
+  await expect(page.locator('#ficha')).toBeHidden();
+  await expect(page.locator('#zona-nombre')).toHaveText('Leonida');
+  await expect(page).toHaveURL(/\/\?cat=flamencos$/);
+  const header = page.locator('.seccion-cabeza[data-seccion="flamencos"]');
+  await expect(header).toHaveAttribute('aria-expanded', 'true');
+  await expect(header).toBeInViewport();
+});
+
+test('the card tells how to find it without scrolling, with the button in reach', async ({ page }) => {
+  await page.goto('/vice-city?punto=cocaine-flamingo-001');
+  const note = page.locator('#ficha .ficha-nota-texto').first();
+  await expect(note).toContainText('azotea');
+  await expect(note).toBeInViewport({ ratio: 0.9 });
+  const button = page.locator('[data-accion="pegar"]');
+  await expect(button).toBeInViewport({ ratio: 1 });
+  const [noteBox, buttonBox] = [await note.boundingBox(), await button.boundingBox()];
+  if (!noteBox || !buttonBox) throw new Error('missing note or button');
+  expect(noteBox.y + noteBox.height).toBeLessThanOrEqual(buttonBox.y);
+  // The only type of the category repeats its name; the source is named once, in the credit of the note.
+  await expect(page.locator('.ficha-datos')).not.toContainText('Tipo');
+  await expect(page.locator('#ficha').getByRole('link', { name: 'Open GTA 6 Map' })).toHaveCount(1);
 });
