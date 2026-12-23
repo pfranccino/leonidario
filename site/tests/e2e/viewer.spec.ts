@@ -596,3 +596,74 @@ test('"Solo lo que me falta" takes the stuck stickers off the map and is remembe
   await onlyMissing.click();
   await expect.poll(() => pointsOnMap(page)).toBe(totalOnMap);
 });
+
+async function startFlamingoRoute(page: Page, isMobile: boolean): Promise<string[]> {
+  await page.goto('/vice-city?cat=flamencos');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  if (isMobile) await page.locator('#faltan-ver').click();
+  await page.locator('[data-recorrido]').click();
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 0 de 10');
+  await expect(page.locator('.leaflet-marker-icon .parada-numero')).toHaveCount(10);
+  return page
+    .locator('#faltan-lista .casillero')
+    .evaluateAll((slots) => slots.map((slot) => (slot as HTMLElement).dataset['punto'] ?? ''));
+}
+
+test('a route goes through ten missing stickers of the category, stop by stop', async ({ page, isMobile }) => {
+  const stopIds = await startFlamingoRoute(page, isMobile);
+  expect(new Set(stopIds).size).toBe(10);
+  await expect(page.locator('#faltan-titulo')).toBeFocused();
+  await expect(page.locator('#recorrido-nota')).toContainText('km en línea recta');
+  // From the card of a stuck stop, the button goes to the next stop.
+  await page.locator('#faltan-lista .casillero').first().click();
+  await page.locator('[data-accion="pegar"]').click();
+  await expect(page.locator('[data-accion="siguiente"]')).toHaveText('Ir a la parada 2');
+  await page.locator('[data-accion="siguiente"]').click();
+  await expect.poll(() => new URL(page.url()).searchParams.get('punto')).toBe(stopIds[1]);
+  await page.locator('[data-accion="volver"]').first().click();
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 1 de 10');
+  await expect(page.locator('#faltan-lista .lamina.es-pegada')).toHaveCount(1);
+});
+
+test('the route survives a reload and ends when asked or when the category closes', async ({ page, isMobile }) => {
+  const stopIds = await startFlamingoRoute(page, isMobile);
+  await page.locator('#faltan-lista .pegar-directo').first().click();
+  await page.reload();
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 1 de 10');
+  await expect(page.locator('.leaflet-marker-icon .parada-numero')).toHaveCount(10);
+  expect(new URL(page.url()).searchParams.get('recorrido')).toBe(stopIds.join('.'));
+  await page.locator('#recorrido-terminar').click();
+  await expect(page.locator('#faltan-ver')).toBeVisible();
+  await expect(page.locator('.parada-numero')).toHaveCount(0);
+  await expect(page.locator('.leaflet-overlay-pane path')).toHaveCount(0);
+  expect(new URL(page.url()).search).toBe('?cat=flamencos');
+  if (isMobile) await page.locator('#faltan-ver').click();
+  await page.locator('[data-recorrido]').click();
+  await expect(page.locator('.leaflet-marker-icon .parada-numero')).toHaveCount(10);
+  if (isMobile) await page.locator('#asa').click();
+  await page.locator('.seccion.es-abierta .seccion-cabeza').click();
+  await expect(page.locator('.parada-numero')).toHaveCount(0);
+});
+
+test('sticking the last stop says the route is complete, and undo reopens it', async ({ page }) => {
+  await page.goto('/vice-city?recorrido=no-existe.bank-013');
+  await expect(page.locator('#faltan-ver')).toBeVisible();
+  await expect(firstMissingSlot(page)).toBeVisible();
+  const missingIds = await page
+    .locator('#faltan-lista .casillero')
+    .evaluateAll((slots) => slots.map((slot) => (slot as HTMLElement).dataset['punto'] ?? ''));
+  expect(missingIds.length).toBeGreaterThan(2);
+  await page.goto('/vice-city?cat=flamencos');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  const flamingoIds = await page
+    .locator('#faltan-lista .casillero')
+    .evaluateAll((slots) => slots.slice(0, 2).map((slot) => (slot as HTMLElement).dataset['punto'] ?? ''));
+  await page.goto(`/vice-city?recorrido=${flamingoIds.join('.')}`);
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 0 de 2');
+  await page.locator('#faltan-lista .pegar-directo').first().click();
+  await page.locator('#faltan-lista .pegar-directo').first().click();
+  await expect(page.locator('#toast')).toContainText('Pegaste las 2 del recorrido.');
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido completo');
+  await page.locator('.aviso-toast-accion').click();
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 1 de 2');
+});

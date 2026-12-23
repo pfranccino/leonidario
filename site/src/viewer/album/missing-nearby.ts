@@ -3,8 +3,9 @@
 import { requireElement } from '../core/dom';
 import { catalog, getZone } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
-import { findZoneAt, getVisibleMapCenter } from '../map/map-view';
-import { viewerState, visiblePointsIn } from '../state/viewer-state';
+import { distanceInMeters, findZoneAt, getVisibleMapCenter } from '../map/map-view';
+import { routeStopNumber, viewerState, visiblePointsIn } from '../state/viewer-state';
+import { getRouteStops } from './category-route';
 import { renderSlot } from './sticker-html';
 import { text } from '../core/i18n';
 
@@ -47,7 +48,8 @@ let refreshScheduled = false;
 let refreshAfterFocusLeaves = false;
 
 export function requestMissingNearbyRefresh(): void {
-  if (refreshScheduled) return;
+  // The stops of a route do not depend on where the map is.
+  if (refreshScheduled || viewerState.routeStopIds.length) return;
   refreshScheduled = true;
   const refresh = (): void => {
     refreshScheduled = false;
@@ -73,11 +75,36 @@ export function installMissingNearby(): void {
   });
 }
 
+/** A slot of the strip; in a route it carries the number of its stop, the same as on the map. */
+export function renderStripSlot(point: MapPoint): string {
+  const stopNumber = routeStopNumber(point.id);
+  if (!stopNumber) return renderSlot(point);
+  return `<span class="parada-numero"><span class="visualmente-oculto">${text.route.stop(stopNumber)}</span><span aria-hidden="true">${stopNumber}</span></span>${renderSlot(point)}`;
+}
+
+/** With a route in progress the strip shows its stops in order, the stuck ones included. */
+function renderRouteStrip(stops: MapPoint[]): void {
+  const stuckCount = stops.filter((stop) => viewerState.stuckIds.has(stop.id)).length;
+  const meters = stops.reduce((sum, stop, index) => {
+    const previousStop = stops[index - 1];
+    return previousStop ? sum + distanceInMeters(previousStop.latLng, stop.latLng) : sum;
+  }, 0);
+  requireElement('#faltan-titulo').textContent =
+    stuckCount === stops.length ? text.route.completeTitle : text.route.title(stuckCount, stops.length);
+  requireElement('#recorrido-nota').textContent = text.route.distanceNote(meters);
+  requireElement('#faltan-lista').innerHTML = stops.map((stop) => `<li>${renderStripSlot(stop)}</li>`).join('');
+}
+
 export function renderMissingNearby(): void {
   if (!catalog.points.length) return; // the map moves before the points arrive
   const listElement = requireElement('#faltan-lista');
   const titleElement = requireElement('#faltan-titulo');
   listElement.classList.remove('cargando');
+  const routeStops = getRouteStops();
+  requireElement('#faltan-ver').hidden = routeStops.length > 0;
+  requireElement('#recorrido-terminar').hidden = routeStops.length === 0;
+  requireElement('#recorrido-nota').hidden = routeStops.length === 0;
+  if (routeStops.length) return renderRouteStrip(routeStops);
   const zone = getZone(viewerState.zoneId);
   const missingPoints = missingPointsIn(zone.id);
   const missingCount = missingPoints.length;
@@ -93,5 +120,5 @@ export function renderMissingNearby(): void {
   if (mapShowsOtherZone) titleElement.textContent = text.nearby.missingInZone(zone.name);
   else if (missingCount > MAX_MISSING_SHOWN) titleElement.textContent = text.nearby.missingNearby;
   else titleElement.textContent = text.nearby.missingHere(missingCount);
-  listElement.innerHTML = nearestMissing.map((point) => `<li>${renderSlot(point)}</li>`).join('');
+  listElement.innerHTML = nearestMissing.map((point) => `<li>${renderStripSlot(point)}</li>`).join('');
 }

@@ -689,6 +689,50 @@ button {
 .faltan-lista li {
   scroll-snap-align: start;
 }
+/* Recorrido: la tira muestra las paradas en orden, con el mismo número que llevan en el mapa. */
+.recorrido-nota {
+  margin: 0;
+  padding: 0 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--tinta-2);
+}
+.parada-numero {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--hoja);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.faltan-lista .parada-numero {
+  margin: 0 auto 6px;
+}
+.faltan-lista .parada-numero ~ .pegar-directo {
+  top: 26px;
+}
+/* Sobre las teselas no cambia con el tema, como el resto del pin. */
+.pin .parada-numero {
+  position: absolute;
+  top: -5px;
+  left: -1px;
+  background: #14181c;
+  color: #ffffff;
+  box-shadow: 0 0 0 1.5px #ffffff;
+}
+.pin.es-elegido .parada-numero {
+  top: auto;
+  bottom: -8px;
+  left: -6px;
+}
+.mapa--lejos .pin.es-parada:not(.es-elegido) .lamina--mini {
+  transform: none;
+}
 /* Mientras llegan los puntos la tira guarda su alto, para que la página no salte al llenarse. */
 .faltan-lista.cargando {
   min-height: 119px;

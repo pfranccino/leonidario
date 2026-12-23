@@ -2,7 +2,13 @@
 import { getCategory, getZone } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
 import { saveBrowserProgress } from '../progress/save-progress-notice';
-import { countStickers, viewerState, visiblePointsIn, visiblePointsInZone } from '../state/viewer-state';
+import {
+  countStickers,
+  routeStopNumber,
+  viewerState,
+  visiblePointsIn,
+  visiblePointsInZone,
+} from '../state/viewer-state';
 import { recordStickerChangeForAccount } from '../sync/progress-sync';
 import { showToast } from '../ui/toast';
 import { text } from '../core/i18n';
@@ -15,7 +21,7 @@ export function recordSticker(point: MapPoint, stuck: boolean): void {
   void recordStickerChangeForAccount(point.id, stuck ? 1 : 0);
 }
 
-/** Says it is stuck, with an undo; or that it completed its category or its zone. */
+/** Says it is stuck, with an undo; or that it completed its category, its zone or the route. */
 export function announceStuck(point: MapPoint, undo: () => void): void {
   const zone = getZone(point.zoneId);
   const zoneCounts = countStickers(visiblePointsInZone(point.zoneId));
@@ -24,5 +30,7 @@ export function announceStuck(point: MapPoint, undo: () => void): void {
   if (zoneCounts.stuck === zoneCounts.total) showToast(text.card.zoneComplete(zone.name), undoAction);
   else if (categoryCounts.stuck === categoryCounts.total) {
     showToast(text.card.categoryComplete(getCategory(point.categoryId).name, zone.name), undoAction);
+  } else if (routeStopNumber(point.id) && viewerState.routeStopIds.every((id) => viewerState.stuckIds.has(id))) {
+    showToast(text.route.completeToast(viewerState.routeStopIds.length), undoAction);
   } else showToast(text.card.stuckToast, undoAction);
 }
