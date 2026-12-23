@@ -519,3 +519,16 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - D-18 sigue en pie: nada se fusiona solo por posición. Cada corrección se revisa a mano.
 - Una prueba falla si la categoría pasa de 125: el PR diario avisa si entra otro repetido.
 - Sin tocar, parejas que parecen el mismo lugar: `book-swap-010` y `book-swap-007`, `luxury-watch-050` y `luxury-watch-014`, `waink-curiosity-048` y `waink-curiosity-074`.
+
+## D-28. Compartir el avance como imagen
+
+- Estado: implementada el 23 dic 2026. Paul aprobó la idea; Codex no la ha revisado.
+- Motivo: que quien juega muestre lo que lleva ("40 de 125 flamencos") y que la imagen traiga gente al sitio.
+- Decisión: un botón en la banda (la zona en pantalla) y otro en cada categoría abierta. Abren un diálogo con la imagen antes de que salga a ninguna parte, y ahí se comparte, se guarda o se copia el enlace.
+- La imagen de una categoría cuenta toda Leonida, también desde la página de una zona: el total que la gente conoce es el del juego. La de la banda cuenta la zona.
+- Los botones aparecen con al menos una lámina pegada.
+- Lleva una casilla por lámina, del color de su zona cuando está pegada. No muestra nombres ni ubicaciones, y las láminas de misiones solo cuentan si la persona las tiene visibles.
+- Se dibuja en el navegador (`site/src/viewer/share/`). No se envía ni se guarda nada en un servidor, así que la política de privacidad no cambia.
+- "Compartir imagen" solo aparece donde el sistema acepta archivos (casi todos los teléfonos). En el resto, la acción principal es guardarla.
+- Alternativas descartadas: generar la imagen en el servidor (costo por uso y el avance viajaría en la dirección) y usar el mapa de fondo (arte de Rockstar en una imagen que circula sin créditos).
+- No probado: compartir desde un teléfono real a WhatsApp o Instagram. Las pruebas automáticas simulan el menú del sistema.
