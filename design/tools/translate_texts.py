@@ -337,9 +337,11 @@ def main():
 
 
 def write_cache(cache_path, cache):
-    cache["entries"] = dict(sorted(cache["entries"].items()))
+    """Writes the pieces sorted by key. It sorts a copy: main() keeps adding pieces to the cache it was given, and
+    replacing its entries here left every piece after the first request out of the file (fixed on 23 Dec 2026)."""
+    sorted_cache = {**cache, "entries": dict(sorted(cache["entries"].items()))}
     cache_path.parent.mkdir(parents=True, exist_ok=True)
-    cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    cache_path.write_text(json.dumps(sorted_cache, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
