@@ -4,7 +4,7 @@ import { escapeHtml, safeHttpsUrl } from '../core/html';
 import { formatNumber } from '../core/format';
 import { catalog, getPoint } from '../data/points-catalog';
 import { renderAlbumPage } from '../album/album-page';
-import { refreshPointMarker } from '../map/point-markers';
+import { refreshStuckMarkers } from '../map/point-markers';
 import { browserProgressStore } from '../progress/browser-progress-store';
 import { saveBrowserProgress } from '../progress/save-progress-notice';
 import { viewerState } from '../state/viewer-state';
@@ -77,7 +77,7 @@ async function eraseAllProgress(): Promise<void> {
   browserProgressStore.idsWithoutPoint = [];
   saveBrowserProgress();
   renderAlbumPage();
-  previouslyStuckIds.forEach((id) => refreshPointMarker(getPoint(id)));
+  refreshStuckMarkers(previouslyStuckIds.map(getPoint));
   requireElement<HTMLDialogElement>('#acerca').close();
   showToast(browserProgressStore.hasUnsavedChanges ? text.about.erasedUnsaved : text.about.erased);
 }

@@ -7,7 +7,7 @@ import { escapeHtml } from '../core/html';
 import { padTwoDigits } from '../core/format';
 import { catalog, getCategory, getPoint, getZone, pointsDataReady } from '../data/points-catalog';
 import { renderAlbumPage } from '../album/album-page';
-import { refreshPointMarker } from '../map/point-markers';
+import { refreshStuckMarkers } from '../map/point-markers';
 import { saveBrowserProgress } from '../progress/save-progress-notice';
 import { viewerState } from '../state/viewer-state';
 import { INITIAL_SYNC_STATUS, type AccountSyncStatus } from './account-sync-status';
@@ -39,7 +39,7 @@ function showAccountStuckIds(accountStuckIds: string[]): void {
   viewerState.stuckIds = newStuckIds;
   saveBrowserProgress();
   renderAlbumPage();
-  for (const id of changedIds) refreshPointMarker(getPoint(id));
+  refreshStuckMarkers(changedIds.map(getPoint));
 }
 
 function conflictExplanation(conflict: Conflict | undefined): string {

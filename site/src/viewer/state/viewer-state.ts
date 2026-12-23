@@ -22,6 +22,8 @@ export const viewerState = {
   visibleSlotCount: SLOTS_PER_PAGE,
   /** Hidden groups, as the person left them on their last visit. */
   hiddenGroupIds: readHiddenGroupIds(),
+  /** The map leaves out the stickers already stuck; the album page keeps them. */
+  onlyMissing: readPreference(PREFERENCE_KEYS.onlyMissing) === 'si',
   missionsVisible: readPreference(PREFERENCE_KEYS.missions) === 'visibles',
   stuckIds: new Set<string>(),
   /** Missions the person chose to see one by one, only during this visit. */

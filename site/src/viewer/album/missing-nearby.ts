@@ -1,13 +1,11 @@
 // "Te faltan cerca": the stickers missing in the zone, from the nearest to the farthest from what you are looking at.
 // It respects hidden groups, missions and the open category, just like the map.
 import { requireElement } from '../core/dom';
-import { escapeHtml } from '../core/html';
 import { catalog, getZone } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
 import { findZoneAt, getVisibleMapCenter } from '../map/map-view';
 import { viewerState, visiblePointsIn } from '../state/viewer-state';
-import { renderSticker } from './sticker-html';
-import { slotLabel } from './sticker-labels';
+import { renderSlot } from './sticker-html';
 import { text } from '../core/i18n';
 
 const MAX_MISSING_SHOWN = 24;
@@ -95,10 +93,5 @@ export function renderMissingNearby(): void {
   if (mapShowsOtherZone) titleElement.textContent = text.nearby.missingInZone(zone.name);
   else if (missingCount > MAX_MISSING_SHOWN) titleElement.textContent = text.nearby.missingNearby;
   else titleElement.textContent = text.nearby.missingHere(missingCount);
-  listElement.innerHTML = nearestMissing
-    .map(
-      (point) =>
-        `<li><button class="casillero" type="button" data-punto="${escapeHtml(point.id)}" aria-label="${escapeHtml(slotLabel(point))}">${renderSticker(point)}</button></li>`,
-    )
-    .join('');
+  listElement.innerHTML = nearestMissing.map((point) => `<li>${renderSlot(point)}</li>`).join('');
 }

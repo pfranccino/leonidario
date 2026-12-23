@@ -6,8 +6,7 @@ import { catalog, getZone } from '../data/points-catalog';
 import type { Category, Zone } from '../data/points-model';
 import { countStickers, SLOTS_PER_PAGE, viewerState, visiblePointsIn } from '../state/viewer-state';
 import { renderCategoryGlyph, renderIcon } from '../ui/icons';
-import { renderSticker } from './sticker-html';
-import { slotLabel } from './sticker-labels';
+import { renderSlot } from './sticker-html';
 import { text } from '../core/i18n';
 
 const indexElement = requireElement('#indice');
@@ -22,11 +21,7 @@ function renderCategorySlots(category: Category, zone: Zone): string {
   const shownPoints = points.slice(0, viewerState.visibleSlotCount);
   const remainingCount = points.length - shownPoints.length;
   const slots = shownPoints
-    .map((point) => {
-      const current = viewerState.selectedPointId === point.id ? 'aria-current="true"' : '';
-      return `<li><button class="casillero" type="button" data-punto="${escapeHtml(point.id)}" aria-label="${escapeHtml(slotLabel(point))}"
-      ${current}>${renderSticker(point)}</button></li>`;
-    })
+    .map((point) => `<li>${renderSlot(point, { current: viewerState.selectedPointId === point.id })}</li>`)
     .join('');
   const showMoreButton =
     remainingCount > 0

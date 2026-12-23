@@ -5,7 +5,7 @@ import { formatNumber } from '../core/format';
 import { replayAnimation } from '../core/animation';
 import { catalog, getZone, LEONIDA_ZONE, LEONIDA_ZONE_ID } from '../data/points-catalog';
 import { allPointsIn, countStickers, viewerState, visiblePointsInZone } from '../state/viewer-state';
-import { renderGroupGlyph } from '../ui/icons';
+import { renderGroupGlyph, renderIcon } from '../ui/icons';
 import { progressPhrase } from './sticker-labels';
 import { pagePath, text } from '../core/i18n';
 
@@ -57,6 +57,12 @@ function renderMissionsSwitch(): string {
     <span id="desc-misiones" hidden>${text.controls.missionsDescription(stateDescription)}</span></li>`;
 }
 
+// First in the row: it is the question of whoever plays, "what am I missing here".
+const renderOnlyMissingSwitch = (): string =>
+  `<li><button class="filtro filtro--casilla" type="button" data-solo-faltan aria-pressed="${viewerState.onlyMissing}" aria-describedby="desc-solo-faltan">
+    <span class="filtro-casilla" aria-hidden="true">${renderIcon('check')}</span><span class="filtro-nombre">${text.controls.onlyMissing}</span></button>
+    <span id="desc-solo-faltan" hidden>${text.controls.onlyMissingDescription}</span></li>`;
+
 export function renderGroupFilters(): void {
   const pointsInZone = visiblePointsInZone(viewerState.zoneId);
   const groupButtons = catalog.groups
@@ -74,5 +80,5 @@ export function renderGroupFilters(): void {
       <span id="desc-grupo-${group.id}" hidden>${spokenCount}. ${visibility}</span></li>`;
     })
     .join('');
-  requireElement('#filtros-lista').innerHTML = groupButtons + renderMissionsSwitch();
+  requireElement('#filtros-lista').innerHTML = renderOnlyMissingSwitch() + groupButtons + renderMissionsSwitch();
 }

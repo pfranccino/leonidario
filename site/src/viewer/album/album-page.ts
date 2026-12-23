@@ -5,7 +5,7 @@ import { PREFERENCE_KEYS, savePreference } from '../core/preferences';
 import { afterNextPaint } from '../core/scheduling';
 import { catalog, getCategory, getPoint, getZone, LEONIDA_ZONE_ID } from '../data/points-catalog';
 import { equivalentZoom, flyTo, leafletMap, renderGoToZoneButton } from '../map/map-view';
-import { refreshPointMarker, syncPointMarkers } from '../map/point-markers';
+import { refreshPointMarker, syncOnlyMissing, syncPointMarkers } from '../map/point-markers';
 import { syncUrlWithView } from '../state/url-state';
 import { saveHiddenGroups, SLOTS_PER_PAGE, viewerState } from '../state/viewer-state';
 import { showToast } from '../ui/toast';
@@ -21,6 +21,7 @@ import {
   stickPoint,
   unstickPoint,
 } from './point-card';
+import { stickFromList } from './stick-from-list';
 import { text } from '../core/i18n';
 
 export { renderMissingNearby };
@@ -30,9 +31,9 @@ const pageElement = requireElement('#pagina');
 const indexViewElement = requireElement('#vista');
 const cardElement = requireElement('#ficha');
 
-export function renderAlbumPage({ zoneChanged = false, bounceCounter = false } = {}): void {
+export function renderAlbumPage({ zoneChanged = false, bounceCounter = false, keepMissingList = false } = {}): void {
   renderProgressBand({ bounceCounter });
-  if (!viewerState.selectedPointId) renderMissingNearby();
+  if (!viewerState.selectedPointId && !keepMissingList) renderMissingNearby();
   renderZoneTabs();
   renderGroupFilters();
   const selectedId = viewerState.selectedPointId;
@@ -106,6 +107,15 @@ function toggleGroup(groupId: string): void {
   findElement(`.filtro[data-grupo="${groupId}"]`)?.focus({ preventScroll: true });
 }
 
+function toggleOnlyMissing(): void {
+  viewerState.onlyMissing = !viewerState.onlyMissing;
+  savePreference(PREFERENCE_KEYS.onlyMissing, viewerState.onlyMissing ? 'si' : 'no');
+  renderGroupFilters();
+  findElement('[data-solo-faltan]')?.focus({ preventScroll: true });
+  showToast(viewerState.onlyMissing ? text.controls.onlyMissingOnToast : text.controls.onlyMissingOffToast);
+  afterNextPaint(syncOnlyMissing);
+}
+
 function toggleMissions(): void {
   viewerState.missionsVisible = !viewerState.missionsVisible;
   savePreference(PREFERENCE_KEYS.missions, viewerState.missionsVisible ? 'visibles' : 'ocultas');
@@ -162,6 +172,7 @@ function handlePageClick(event: MouseEvent): void {
   }
   const groupFilter = target.closest<HTMLElement>('[data-grupo]');
   if (groupFilter) return toggleGroup(groupFilter.dataset['grupo'] ?? '');
+  if (target.closest('[data-solo-faltan]')) return toggleOnlyMissing();
   if (target.closest('[data-misiones]')) return toggleMissions();
   if (target.closest('[data-mostrar-todo]')) {
     viewerState.hiddenGroupIds.clear();
@@ -177,6 +188,8 @@ function handlePageClick(event: MouseEvent): void {
     return;
   }
   if (target.closest('[data-mas]')) return showMoreSlots();
+  const directStickButton = target.closest<HTMLElement>('[data-pegar-directo]');
+  if (directStickButton) return stickFromList(directStickButton);
   const slot = target.closest<HTMLElement>('.casillero');
   if (slot) return selectPoint(slot.dataset['punto'] ?? '');
   const actionButton = target.closest<HTMLElement>('[data-accion]');
