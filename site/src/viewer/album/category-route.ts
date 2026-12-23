@@ -3,35 +3,15 @@
 import { findElement, requireElement } from '../core/dom';
 import { sideBySideLayoutQuery } from '../core/media-queries';
 import { catalog, getPoint, resolveCurrentId } from '../data/points-catalog';
-import type { MapPoint } from '../data/points-model';
 import { setSheetPosition } from '../layout/bottom-sheet';
 import { flyToFit, getVisibleMapCenter } from '../map/map-view';
 import { refreshPointMarker, syncPointMarkers } from '../map/point-markers';
 import { drawRouteLine } from '../map/route-line';
 import { ROUTE_ID_SEPARATOR, syncUrlWithView } from '../state/url-state';
-import { isShownByMissionFilter, routeStopNumber, viewerState, visiblePointsIn } from '../state/viewer-state';
+import { isShownByMissionFilter, viewerState } from '../state/viewer-state';
 import { renderAlbumPage } from './album-page';
 import { planRoute } from './route-planner';
-
-const MAX_STOPS = 10;
-/** One sticker is not a route. */
-const MIN_STOPS = 2;
-
-export const getRouteStops = (): MapPoint[] => viewerState.routeStopIds.map(getPoint);
-
-const missingInOpenCategory = (): MapPoint[] =>
-  viewerState.openCategoryId
-    ? visiblePointsIn(viewerState.zoneId, viewerState.openCategoryId).filter(
-        (point) => point.collectible && !viewerState.stuckIds.has(point.id),
-      )
-    : [];
-
-/** How many stops a route from here would have, and whether they are all that is missing. null if there is none. */
-export function describePossibleRoute(): { stopCount: number; coversAll: boolean } | null {
-  const missingCount = missingInOpenCategory().length;
-  if (missingCount < MIN_STOPS) return null;
-  return { stopCount: Math.min(missingCount, MAX_STOPS), coversAll: missingCount <= MAX_STOPS };
-}
+import { getRouteStops, MAX_STOPS, MIN_STOPS, missingInOpenCategory } from './route-stops';
 
 /** Changes the stops on the map: the new ones leave their clusters with their number and the old ones go back. */
 function setRouteStops(stopIds: string[]): void {
@@ -67,15 +47,6 @@ export function endRoute(): void {
   renderAlbumPage();
   syncUrlWithView();
   findElement('#faltan-titulo')?.focus({ preventScroll: true });
-}
-
-/** The stop after this one that is still missing, going round to the skipped ones; null if the point is not a stop. */
-export function findNextRouteStop(point: MapPoint): MapPoint | null {
-  const stopNumber = routeStopNumber(point.id);
-  if (!stopNumber) return null;
-  const stops = getRouteStops();
-  const stopsFromHere = [...stops.slice(stopNumber), ...stops.slice(0, stopNumber - 1)];
-  return stopsFromHere.find((stop) => !viewerState.stuckIds.has(stop.id)) ?? null;
 }
 
 /** Reads the route of a link. Only stops that exist, of one category and visible: anything else is not a route. */

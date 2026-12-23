@@ -6,7 +6,7 @@ import { replayAnimation } from '../core/animation';
 import { catalog, getZone, LEONIDA_ZONE, LEONIDA_ZONE_ID } from '../data/points-catalog';
 import { allPointsIn, countStickers, viewerState, visiblePointsInZone } from '../state/viewer-state';
 import { renderGroupGlyph, renderIcon } from '../ui/icons';
-import { progressPhrase } from './sticker-labels';
+import { progressPhrase } from '../stickers/sticker-labels';
 import { pagePath, text } from '../core/i18n';
 
 const albumElement = requireElement('#album');

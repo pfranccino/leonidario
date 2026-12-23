@@ -5,8 +5,6 @@ import { reducedMotionQuery } from '../core/media-queries';
 import { catalog, getPoint, LEONIDA_ZONE_ID } from '../data/points-catalog';
 import type { LatLng, MapLabel, MapPlace, Zone } from '../data/points-model';
 import { findZoneIndexAt } from '../data/zone-geometry';
-import { changeZone } from '../album/album-page';
-import { requestMissingNearbyRefresh } from '../album/missing-nearby';
 import { getCoveredMapHeight } from '../layout/bottom-sheet';
 import { viewerState } from '../state/viewer-state';
 import { renderIcon } from '../ui/icons';
@@ -69,9 +67,18 @@ const FLIGHT_SAFETY_TIMEOUT_MS = 1200;
 let flightInProgress = false;
 let currentFlightId = 0;
 
+// The map does not know the album page: main.ts says what each of these does.
+interface MapViewHandlers {
+  /** The map stopped moving, by hand or at the end of a flight. */
+  onMoveFinished: () => void;
+  /** "Ir a otra zona" was tapped. */
+  onGoToZone: (zoneId: string) => void;
+}
+let handlers: MapViewHandlers = { onMoveFinished: () => {}, onGoToZone: () => {} };
+
 function handleMoveFinished(): void {
   renderGoToZoneButton();
-  if (viewerState.sheetPosition !== 'minima' && !viewerState.selectedPointId) requestMissingNearbyRefresh();
+  handlers.onMoveFinished();
 }
 
 /** Leaves the point at the centre of the visible part of the map. `quick` uses Leaflet's zoom animation instead of a flight. */
@@ -254,7 +261,8 @@ function fitMinimumZoomToScreen(): void {
   leafletMap.setMinZoom(Math.min(Math.max(0, fittingZoom), equivalentZoom(2)));
 }
 
-export function installMapView(): void {
+export function installMapView(mapViewHandlers: MapViewHandlers): void {
+  handlers = mapViewHandlers;
   installZoomControl();
   fitMinimumZoomToScreen();
   leafletMap.on('resize', fitMinimumZoomToScreen);
@@ -268,7 +276,7 @@ export function installMapView(): void {
   goToZoneButton.addEventListener('click', () => {
     const zoneId = goToZoneButton.dataset['zona'];
     if (!zoneId) return;
-    changeZone(zoneId, { moveMap: false });
+    handlers.onGoToZone(zoneId);
     renderGoToZoneButton();
     // The button disappears: focus moves to the new zone's tab.
     findElement(`.zona-tab[data-zona="${zoneId}"]`)?.focus({ preventScroll: true });

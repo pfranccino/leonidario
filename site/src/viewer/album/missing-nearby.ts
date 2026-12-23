@@ -5,8 +5,8 @@ import { catalog, getZone } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
 import { distanceInMeters, findZoneAt, getVisibleMapCenter } from '../map/map-view';
 import { routeStopNumber, viewerState, visiblePointsIn } from '../state/viewer-state';
-import { getRouteStops } from './category-route';
-import { renderSlot } from './sticker-html';
+import { getRouteStops } from './route-stops';
+import { renderSlot } from '../stickers/sticker-html';
 import { text } from '../core/i18n';
 
 const MAX_MISSING_SHOWN = 24;

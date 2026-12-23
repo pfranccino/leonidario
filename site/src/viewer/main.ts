@@ -1,9 +1,10 @@
 // Viewer startup. The other modules only declare; here they are installed in order and the points are loaded.
 import pointsDataUrl from '../data/leonida.json?url';
-import { installAlbumPage, renderAlbumPage } from './album/album-page';
+import { changeZone, renderAlbumPage } from './album/album-page';
 import { readRouteFromLink, showLinkedRoute } from './album/category-route';
 import { requestMissingNearbyRefresh } from './album/missing-nearby';
-import { selectPoint } from './album/point-card';
+import { installAlbumPage } from './album/page-events';
+import { selectPoint } from './album/point-actions';
 import { installAccountDialog } from './account/account-dialog';
 import { findElement, requireElement } from './core/dom';
 import { yieldToBrowser } from './core/scheduling';
@@ -81,9 +82,14 @@ function applyLegacyDomainImport({ stuckIds, theme, missions, failed }: LegacyDo
 
 installToast();
 installBottomSheet({ onLayoutChange: () => setTimeout(() => leafletMap.invalidateSize(), LAYOUT_CHANGE_DELAY_MS) });
-installMapView();
+installMapView({
+  onMoveFinished: () => {
+    if (viewerState.sheetPosition !== 'minima' && !viewerState.selectedPointId) requestMissingNearbyRefresh();
+  },
+  onGoToZone: (zoneId) => changeZone(zoneId, { moveMap: false }),
+});
 installBaseTilesLayer();
-installPointMarkers();
+installPointMarkers(selectPoint);
 installAlbumPage();
 // The nearby missing list depends on the centre of the visible part of the map, which changes with the sheet height.
 // With the sheet minimized it is not rebuilt when the map moves: it is rebuilt when the sheet shows again.

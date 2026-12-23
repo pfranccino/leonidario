@@ -6,8 +6,8 @@ import { catalog, getZone } from '../data/points-catalog';
 import type { Category, Zone } from '../data/points-model';
 import { countStickers, SLOTS_PER_PAGE, viewerState, visiblePointsIn } from '../state/viewer-state';
 import { renderCategoryGlyph, renderIcon } from '../ui/icons';
-import { describePossibleRoute } from './category-route';
-import { renderSlot } from './sticker-html';
+import { describePossibleRoute } from './route-stops';
+import { renderSlot } from '../stickers/sticker-html';
 import { text } from '../core/i18n';
 
 const indexElement = requireElement('#indice');
