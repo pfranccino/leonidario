@@ -7,9 +7,8 @@ import type { MapPoint } from '../data/points-model';
 import { refreshStuckMarkers } from '../map/point-markers';
 import { showToast } from '../ui/toast';
 import { renderAlbumPage } from './album-page';
-import { renderMissingNearby } from './missing-nearby';
+import { renderMissingNearby, renderStripSlot } from './missing-nearby';
 import { announceStuck, recordSticker } from './stick-actions';
-import { renderSlot } from './sticker-html';
 import { text } from '../core/i18n';
 
 /** How long the sticker stays in "Te faltan cerca" after sticking it, so it is seen landing before the list moves on. */
@@ -44,7 +43,7 @@ export function stickFromList(button: HTMLElement): void {
   const isInMissingList = missingListElement.contains(slotItem);
   recordSticker(point, true);
   if (isInMissingList) {
-    slotItem.innerHTML = renderSlot(point);
+    slotItem.innerHTML = renderStripSlot(point);
     clearTimeout(missingListTimer);
     missingListTimer = setTimeout(advanceMissingList, STUCK_SLOT_SHOWN_MS);
   }

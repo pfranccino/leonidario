@@ -1,6 +1,7 @@
 // Viewer startup. The other modules only declare; here they are installed in order and the points are loaded.
 import pointsDataUrl from '../data/leonida.json?url';
 import { installAlbumPage, renderAlbumPage } from './album/album-page';
+import { readRouteFromLink, showLinkedRoute } from './album/category-route';
 import { requestMissingNearbyRefresh } from './album/missing-nearby';
 import { selectPoint } from './album/point-card';
 import { installAccountDialog } from './account/account-dialog';
@@ -155,7 +156,7 @@ function showPointsLoadError(): void {
   requireElement('#reintentar-datos').addEventListener('click', () => void loadViewer(), { once: true });
 }
 
-/** Applies the page's zone, ?cat= and ?punto= from the address. The query names are public URLs. */
+/** Applies the page's zone, ?cat=, ?recorrido= and ?punto= from the address. The query names are public URLs. */
 function applyLinkParameters(): string | null {
   const parameters = new URLSearchParams(location.search);
   const linkedCategory = parameters.get('cat');
@@ -164,6 +165,7 @@ function applyLinkParameters(): string | null {
     viewerState.openCategoryId = linkedCategory;
     viewerState.hiddenGroupIds.delete(getCategory(linkedCategory).groupId);
   }
+  readRouteFromLink(parameters.get('recorrido'));
   return parameters.get('punto');
 }
 
@@ -195,9 +197,11 @@ async function loadViewer(): Promise<void> {
   const zone = getZone(viewerState.zoneId);
   if (!opensOnWholeLeonida && !sameCenter(zone.center, initialCenter)) showZoneCenter(zone.center);
   updateFarZoomClass();
-  if (linkedPointId && catalog.pointsById.has(resolveCurrentId(linkedPointId))) {
+  const opensCard = linkedPointId !== null && catalog.pointsById.has(resolveCurrentId(linkedPointId));
+  showLinkedRoute({ moveMap: !opensCard });
+  if (opensCard) {
     selectPoint(linkedPointId, { moveFocus: false });
-  } else if (viewerState.openCategoryId) {
+  } else if (viewerState.openCategoryId && !viewerState.routeStopIds.length) {
     // A link to a category keeps it in view even if it is further down the index.
     findElement('.seccion.es-abierta')?.scrollIntoView({ block: 'start' });
   }

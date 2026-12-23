@@ -6,6 +6,7 @@ import { catalog, getZone } from '../data/points-catalog';
 import type { Category, Zone } from '../data/points-model';
 import { countStickers, SLOTS_PER_PAGE, viewerState, visiblePointsIn } from '../state/viewer-state';
 import { renderCategoryGlyph, renderIcon } from '../ui/icons';
+import { describePossibleRoute } from './category-route';
 import { renderSlot } from './sticker-html';
 import { text } from '../core/i18n';
 
@@ -28,8 +29,17 @@ function renderCategorySlots(category: Category, zone: Zone): string {
       ? `<button class="boton boton-secundario mas" type="button" data-mas>${text.index.showMore(Math.min(remainingCount, SLOTS_PER_PAGE), remainingCount)}</button>`
       : '';
   return `<p class="seccion-nota">${text.index.mapShowsCategory}</p>
+    ${renderRouteButton()}
     <ol class="casilleros">${slots}</ol>
     ${showMoreButton}`;
+}
+
+function renderRouteButton(): string {
+  const possibleRoute = describePossibleRoute();
+  if (!possibleRoute) return '';
+  const { stopCount, coversAll } = possibleRoute;
+  const label = coversAll ? text.route.startWithAll(stopCount) : text.route.startWithNearest(stopCount);
+  return `<button class="boton boton-secundario" type="button" data-recorrido>${label}</button>`;
 }
 
 function renderCategorySection(category: Category, zone: Zone, groupCollectible: boolean): string {

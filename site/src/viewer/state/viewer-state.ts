@@ -28,12 +28,17 @@ export const viewerState = {
   stuckIds: new Set<string>(),
   /** Missions the person chose to see one by one, only during this visit. */
   revealedMissionIds: new Set<string>(),
+  /** Stops of the route in progress, in visiting order; empty without a route. */
+  routeStopIds: [] as string[],
   sheetPosition: 'asomada' as SheetPosition,
 };
 
 /** Remembers the hidden groups for the next visit. A link that opens a category shows its group without saving it. */
 export const saveHiddenGroups = (): void =>
   savePreference(PREFERENCE_KEYS.hiddenGroups, [...viewerState.hiddenGroupIds].join(','));
+
+/** Position of the point in the route, from 1; 0 if it is not a stop. */
+export const routeStopNumber = (pointId: string): number => viewerState.routeStopIds.indexOf(pointId) + 1;
 
 /** Whatever mentions missions or the story shows only if the person asks for it ("Misiones" switch). */
 export const isShownByMissionFilter = (point: MapPoint): boolean => viewerState.missionsVisible || !point.isMission;

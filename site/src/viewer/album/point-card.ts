@@ -19,10 +19,11 @@ import { setSheetPosition } from '../layout/bottom-sheet';
 import { equivalentZoom, flyTo, leafletMap } from '../map/map-view';
 import { refreshPointMarker, refreshStuckMarkers, syncPointMarkers } from '../map/point-markers';
 import { syncUrlWithView } from '../state/url-state';
-import { isFaceDown, viewerState } from '../state/viewer-state';
+import { isFaceDown, routeStopNumber, viewerState } from '../state/viewer-state';
 import { renderIcon } from '../ui/icons';
 import { showToast } from '../ui/toast';
 import { renderAlbumPage } from './album-page';
+import { findNextRouteStop } from './category-route';
 import { findNextMissingNear } from './missing-nearby';
 import { renderNoteBody } from './note-html';
 import { announceStuck, recordSticker } from './stick-actions';
@@ -84,11 +85,12 @@ function renderFaceDownCard(point: MapPoint): void {
 // With the sticker stuck, the "La encontré" spot shows the next missing one nearby: an extra tap opens another sticker
 // instead of removing the one you just stuck.
 function renderActionAfterSticking(point: MapPoint): string {
-  const nextMissing = findNextMissingNear(point);
+  const nextStop = findNextRouteStop(point);
+  const nextMissing = nextStop ?? findNextMissingNear(point);
   if (!nextMissing)
     return `<button class="boton boton-secundario" type="button" data-accion="volver">${text.card.backToPage}</button>`;
   return `<button class="boton boton-principal" type="button" data-accion="siguiente" data-punto-siguiente="${escapeHtml(nextMissing.id)}">
-    ${text.card.nextMissingNearby}</button>`;
+    ${nextStop ? text.route.goToStop(routeStopNumber(nextStop.id)) : text.card.nextMissingNearby}</button>`;
 }
 
 /** Definition-list rows of the card: [term, already-escaped HTML]. */

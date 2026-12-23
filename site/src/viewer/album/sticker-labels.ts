@@ -2,7 +2,7 @@
 import { padTwoDigits } from '../core/format';
 import { getCategory, isCollectible } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
-import { viewerState } from '../state/viewer-state';
+import { routeStopNumber, viewerState } from '../state/viewer-state';
 import { text } from '../core/i18n';
 
 export function progressPhrase(stuckCount: number, totalCount: number): string {
@@ -22,7 +22,11 @@ export function pinLabel(point: MapPoint): string {
   const unverifiedNote = point.unverified ? text.stickers.unverifiedNote : '';
   if (!isCollectible(point)) return text.stickers.pinPlace(point.name, category.name, unverifiedNote);
   const stuck = viewerState.stuckIds.has(point.id);
-  return text.stickers.pinSticker(category.name, padTwoDigits(point.number), point.name, stuck, unverifiedNote);
+  const stopNumber = routeStopNumber(point.id);
+  const stopPrefix = stopNumber ? `${text.route.stop(stopNumber)}. ` : '';
+  return (
+    stopPrefix + text.stickers.pinSticker(category.name, padTwoDigits(point.number), point.name, stuck, unverifiedNote)
+  );
 }
 
 // In a slot the accessible name starts with what is shown (number and short name) and continues with the detail.

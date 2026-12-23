@@ -3,6 +3,8 @@
 // here, never data.
 const numberFormat = new Intl.NumberFormat('es');
 const number = (value: number): string => numberFormat.format(value);
+const decimalFormat = new Intl.NumberFormat('es', { maximumFractionDigits: 1 });
+const decimal = (value: number): string => decimalFormat.format(value);
 
 export const es = {
   locale: 'es',
@@ -184,6 +186,18 @@ export const es = {
     missingInZone: (zoneName: string) => `Te faltan en ${zoneName}`,
     missingNearby: 'Te faltan cerca',
     missingHere: (count: number) => `Te ${count === 1 ? 'falta' : 'faltan'} ${number(count)} aquí`,
+  },
+
+  route: {
+    startWithNearest: (count: number) => `Recorrer las ${number(count)} más cercanas`,
+    startWithAll: (count: number) => `Recorrer las ${number(count)} que faltan`,
+    title: (stuck: number, total: number) => `Recorrido: ${stuck} de ${total}`,
+    completeTitle: 'Recorrido completo',
+    completeToast: (total: number) => `Pegaste las ${total} del recorrido.`,
+    distanceNote: (meters: number) => `Cerca de ${decimal(meters / 1000)} km en línea recta.`,
+    end: 'Terminar recorrido',
+    stop: (stopNumber: number) => `Parada ${stopNumber}`,
+    goToStop: (stopNumber: number) => `Ir a la parada ${stopNumber}`,
   },
 
   search: {

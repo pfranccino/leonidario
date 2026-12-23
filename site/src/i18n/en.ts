@@ -4,6 +4,8 @@ import type { Messages } from './es';
 
 const numberFormat = new Intl.NumberFormat('en');
 const number = (value: number): string => numberFormat.format(value);
+const decimalFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
+const decimal = (value: number): string => decimalFormat.format(value);
 const plural = (count: number, one: string, many: string): string => (count === 1 ? one : many);
 
 export const en: Messages = {
@@ -185,6 +187,18 @@ export const en: Messages = {
     missingInZone: (zoneName: string) => `Missing in ${zoneName}`,
     missingNearby: 'Missing nearby',
     missingHere: (count: number) => `${number(count)} missing here`,
+  },
+
+  route: {
+    startWithNearest: (count: number) => `Route through the nearest ${number(count)}`,
+    startWithAll: (count: number) => `Route through the ${number(count)} missing`,
+    title: (stuck: number, total: number) => `Route: ${stuck} of ${total}`,
+    completeTitle: 'Route complete',
+    completeToast: (total: number) => `You stuck all ${total} on the route.`,
+    distanceNote: (meters: number) => `About ${decimal(meters / 1000)} km in a straight line.`,
+    end: 'End route',
+    stop: (stopNumber: number) => `Stop ${stopNumber}`,
+    goToStop: (stopNumber: number) => `Go to stop ${stopNumber}`,
   },
 
   search: {

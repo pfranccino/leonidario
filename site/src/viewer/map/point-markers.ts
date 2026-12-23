@@ -1,5 +1,5 @@
 // Pins and clusters on the map. Nearby stickers stack up; zooming in spreads the cluster.
-// The selected point stays outside the cluster.
+// The selected point and the stops of a route stay outside the clusters.
 import { escapeHtml } from '../core/html';
 import { formatNumber, padTwoDigits } from '../core/format';
 import { replayAnimation } from '../core/animation';
@@ -11,7 +11,7 @@ import { selectPoint } from '../album/point-card';
 import { renderMiniSticker } from '../album/sticker-html';
 import { pinLabel } from '../album/sticker-labels';
 import { getCoveredMapHeight } from '../layout/bottom-sheet';
-import { isFaceDown, isShownByMissionFilter, viewerState } from '../state/viewer-state';
+import { isFaceDown, isShownByMissionFilter, routeStopNumber, viewerState } from '../state/viewer-state';
 import { L, type Leaflet } from './leaflet-global';
 import { equivalentZoom, leafletMap } from './map-view';
 import { text } from '../core/i18n';
@@ -154,8 +154,10 @@ class PinIcon extends L.DivIcon {
   }
 
   override createIcon(previousElement?: HTMLElement): HTMLElement {
-    this.options.className = `pin${viewerState.selectedPointId === this.point.id ? ' es-elegido' : ''}`;
-    this.options.html = renderMiniSticker(this.point);
+    const stopNumber = routeStopNumber(this.point.id);
+    const selectedClass = viewerState.selectedPointId === this.point.id ? ' es-elegido' : '';
+    this.options.className = `pin${selectedClass}${stopNumber ? ' es-parada' : ''}`;
+    this.options.html = `${renderMiniSticker(this.point)}${stopNumber ? `<span class="parada-numero" aria-hidden="true">${stopNumber}</span>` : ''}`;
     return super.createIcon(previousElement);
   }
 }
@@ -174,8 +176,8 @@ function getOrCreateMarker(point: MapPoint): PointMarker {
 }
 
 const clusteredPointIds = new Set<string>();
-/** The selected point's marker, placed outside the cluster. */
-let standalonePointId: string | null = null;
+/** Points whose marker is placed outside the clusters: the selected one and the stops of the route. */
+const standalonePointIds = new Set<string>();
 
 export function refreshPointMarker(point: MapPoint, { justStuck = false } = {}): void {
   const marker = markersByPointId.get(point.id);
@@ -183,7 +185,8 @@ export function refreshPointMarker(point: MapPoint, { justStuck = false } = {}):
   const isSelected = viewerState.selectedPointId === point.id;
   marker.setIcon(new PinIcon(point));
   marker.getElement()?.setAttribute('aria-label', pinLabel(point));
-  marker.setZIndexOffset(isSelected ? 1000 : 0);
+  if (isSelected) marker.setZIndexOffset(1000);
+  else marker.setZIndexOffset(routeStopNumber(point.id) ? 500 : 0);
   marker.unbindTooltip();
   if (isSelected && leafletMap.hasLayer(marker)) {
     const numberPrefix = isCollectible(point) ? `${padTwoDigits(point.number)} · ` : '';
@@ -200,12 +203,15 @@ export function refreshPointMarker(point: MapPoint, { justStuck = false } = {}):
   if (justStuck) replayAnimation(marker.getElement()?.querySelector('.lamina'), 'pegando');
 }
 
+const isStandalone = (pointId: string): boolean =>
+  pointId === viewerState.selectedPointId || viewerState.routeStopIds.includes(pointId);
+
 const belongsInCluster = (point: MapPoint): boolean =>
   isShownByMissionFilter(point) &&
   !viewerState.hiddenGroupIds.has(point.groupId) &&
   !(viewerState.onlyMissing && viewerState.stuckIds.has(point.id)) &&
   (!viewerState.openCategoryId || point.categoryId === viewerState.openCategoryId) &&
-  point.id !== viewerState.selectedPointId;
+  !isStandalone(point.id);
 
 /** Stickers that were just stuck or removed: redraws their pins and, with "Solo lo que me falta", takes them in or out. */
 export function refreshStuckMarkers(points: readonly MapPoint[], { justStuck = false } = {}): void {
@@ -238,11 +244,12 @@ export function syncPointMarkers(): void {
     syncRequestedDuringChunks = true;
     return;
   }
-  if (standalonePointId && standalonePointId !== viewerState.selectedPointId) {
-    const marker = markersByPointId.get(standalonePointId);
+  for (const pointId of standalonePointIds) {
+    if (isStandalone(pointId)) continue;
+    const marker = markersByPointId.get(pointId);
     marker?.unbindTooltip();
     marker?.remove();
-    standalonePointId = null;
+    standalonePointIds.delete(pointId);
   }
   const markersToAdd: PointMarker[] = [];
   const markersToRemove: PointMarker[] = [];
@@ -264,13 +271,13 @@ export function syncPointMarkers(): void {
     chunkedAddInProgress = leafletMap.hasLayer(clusterGroup);
     clusterGroup.addLayers(markersToAdd);
   }
-  const selectedId = viewerState.selectedPointId;
-  if (selectedId && standalonePointId !== selectedId && !isFaceDown(getPoint(selectedId))) {
-    getOrCreateMarker(getPoint(selectedId)).addTo(leafletMap);
-    standalonePointId = selectedId;
+  for (const pointId of [...viewerState.routeStopIds, viewerState.selectedPointId]) {
+    if (!pointId || standalonePointIds.has(pointId) || isFaceDown(getPoint(pointId))) continue;
+    getOrCreateMarker(getPoint(pointId)).addTo(leafletMap);
+    standalonePointIds.add(pointId);
     // If this sync arrived late (it waited for a chunked add), selectPoint() is gone: the permanent label and the
     // selected look are set here (Codex review 10, N7).
-    refreshPointMarker(getPoint(selectedId));
+    refreshPointMarker(getPoint(pointId));
   }
 }
 

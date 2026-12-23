@@ -231,13 +231,17 @@ const structuredData = {
         <div class="pagina" id="pagina">
           <section class="faltan" id="faltan" aria-labelledby="faltan-titulo">
             <div class="faltan-cabeza">
-              <h2 class="faltan-titulo" id="faltan-titulo">
+              <h2 class="faltan-titulo" id="faltan-titulo" tabindex="-1">
                 {t.layout.missingNearbyTitle}
               </h2>
               <button class="faltan-ver" type="button" id="faltan-ver">
                 {t.layout.viewByCategory}
               </button>
+              <button class="faltan-ver" type="button" id="recorrido-terminar" hidden>
+                {t.route.end}
+              </button>
             </div>
+            <p class="recorrido-nota" id="recorrido-nota" hidden></p>
             <ol class="faltan-lista cargando" id="faltan-lista"></ol>
           </section>
 

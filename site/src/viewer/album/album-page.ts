@@ -10,6 +10,7 @@ import { syncUrlWithView } from '../state/url-state';
 import { saveHiddenGroups, SLOTS_PER_PAGE, viewerState } from '../state/viewer-state';
 import { showToast } from '../ui/toast';
 import { renderCategoryIndex } from './category-index';
+import { clearRoute, endRoute, getRouteStops, startRoute } from './category-route';
 import { installMissingNearby, renderMissingNearby, requestMissingNearbyRefresh } from './missing-nearby';
 import { renderGroupFilters, renderProgressBand, renderZoneTabs } from './page-controls';
 import {
@@ -80,6 +81,7 @@ export function changeZone(zoneId: string, { moveMap }: { moveMap: boolean }): v
 function toggleCategory(categoryId: string): void {
   viewerState.openCategoryId = viewerState.openCategoryId === categoryId ? null : categoryId;
   viewerState.visibleSlotCount = SLOTS_PER_PAGE;
+  clearRoute();
   renderCategoryIndex();
   renderZoneTabs(); // the region links carry the open category
   syncPointMarkers();
@@ -96,6 +98,7 @@ function toggleGroup(groupId: string): void {
   const openCategoryId = viewerState.openCategoryId;
   if (openCategoryId && viewerState.hiddenGroupIds.has(getCategory(openCategoryId).groupId)) {
     viewerState.openCategoryId = null;
+    clearRoute();
     renderZoneTabs(); // the region links stop carrying that category
   }
   renderGroupFilters();
@@ -123,12 +126,13 @@ function toggleMissions(): void {
   // When hiding them, an open mission card closes too and the ones seen one by one are forgotten.
   if (!viewerState.missionsVisible) {
     viewerState.revealedMissionIds.clear();
+    if (getRouteStops().some((stop) => stop.isMission)) clearRoute();
     const openPoint = viewerState.selectedPointId ? getPoint(viewerState.selectedPointId) : null;
     if (openPoint?.isMission) {
       viewerState.selectedPointId = null;
       refreshPointMarker(openPoint);
-      syncUrlWithView();
     }
+    syncUrlWithView();
   }
   syncPointMarkers();
   renderAlbumPage();
@@ -166,6 +170,7 @@ function handlePageClick(event: MouseEvent): void {
   if (zoneTab && !opensSeparately && catalog.zones.length > 0) {
     event.preventDefault();
     const zoneId = zoneTab.dataset['zona'] ?? viewerState.zoneId;
+    clearRoute();
     changeZone(zoneId, { moveMap: true });
     findElement(`.zona-tab[data-zona="${zoneId}"]`)?.focus({ preventScroll: true });
     return;
@@ -188,6 +193,8 @@ function handlePageClick(event: MouseEvent): void {
     return;
   }
   if (target.closest('[data-mas]')) return showMoreSlots();
+  if (target.closest('[data-recorrido]')) return startRoute();
+  if (target.closest('#recorrido-terminar')) return endRoute();
   const directStickButton = target.closest<HTMLElement>('[data-pegar-directo]');
   if (directStickButton) return stickFromList(directStickButton);
   const slot = target.closest<HTMLElement>('.casillero');
