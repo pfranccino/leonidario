@@ -71,12 +71,10 @@ test.beforeEach(async ({ page }) => {
           get: () => clusterGroupClass,
           set: (value: ClusterGroupClass) => {
             clusterGroupClass = value;
-            if (query.has('prueba-tandas')) {
-              Object.assign(value.prototype.options, { chunkInterval: 2, chunkDelay: 50 });
-            }
             const originalInitialize = value.prototype.initialize;
             value.prototype.initialize = function (this: unknown, options: Record<string, unknown>) {
               testWindow.__pilas = this;
+              if (query.has('prueba-tandas')) Object.assign(options, { chunkInterval: 2, chunkDelay: 50 });
               const ownProgress = options.chunkProgress as
                 ((processed: number, total: number, elapsed: number) => void) | undefined;
               options.chunkProgress = (processed: number, total: number, elapsed: number) => {

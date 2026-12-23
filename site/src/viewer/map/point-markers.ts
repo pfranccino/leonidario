@@ -4,7 +4,8 @@ import { escapeHtml } from '../core/html';
 import { formatNumber, padTwoDigits } from '../core/format';
 import { replayAnimation } from '../core/animation';
 import { reducedMotionQuery } from '../core/media-queries';
-import { catalog, getCategory, getPoint, isCollectible } from '../data/points-catalog';
+import { yieldToBrowser } from '../core/scheduling';
+import { catalog, getPoint, isCollectible } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
 import { selectPoint } from '../album/point-card';
 import { renderMiniSticker } from '../album/sticker-html';
@@ -74,11 +75,16 @@ const MAX_SPIDERFY_MARKERS = 30;
 // markercluster adds pins in chunks (chunkedLoading) and continues in a setTimeout. If a filter changes meanwhile,
 // removeLayers does not find the pins of the pending chunk and that chunk would add them anyway. So syncs never
 // overlap: one that arrives during a chunked add runs again when it finishes (Codex review 10, N3).
+const CHUNK_DURATION_MS = 40;
+const CHUNK_PAUSE_MS = 8;
 let chunkedAddInProgress = false;
 let syncRequestedDuringChunks = false;
 
 const clusterGroup = L.markerClusterGroup({
   chunkedLoading: true,
+  // Short chunks: with the default 200 ms, adding the points froze the phone for that long several times in a row.
+  chunkInterval: CHUNK_DURATION_MS,
+  chunkDelay: CHUNK_PAUSE_MS,
   // When the last chunk finishes, a sync requested meanwhile runs with the state of that moment.
   chunkProgress: (processedCount: number, totalCount: number) => {
     if (processedCount < totalCount) return;
@@ -135,21 +141,31 @@ function completeClustersWhileDragging(): void {
   clusterGroupInternals._moveEnd();
 }
 
-const markersByPointId = new Map<string, PointMarker>();
+/**
+ * The pin's drawing is written when the pin enters the map, not when its marker is created: of the thousands of markers
+ * only a few dozen are on the map at a time, and each one is drawn as it is at that moment.
+ */
+class PinIcon extends L.DivIcon {
+  constructor(private readonly point: MapPoint) {
+    super({
+      iconSize: [MIN_TOUCH_TARGET_PX, MIN_TOUCH_TARGET_PX],
+      iconAnchor: [MIN_TOUCH_TARGET_PX / 2, MIN_TOUCH_TARGET_PX / 2],
+    });
+  }
 
-function createPinIcon(point: MapPoint): Leaflet.DivIcon {
-  return L.divIcon({
-    className: `pin${viewerState.selectedPointId === point.id ? ' es-elegido' : ''}`,
-    iconSize: [MIN_TOUCH_TARGET_PX, MIN_TOUCH_TARGET_PX],
-    iconAnchor: [MIN_TOUCH_TARGET_PX / 2, MIN_TOUCH_TARGET_PX / 2],
-    html: renderMiniSticker(point),
-  });
+  override createIcon(previousElement?: HTMLElement): HTMLElement {
+    this.options.className = `pin${viewerState.selectedPointId === this.point.id ? ' es-elegido' : ''}`;
+    this.options.html = renderMiniSticker(this.point);
+    return super.createIcon(previousElement);
+  }
 }
+
+const markersByPointId = new Map<string, PointMarker>();
 
 function getOrCreateMarker(point: MapPoint): PointMarker {
   const existingMarker = markersByPointId.get(point.id);
   if (existingMarker) return existingMarker;
-  const options = { icon: createPinIcon(point), keyboard: true, riseOnHover: true, pointId: point.id };
+  const options = { icon: new PinIcon(point), keyboard: true, riseOnHover: true, pointId: point.id };
   const marker = L.marker(point.latLng, options) as PointMarker;
   marker.on('add', () => marker.getElement()?.setAttribute('aria-label', pinLabel(point)));
   marker.on('click', () => selectPoint(point.id));
@@ -165,7 +181,7 @@ export function refreshPointMarker(point: MapPoint, { justStuck = false } = {}):
   const marker = markersByPointId.get(point.id);
   if (!marker) return;
   const isSelected = viewerState.selectedPointId === point.id;
-  marker.setIcon(createPinIcon(point));
+  marker.setIcon(new PinIcon(point));
   marker.getElement()?.setAttribute('aria-label', pinLabel(point));
   marker.setZIndexOffset(isSelected ? 1000 : 0);
   marker.unbindTooltip();
@@ -186,9 +202,22 @@ export function refreshPointMarker(point: MapPoint, { justStuck = false } = {}):
 
 const belongsInCluster = (point: MapPoint): boolean =>
   isShownByMissionFilter(point) &&
-  !viewerState.hiddenGroupIds.has(getCategory(point.categoryId).groupId) &&
+  !viewerState.hiddenGroupIds.has(point.groupId) &&
   (!viewerState.openCategoryId || point.categoryId === viewerState.openCategoryId) &&
   point.id !== viewerState.selectedPointId;
+
+const MARKER_CREATION_SLICE_MS = 16;
+
+/** Creates the markers the first sync will add, a few at a time, so creating thousands does not freeze the phone. */
+export async function createInitialMarkers(): Promise<void> {
+  let sliceStartMs = performance.now();
+  for (const point of catalog.points) {
+    if (belongsInCluster(point)) getOrCreateMarker(point);
+    if (performance.now() - sliceStartMs < MARKER_CREATION_SLICE_MS) continue;
+    await yieldToBrowser();
+    sliceStartMs = performance.now();
+  }
+}
 
 /** Brings the markers on the map in line with the filters and the selected point. */
 export function syncPointMarkers(): void {

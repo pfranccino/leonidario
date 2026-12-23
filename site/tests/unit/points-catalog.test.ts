@@ -1,25 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { preparePointsCatalog, resolveCurrentId } from '../../src/viewer/data/points-catalog';
-import type { LatLng, PointsCatalog, RawPointsData } from '../../src/viewer/data/points-model';
+import { createEmptyCatalog, preparePointsCatalog, resolveCurrentId } from '../../src/viewer/data/points-catalog';
+import type { LatLng, RawPointsData } from '../../src/viewer/data/points-model';
 import { findZoneIndexAt, isInsidePolygon } from '../../src/viewer/data/zone-geometry';
 
 const rawPointsData = JSON.parse(
   readFileSync(new URL('../../src/data/leonida.json', import.meta.url), 'utf8'),
 ) as RawPointsData;
-
-const createEmptyCatalog = (): PointsCatalog => ({
-  zones: [],
-  groups: [],
-  categories: [],
-  sources: [],
-  zonePolygons: [],
-  currentIdByOldId: {},
-  points: [],
-  places: [],
-  pointsById: new Map(),
-  pointsByZoneAndCategory: new Map(),
-});
 
 describe('points catalog', () => {
   const pointsCatalog = preparePointsCatalog(rawPointsData, createEmptyCatalog());

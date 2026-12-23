@@ -129,6 +129,7 @@ export const en: Messages = {
     placeNotSticker: 'This is a place on the map, not a sticker: it does not count for your album.',
     noteTitle: (sourceName: string) => `Note from ${sourceName}`,
     translatedNoteTitle: (sourceName: string) => `Note from ${sourceName}, machine-translated from English`,
+    noteLoading: 'Loading the note…',
     showOriginal: 'Show the English original',
     sharePoint: 'Share this point',
     share: 'Share',

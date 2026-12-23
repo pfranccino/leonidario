@@ -2,6 +2,7 @@
 import { findElement, requireElement } from '../core/dom';
 import { replayAnimation } from '../core/animation';
 import { PREFERENCE_KEYS, savePreference } from '../core/preferences';
+import { afterNextPaint } from '../core/scheduling';
 import { catalog, getCategory, getPoint, getZone, LEONIDA_ZONE_ID } from '../data/points-catalog';
 import { equivalentZoom, flyTo, leafletMap, renderGoToZoneButton } from '../map/map-view';
 import { refreshPointMarker, syncPointMarkers } from '../map/point-markers';
@@ -96,8 +97,9 @@ function toggleGroup(groupId: string): void {
     viewerState.openCategoryId = null;
     renderZoneTabs(); // the region links stop carrying that category
   }
-  syncPointMarkers();
   renderGroupFilters();
+  // Thousands of pins can come in or out: the switch changes first and the map follows.
+  afterNextPaint(syncPointMarkers);
   if (!viewerState.selectedPointId) renderCategoryIndex();
   requestMissingNearbyRefresh();
   syncUrlWithView();

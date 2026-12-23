@@ -3,6 +3,7 @@
 // there.
 import { requireElement } from '../core/dom';
 import { escapeHtml } from '../core/html';
+import { afterNextPaint } from '../core/scheduling';
 import { normalizeForSearch, padTwoDigits } from '../core/format';
 import { catalog, getCategory, getZone, isCollectible } from '../data/points-catalog';
 import type { MapPlace, MapPoint } from '../data/points-model';
@@ -102,6 +103,8 @@ export function runSearch(): void {
 export function openSearch(): void {
   runSearch();
   searchInput.focus();
+  // Ready before the first letter: normalizing thousands of names on that key made it lag.
+  afterNextPaint(ensureSearchText);
 }
 
 export function installSearchDialog(): void {
