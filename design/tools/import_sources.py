@@ -317,6 +317,30 @@ def import_ogm_locations(read_source, collection):
     return removed_ids, replacement_by_removed_id
 
 
+def apply_corrections(collection, corrections, category_ids):
+    """Leonidario's own corrections (map/correcciones.json), kept apart from the sources so an update does not undo them.
+    Returns the replacement of each duplicate. A duplicate is only dropped while the point it repeats is still there, and
+    a correction whose point the source removed is counted, not an error: the daily update must go on."""
+    points_by_id = {point["id"]: point for point in collection.points}
+    replacement_by_duplicate_id = {}
+    for duplicate_id, correction in corrections["duplicates"].items():
+        if duplicate_id in points_by_id and correction["of"] in points_by_id:
+            replacement_by_duplicate_id[duplicate_id] = correction["of"]
+        else:
+            skipped_counts["corrección sin punto"] += 1
+    for point_id, correction in corrections["categories"].items():
+        assert correction["category"] in category_ids, f"categoría desconocida en correcciones: {correction['category']}"
+        point = points_by_id.get(point_id)
+        if not point:
+            skipped_counts["corrección sin punto"] += 1
+            continue
+        point["category"] = correction["category"]
+        if "type" in correction:
+            point["type"], point["source_type"] = spanish_type(correction["type"]), correction["type"]
+    collection.points = [point for point in collection.points if point["id"] not in replacement_by_duplicate_id]
+    return replacement_by_duplicate_id
+
+
 def apply_gtadb_positions(places, gtadb_landmarks):
     """Open GTA 6 Map's places are a copy of gtadb that does not follow its position fixes (12 Dec 2026: 153 of 1,019
     more than 20 m off, up to 875 m). gtadb is the original source: if it has coordinates for that id, they win.
@@ -657,6 +681,9 @@ def main():
     import_gtadb_landmarks(gtadb_landmarks, collection, current_id_by_old_id, ogm_place_ids, removed_ids)
     import_leonida_secrets(read_source, collection)
     import_gta6map_landmarks(read_source, collection, gtadb_landmarks)
+
+    corrections = json.loads((calibration_path.parent / "correcciones.json").read_text(encoding="utf-8"))
+    current_id_by_old_id.update(apply_corrections(collection, corrections, categories_by_id))
 
     point_ids = [point["id"] for point in collection.points]
     assert len(point_ids) == len(set(point_ids)), "ids repetidos entre fuentes"

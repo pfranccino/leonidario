@@ -1,0 +1,35 @@
+{
+  "duplicates": {
+    "cocaine-flamingo-020": {
+      "of": "cocaine-flamingo-022",
+      "reason": "Same swamp camp, 5 m apart. The camp has one flamingo; the other one in the swamp is hidden-package-096."
+    },
+    "cocaine-flamingo-061": {
+      "of": "hidden-package-029",
+      "reason": "Same corner of the same house, 2.5 m apart: both screenshots show it."
+    },
+    "cocaine-flamingo-068": {
+      "of": "hidden-package-108",
+      "reason": "Same bookcase by the same wire fence in both screenshots, pinned 124 m apart."
+    },
+    "hidden-package-110": {
+      "of": "hidden-package-143",
+      "reason": "Its note describes two flamingos of the shipwreck that have their own pins: the one on the container (hidden-package-143) and the one in the water (cocaine-flamingo-066)."
+    },
+    "hidden-package-155": {
+      "of": "hidden-package-137",
+      "reason": "Same beach covered with plastic flamingos, 41 m apart and without a screenshot. That island has two: hidden-package-137 and hidden-package-156."
+    }
+  },
+  "categories": {
+    "cocaine-flamingo-016": {
+      "category": "varios",
+      "reason": "An inflatable float on the water. It is not one of the 125 flamingos the game counts."
+    },
+    "easter-egg-199": {
+      "category": "secretos",
+      "type": "Easter Egg",
+      "reason": "A bonfire of flamingos that shows up some nights: an easter egg, not one of the 125 the game counts."
+    }
+  }
+}
