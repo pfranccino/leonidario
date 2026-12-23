@@ -1,16 +1,18 @@
-// Local search over name, category, zone, area and type, ignoring accents and case (D-15). The names over the map
-// and the areas of the addresses (neighbourhoods, towns, islands, counties) come first: choosing one takes the map
+// Local search over name, category, zone, area and type, ignoring accents and case (D-15). A category that matches
+// comes first and opens whole: whoever writes "flamenco" wants them all, not one by one. Then, the names over the map
+// and the areas of the addresses (neighbourhoods, towns, islands, counties): choosing one takes the map
 // there.
 import { requireElement } from '../core/dom';
 import { escapeHtml } from '../core/html';
 import { afterNextPaint } from '../core/scheduling';
 import { normalizeForSearch, padTwoDigits } from '../core/format';
-import { catalog, getCategory, getZone, isCollectible } from '../data/points-catalog';
-import type { MapPlace, MapPoint } from '../data/points-model';
+import { catalog, getCategory, getZone, isCollectible, LEONIDA_ZONE_ID } from '../data/points-catalog';
+import type { Category, MapPlace, MapPoint } from '../data/points-model';
+import { openCategoryInLeonida } from '../album/open-category';
 import { closePointCard, selectPoint } from '../album/point-actions';
 import { flyToPlace } from '../map/map-view';
 import { renderUnverifiedMark } from '../stickers/sticker-html';
-import { isShownByMissionFilter, viewerState } from '../state/viewer-state';
+import { isShownByMissionFilter, viewerState, visiblePointsIn } from '../state/viewer-state';
 import { renderCategoryGlyph, renderIcon } from './icons';
 import { text } from '../core/i18n';
 
@@ -20,6 +22,7 @@ const summaryElement = requireElement('#buscador-resumen');
 const resultsElement = requireElement('#resultados');
 const MAX_RESULTS = 40;
 const MAX_PLACE_RESULTS = 5;
+const MAX_CATEGORY_RESULTS = 3;
 
 function ensureSearchText(): void {
   for (const point of catalog.points) {
@@ -27,6 +30,23 @@ function ensureSearchText(): void {
       `${point.name} ${getCategory(point.categoryId).name} ${getZone(point.zoneId).name} ${point.area} ${point.type ?? ''}`,
     );
   }
+}
+
+interface CategoryMatch {
+  category: Category;
+  pointCount: number;
+}
+
+/** Categories by name. One with only hidden missions is left out: naming it would tell something about the story. */
+function findCategories(words: readonly string[]): CategoryMatch[] {
+  return catalog.categories
+    .filter((category) => {
+      const name = normalizeForSearch(category.name);
+      return words.every((word) => name.includes(word));
+    })
+    .map((category) => ({ category, pointCount: visiblePointsIn(LEONIDA_ZONE_ID, category.id).length }))
+    .filter(({ pointCount }) => pointCount > 0)
+    .slice(0, MAX_CATEGORY_RESULTS);
 }
 
 /** Places match on their name only: "vice city" should list Vice City, not every neighbourhood inside it. */
@@ -52,6 +72,14 @@ function summaryText(matchCount: number): string {
     return `${text.search.tooMany(matchCount, MAX_RESULTS)}${hiddenMissionsNote}`;
   }
   return `${text.search.results(matchCount)}${hiddenMissionsNote}`;
+}
+
+function renderCategoryResult({ category, pointCount }: CategoryMatch): string {
+  return `<li><button class="resultado" type="button" data-categoria="${category.id}">
+      <span class="resultado-lugar" aria-hidden="true">${renderCategoryGlyph(category.id)}</span>
+      <span><span class="resultado-nombre">${escapeHtml(category.name)}</span>
+      <span class="resultado-meta">${text.search.wholeCategory(pointCount)}</span></span>
+    </button></li>`;
 }
 
 function renderPlaceResult(place: MapPlace): string {
@@ -91,11 +119,13 @@ export function runSearch(): void {
     .filter(isShownByMissionFilter);
   matches.sort((left, right) => resultRank(left, query) - resultRank(right, query));
   const places = findPlaces(words, query);
-  summaryElement.textContent = summaryText(places.length + matches.length);
+  const categories = findCategories(words);
+  summaryElement.textContent = summaryText(categories.length + places.length + matches.length);
   resultsElement.innerHTML =
+    categories.map(renderCategoryResult).join('') +
     places.map(renderPlaceResult).join('') +
     matches
-      .slice(0, MAX_RESULTS - places.length)
+      .slice(0, MAX_RESULTS - categories.length - places.length)
       .map(renderResult)
       .join('');
 }
@@ -110,6 +140,12 @@ export function openSearch(): void {
 export function installSearchDialog(): void {
   searchInput.addEventListener('input', runSearch);
   resultsElement.addEventListener('click', (event) => {
+    const categoryButton = (event.target as Element).closest<HTMLElement>('[data-categoria]');
+    if (categoryButton) {
+      searchDialog.close();
+      openCategoryInLeonida(categoryButton.dataset['categoria'] ?? '');
+      return;
+    }
     const placeButton = (event.target as Element).closest<HTMLElement>('[data-lugar]');
     const place = placeButton ? catalog.places[Number(placeButton.dataset['lugar'])] : undefined;
     if (place) {

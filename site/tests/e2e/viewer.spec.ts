@@ -40,7 +40,7 @@ test('searches without accents and opens the result', async ({ page }) => {
   await page.locator('[data-abre="buscador"]').click();
   await page.locator('#buscar').fill('cocaina');
   await expect(page.locator('#resultados li').first()).toBeVisible();
-  await page.locator('#resultados .resultado').first().click();
+  await page.locator('#resultados .resultado[data-punto]').first().click();
   await expect(page.locator('#ficha-nombre')).toBeVisible();
 });
 
@@ -825,4 +825,37 @@ test("shares the zone's image with its link where the system takes files", async
   expect(shared).toHaveLength(1);
   expect(shared[0]).toMatchObject({ type: 'image/png', hasContent: true });
   expect(shared[0]?.text).toMatch(/^Vice City: llevo 1 de [\d.]+ en GTA 6\. http:\/\/localhost:4321\/vice-city$/);
+});
+
+test('searching a category offers it whole first, and opens it in all of Leonida', async ({ page }) => {
+  await page.goto('/ambrosia?punto=cocaine-flamingo-033');
+  await expect(page.locator('#ficha-nombre')).toBeVisible();
+  await page.locator('[data-abre="buscador"]').click();
+  await page.locator('#buscar').fill('flamenco');
+  const firstResult = page.locator('#resultados li').first();
+  await expect(firstResult).toContainText('Flamencos de cocaína');
+  await expect(firstResult).toContainText(/Categoría · \d+ en Leonida/);
+  await firstResult.locator('button').click();
+  await expect(page.locator('#buscador')).toBeHidden();
+  await expect(page.locator('#ficha')).toBeHidden();
+  await expect(page.locator('#zona-nombre')).toHaveText('Leonida');
+  await expect(page).toHaveURL(/\/\?cat=flamencos$/);
+  const header = page.locator('.seccion-cabeza[data-seccion="flamencos"]');
+  await expect(header).toHaveAttribute('aria-expanded', 'true');
+  await expect(header).toBeInViewport();
+});
+
+test('the card tells how to find it without scrolling, with the button in reach', async ({ page }) => {
+  await page.goto('/vice-city?punto=cocaine-flamingo-001');
+  const note = page.locator('#ficha .ficha-nota-texto').first();
+  await expect(note).toContainText('azotea');
+  await expect(note).toBeInViewport({ ratio: 0.9 });
+  const button = page.locator('[data-accion="pegar"]');
+  await expect(button).toBeInViewport({ ratio: 1 });
+  const [noteBox, buttonBox] = [await note.boundingBox(), await button.boundingBox()];
+  if (!noteBox || !buttonBox) throw new Error('missing note or button');
+  expect(noteBox.y + noteBox.height).toBeLessThanOrEqual(buttonBox.y);
+  // The only type of the category repeats its name; the source is named once, in the credit of the note.
+  await expect(page.locator('.ficha-datos')).not.toContainText('Tipo');
+  await expect(page.locator('#ficha').getByRole('link', { name: 'Open GTA 6 Map' })).toHaveCount(1);
 });
