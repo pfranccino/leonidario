@@ -855,6 +855,37 @@ button {
   text-decoration-thickness: 1.5px;
 }
 
+/* "Solo lo que me falta" no muestra ni oculta un grupo: es una casilla. Apagada queda vacía, sin tachar el nombre. */
+.filtro-casilla {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: var(--radio-lamina);
+}
+.filtro-casilla .ico {
+  width: 14px;
+  height: 14px;
+}
+.filtro--casilla[aria-pressed='true'] .filtro-casilla {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--hoja);
+}
+.filtro--casilla[aria-pressed='false'] {
+  color: var(--tinta);
+}
+.filtro--casilla[aria-pressed='false'] .filtro-casilla .ico {
+  visibility: hidden;
+}
+.filtro--casilla[aria-pressed='false'] .filtro-nombre {
+  text-decoration: none;
+}
+.filtro--casilla[aria-pressed='false']:hover .filtro-nombre {
+  text-decoration: underline;
+}
+
 /* Índice de la página: una fila por categoría, como el índice de un álbum.
    La línea de abajo es el avance de esa categoría en el color de la zona. */
 
@@ -1007,6 +1038,56 @@ button {
 }
 .casillero:focus-visible {
   outline-offset: 3px;
+}
+
+/* Pegar sin abrir la ficha: un visto en la esquina de cada casillero vacío. Se ve de 26 px y se toca en 44 px; el
+   resto del casillero sigue abriendo la ficha. */
+.faltan-lista li,
+.casilleros li {
+  position: relative;
+}
+.pegar-directo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: start end;
+  width: 44px;
+  height: 44px;
+  padding: 5px;
+  border: 0;
+  background: none;
+  border-radius: var(--radio);
+}
+.pegar-directo > span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--linea-fuerte);
+  border-radius: 50%;
+  background: var(--hoja);
+  color: var(--tinta-2);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.pegar-directo .ico {
+  width: 14px;
+  height: 14px;
+}
+.pegar-directo:hover > span {
+  border-color: var(--z);
+  background: var(--z);
+  color: #ffffff;
+}
+.pegar-directo:active > span {
+  transform: translateY(1px);
+}
+/* La marca "sin verificar" baja de esquina mientras el visto ocupa la suya. */
+.casillero:has(+ .pegar-directo) .marca-dudosa {
+  top: auto;
+  bottom: -7px;
 }
 
 .lamina {

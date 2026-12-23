@@ -94,6 +94,7 @@ export const es = {
     pinPlace: (name: string, category: string, unverifiedNote: string) => `${name}. ${category}${unverifiedNote}.`,
     pinSticker: (category: string, numberText: string, name: string, stuck: boolean, unverifiedNote: string) =>
       `${category}, número ${numberText}: ${name}. ${stuck ? 'Pegada' : 'Te falta'}${unverifiedNote}.`,
+    stickDirectly: (numberText: string, name: string) => `Pegar ${numberText}, ${name}, sin abrirla`,
     slotPlace: (visibleText: string, category: string, unverifiedNote: string) =>
       `${visibleText}. ${category}${unverifiedNote}.`,
     slotSticker: (visibleText: string, category: string, stuck: boolean, unverifiedNote: string) =>
@@ -170,6 +171,10 @@ export const es = {
     groupPlacesInZone: (all: number) => `${all} en esta zona, no cuentan para el álbum`,
     groupVisible: 'Se ven en el mapa y en la página.',
     groupHidden: 'Ocultos en el mapa y en la página.',
+    onlyMissing: 'Solo lo que me falta',
+    onlyMissingDescription: 'Oculta en el mapa las láminas que ya pegaste. En el álbum siguen.',
+    onlyMissingOnToast: 'El mapa muestra solo lo que te falta.',
+    onlyMissingOffToast: 'El mapa vuelve a mostrar también lo pegado.',
     missionsShownToast: 'Misiones a la vista. Bajo tu responsabilidad.',
     missionsHiddenToast: 'Misiones ocultas. La historia queda intacta.',
   },

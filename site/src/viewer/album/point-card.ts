@@ -17,16 +17,15 @@ import type { MapPoint } from '../data/points-model';
 import { areTranslatedTextsPending, requestTranslatedTexts } from '../data/translated-texts';
 import { setSheetPosition } from '../layout/bottom-sheet';
 import { equivalentZoom, flyTo, leafletMap } from '../map/map-view';
-import { refreshPointMarker, syncPointMarkers } from '../map/point-markers';
-import { saveBrowserProgress } from '../progress/save-progress-notice';
+import { refreshPointMarker, refreshStuckMarkers, syncPointMarkers } from '../map/point-markers';
 import { syncUrlWithView } from '../state/url-state';
-import { countStickers, isFaceDown, viewerState, visiblePointsIn, visiblePointsInZone } from '../state/viewer-state';
-import { recordStickerChangeForAccount } from '../sync/progress-sync';
+import { isFaceDown, viewerState } from '../state/viewer-state';
 import { renderIcon } from '../ui/icons';
 import { showToast } from '../ui/toast';
 import { renderAlbumPage } from './album-page';
 import { findNextMissingNear } from './missing-nearby';
 import { renderNoteBody } from './note-html';
+import { announceStuck, recordSticker } from './stick-actions';
 import { renderSticker } from './sticker-html';
 import { text } from '../core/i18n';
 
@@ -191,33 +190,18 @@ export function closePointCard(): void {
 }
 
 export function stickPoint(point: MapPoint): void {
-  viewerState.stuckIds.add(point.id);
-  saveBrowserProgress();
-  void recordStickerChangeForAccount(point.id, 1);
+  recordSticker(point, true);
   renderAlbumPage({ bounceCounter: true });
   replayAnimation(findElement('.ficha .lamina--grande'), 'pegando');
-  refreshPointMarker(point, { justStuck: true });
+  refreshStuckMarkers([point], { justStuck: true });
   findElement('.ficha-acciones .boton')?.focus({ preventScroll: true });
-  const zone = getZone(point.zoneId);
-  const zoneCounts = countStickers(visiblePointsInZone(point.zoneId));
-  const categoryCounts = countStickers(visiblePointsIn(point.zoneId, point.categoryId));
-  if (zoneCounts.stuck === zoneCounts.total) {
-    showToast(text.card.zoneComplete(zone.name));
-  } else if (categoryCounts.stuck === categoryCounts.total) {
-    showToast(text.card.categoryComplete(getCategory(point.categoryId).name, zone.name));
-  } else {
-    showToast(text.card.stuckToast, {
-      action: { label: text.card.undo, run: () => unstickPoint(point, { undoing: true }) },
-    });
-  }
+  announceStuck(point, () => unstickPoint(point, { undoing: true }));
 }
 
 export function unstickPoint(point: MapPoint, { undoing = false } = {}): void {
-  viewerState.stuckIds.delete(point.id);
-  saveBrowserProgress();
-  void recordStickerChangeForAccount(point.id, 0);
+  recordSticker(point, false);
   renderAlbumPage();
-  refreshPointMarker(point);
+  refreshStuckMarkers([point]);
   findElement('[data-accion="pegar"]')?.focus({ preventScroll: true });
   showToast(undoing ? text.card.undoneToast : text.card.unstuckToast);
 }

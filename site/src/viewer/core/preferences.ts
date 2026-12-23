@@ -6,6 +6,8 @@ export const PREFERENCE_KEYS = {
   missions: 'leonidario:misiones',
   /** Ids of the hidden groups, separated by commas; empty when every group shows. */
   hiddenGroups: 'leonidario:grupos-ocultos',
+  /** 'si' while the map hides the stickers already stuck. */
+  onlyMissing: 'leonidario:solo-faltan',
   hadSession: 'leonidario:sesion',
 } as const;
 

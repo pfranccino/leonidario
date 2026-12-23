@@ -532,3 +532,67 @@ test('if the translated notes fail, the card shows the English note', async ({ p
   await page.goto('/vice-city?punto=bank-013');
   await expect(page.locator('#ficha .ficha-nota')).toContainText('Security: Medium');
 });
+
+const savedStuckIds = (page: Page): Promise<string[]> =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('leonidario:encontrados') ?? '[]') as string[]);
+
+// Total of points the clusters and pins on the map stand for. The home page has every point in view.
+const pointsOnMap = (page: Page): Promise<number> =>
+  page.evaluate(() => {
+    const clusterCounts = [...document.querySelectorAll('.pila')].map((cluster) =>
+      Number((cluster.firstChild?.textContent ?? '').replace(/\D/g, '')),
+    );
+    return clusterCounts.reduce(
+      (sum, count) => sum + count,
+      document.querySelectorAll('.leaflet-marker-icon.pin').length,
+    );
+  });
+
+test('a slot of the missing list is stuck without opening its card, with undo', async ({ page }) => {
+  await page.goto('/vice-city');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  const pointId = requireText(await firstMissingSlot(page).getAttribute('data-punto'));
+  await page.locator('#faltan-lista .pegar-directo').first().click();
+  await expect(page.locator('#toast')).toContainText('Pegada');
+  await expect(page.locator('#ficha')).toBeHidden();
+  expect(await savedStuckIds(page)).toEqual([pointId]);
+  // It is seen stuck for a moment and then the list moves on.
+  await expect(page.locator(`#faltan-lista .casillero[data-punto="${pointId}"]`)).toHaveCount(0);
+  await page.locator('.aviso-toast-accion').click();
+  await expect(page.locator(`#faltan-lista .casillero[data-punto="${pointId}"]`)).toBeVisible();
+  expect(await savedStuckIds(page)).toEqual([]);
+});
+
+test('a slot of a category is stuck in place, and a stuck one has no check', async ({ page, isMobile }) => {
+  await page.goto('/vice-city?cat=flamencos');
+  if (isMobile) await page.locator('#faltan-ver').click();
+  const firstItem = page.locator('#indice .casilleros li').first();
+  await firstItem.locator('.pegar-directo').click();
+  await expect(firstItem.locator('.lamina')).toHaveClass(/es-pegada/);
+  await expect(firstItem.locator('.pegar-directo')).toHaveCount(0);
+  await expect(page.locator('.seccion.es-abierta .seccion-cuenta')).toHaveText(/^1\//);
+});
+
+test('"Solo lo que me falta" takes the stuck stickers off the map and is remembered', async ({ page }) => {
+  await page.goto('/');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await expect.poll(() => pointsOnMap(page)).toBeGreaterThan(1000);
+  const totalOnMap = await pointsOnMap(page);
+  await page.locator('#faltan-lista .pegar-directo').first().click();
+  expect(await pointsOnMap(page)).toBe(totalOnMap);
+  const onlyMissing = page.locator('[data-solo-faltan]');
+  await onlyMissing.click();
+  await expect(onlyMissing).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => pointsOnMap(page)).toBe(totalOnMap - 1);
+  // The next one leaves the map as soon as it is stuck, and undoing brings it back.
+  await page.waitForTimeout(800);
+  await page.locator('#faltan-lista .pegar-directo').first().click();
+  await expect.poll(() => pointsOnMap(page)).toBe(totalOnMap - 2);
+  await page.locator('.aviso-toast-accion').click();
+  await expect.poll(() => pointsOnMap(page)).toBe(totalOnMap - 1);
+  await page.reload();
+  await expect(onlyMissing).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => pointsOnMap(page)).toBe(totalOnMap - 1);
+  await onlyMissing.click();
+  await expect.poll(() => pointsOnMap(page)).toBe(totalOnMap);
+});

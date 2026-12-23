@@ -96,6 +96,7 @@ export const en: Messages = {
     pinPlace: (name: string, category: string, unverifiedNote: string) => `${name}. ${category}${unverifiedNote}.`,
     pinSticker: (category: string, numberText: string, name: string, stuck: boolean, unverifiedNote: string) =>
       `${category}, number ${numberText}: ${name}. ${stuck ? 'Stuck' : 'Missing'}${unverifiedNote}.`,
+    stickDirectly: (numberText: string, name: string) => `Stick ${numberText}, ${name}, without opening it`,
     slotPlace: (visibleText: string, category: string, unverifiedNote: string) =>
       `${visibleText}. ${category}${unverifiedNote}.`,
     slotSticker: (visibleText: string, category: string, stuck: boolean, unverifiedNote: string) =>
@@ -171,6 +172,10 @@ export const en: Messages = {
     groupPlacesInZone: (all: number) => `${all} in this area, they don’t count for the album`,
     groupVisible: 'Shown on the map and the page.',
     groupHidden: 'Hidden on the map and the page.',
+    onlyMissing: 'Only what I’m missing',
+    onlyMissingDescription: 'Hides the stickers you already stuck from the map. They stay in the album.',
+    onlyMissingOnToast: 'The map shows only what you are missing.',
+    onlyMissingOffToast: 'The map shows stuck stickers again too.',
     missionsShownToast: 'Missions in sight. At your own risk.',
     missionsHiddenToast: 'Missions hidden. The story stays intact.',
   },

@@ -203,8 +203,21 @@ export function refreshPointMarker(point: MapPoint, { justStuck = false } = {}):
 const belongsInCluster = (point: MapPoint): boolean =>
   isShownByMissionFilter(point) &&
   !viewerState.hiddenGroupIds.has(point.groupId) &&
+  !(viewerState.onlyMissing && viewerState.stuckIds.has(point.id)) &&
   (!viewerState.openCategoryId || point.categoryId === viewerState.openCategoryId) &&
   point.id !== viewerState.selectedPointId;
+
+/** Stickers that were just stuck or removed: redraws their pins and, with "Solo lo que me falta", takes them in or out. */
+export function refreshStuckMarkers(points: readonly MapPoint[], { justStuck = false } = {}): void {
+  if (viewerState.onlyMissing) syncPointMarkers();
+  for (const point of points) refreshPointMarker(point, { justStuck });
+}
+
+/** "Solo lo que me falta" changed: pins come in or out and the clusters that stay redraw their progress. */
+export function syncOnlyMissing(): void {
+  syncPointMarkers();
+  clusterGroup.refreshClusters();
+}
 
 const MARKER_CREATION_SLICE_MS = 16;
 
