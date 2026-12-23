@@ -507,3 +507,28 @@ test('the hidden groups are remembered after reloading', async ({ page }) => {
   await expect(groupFilter('lugares')).toHaveAttribute('aria-pressed', 'true');
   await expect(groupFilter('crimen')).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('the pins do not wait for the translated notes, and the open card gets its note when they arrive', async ({
+  page,
+}) => {
+  let releaseNotes: () => void = () => {};
+  const notesHeld = new Promise<void>((resolve) => {
+    releaseNotes = resolve;
+  });
+  await page.route('**/_astro/textos-es*.json', async (route) => {
+    await notesHeld;
+    await route.continue();
+  });
+  await page.goto('/vice-city?punto=bank-013');
+  await expect(page.locator('.leaflet-marker-icon').first()).toBeVisible();
+  const note = page.locator('#ficha .ficha-nota');
+  await expect(note).toHaveText('Cargando la nota…');
+  releaseNotes();
+  await expect(note).toContainText('Seguridad: Media');
+});
+
+test('if the translated notes fail, the card shows the English note', async ({ page }) => {
+  await page.route('**/_astro/textos-es*.json', (route) => route.abort());
+  await page.goto('/vice-city?punto=bank-013');
+  await expect(page.locator('#ficha .ficha-nota')).toContainText('Security: Medium');
+});

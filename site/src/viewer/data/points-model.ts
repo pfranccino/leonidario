@@ -139,17 +139,16 @@ export interface RawPointsData {
   /** The same types in English, index by index (D-24). */
   tiposEn?: string[];
   textos: string[];
-  /**
-   * The notes in the page's language, index by index with textos; "" where a note is not translated yet. Not in
-   * leonida.json: the viewer adds them from textos-<language>.json (D-24, stage 3).
-   */
-  textosTraducidos?: string[];
   puntos: RawPoint[];
 }
 
 export interface MapPoint {
   id: string;
   categoryId: string;
+  /** The category's group. */
+  groupId: string;
+  /** A sticker counts for the album; a place does not. It comes from the group. */
+  collectible: boolean;
   zoneId: string;
   number: number;
   latLng: LatLng;
@@ -157,10 +156,8 @@ export interface MapPoint {
   /** Name for the sticker, without the repeated type. */
   shortName: string;
   type: string | null;
-  /** The note as the card shows it: translated into the page's language when there is a translation. */
-  text: string;
-  /** The source's English note when text is a translation; null when text is already the original. */
-  originalText: string | null;
+  /** Position of its note in the catalog's texts; -1 without a note. noteOf() reads it. */
+  textIndex: number;
   area: string;
   source: DataSource;
   unverified: boolean;
@@ -173,15 +170,30 @@ export interface MapPoint {
   searchText?: string;
 }
 
+export interface PointNote {
+  /** The note as the card shows it: translated into the page's language when there is a translation. */
+  text: string;
+  /** The source's English note when text is a translation; null when text is already the original. */
+  originalText: string | null;
+}
+
 export interface PointsCatalog {
   zones: Zone[];
   groups: Group[];
   categories: Category[];
+  categoriesById: Map<string, Category>;
   sources: DataSource[];
   zonePolygons: LatLng[][];
   /** Old id → current id. */
   currentIdByOldId: Record<string, string>;
   points: MapPoint[];
+  /** The sources' notes, in English. */
+  texts: string[];
+  /**
+   * The notes in the page's language, index by index with texts; "" where a note is not translated yet. null until
+   * they arrive from textos-<language>.json (D-24, stage 3).
+   */
+  translatedTexts: string[] | null;
   /** The names over the map, for the search. */
   places: MapPlace[];
   pointsById: Map<string, MapPoint>;

@@ -4,8 +4,17 @@ import { escapeHtml, safeHttpsUrl } from '../core/html';
 import { padTwoDigits } from '../core/format';
 import { replayAnimation } from '../core/animation';
 import { sideBySideLayoutQuery } from '../core/media-queries';
-import { catalog, getCategory, getPoint, getZone, isCollectible, resolveCurrentId } from '../data/points-catalog';
+import {
+  catalog,
+  getCategory,
+  getPoint,
+  getZone,
+  isCollectible,
+  noteOf,
+  resolveCurrentId,
+} from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
+import { areTranslatedTextsPending, requestTranslatedTexts } from '../data/translated-texts';
 import { setSheetPosition } from '../layout/bottom-sheet';
 import { equivalentZoom, flyTo, leafletMap } from '../map/map-view';
 import { refreshPointMarker, syncPointMarkers } from '../map/point-markers';
@@ -29,14 +38,30 @@ const backButton = (zoneName: string): string =>
 
 /**
  * The source's note. Translated (D-24, stage 3), it says so and keeps the English original one tap away: the
- * translation is automatic and the original is what the source wrote.
+ * translation is automatic and the original is what the source wrote. The translations arrive after the points: until
+ * then the note waits, so it does not show in English and switch while someone reads it.
  */
 function renderNote(point: MapPoint): string {
-  if (!point.originalText) {
-    return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.noteTitle(point.source.name))}</p><div class="ficha-nota-texto" lang="en">${renderNoteBody(point.text)}</div></div>`;
+  const note = noteOf(point);
+  if (!note) return '';
+  if (areTranslatedTextsPending()) {
+    return `<div class="ficha-nota"><p class="ficha-nota-titulo">${text.card.noteLoading}</p></div>`;
   }
-  return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.translatedNoteTitle(point.source.name))}</p><div class="ficha-nota-texto">${renderNoteBody(point.text)}</div>
-    <details class="ficha-nota-original"><summary>${text.card.showOriginal}</summary><div class="ficha-nota-texto" lang="en">${renderNoteBody(point.originalText)}</div></details></div>`;
+  if (!note.originalText) {
+    return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.noteTitle(point.source.name))}</p><div class="ficha-nota-texto" lang="en">${renderNoteBody(note.text)}</div></div>`;
+  }
+  return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.translatedNoteTitle(point.source.name))}</p><div class="ficha-nota-texto">${renderNoteBody(note.text)}</div>
+    <details class="ficha-nota-original"><summary>${text.card.showOriginal}</summary><div class="ficha-nota-texto" lang="en">${renderNoteBody(note.originalText)}</div></details></div>`;
+}
+
+/** Asks for the translations if they are missing and, when they arrive, changes only the note of the open card. */
+function completeNoteWhenTranslated(point: MapPoint): void {
+  if (point.textIndex < 0 || catalog.translatedTexts) return;
+  void requestTranslatedTexts().then(() => {
+    if (viewerState.selectedPointId !== point.id || isFaceDown(point)) return;
+    const noteElement = findElement('.ficha-nota', cardElement);
+    if (noteElement) noteElement.outerHTML = renderNote(point);
+  });
 }
 
 // Face-down sticker: the category and zone show, never the name or the note, until the person decides.
@@ -103,7 +128,6 @@ export function renderPointCard(point: MapPoint): void {
   const actionsHtml = collectible
     ? `<div class="ficha-acciones">${stuck ? renderActionAfterSticking(point) : stickButton}</div>`
     : `<p class="ficha-lugar">${text.card.placeNotSticker}</p>`;
-  const noteHtml = point.text ? renderNote(point) : '';
   cardElement.innerHTML = `
     <div class="ficha-cabeza">
       ${backButton(zone.name)}
@@ -117,7 +141,8 @@ export function renderPointCard(point: MapPoint): void {
       </div>
     </div>
     ${actionsHtml}
-    ${noteHtml}`;
+    ${renderNote(point)}`;
+  completeNoteWhenTranslated(point);
 }
 
 const focusCardTitle = (): void => findElement('#ficha-nombre')?.focus({ preventScroll: true });

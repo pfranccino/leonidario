@@ -7,6 +7,7 @@ import type {
   MapPlace,
   MapPoint,
   PlaceKind,
+  PointNote,
   PointsCatalog,
   RawCategory,
   RawDataSource,
@@ -28,19 +29,24 @@ export const pointsDataReady = new Promise<void>((resolve) => {
   resolvePointsDataReady = resolve;
 });
 
-/** The viewer's tables. Empty until the JSON arrives; preparePointsCatalog fills them. */
-export const catalog: PointsCatalog = {
+export const createEmptyCatalog = (): PointsCatalog => ({
   zones: [],
   groups: [],
   categories: [],
+  categoriesById: new Map(),
   sources: [],
   zonePolygons: [],
   currentIdByOldId: {},
   points: [],
+  texts: [],
+  translatedTexts: null,
   places: [],
   pointsById: new Map(),
   pointsByZoneAndCategory: new Map(),
-};
+});
+
+/** The viewer's tables. Empty until the JSON arrives; preparePointsCatalog fills them. */
+export const catalog: PointsCatalog = createEmptyCatalog();
 
 function itemAt<Item>(items: Item[], index: number, description: string): Item {
   const item = items[index];
@@ -134,16 +140,19 @@ function preparePlaces(raw: RawPointsData, target: PointsCatalog): MapPlace[] {
   return places;
 }
 
-/** The note to show and, when it is a translation, the original it came from. */
-function noteTexts(
-  texts: string[],
-  translatedTexts: readonly string[] | null,
-  textIndex: number,
-): Pick<MapPoint, 'text' | 'originalText'> {
-  if (textIndex < 0) return { text: '', originalText: null };
-  const original = itemAt(texts, textIndex, 'texto');
-  const translated = translatedTexts?.[textIndex];
+/** The point's note and, when it is a translation, the original it came from. null without a note. */
+export function noteOf({ textIndex }: MapPoint, source: PointsCatalog = catalog): PointNote | null {
+  if (textIndex < 0) return null;
+  const original = itemAt(source.texts, textIndex, 'texto');
+  const translated = source.translatedTexts?.[textIndex];
   return translated ? { text: translated, originalText: original } : { text: original, originalText: null };
+}
+
+/** Adds the translated notes. False if they do not match these points: then every note stays in English. */
+export function setTranslatedTexts(translatedTexts: string[], target: PointsCatalog = catalog): boolean {
+  if (translatedTexts.length !== target.texts.length) return false;
+  target.translatedTexts = translatedTexts;
+  return true;
 }
 
 export function preparePointsCatalog(
@@ -154,9 +163,12 @@ export function preparePointsCatalog(
   target.zones = raw.zonas.map(toZone);
   target.groups = raw.grupos.map((group) => toGroup(group, locale));
   target.categories = raw.categorias.map((category) => toCategory(category, locale));
+  target.categoriesById = new Map(target.categories.map((category) => [category.id, category]));
+  const collectibleGroupIds = new Set(target.groups.filter((group) => group.collectible).map((group) => group.id));
   target.sources = raw.fuentes.map((source) => toDataSource(source, locale));
   const types = locale === 'en' && raw.tiposEn?.length === raw.tipos.length ? raw.tiposEn : raw.tipos;
-  const translatedTexts = raw.textosTraducidos?.length === raw.textos.length ? raw.textosTraducidos : null;
+  target.texts = raw.textos;
+  target.translatedTexts = null;
   target.zonePolygons = raw.poligonos;
   target.currentIdByOldId = raw.alias ?? {};
   target.pointsById = new Map();
@@ -177,25 +189,30 @@ export function preparePointsCatalog(
       flags,
       realWorldEquivalent,
       shortName,
-    ]) => ({
-      id,
-      categoryId: itemAt(target.categories, categoryIndex, 'categoría').id,
-      zoneId: itemAt(target.zones, zoneIndex, 'zona').id,
-      number,
-      latLng: [lat, lng],
-      name,
-      // The sticker shows the name without the repeated type; if the name is generic, the area (or nothing).
-      // Without a short name (it repeated the category), the sticker shows the full name: it is what identifies it.
-      shortName: shortName === -1 || !shortName ? name : String(shortName),
-      type: typeIndex >= 0 ? itemAt(types, typeIndex, 'tipo') : null,
-      ...noteTexts(raw.textos, translatedTexts, textIndex),
-      area,
-      source: itemAt(target.sources, sourceIndex, 'fuente'),
-      unverified: (flags & UNVERIFIED_FLAG) === UNVERIFIED_FLAG,
-      ultimateEditionOnly: (flags & ULTIMATE_EDITION_FLAG) === ULTIMATE_EDITION_FLAG,
-      isMission: (flags & MISSION_FLAG) === MISSION_FLAG,
-      realWorldEquivalent,
-    }),
+    ]) => {
+      const category = itemAt(target.categories, categoryIndex, 'categoría');
+      return {
+        id,
+        categoryId: category.id,
+        groupId: category.groupId,
+        collectible: collectibleGroupIds.has(category.groupId),
+        zoneId: itemAt(target.zones, zoneIndex, 'zona').id,
+        number,
+        latLng: [lat, lng],
+        name,
+        // The sticker shows the name without the repeated type; if the name is generic, the area (or nothing).
+        // Without a short name (it repeated the category), the sticker shows the full name: it is what identifies it.
+        shortName: shortName === -1 || !shortName ? name : String(shortName),
+        type: typeIndex >= 0 ? itemAt(types, typeIndex, 'tipo') : null,
+        textIndex,
+        area,
+        source: itemAt(target.sources, sourceIndex, 'fuente'),
+        unverified: (flags & UNVERIFIED_FLAG) === UNVERIFIED_FLAG,
+        ultimateEditionOnly: (flags & ULTIMATE_EDITION_FLAG) === ULTIMATE_EDITION_FLAG,
+        isMission: (flags & MISSION_FLAG) === MISSION_FLAG,
+        realWorldEquivalent,
+      };
+    },
   );
   for (const point of target.points) {
     target.pointsById.set(point.id, point);
@@ -235,13 +252,16 @@ function findById<Item extends { id: string }>(items: Item[], id: string, descri
 
 export const getZone = (id: string): Zone =>
   id === LEONIDA_ZONE_ID ? LEONIDA_ZONE : findById(catalog.zones, id, 'la zona');
-export const getCategory = (id: string): Category => findById(catalog.categories, id, 'la categoría');
-export const getGroup = (id: string): Group => findById(catalog.groups, id, 'el grupo');
+export const getCategory = (id: string): Category => {
+  const category = catalog.categoriesById.get(id);
+  if (!category) throw new Error(`No existe la categoría ${id}`);
+  return category;
+};
 export const zoneExists = (id: string): boolean => catalog.zones.some((zone) => zone.id === id);
-export const categoryExists = (id: string): boolean => catalog.categories.some((category) => category.id === id);
+export const categoryExists = (id: string): boolean => catalog.categoriesById.has(id);
 
 /** A sticker counts for the album; a place does not. */
-export const isCollectible = (point: MapPoint): boolean => getGroup(getCategory(point.categoryId).groupId).collectible;
+export const isCollectible = (point: MapPoint): boolean => point.collectible;
 
 export const getPoint = (id: string): MapPoint => {
   const point = catalog.pointsById.get(id);

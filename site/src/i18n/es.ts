@@ -127,6 +127,7 @@ export const es = {
     placeNotSticker: 'Es un lugar del mapa, no una lámina: no cuenta para tu álbum.',
     noteTitle: (sourceName: string) => `Nota de ${sourceName}, en inglés`,
     translatedNoteTitle: (sourceName: string) => `Nota de ${sourceName}, traducida automáticamente del inglés`,
+    noteLoading: 'Cargando la nota…',
     showOriginal: 'Ver el original en inglés',
     sharePoint: 'Compartir este punto',
     share: 'Compartir',
