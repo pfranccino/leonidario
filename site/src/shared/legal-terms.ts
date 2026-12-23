@@ -9,7 +9,7 @@
 export const TERMS_VERSION = '2026-12-10';
 
 /** Date of the last edit of /terminos and /privacidad (and their English versions, D-24). */
-export const LEGAL_TEXTS_ISO_DATE = '2026-12-21';
+export const LEGAL_TEXTS_ISO_DATE = '2026-12-23';
 
 /** That date as each language writes it: "21 de diciembre de 2026", "December 21, 2026". */
 export function legalTextsDate(locale: 'es' | 'en'): string {
