@@ -223,9 +223,22 @@ const structuredData = {
           <div class="avance" aria-hidden="true">
             <span class="avance-relleno" id="avance-relleno"></span>
           </div>
-          <p class="banda-frase" id="banda-frase">
-            {t.layout.zoneStickerCount(initialZone.stickerCount, initialZone.name)}
-          </p>
+          <div class="banda-pie">
+            <p class="banda-frase" id="banda-frase">
+              {t.layout.zoneStickerCount(initialZone.stickerCount, initialZone.name)}
+            </p>
+            <!-- Hidden until there is a sticker to show. -->
+            <button
+              class="banda-compartir"
+              type="button"
+              id="banda-compartir"
+              aria-label={t.shareProgress.button}
+              hidden
+            >
+              <Fragment set:html={renderIcon('share-network')} />
+              <span>{t.shareProgress.shortButton}</span>
+            </button>
+          </div>
         </header>
 
         <div class="aviso-guardado" id="aviso-guardado" role="alert" hidden></div>
@@ -324,6 +337,33 @@ const structuredData = {
         </button>
       </div>
       <div class="acerca-texto cuenta-cuerpo" id="cuenta-cuerpo"></div>
+    </dialog>
+
+    <dialog class="dialogo dialogo--avance" id="compartir-avance" aria-labelledby="avance-titulo">
+      <div class="dialogo-cabeza">
+        <h2 class="dialogo-titulo" id="avance-titulo">
+          {t.shareProgress.dialogTitle}
+        </h2>
+        <button class="boton-icono" type="button" data-cierra aria-label={t.layout.close}>
+          <Fragment set:html={renderIcon('x')} />
+        </button>
+      </div>
+      <div class="avance-vista">
+        <img id="avance-imagen" width="1080" height="1350" alt="" hidden />
+        <p id="avance-estado" role="status"></p>
+      </div>
+      <div class="avance-acciones">
+        <button class="boton boton-principal" type="button" id="avance-compartir" hidden>
+          <Fragment set:html={renderIcon('share-network')} />
+          {t.shareProgress.share}
+        </button>
+        <a class="boton boton-secundario" id="avance-guardar" hidden>
+          {t.shareProgress.save}
+        </a>
+        <button class="boton boton-secundario" type="button" id="avance-copiar">
+          {t.shareProgress.copyLink}
+        </button>
+      </div>
     </dialog>
 
     <dialog class="dialogo" id="acerca" aria-labelledby="acerca-titulo">

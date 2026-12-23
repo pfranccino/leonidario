@@ -183,6 +183,26 @@ export const en: Messages = {
     linkCopyFailed: 'We could not copy the link. Copy it from the address bar.',
   },
 
+  shareProgress: {
+    button: 'Share my progress',
+    shortButton: 'Share',
+    dialogTitle: 'Share your progress',
+    share: 'Share image',
+    save: 'Save image',
+    copyLink: 'Copy link',
+    drawing: 'Preparing the image…',
+    drawFailed: 'We could not make the image. You can still copy the link.',
+    shareFailed: 'It could not be shared. Save the image and send it from your gallery.',
+    fileName: 'my-leonidario-progress.png',
+    soFar: 'So far',
+    complete: 'Complete',
+    inAllLeonida: 'across all of Leonida',
+    albumStickers: 'stickers in the album',
+    siteLine: 'GTA 6 map made by fans',
+    message: (stuck: number, total: number, title: string) =>
+      `${title}: I have ${number(stuck)} of ${number(total)} in GTA 6.`,
+  },
+
   index: {
     noneInZone: (categoryName: string, zoneName: string) =>
       `No ${categoryName.toLowerCase()} in ${zoneName}. The map still shows only this category across Leonida.`,

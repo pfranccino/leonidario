@@ -6,6 +6,7 @@ import { catalog, getCategory, getPoint } from '../data/points-catalog';
 import { refreshPointMarker, syncOnlyMissing, syncPointMarkers } from '../map/point-markers';
 import { syncUrlWithView } from '../state/url-state';
 import { saveHiddenGroups, SLOTS_PER_PAGE, viewerState } from '../state/viewer-state';
+import { installShareProgressDialog, openShareProgress } from '../share/share-progress-dialog';
 import { showToast } from '../ui/toast';
 import { changeZone, renderAlbumPage } from './album-page';
 import { renderCategoryIndex } from './category-index';
@@ -135,6 +136,10 @@ function handlePageClick(event: MouseEvent): void {
   }
   if (target.closest('[data-mas]')) return showMoreSlots();
   if (target.closest('[data-recorrido]')) return startRoute();
+  if (target.closest('[data-compartir-avance]')) {
+    void openShareProgress(viewerState.zoneId, viewerState.openCategoryId);
+    return;
+  }
   if (target.closest('#recorrido-terminar')) return endRoute();
   const directStickButton = target.closest<HTMLElement>('[data-pegar-directo]');
   if (directStickButton) return stickFromList(directStickButton);
@@ -146,6 +151,8 @@ function handlePageClick(event: MouseEvent): void {
 
 export function installAlbumPage(): void {
   installMissingNearby();
+  installShareProgressDialog();
+  requireElement('#banda-compartir').addEventListener('click', () => void openShareProgress(viewerState.zoneId, null));
   pageElement.addEventListener('click', handlePageClick);
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && viewerState.selectedPointId && !document.querySelector('dialog[open]')) {

@@ -776,3 +776,53 @@ test('the app manifest of each language declares icons that exist at their size'
     }
   }
 });
+
+const stickInAdvance = (page: Page, pointIds: string[]) =>
+  page.addInitScript((ids) => localStorage.setItem('leonidario:encontrados', JSON.stringify(ids)), pointIds);
+
+test('the progress is shared as an image only when there is something to show', async ({ page }) => {
+  await page.goto('/?cat=flamencos');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await expect(page.locator('.seccion.es-abierta .casillero').first()).toBeVisible();
+  await expect(page.locator('#banda-compartir')).toBeHidden();
+  await expect(page.locator('[data-compartir-avance]')).toHaveCount(0);
+});
+
+test('saves the image of a category with the count of all of Leonida', async ({ page }) => {
+  // One in Vice City and one in Leonida Keys: from Vice City's page both count.
+  await stickInAdvance(page, ['cocaine-flamingo-001', 'hidden-package-029']);
+  await page.goto('/vice-city?cat=flamencos');
+  await page.locator('[data-compartir-avance]').click();
+  const preview = page.locator('#avance-imagen');
+  await expect(preview).toBeVisible();
+  await expect(preview).toHaveAttribute('alt', /^Flamencos de cocaína: llevo 2 de \d+ en GTA 6\.$/);
+  expect(await preview.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight])).toEqual([
+    1080, 1350,
+  ]);
+  const download = page.waitForEvent('download');
+  await page.locator('#avance-guardar').click();
+  expect((await download).suggestedFilename()).toBe('mi-avance-leonidario.png');
+});
+
+test("shares the zone's image with its link where the system takes files", async ({ page }) => {
+  await stickInAdvance(page, ['cocaine-flamingo-001']);
+  await page.addInitScript(() => {
+    const shared: unknown[] = [];
+    Object.assign(window, { shared });
+    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
+    Object.defineProperty(navigator, 'share', {
+      value: async ({ files, text }: { files: File[]; text: string }) => {
+        shared.push({ type: files[0]?.type, hasContent: (files[0]?.size ?? 0) > 5000, text });
+      },
+      configurable: true,
+    });
+  });
+  await page.goto('/vice-city');
+  await page.locator('#banda-compartir').click();
+  await page.locator('#avance-compartir').click();
+  await expect(page.locator('#compartir-avance')).toBeHidden();
+  const shared = await page.evaluate(() => (window as unknown as { shared: { text: string }[] }).shared);
+  expect(shared).toHaveLength(1);
+  expect(shared[0]).toMatchObject({ type: 'image/png', hasContent: true });
+  expect(shared[0]?.text).toMatch(/^Vice City: llevo 1 de [\d.]+ en GTA 6\. http:\/\/localhost:4321\/vice-city$/);
+});
