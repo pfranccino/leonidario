@@ -3,7 +3,7 @@ import { localizedPath } from '../../i18n/locale';
 import { locale, text } from '../core/i18n';
 import { catalog, LEONIDA_ZONE_ID } from '../data/points-catalog';
 import { TILES_BASE_URL } from '../data/tiles-inventory';
-import { TRANSLATED_TEXTS_URL } from '../data/translated-texts';
+import { noteTextsUrls } from '../data/note-texts';
 import { showToast } from '../ui/toast';
 
 const BUILD_VERSION = import.meta.env['PUBLIC_VERSION'] as string | undefined;
@@ -13,14 +13,13 @@ const mapPages = (): string[] =>
 
 const loadedUrls = (): string[] => performance.getEntriesByType('resource').map((entry) => entry.name);
 
-/** Files this visit used that no page names in its HTML: the translated notes and, with a session, the account's code. */
+/** Files this visit used that no page names in its HTML: the notes and, with a session, the account's code. */
 function filesOutsideTheHtml(): string[] {
   const siteFilesPrefix = `${location.origin}/_astro/`;
   const usedFiles = loadedUrls()
     .filter((url) => url.startsWith(siteFilesPrefix))
     .map((url) => new URL(url).pathname);
-  const translatedTextsUrl = TRANSLATED_TEXTS_URL[locale];
-  return translatedTextsUrl ? [...usedFiles, translatedTextsUrl] : usedFiles;
+  return [...usedFiles, ...noteTextsUrls(locale)];
 }
 
 const isSavingData = (): boolean =>

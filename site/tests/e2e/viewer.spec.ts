@@ -486,6 +486,9 @@ test('the button to go to another area is in English on the English version', as
   await page.locator('#buscar').fill('downtown');
   await page.locator('#resultados [data-lugar]').first().click();
   await expect(page.locator('#ir-zona-texto')).toHaveText('Go to Vice City');
+  await page.locator('#ir-zona').click();
+  await expect(page.locator('#zona-nombre')).toHaveText('Vice City');
+  await expect(page.locator('#ir-zona')).toBeHidden();
 });
 
 test('on a 320 px screen every button of the bar fits', async ({ page }) => {
@@ -527,10 +530,51 @@ test('the pins do not wait for the translated notes, and the open card gets its 
   await expect(note).toContainText('Seguridad: Media');
 });
 
+test('the translated note does not wait for its original, which is added when it arrives', async ({ page }) => {
+  let releaseOriginals: () => void = () => {};
+  const originalsHeld = new Promise<void>((resolve) => {
+    releaseOriginals = resolve;
+  });
+  await page.route('**/_astro/textos-en*.json', async (route) => {
+    await originalsHeld;
+    await route.continue();
+  });
+  await page.goto('/vice-city?punto=bank-013');
+  const note = page.locator('#ficha .ficha-nota');
+  await expect(note).toContainText('Seguridad: Media');
+  await expect(note.locator('details')).toHaveCount(0);
+  releaseOriginals();
+  await note.getByText('Ver el original en inglés').click();
+  await expect(note.locator('details')).toContainText('Security: Medium');
+});
+
 test('if the translated notes fail, the card shows the English note', async ({ page }) => {
   await page.route('**/_astro/textos-es*.json', (route) => route.abort());
   await page.goto('/vice-city?punto=bank-013');
   await expect(page.locator('#ficha .ficha-nota')).toContainText('Security: Medium');
+});
+
+test('if no note arrives, the card says so and opening the point again retries', async ({ page }) => {
+  await page.route('**/_astro/textos-*.json', (route) => route.abort());
+  await page.goto('/vice-city?punto=bank-013');
+  const note = page.locator('#ficha .ficha-nota');
+  await expect(note).toContainText('No se pudo cargar la nota');
+  await page.unroute('**/_astro/textos-*.json');
+  await page.locator('[data-abre="buscador"]').click();
+  await page.locator('#buscar').fill('Lombank - Bayside');
+  await page.locator('#resultados [data-punto="bank-013"]').click();
+  await expect(note).toContainText('Seguridad: Media');
+});
+
+test('an English page only downloads the English notes', async ({ page }) => {
+  const requestedNotes: string[] = [];
+  page.on('request', (request) => {
+    if (/\/_astro\/textos-/.test(request.url())) requestedNotes.push(request.url());
+  });
+  await page.goto('/en/vice-city?punto=bank-013');
+  await expect(page.locator('#ficha .ficha-nota')).toContainText('Security: Medium');
+  expect(requestedNotes).toHaveLength(1);
+  expect(requestedNotes[0]).toContain('/textos-en');
 });
 
 const savedStuckIds = (page: Page): Promise<string[]> =>

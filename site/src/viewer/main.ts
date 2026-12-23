@@ -1,9 +1,10 @@
 // Viewer startup. The other modules only declare; here they are installed in order and the points are loaded.
 import pointsDataUrl from '../data/leonida.json?url';
-import { installAlbumPage, renderAlbumPage } from './album/album-page';
+import { changeZone, renderAlbumPage } from './album/album-page';
 import { readRouteFromLink, showLinkedRoute } from './album/category-route';
 import { requestMissingNearbyRefresh } from './album/missing-nearby';
-import { selectPoint } from './album/point-card';
+import { installAlbumPage } from './album/page-events';
+import { selectPoint } from './album/point-actions';
 import { installAccountDialog } from './account/account-dialog';
 import { findElement, requireElement } from './core/dom';
 import { yieldToBrowser } from './core/scheduling';
@@ -19,7 +20,7 @@ import {
   zoneExists,
 } from './data/points-catalog';
 import type { LatLng, RawPointsData } from './data/points-model';
-import { requestTranslatedTexts } from './data/translated-texts';
+import { requestNoteTexts } from './data/note-texts';
 import { installBottomSheet, setSheetHeightChangeListener, setSheetPosition } from './layout/bottom-sheet';
 import { installBaseTilesLayer } from './map/base-tiles-layer';
 import {
@@ -81,9 +82,14 @@ function applyLegacyDomainImport({ stuckIds, theme, missions, failed }: LegacyDo
 
 installToast();
 installBottomSheet({ onLayoutChange: () => setTimeout(() => leafletMap.invalidateSize(), LAYOUT_CHANGE_DELAY_MS) });
-installMapView();
+installMapView({
+  onMoveFinished: () => {
+    if (viewerState.sheetPosition !== 'minima' && !viewerState.selectedPointId) requestMissingNearbyRefresh();
+  },
+  onGoToZone: (zoneId) => changeZone(zoneId, { moveMap: false }),
+});
 installBaseTilesLayer();
-installPointMarkers();
+installPointMarkers(selectPoint);
 installAlbumPage();
 // The nearby missing list depends on the centre of the visible part of the map, which changes with the sheet height.
 // With the sheet minimized it is not rebuilt when the map moves: it is rebuilt when the sheet shows again.
@@ -208,6 +214,6 @@ async function loadViewer(): Promise<void> {
   }
   renderAboutCredits();
   // Last: the notes only show in the card, which asks for them itself if it is opened before they arrive.
-  void requestTranslatedTexts().then(installOfflineCopy);
+  void requestNoteTexts().then(installOfflineCopy);
 }
 void loadViewer();
