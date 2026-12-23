@@ -477,3 +477,211 @@ test('a translated note shows in Spanish with the English original one tap away 
   await expect(page.locator('#ficha .ficha-nota')).toContainText('Security: Medium');
   await expect(page.locator('#ficha .ficha-nota-original')).toHaveCount(0);
 });
+
+test('the button to go to another area is in English on the English version', async ({ page }) => {
+  await page.goto('/en/ambrosia');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  // Searching a neighbourhood takes the map to Vice City while the page stays on Ambrosia.
+  await page.locator('[data-abre="buscador"]').click();
+  await page.locator('#buscar').fill('downtown');
+  await page.locator('#resultados [data-lugar]').first().click();
+  await expect(page.locator('#ir-zona-texto')).toHaveText('Go to Vice City');
+});
+
+test('on a 320 px screen every button of the bar fits', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/vice-city');
+  const accountBox = await page.locator('#boton-cuenta').boundingBox();
+  if (!accountBox) throw new Error('missing account button');
+  expect(accountBox.x + accountBox.width).toBeLessThanOrEqual(320);
+});
+
+test('the hidden groups are remembered after reloading', async ({ page }) => {
+  await page.goto('/vice-city');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  const groupFilter = (groupId: string) => page.locator(`.filtro[data-grupo="${groupId}"]`);
+  await expect(groupFilter('lugares')).toHaveAttribute('aria-pressed', 'false');
+  await groupFilter('lugares').click();
+  await groupFilter('crimen').click();
+  await page.reload();
+  await expect(groupFilter('lugares')).toHaveAttribute('aria-pressed', 'true');
+  await expect(groupFilter('crimen')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('the pins do not wait for the translated notes, and the open card gets its note when they arrive', async ({
+  page,
+}) => {
+  let releaseNotes: () => void = () => {};
+  const notesHeld = new Promise<void>((resolve) => {
+    releaseNotes = resolve;
+  });
+  await page.route('**/_astro/textos-es*.json', async (route) => {
+    await notesHeld;
+    await route.continue();
+  });
+  await page.goto('/vice-city?punto=bank-013');
+  await expect(page.locator('.leaflet-marker-icon').first()).toBeVisible();
+  const note = page.locator('#ficha .ficha-nota');
+  await expect(note).toHaveText('Cargando la nota…');
+  releaseNotes();
+  await expect(note).toContainText('Seguridad: Media');
+});
+
+test('if the translated notes fail, the card shows the English note', async ({ page }) => {
+  await page.route('**/_astro/textos-es*.json', (route) => route.abort());
+  await page.goto('/vice-city?punto=bank-013');
+  await expect(page.locator('#ficha .ficha-nota')).toContainText('Security: Medium');
+});
+
+const savedStuckIds = (page: Page): Promise<string[]> =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('leonidario:encontrados') ?? '[]') as string[]);
+
+// Total of points the clusters and pins on the map stand for. The home page has every point in view.
+const pointsOnMap = (page: Page): Promise<number> =>
+  page.evaluate(() => {
+    const clusterCounts = [...document.querySelectorAll('.pila')].map((cluster) =>
+      Number((cluster.firstChild?.textContent ?? '').replace(/\D/g, '')),
+    );
+    return clusterCounts.reduce(
+      (sum, count) => sum + count,
+      document.querySelectorAll('.leaflet-marker-icon.pin').length,
+    );
+  });
+
+test('a slot of the missing list is stuck without opening its card, with undo', async ({ page }) => {
+  await page.goto('/vice-city');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  const pointId = requireText(await firstMissingSlot(page).getAttribute('data-punto'));
+  await page.locator('#faltan-lista .pegar-directo').first().click();
+  await expect(page.locator('#toast')).toContainText('Pegada');
+  await expect(page.locator('#ficha')).toBeHidden();
+  expect(await savedStuckIds(page)).toEqual([pointId]);
+  // It is seen stuck for a moment and then the list moves on.
+  await expect(page.locator(`#faltan-lista .casillero[data-punto="${pointId}"]`)).toHaveCount(0);
+  await page.locator('.aviso-toast-accion').click();
+  await expect(page.locator(`#faltan-lista .casillero[data-punto="${pointId}"]`)).toBeVisible();
+  expect(await savedStuckIds(page)).toEqual([]);
+});
+
+test('a slot of a category is stuck in place, and a stuck one has no check', async ({ page, isMobile }) => {
+  await page.goto('/vice-city?cat=flamencos');
+  if (isMobile) await page.locator('#faltan-ver').click();
+  const firstItem = page.locator('#indice .casilleros li').first();
+  await firstItem.locator('.pegar-directo').click();
+  await expect(firstItem.locator('.lamina')).toHaveClass(/es-pegada/);
+  await expect(firstItem.locator('.pegar-directo')).toHaveCount(0);
+  await expect(page.locator('.seccion.es-abierta .seccion-cuenta')).toHaveText(/^1\//);
+});
+
+test('"Solo lo que me falta" takes the stuck stickers off the map and is remembered', async ({ page }) => {
+  await page.goto('/');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await expect.poll(() => pointsOnMap(page)).toBeGreaterThan(1000);
+  const totalOnMap = await pointsOnMap(page);
+  await page.locator('#faltan-lista .pegar-directo').first().click();
+  expect(await pointsOnMap(page)).toBe(totalOnMap);
+  const onlyMissing = page.locator('[data-solo-faltan]');
+  await onlyMissing.click();
+  await expect(onlyMissing).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => pointsOnMap(page)).toBe(totalOnMap - 1);
+  // The next one leaves the map as soon as it is stuck, and undoing brings it back.
+  await page.waitForTimeout(800);
+  await page.locator('#faltan-lista .pegar-directo').first().click();
+  await expect.poll(() => pointsOnMap(page)).toBe(totalOnMap - 2);
+  await page.locator('.aviso-toast-accion').click();
+  await expect.poll(() => pointsOnMap(page)).toBe(totalOnMap - 1);
+  await page.reload();
+  await expect(onlyMissing).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => pointsOnMap(page)).toBe(totalOnMap - 1);
+  await onlyMissing.click();
+  await expect.poll(() => pointsOnMap(page)).toBe(totalOnMap);
+});
+
+async function startFlamingoRoute(page: Page, isMobile: boolean): Promise<string[]> {
+  await page.goto('/vice-city?cat=flamencos');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  if (isMobile) await page.locator('#faltan-ver').click();
+  await page.locator('[data-recorrido]').click();
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 0 de 10');
+  await expect(page.locator('.leaflet-marker-icon .parada-numero')).toHaveCount(10);
+  return page
+    .locator('#faltan-lista .casillero')
+    .evaluateAll((slots) => slots.map((slot) => (slot as HTMLElement).dataset['punto'] ?? ''));
+}
+
+test('a route goes through ten missing stickers of the category, stop by stop', async ({ page, isMobile }) => {
+  const stopIds = await startFlamingoRoute(page, isMobile);
+  expect(new Set(stopIds).size).toBe(10);
+  await expect(page.locator('#faltan-titulo')).toBeFocused();
+  await expect(page.locator('#recorrido-nota')).toContainText('km en línea recta');
+  // From the card of a stuck stop, the button goes to the next stop.
+  await page.locator('#faltan-lista .casillero').first().click();
+  await page.locator('[data-accion="pegar"]').click();
+  await expect(page.locator('[data-accion="siguiente"]')).toHaveText('Ir a la parada 2');
+  await page.locator('[data-accion="siguiente"]').click();
+  await expect.poll(() => new URL(page.url()).searchParams.get('punto')).toBe(stopIds[1]);
+  await page.locator('[data-accion="volver"]').first().click();
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 1 de 10');
+  await expect(page.locator('#faltan-lista .lamina.es-pegada')).toHaveCount(1);
+});
+
+test('the route survives a reload and ends when asked or when the category closes', async ({ page, isMobile }) => {
+  const stopIds = await startFlamingoRoute(page, isMobile);
+  await page.locator('#faltan-lista .pegar-directo').first().click();
+  await page.reload();
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 1 de 10');
+  await expect(page.locator('.leaflet-marker-icon .parada-numero')).toHaveCount(10);
+  expect(new URL(page.url()).searchParams.get('recorrido')).toBe(stopIds.join('.'));
+  await page.locator('#recorrido-terminar').click();
+  await expect(page.locator('#faltan-ver')).toBeVisible();
+  await expect(page.locator('.parada-numero')).toHaveCount(0);
+  await expect(page.locator('.leaflet-overlay-pane path')).toHaveCount(0);
+  expect(new URL(page.url()).search).toBe('?cat=flamencos');
+  if (isMobile) await page.locator('#faltan-ver').click();
+  await page.locator('[data-recorrido]').click();
+  await expect(page.locator('.leaflet-marker-icon .parada-numero')).toHaveCount(10);
+  if (isMobile) await page.locator('#asa').click();
+  await page.locator('.seccion.es-abierta .seccion-cabeza').click();
+  await expect(page.locator('.parada-numero')).toHaveCount(0);
+});
+
+test('sticking the last stop says the route is complete, and undo reopens it', async ({ page }) => {
+  await page.goto('/vice-city?recorrido=no-existe.bank-013');
+  await expect(page.locator('#faltan-ver')).toBeVisible();
+  await expect(firstMissingSlot(page)).toBeVisible();
+  const missingIds = await page
+    .locator('#faltan-lista .casillero')
+    .evaluateAll((slots) => slots.map((slot) => (slot as HTMLElement).dataset['punto'] ?? ''));
+  expect(missingIds.length).toBeGreaterThan(2);
+  await page.goto('/vice-city?cat=flamencos');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  const flamingoIds = await page
+    .locator('#faltan-lista .casillero')
+    .evaluateAll((slots) => slots.slice(0, 2).map((slot) => (slot as HTMLElement).dataset['punto'] ?? ''));
+  await page.goto(`/vice-city?recorrido=${flamingoIds.join('.')}`);
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 0 de 2');
+  await page.locator('#faltan-lista .pegar-directo').first().click();
+  await page.locator('#faltan-lista .pegar-directo').first().click();
+  await expect(page.locator('#toast')).toContainText('Pegaste las 2 del recorrido.');
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido completo');
+  await page.locator('.aviso-toast-accion').click();
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 1 de 2');
+});
+
+test('the app manifest of each language declares icons that exist at their size', async ({ page, request }) => {
+  for (const path of ['/', '/en']) {
+    await page.goto(path);
+    const manifestUrl = requireText(await page.locator('link[rel="manifest"]').getAttribute('href'));
+    const manifest = (await (await request.get(manifestUrl)).json()) as {
+      start_url: string;
+      icons: { src: string; sizes: string }[];
+    };
+    expect(manifest.start_url).toBe(path);
+    expect(manifest.icons).toHaveLength(3);
+    for (const { src, sizes } of manifest.icons) {
+      const png = await (await request.get(src)).body();
+      // Width and height in the PNG header.
+      expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(sizes);
+    }
+  }
+});

@@ -3,6 +3,8 @@
 // here, never data.
 const numberFormat = new Intl.NumberFormat('es');
 const number = (value: number): string => numberFormat.format(value);
+const decimalFormat = new Intl.NumberFormat('es', { maximumFractionDigits: 1 });
+const decimal = (value: number): string => decimalFormat.format(value);
 
 export const es = {
   locale: 'es',
@@ -94,6 +96,7 @@ export const es = {
     pinPlace: (name: string, category: string, unverifiedNote: string) => `${name}. ${category}${unverifiedNote}.`,
     pinSticker: (category: string, numberText: string, name: string, stuck: boolean, unverifiedNote: string) =>
       `${category}, número ${numberText}: ${name}. ${stuck ? 'Pegada' : 'Te falta'}${unverifiedNote}.`,
+    stickDirectly: (numberText: string, name: string) => `Pegar ${numberText}, ${name}, sin abrirla`,
     slotPlace: (visibleText: string, category: string, unverifiedNote: string) =>
       `${visibleText}. ${category}${unverifiedNote}.`,
     slotSticker: (visibleText: string, category: string, stuck: boolean, unverifiedNote: string) =>
@@ -127,6 +130,7 @@ export const es = {
     placeNotSticker: 'Es un lugar del mapa, no una lámina: no cuenta para tu álbum.',
     noteTitle: (sourceName: string) => `Nota de ${sourceName}, en inglés`,
     translatedNoteTitle: (sourceName: string) => `Nota de ${sourceName}, traducida automáticamente del inglés`,
+    noteLoading: 'Cargando la nota…',
     showOriginal: 'Ver el original en inglés',
     sharePoint: 'Compartir este punto',
     share: 'Compartir',
@@ -169,6 +173,10 @@ export const es = {
     groupPlacesInZone: (all: number) => `${all} en esta zona, no cuentan para el álbum`,
     groupVisible: 'Se ven en el mapa y en la página.',
     groupHidden: 'Ocultos en el mapa y en la página.',
+    onlyMissing: 'Solo lo que me falta',
+    onlyMissingDescription: 'Oculta en el mapa las láminas que ya pegaste. En el álbum siguen.',
+    onlyMissingOnToast: 'El mapa muestra solo lo que te falta.',
+    onlyMissingOffToast: 'El mapa vuelve a mostrar también lo pegado.',
     missionsShownToast: 'Misiones a la vista. Bajo tu responsabilidad.',
     missionsHiddenToast: 'Misiones ocultas. La historia queda intacta.',
   },
@@ -178,6 +186,18 @@ export const es = {
     missingInZone: (zoneName: string) => `Te faltan en ${zoneName}`,
     missingNearby: 'Te faltan cerca',
     missingHere: (count: number) => `Te ${count === 1 ? 'falta' : 'faltan'} ${number(count)} aquí`,
+  },
+
+  route: {
+    startWithNearest: (count: number) => `Recorrer las ${number(count)} más cercanas`,
+    startWithAll: (count: number) => `Recorrer las ${number(count)} que faltan`,
+    title: (stuck: number, total: number) => `Recorrido: ${stuck} de ${total}`,
+    completeTitle: 'Recorrido completo',
+    completeToast: (total: number) => `Pegaste las ${total} del recorrido.`,
+    distanceNote: (meters: number) => `Cerca de ${decimal(meters / 1000)} km en línea recta.`,
+    end: 'Terminar recorrido',
+    stop: (stopNumber: number) => `Parada ${stopNumber}`,
+    goToStop: (stopNumber: number) => `Ir a la parada ${stopNumber}`,
   },
 
   search: {
@@ -296,6 +316,7 @@ export const es = {
     loading: 'Desplegando el mapa',
     notLoaded: 'No cargó el mapa.',
     partMissing: 'Falta una parte del mapa.',
+    goToZone: (zoneName: string) => `Ir a ${zoneName}`,
     zoomIn: 'Acercar',
     zoomOut: 'Alejar',
     clusterLabel: (stuck: number, collectible: number) =>
@@ -305,6 +326,7 @@ export const es = {
   app: {
     newVersion: 'Hay una versión nueva del mapa.',
     reload: 'Recargar',
+    offline: 'Sin conexión: usas la copia guardada. Lo que pegues queda en este navegador.',
     legacyImportFailed: ' No pudimos traer tu progreso de la dirección anterior, pero allá sigue intacto.',
     legacyImportedOne: ' Trajimos tu lámina pegada.',
     legacyImportedMany: (count: number) => ` Trajimos tus ${number(count)} láminas pegadas.`,

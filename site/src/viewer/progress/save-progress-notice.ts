@@ -3,7 +3,7 @@ import { requireElement } from '../core/dom';
 import { catalog, getPoint, resolveCurrentId } from '../data/points-catalog';
 import { setSheetPosition } from '../layout/bottom-sheet';
 import { renderAlbumPage } from '../album/album-page';
-import { refreshPointMarker } from '../map/point-markers';
+import { refreshStuckMarkers } from '../map/point-markers';
 import { viewerState } from '../state/viewer-state';
 import { renderIcon } from '../ui/icons';
 import { showToast } from '../ui/toast';
@@ -67,7 +67,7 @@ export function renderSaveProgressNotice(): void {
 
 function retrySaving(): void {
   const outcome = browserProgressStore.retry(viewerState.stuckIds, catalogIdResolver, (addedIds) =>
-    addedIds.forEach((id) => refreshPointMarker(getPoint(id))),
+    refreshStuckMarkers(addedIds.map(getPoint)),
   );
   renderSaveProgressNotice();
   if (outcome === 'still-no-access') return showToast(text.saving.stillNoAccess);

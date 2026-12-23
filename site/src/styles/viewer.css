@@ -298,6 +298,16 @@ button {
   box-shadow: none;
 }
 
+/* On the narrowest phones (320 px) the bar gives up brand size before any button leaves the screen. */
+@media (max-width: 343px) {
+  .barra {
+    padding-left: 12px;
+  }
+  .marca {
+    font-size: 23px;
+  }
+}
+
 /* Estado del guardado en la cuenta, sobre el ícono de la cuenta. Forma distinta por estado: visto (guardado),
    anillo (esperando) y signo de exclamación (sin conexión o con algo que decidir). */
 #boton-cuenta {
@@ -679,6 +689,50 @@ button {
 .faltan-lista li {
   scroll-snap-align: start;
 }
+/* Recorrido: la tira muestra las paradas en orden, con el mismo número que llevan en el mapa. */
+.recorrido-nota {
+  margin: 0;
+  padding: 0 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--tinta-2);
+}
+.parada-numero {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--hoja);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.faltan-lista .parada-numero {
+  margin: 0 auto 6px;
+}
+.faltan-lista .parada-numero ~ .pegar-directo {
+  top: 26px;
+}
+/* Sobre las teselas no cambia con el tema, como el resto del pin. */
+.pin .parada-numero {
+  position: absolute;
+  top: -5px;
+  left: -1px;
+  background: #14181c;
+  color: #ffffff;
+  box-shadow: 0 0 0 1.5px #ffffff;
+}
+.pin.es-elegido .parada-numero {
+  top: auto;
+  bottom: -8px;
+  left: -6px;
+}
+.mapa--lejos .pin.es-parada:not(.es-elegido) .lamina--mini {
+  transform: none;
+}
 /* Mientras llegan los puntos la tira guarda su alto, para que la página no salte al llenarse. */
 .faltan-lista.cargando {
   min-height: 119px;
@@ -845,6 +899,37 @@ button {
   text-decoration-thickness: 1.5px;
 }
 
+/* "Solo lo que me falta" no muestra ni oculta un grupo: es una casilla. Apagada queda vacía, sin tachar el nombre. */
+.filtro-casilla {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: var(--radio-lamina);
+}
+.filtro-casilla .ico {
+  width: 14px;
+  height: 14px;
+}
+.filtro--casilla[aria-pressed='true'] .filtro-casilla {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--hoja);
+}
+.filtro--casilla[aria-pressed='false'] {
+  color: var(--tinta);
+}
+.filtro--casilla[aria-pressed='false'] .filtro-casilla .ico {
+  visibility: hidden;
+}
+.filtro--casilla[aria-pressed='false'] .filtro-nombre {
+  text-decoration: none;
+}
+.filtro--casilla[aria-pressed='false']:hover .filtro-nombre {
+  text-decoration: underline;
+}
+
 /* Índice de la página: una fila por categoría, como el índice de un álbum.
    La línea de abajo es el avance de esa categoría en el color de la zona. */
 
@@ -997,6 +1082,56 @@ button {
 }
 .casillero:focus-visible {
   outline-offset: 3px;
+}
+
+/* Pegar sin abrir la ficha: un visto en la esquina de cada casillero vacío. Se ve de 26 px y se toca en 44 px; el
+   resto del casillero sigue abriendo la ficha. */
+.faltan-lista li,
+.casilleros li {
+  position: relative;
+}
+.pegar-directo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: start end;
+  width: 44px;
+  height: 44px;
+  padding: 5px;
+  border: 0;
+  background: none;
+  border-radius: var(--radio);
+}
+.pegar-directo > span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--linea-fuerte);
+  border-radius: 50%;
+  background: var(--hoja);
+  color: var(--tinta-2);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.pegar-directo .ico {
+  width: 14px;
+  height: 14px;
+}
+.pegar-directo:hover > span {
+  border-color: var(--z);
+  background: var(--z);
+  color: #ffffff;
+}
+.pegar-directo:active > span {
+  transform: translateY(1px);
+}
+/* La marca "sin verificar" baja de esquina mientras el visto ocupa la suya. */
+.casillero:has(+ .pegar-directo) .marca-dudosa {
+  top: auto;
+  bottom: -7px;
 }
 
 .lamina {

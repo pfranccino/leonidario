@@ -6,8 +6,8 @@ import { catalog, getZone } from '../data/points-catalog';
 import type { Category, Zone } from '../data/points-model';
 import { countStickers, SLOTS_PER_PAGE, viewerState, visiblePointsIn } from '../state/viewer-state';
 import { renderCategoryGlyph, renderIcon } from '../ui/icons';
-import { renderSticker } from './sticker-html';
-import { slotLabel } from './sticker-labels';
+import { describePossibleRoute } from './category-route';
+import { renderSlot } from './sticker-html';
 import { text } from '../core/i18n';
 
 const indexElement = requireElement('#indice');
@@ -22,19 +22,24 @@ function renderCategorySlots(category: Category, zone: Zone): string {
   const shownPoints = points.slice(0, viewerState.visibleSlotCount);
   const remainingCount = points.length - shownPoints.length;
   const slots = shownPoints
-    .map((point) => {
-      const current = viewerState.selectedPointId === point.id ? 'aria-current="true"' : '';
-      return `<li><button class="casillero" type="button" data-punto="${escapeHtml(point.id)}" aria-label="${escapeHtml(slotLabel(point))}"
-      ${current}>${renderSticker(point)}</button></li>`;
-    })
+    .map((point) => `<li>${renderSlot(point, { current: viewerState.selectedPointId === point.id })}</li>`)
     .join('');
   const showMoreButton =
     remainingCount > 0
       ? `<button class="boton boton-secundario mas" type="button" data-mas>${text.index.showMore(Math.min(remainingCount, SLOTS_PER_PAGE), remainingCount)}</button>`
       : '';
   return `<p class="seccion-nota">${text.index.mapShowsCategory}</p>
+    ${renderRouteButton()}
     <ol class="casilleros">${slots}</ol>
     ${showMoreButton}`;
+}
+
+function renderRouteButton(): string {
+  const possibleRoute = describePossibleRoute();
+  if (!possibleRoute) return '';
+  const { stopCount, coversAll } = possibleRoute;
+  const label = coversAll ? text.route.startWithAll(stopCount) : text.route.startWithNearest(stopCount);
+  return `<button class="boton boton-secundario" type="button" data-recorrido>${label}</button>`;
 }
 
 function renderCategorySection(category: Category, zone: Zone, groupCollectible: boolean): string {

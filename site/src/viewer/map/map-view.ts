@@ -45,6 +45,11 @@ const gameCoordinateSystem = L.extend({}, L.CRS.Simple, {
 const ZOOM_OFFSET = Math.log2(Math.sqrt(CALIBRATION.ax * CALIBRATION.ay));
 export const equivalentZoom = (frameZoom: number): number => frameZoom + ZOOM_OFFSET;
 
+const METERS_PER_GAME_UNIT = 32;
+/** Straight-line distance in the game, in metres. */
+export const distanceInMeters = (from: LatLng, to: LatLng): number =>
+  METERS_PER_GAME_UNIT * Math.hypot((from[1] - to[1]) / CALIBRATION.ax, (from[0] - to[0]) / CALIBRATION.ay);
+
 const mapContainer = requireElement('#mapa');
 
 export const leafletMap = L.map(mapContainer, {
@@ -127,6 +132,13 @@ const NEIGHBOURHOOD_LABEL_ZOOM = equivalentZoom(3.5);
 // A small area is not shown closer than this: the pins around it still give context.
 const PLACE_MAX_ZOOM = equivalentZoom(4.5);
 
+/** Shows all these positions at once in the part of the map the sheet does not cover, with room for their pins. */
+export function flyToFit(positions: LatLng[]): void {
+  const bounds = L.latLngBounds(positions);
+  const padding = L.point(100, 110 + getCoveredMapHeight());
+  flyTo(bounds.getCenter(), Math.min(leafletMap.getBoundsZoom(bounds, false, padding), PLACE_MAX_ZOOM));
+}
+
 /** Takes the map to a place from the search: the whole area when it has one, in the part the sheet does not cover. */
 export function flyToPlace(place: MapPlace): void {
   if (!place.bounds) {
@@ -174,7 +186,7 @@ export function renderGoToZoneButton(): void {
   document.body.toggleAttribute('data-ir-zona', Boolean(otherZone));
   if (!otherZone) return;
   goToZoneButton.dataset['zona'] = otherZone.id;
-  requireElement('#ir-zona-texto').textContent = `Ir a ${otherZone.name}`;
+  requireElement('#ir-zona-texto').textContent = text.map.goToZone(otherZone.name);
 }
 
 // Names over the map: our map has no text in the image. From afar the districts show; closer in, the neighbourhoods.

@@ -1,16 +1,17 @@
 // Pins and clusters on the map. Nearby stickers stack up; zooming in spreads the cluster.
-// The selected point stays outside the cluster.
+// The selected point and the stops of a route stay outside the clusters.
 import { escapeHtml } from '../core/html';
 import { formatNumber, padTwoDigits } from '../core/format';
 import { replayAnimation } from '../core/animation';
 import { reducedMotionQuery } from '../core/media-queries';
-import { catalog, getCategory, getPoint, isCollectible } from '../data/points-catalog';
+import { yieldToBrowser } from '../core/scheduling';
+import { catalog, getPoint, isCollectible } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
 import { selectPoint } from '../album/point-card';
 import { renderMiniSticker } from '../album/sticker-html';
 import { pinLabel } from '../album/sticker-labels';
 import { getCoveredMapHeight } from '../layout/bottom-sheet';
-import { isFaceDown, isShownByMissionFilter, viewerState } from '../state/viewer-state';
+import { isFaceDown, isShownByMissionFilter, routeStopNumber, viewerState } from '../state/viewer-state';
 import { L, type Leaflet } from './leaflet-global';
 import { equivalentZoom, leafletMap } from './map-view';
 import { text } from '../core/i18n';
@@ -74,11 +75,16 @@ const MAX_SPIDERFY_MARKERS = 30;
 // markercluster adds pins in chunks (chunkedLoading) and continues in a setTimeout. If a filter changes meanwhile,
 // removeLayers does not find the pins of the pending chunk and that chunk would add them anyway. So syncs never
 // overlap: one that arrives during a chunked add runs again when it finishes (Codex review 10, N3).
+const CHUNK_DURATION_MS = 40;
+const CHUNK_PAUSE_MS = 8;
 let chunkedAddInProgress = false;
 let syncRequestedDuringChunks = false;
 
 const clusterGroup = L.markerClusterGroup({
   chunkedLoading: true,
+  // Short chunks: with the default 200 ms, adding the points froze the phone for that long several times in a row.
+  chunkInterval: CHUNK_DURATION_MS,
+  chunkDelay: CHUNK_PAUSE_MS,
   // When the last chunk finishes, a sync requested meanwhile runs with the state of that moment.
   chunkProgress: (processedCount: number, totalCount: number) => {
     if (processedCount < totalCount) return;
@@ -135,21 +141,33 @@ function completeClustersWhileDragging(): void {
   clusterGroupInternals._moveEnd();
 }
 
-const markersByPointId = new Map<string, PointMarker>();
+/**
+ * The pin's drawing is written when the pin enters the map, not when its marker is created: of the thousands of markers
+ * only a few dozen are on the map at a time, and each one is drawn as it is at that moment.
+ */
+class PinIcon extends L.DivIcon {
+  constructor(private readonly point: MapPoint) {
+    super({
+      iconSize: [MIN_TOUCH_TARGET_PX, MIN_TOUCH_TARGET_PX],
+      iconAnchor: [MIN_TOUCH_TARGET_PX / 2, MIN_TOUCH_TARGET_PX / 2],
+    });
+  }
 
-function createPinIcon(point: MapPoint): Leaflet.DivIcon {
-  return L.divIcon({
-    className: `pin${viewerState.selectedPointId === point.id ? ' es-elegido' : ''}`,
-    iconSize: [MIN_TOUCH_TARGET_PX, MIN_TOUCH_TARGET_PX],
-    iconAnchor: [MIN_TOUCH_TARGET_PX / 2, MIN_TOUCH_TARGET_PX / 2],
-    html: renderMiniSticker(point),
-  });
+  override createIcon(previousElement?: HTMLElement): HTMLElement {
+    const stopNumber = routeStopNumber(this.point.id);
+    const selectedClass = viewerState.selectedPointId === this.point.id ? ' es-elegido' : '';
+    this.options.className = `pin${selectedClass}${stopNumber ? ' es-parada' : ''}`;
+    this.options.html = `${renderMiniSticker(this.point)}${stopNumber ? `<span class="parada-numero" aria-hidden="true">${stopNumber}</span>` : ''}`;
+    return super.createIcon(previousElement);
+  }
 }
+
+const markersByPointId = new Map<string, PointMarker>();
 
 function getOrCreateMarker(point: MapPoint): PointMarker {
   const existingMarker = markersByPointId.get(point.id);
   if (existingMarker) return existingMarker;
-  const options = { icon: createPinIcon(point), keyboard: true, riseOnHover: true, pointId: point.id };
+  const options = { icon: new PinIcon(point), keyboard: true, riseOnHover: true, pointId: point.id };
   const marker = L.marker(point.latLng, options) as PointMarker;
   marker.on('add', () => marker.getElement()?.setAttribute('aria-label', pinLabel(point)));
   marker.on('click', () => selectPoint(point.id));
@@ -158,16 +176,17 @@ function getOrCreateMarker(point: MapPoint): PointMarker {
 }
 
 const clusteredPointIds = new Set<string>();
-/** The selected point's marker, placed outside the cluster. */
-let standalonePointId: string | null = null;
+/** Points whose marker is placed outside the clusters: the selected one and the stops of the route. */
+const standalonePointIds = new Set<string>();
 
 export function refreshPointMarker(point: MapPoint, { justStuck = false } = {}): void {
   const marker = markersByPointId.get(point.id);
   if (!marker) return;
   const isSelected = viewerState.selectedPointId === point.id;
-  marker.setIcon(createPinIcon(point));
+  marker.setIcon(new PinIcon(point));
   marker.getElement()?.setAttribute('aria-label', pinLabel(point));
-  marker.setZIndexOffset(isSelected ? 1000 : 0);
+  if (isSelected) marker.setZIndexOffset(1000);
+  else marker.setZIndexOffset(routeStopNumber(point.id) ? 500 : 0);
   marker.unbindTooltip();
   if (isSelected && leafletMap.hasLayer(marker)) {
     const numberPrefix = isCollectible(point) ? `${padTwoDigits(point.number)} · ` : '';
@@ -184,11 +203,40 @@ export function refreshPointMarker(point: MapPoint, { justStuck = false } = {}):
   if (justStuck) replayAnimation(marker.getElement()?.querySelector('.lamina'), 'pegando');
 }
 
+const isStandalone = (pointId: string): boolean =>
+  pointId === viewerState.selectedPointId || viewerState.routeStopIds.includes(pointId);
+
 const belongsInCluster = (point: MapPoint): boolean =>
   isShownByMissionFilter(point) &&
-  !viewerState.hiddenGroupIds.has(getCategory(point.categoryId).groupId) &&
+  !viewerState.hiddenGroupIds.has(point.groupId) &&
+  !(viewerState.onlyMissing && viewerState.stuckIds.has(point.id)) &&
   (!viewerState.openCategoryId || point.categoryId === viewerState.openCategoryId) &&
-  point.id !== viewerState.selectedPointId;
+  !isStandalone(point.id);
+
+/** Stickers that were just stuck or removed: redraws their pins and, with "Solo lo que me falta", takes them in or out. */
+export function refreshStuckMarkers(points: readonly MapPoint[], { justStuck = false } = {}): void {
+  if (viewerState.onlyMissing) syncPointMarkers();
+  for (const point of points) refreshPointMarker(point, { justStuck });
+}
+
+/** "Solo lo que me falta" changed: pins come in or out and the clusters that stay redraw their progress. */
+export function syncOnlyMissing(): void {
+  syncPointMarkers();
+  clusterGroup.refreshClusters();
+}
+
+const MARKER_CREATION_SLICE_MS = 16;
+
+/** Creates the markers the first sync will add, a few at a time, so creating thousands does not freeze the phone. */
+export async function createInitialMarkers(): Promise<void> {
+  let sliceStartMs = performance.now();
+  for (const point of catalog.points) {
+    if (belongsInCluster(point)) getOrCreateMarker(point);
+    if (performance.now() - sliceStartMs < MARKER_CREATION_SLICE_MS) continue;
+    await yieldToBrowser();
+    sliceStartMs = performance.now();
+  }
+}
 
 /** Brings the markers on the map in line with the filters and the selected point. */
 export function syncPointMarkers(): void {
@@ -196,11 +244,12 @@ export function syncPointMarkers(): void {
     syncRequestedDuringChunks = true;
     return;
   }
-  if (standalonePointId && standalonePointId !== viewerState.selectedPointId) {
-    const marker = markersByPointId.get(standalonePointId);
+  for (const pointId of standalonePointIds) {
+    if (isStandalone(pointId)) continue;
+    const marker = markersByPointId.get(pointId);
     marker?.unbindTooltip();
     marker?.remove();
-    standalonePointId = null;
+    standalonePointIds.delete(pointId);
   }
   const markersToAdd: PointMarker[] = [];
   const markersToRemove: PointMarker[] = [];
@@ -222,13 +271,13 @@ export function syncPointMarkers(): void {
     chunkedAddInProgress = leafletMap.hasLayer(clusterGroup);
     clusterGroup.addLayers(markersToAdd);
   }
-  const selectedId = viewerState.selectedPointId;
-  if (selectedId && standalonePointId !== selectedId && !isFaceDown(getPoint(selectedId))) {
-    getOrCreateMarker(getPoint(selectedId)).addTo(leafletMap);
-    standalonePointId = selectedId;
+  for (const pointId of [...viewerState.routeStopIds, viewerState.selectedPointId]) {
+    if (!pointId || standalonePointIds.has(pointId) || isFaceDown(getPoint(pointId))) continue;
+    getOrCreateMarker(getPoint(pointId)).addTo(leafletMap);
+    standalonePointIds.add(pointId);
     // If this sync arrived late (it waited for a chunked add), selectPoint() is gone: the permanent label and the
     // selected look are set here (Codex review 10, N7).
-    refreshPointMarker(getPoint(selectedId));
+    refreshPointMarker(getPoint(pointId));
   }
 }
 

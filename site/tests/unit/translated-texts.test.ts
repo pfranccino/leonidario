@@ -2,26 +2,18 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { renderNoteBody } from '../../src/viewer/album/note-html';
-import { preparePointsCatalog } from '../../src/viewer/data/points-catalog';
-import type { PointsCatalog, RawPointsData } from '../../src/viewer/data/points-model';
+import {
+  createEmptyCatalog,
+  noteOf,
+  preparePointsCatalog,
+  setTranslatedTexts,
+} from '../../src/viewer/data/points-catalog';
+import type { RawPointsData } from '../../src/viewer/data/points-model';
 
 const readJson = <Data>(path: string): Data => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as Data;
 
 const rawPointsData = readJson<RawPointsData>('../../src/data/leonida.json');
 const spanishTexts = readJson<{ idioma: string; huella: string; textos: string[] }>('../../src/data/textos-es.json');
-
-const createEmptyCatalog = (): PointsCatalog => ({
-  zones: [],
-  groups: [],
-  categories: [],
-  sources: [],
-  zonePolygons: [],
-  currentIdByOldId: {},
-  points: [],
-  places: [],
-  pointsById: new Map(),
-  pointsByZoneAndCategory: new Map(),
-});
 
 describe('translated notes (D-24, stage 3)', () => {
   it('textos-es.json comes from the current leonida.json: after an import, run translate_texts.py es', () => {
@@ -32,27 +24,30 @@ describe('translated notes (D-24, stage 3)', () => {
   });
 
   it('a translated note shows in Spanish and keeps its English original; the rest stay as they came', () => {
-    const catalog = preparePointsCatalog(
-      { ...rawPointsData, textosTraducidos: spanishTexts.textos },
-      createEmptyCatalog(),
-      'es',
-    );
-    const bank = catalog.pointsById.get('bank-013');
+    const catalog = preparePointsCatalog(rawPointsData, createEmptyCatalog(), 'es');
+    expect(setTranslatedTexts(spanishTexts.textos, catalog)).toBe(true);
+    const noteOfPoint = (id: string) => {
+      const point = catalog.pointsById.get(id);
+      return point && noteOf(point, catalog);
+    };
+    const bank = noteOfPoint('bank-013');
     expect(bank?.text).toMatch(/^Banco grande con billetes marcados.*Seguridad: Media/);
     expect(bank?.originalText).toMatch(/^Large bank with marked bills.*Security: Medium/);
-    const untranslated = catalog.points.find((point) => point.text && !point.originalText);
-    expect(untranslated?.text).toBe(
-      rawPointsData.textos[rawPointsData.puntos.find((row) => row[0] === untranslated?.id)?.[8] ?? -1],
-    );
+    const untranslatedIndex = spanishTexts.textos.indexOf('');
+    const untranslated = catalog.points.find((point) => point.textIndex === untranslatedIndex);
+    if (untranslated) {
+      expect(noteOf(untranslated, catalog)).toEqual({
+        text: rawPointsData.textos[untranslatedIndex],
+        originalText: null,
+      });
+    }
   });
 
   it('without the translations, or with ones of another length, every note is the original', () => {
-    const catalog = preparePointsCatalog(
-      { ...rawPointsData, textosTraducidos: spanishTexts.textos.slice(1) },
-      createEmptyCatalog(),
-      'es',
-    );
-    expect(catalog.points.every((point) => point.originalText === null)).toBe(true);
+    const catalog = preparePointsCatalog(rawPointsData, createEmptyCatalog(), 'es');
+    expect(catalog.points.every((point) => !noteOf(point, catalog)?.originalText)).toBe(true);
+    expect(setTranslatedTexts(spanishTexts.textos.slice(1), catalog)).toBe(false);
+    expect(catalog.points.every((point) => !noteOf(point, catalog)?.originalText)).toBe(true);
   });
 });
 

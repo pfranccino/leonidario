@@ -1,10 +1,12 @@
 // Viewer startup. The other modules only declare; here they are installed in order and the points are loaded.
 import pointsDataUrl from '../data/leonida.json?url';
 import { installAlbumPage, renderAlbumPage } from './album/album-page';
+import { readRouteFromLink, showLinkedRoute } from './album/category-route';
 import { requestMissingNearbyRefresh } from './album/missing-nearby';
 import { selectPoint } from './album/point-card';
 import { installAccountDialog } from './account/account-dialog';
 import { findElement, requireElement } from './core/dom';
+import { yieldToBrowser } from './core/scheduling';
 import { PREFERENCE_KEYS, readPreference, savePreference } from './core/preferences';
 import {
   catalog,
@@ -17,7 +19,7 @@ import {
   zoneExists,
 } from './data/points-catalog';
 import type { LatLng, RawPointsData } from './data/points-model';
-import { fetchTranslatedTexts } from './data/translated-texts';
+import { requestTranslatedTexts } from './data/translated-texts';
 import { installBottomSheet, setSheetHeightChangeListener, setSheetPosition } from './layout/bottom-sheet';
 import { installBaseTilesLayer } from './map/base-tiles-layer';
 import {
@@ -29,7 +31,8 @@ import {
   showZoneCenter,
   updateFarZoomClass,
 } from './map/map-view';
-import { installPointMarkers, syncPointMarkers } from './map/point-markers';
+import { createInitialMarkers, installPointMarkers, syncPointMarkers } from './map/point-markers';
+import { installOfflineCopy } from './offline/offline-copy';
 import { browserProgressStore } from './progress/browser-progress-store';
 import { takeLegacyDomainImport, type LegacyDomainImport } from './progress/legacy-domain-import';
 import {
@@ -48,7 +51,7 @@ import { installNewVersionNotice } from './ui/new-version-notice';
 import { installSearchDialog } from './ui/search-dialog';
 import { applyTheme, installThemeToggle } from './ui/theme-toggle';
 import { installToast, showToast } from './ui/toast';
-import { locale, text } from './core/i18n';
+import { text } from './core/i18n';
 
 const emptyStateElement = requireElement('#vacio');
 const legacyDomainImport = takeLegacyDomainImport();
@@ -154,7 +157,7 @@ function showPointsLoadError(): void {
   requireElement('#reintentar-datos').addEventListener('click', () => void loadViewer(), { once: true });
 }
 
-/** Applies the page's zone, ?cat= and ?punto= from the address. The query names are public URLs. */
+/** Applies the page's zone, ?cat=, ?recorrido= and ?punto= from the address. The query names are public URLs. */
 function applyLinkParameters(): string | null {
   const parameters = new URLSearchParams(location.search);
   const linkedCategory = parameters.get('cat');
@@ -163,15 +166,18 @@ function applyLinkParameters(): string | null {
     viewerState.openCategoryId = linkedCategory;
     viewerState.hiddenGroupIds.delete(getCategory(linkedCategory).groupId);
   }
+  readRouteFromLink(parameters.get('recorrido'));
   return parameters.get('punto');
 }
 
 async function loadViewer(): Promise<void> {
   emptyStateElement.hidden = false;
   emptyStateElement.innerHTML = `<p>${text.app.sortingStickers}</p>`;
-  const [rawPointsData, translatedTexts] = await Promise.all([fetchPointsData(), fetchTranslatedTexts(locale)]);
+  const rawPointsData = await fetchPointsData();
   if (!rawPointsData) return showPointsLoadError();
-  if (translatedTexts) rawPointsData.textosTraducidos = translatedTexts;
+  // The work is split so the phone paints and answers taps in between. The catalog and the saved progress go together:
+  // a tap between them would save an album without the stickers already stuck.
+  await yieldToBrowser();
   preparePointsCatalog(rawPointsData);
   drawMapLabels(rawPointsData.rotulos ?? []);
   viewerState.stuckIds = browserProgressStore.load(catalogIdResolver);
@@ -180,21 +186,28 @@ async function loadViewer(): Promise<void> {
   else renderSaveProgressNotice();
   const imported = await legacyDomainImport;
   if (imported) applyLegacyDomainImport(imported);
-  renderAboutCredits();
 
   const linkedPointId = applyLinkParameters();
-  syncPointMarkers();
+  await yieldToBrowser();
   renderAlbumPage();
+  await yieldToBrowser();
+  await createInitialMarkers();
+  syncPointMarkers();
   // An old link (/?zona=x) became /x without reloading: the document takes that region's metadata.
   if (location.pathname !== '/') syncPageMetadata();
   const zone = getZone(viewerState.zoneId);
   if (!opensOnWholeLeonida && !sameCenter(zone.center, initialCenter)) showZoneCenter(zone.center);
   updateFarZoomClass();
-  if (linkedPointId && catalog.pointsById.has(resolveCurrentId(linkedPointId))) {
+  const opensCard = linkedPointId !== null && catalog.pointsById.has(resolveCurrentId(linkedPointId));
+  showLinkedRoute({ moveMap: !opensCard });
+  if (opensCard) {
     selectPoint(linkedPointId, { moveFocus: false });
-  } else if (viewerState.openCategoryId) {
+  } else if (viewerState.openCategoryId && !viewerState.routeStopIds.length) {
     // A link to a category keeps it in view even if it is further down the index.
     findElement('.seccion.es-abierta')?.scrollIntoView({ block: 'start' });
   }
+  renderAboutCredits();
+  // Last: the notes only show in the card, which asks for them itself if it is opened before they arrive.
+  void requestTranslatedTexts().then(installOfflineCopy);
 }
 void loadViewer();

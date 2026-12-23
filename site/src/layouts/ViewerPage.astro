@@ -7,7 +7,6 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import '../styles/viewer.css';
 import pointsDataUrl from '../data/leonida.json?url';
-import { TRANSLATED_TEXTS_URL } from '../viewer/data/translated-texts';
 import bodyFontUrl from '../fonts/sofia-sans-v20-latin.woff2?url';
 import headingFontUrl from '../fonts/sofia-sans-extra-condensed-v6-latin.woff2?url';
 import { getZoneSummary, LEONIDA_SUMMARY, ZONE_SUMMARIES } from '../build/zone-summaries';
@@ -36,8 +35,6 @@ interface Props {
 }
 const { zoneId, path, locale, title: PAGE_TITLE, description: PAGE_DESCRIPTION } = Astro.props;
 const t = messagesFor(locale);
-// The notes in this page's language, when the sources' English needs a translation (D-24, stage 3).
-const translatedTextsUrl = TRANSLATED_TEXTS_URL[locale];
 const SITE_ORIGIN = 'https://leonidario.app';
 const canonicalUrl = `${SITE_ORIGIN}${localizedPath(path, locale)}`;
 const otherLocale: Locale = locale === 'en' ? 'es' : 'en';
@@ -93,6 +90,9 @@ const structuredData = {
     <title>{PAGE_TITLE}</title>
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png" />
+    <!-- With credentials: staging is behind Vercel's sign-in and the browser asks for the manifest without cookies. -->
+    <link rel="manifest" href={`/manifest-${locale}.webmanifest`} crossorigin="use-credentials" />
     <meta name="description" content={PAGE_DESCRIPTION} />
     <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)" />
@@ -128,7 +128,6 @@ const structuredData = {
     <link rel="preload" href={headingFontUrl} as="font" type="font/woff2" crossorigin />
     <!-- The points are requested right away, without waiting for the JavaScript: on a weak signal it saves over a second. -->
     <link rel="preload" href={pointsDataUrl} as="fetch" crossorigin />
-    {translatedTextsUrl && <link rel="preload" href={translatedTextsUrl} as="fetch" crossorigin />}
     <link rel="preconnect" href={tilesOrigin} />
     <!-- Vercel Web Analytics, Hobby plan: no cookies, 50,000 events a month. -->
     <script is:inline defer src="/_vercel/insights/script.js"></script>
@@ -235,13 +234,17 @@ const structuredData = {
         <div class="pagina" id="pagina">
           <section class="faltan" id="faltan" aria-labelledby="faltan-titulo">
             <div class="faltan-cabeza">
-              <h2 class="faltan-titulo" id="faltan-titulo">
+              <h2 class="faltan-titulo" id="faltan-titulo" tabindex="-1">
                 {t.layout.missingNearbyTitle}
               </h2>
               <button class="faltan-ver" type="button" id="faltan-ver">
                 {t.layout.viewByCategory}
               </button>
+              <button class="faltan-ver" type="button" id="recorrido-terminar" hidden>
+                {t.route.end}
+              </button>
             </div>
+            <p class="recorrido-nota" id="recorrido-nota" hidden></p>
             <ol class="faltan-lista cargando" id="faltan-lista"></ol>
           </section>
 

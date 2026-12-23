@@ -4,20 +4,29 @@ import { escapeHtml, safeHttpsUrl } from '../core/html';
 import { padTwoDigits } from '../core/format';
 import { replayAnimation } from '../core/animation';
 import { sideBySideLayoutQuery } from '../core/media-queries';
-import { catalog, getCategory, getPoint, getZone, isCollectible, resolveCurrentId } from '../data/points-catalog';
+import {
+  catalog,
+  getCategory,
+  getPoint,
+  getZone,
+  isCollectible,
+  noteOf,
+  resolveCurrentId,
+} from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
+import { areTranslatedTextsPending, requestTranslatedTexts } from '../data/translated-texts';
 import { setSheetPosition } from '../layout/bottom-sheet';
 import { equivalentZoom, flyTo, leafletMap } from '../map/map-view';
-import { refreshPointMarker, syncPointMarkers } from '../map/point-markers';
-import { saveBrowserProgress } from '../progress/save-progress-notice';
+import { refreshPointMarker, refreshStuckMarkers, syncPointMarkers } from '../map/point-markers';
 import { syncUrlWithView } from '../state/url-state';
-import { countStickers, isFaceDown, viewerState, visiblePointsIn, visiblePointsInZone } from '../state/viewer-state';
-import { recordStickerChangeForAccount } from '../sync/progress-sync';
+import { isFaceDown, routeStopNumber, viewerState } from '../state/viewer-state';
 import { renderIcon } from '../ui/icons';
 import { showToast } from '../ui/toast';
 import { renderAlbumPage } from './album-page';
+import { findNextRouteStop } from './category-route';
 import { findNextMissingNear } from './missing-nearby';
 import { renderNoteBody } from './note-html';
+import { announceStuck, recordSticker } from './stick-actions';
 import { renderSticker } from './sticker-html';
 import { text } from '../core/i18n';
 
@@ -29,14 +38,30 @@ const backButton = (zoneName: string): string =>
 
 /**
  * The source's note. Translated (D-24, stage 3), it says so and keeps the English original one tap away: the
- * translation is automatic and the original is what the source wrote.
+ * translation is automatic and the original is what the source wrote. The translations arrive after the points: until
+ * then the note waits, so it does not show in English and switch while someone reads it.
  */
 function renderNote(point: MapPoint): string {
-  if (!point.originalText) {
-    return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.noteTitle(point.source.name))}</p><div class="ficha-nota-texto" lang="en">${renderNoteBody(point.text)}</div></div>`;
+  const note = noteOf(point);
+  if (!note) return '';
+  if (areTranslatedTextsPending()) {
+    return `<div class="ficha-nota"><p class="ficha-nota-titulo">${text.card.noteLoading}</p></div>`;
   }
-  return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.translatedNoteTitle(point.source.name))}</p><div class="ficha-nota-texto">${renderNoteBody(point.text)}</div>
-    <details class="ficha-nota-original"><summary>${text.card.showOriginal}</summary><div class="ficha-nota-texto" lang="en">${renderNoteBody(point.originalText)}</div></details></div>`;
+  if (!note.originalText) {
+    return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.noteTitle(point.source.name))}</p><div class="ficha-nota-texto" lang="en">${renderNoteBody(note.text)}</div></div>`;
+  }
+  return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.translatedNoteTitle(point.source.name))}</p><div class="ficha-nota-texto">${renderNoteBody(note.text)}</div>
+    <details class="ficha-nota-original"><summary>${text.card.showOriginal}</summary><div class="ficha-nota-texto" lang="en">${renderNoteBody(note.originalText)}</div></details></div>`;
+}
+
+/** Asks for the translations if they are missing and, when they arrive, changes only the note of the open card. */
+function completeNoteWhenTranslated(point: MapPoint): void {
+  if (point.textIndex < 0 || catalog.translatedTexts) return;
+  void requestTranslatedTexts().then(() => {
+    if (viewerState.selectedPointId !== point.id || isFaceDown(point)) return;
+    const noteElement = findElement('.ficha-nota', cardElement);
+    if (noteElement) noteElement.outerHTML = renderNote(point);
+  });
 }
 
 // Face-down sticker: the category and zone show, never the name or the note, until the person decides.
@@ -60,11 +85,12 @@ function renderFaceDownCard(point: MapPoint): void {
 // With the sticker stuck, the "La encontré" spot shows the next missing one nearby: an extra tap opens another sticker
 // instead of removing the one you just stuck.
 function renderActionAfterSticking(point: MapPoint): string {
-  const nextMissing = findNextMissingNear(point);
+  const nextStop = findNextRouteStop(point);
+  const nextMissing = nextStop ?? findNextMissingNear(point);
   if (!nextMissing)
     return `<button class="boton boton-secundario" type="button" data-accion="volver">${text.card.backToPage}</button>`;
   return `<button class="boton boton-principal" type="button" data-accion="siguiente" data-punto-siguiente="${escapeHtml(nextMissing.id)}">
-    ${text.card.nextMissingNearby}</button>`;
+    ${nextStop ? text.route.goToStop(routeStopNumber(nextStop.id)) : text.card.nextMissingNearby}</button>`;
 }
 
 /** Definition-list rows of the card: [term, already-escaped HTML]. */
@@ -103,7 +129,6 @@ export function renderPointCard(point: MapPoint): void {
   const actionsHtml = collectible
     ? `<div class="ficha-acciones">${stuck ? renderActionAfterSticking(point) : stickButton}</div>`
     : `<p class="ficha-lugar">${text.card.placeNotSticker}</p>`;
-  const noteHtml = point.text ? renderNote(point) : '';
   cardElement.innerHTML = `
     <div class="ficha-cabeza">
       ${backButton(zone.name)}
@@ -117,7 +142,8 @@ export function renderPointCard(point: MapPoint): void {
       </div>
     </div>
     ${actionsHtml}
-    ${noteHtml}`;
+    ${renderNote(point)}`;
+  completeNoteWhenTranslated(point);
 }
 
 const focusCardTitle = (): void => findElement('#ficha-nombre')?.focus({ preventScroll: true });
@@ -166,33 +192,18 @@ export function closePointCard(): void {
 }
 
 export function stickPoint(point: MapPoint): void {
-  viewerState.stuckIds.add(point.id);
-  saveBrowserProgress();
-  void recordStickerChangeForAccount(point.id, 1);
+  recordSticker(point, true);
   renderAlbumPage({ bounceCounter: true });
   replayAnimation(findElement('.ficha .lamina--grande'), 'pegando');
-  refreshPointMarker(point, { justStuck: true });
+  refreshStuckMarkers([point], { justStuck: true });
   findElement('.ficha-acciones .boton')?.focus({ preventScroll: true });
-  const zone = getZone(point.zoneId);
-  const zoneCounts = countStickers(visiblePointsInZone(point.zoneId));
-  const categoryCounts = countStickers(visiblePointsIn(point.zoneId, point.categoryId));
-  if (zoneCounts.stuck === zoneCounts.total) {
-    showToast(text.card.zoneComplete(zone.name));
-  } else if (categoryCounts.stuck === categoryCounts.total) {
-    showToast(text.card.categoryComplete(getCategory(point.categoryId).name, zone.name));
-  } else {
-    showToast(text.card.stuckToast, {
-      action: { label: text.card.undo, run: () => unstickPoint(point, { undoing: true }) },
-    });
-  }
+  announceStuck(point, () => unstickPoint(point, { undoing: true }));
 }
 
 export function unstickPoint(point: MapPoint, { undoing = false } = {}): void {
-  viewerState.stuckIds.delete(point.id);
-  saveBrowserProgress();
-  void recordStickerChangeForAccount(point.id, 0);
+  recordSticker(point, false);
   renderAlbumPage();
-  refreshPointMarker(point);
+  refreshStuckMarkers([point]);
   findElement('[data-accion="pegar"]')?.focus({ preventScroll: true });
   showToast(undoing ? text.card.undoneToast : text.card.unstuckToast);
 }

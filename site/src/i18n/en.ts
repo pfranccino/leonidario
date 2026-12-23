@@ -4,6 +4,8 @@ import type { Messages } from './es';
 
 const numberFormat = new Intl.NumberFormat('en');
 const number = (value: number): string => numberFormat.format(value);
+const decimalFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
+const decimal = (value: number): string => decimalFormat.format(value);
 const plural = (count: number, one: string, many: string): string => (count === 1 ? one : many);
 
 export const en: Messages = {
@@ -96,6 +98,7 @@ export const en: Messages = {
     pinPlace: (name: string, category: string, unverifiedNote: string) => `${name}. ${category}${unverifiedNote}.`,
     pinSticker: (category: string, numberText: string, name: string, stuck: boolean, unverifiedNote: string) =>
       `${category}, number ${numberText}: ${name}. ${stuck ? 'Stuck' : 'Missing'}${unverifiedNote}.`,
+    stickDirectly: (numberText: string, name: string) => `Stick ${numberText}, ${name}, without opening it`,
     slotPlace: (visibleText: string, category: string, unverifiedNote: string) =>
       `${visibleText}. ${category}${unverifiedNote}.`,
     slotSticker: (visibleText: string, category: string, stuck: boolean, unverifiedNote: string) =>
@@ -129,6 +132,7 @@ export const en: Messages = {
     placeNotSticker: 'This is a place on the map, not a sticker: it does not count for your album.',
     noteTitle: (sourceName: string) => `Note from ${sourceName}`,
     translatedNoteTitle: (sourceName: string) => `Note from ${sourceName}, machine-translated from English`,
+    noteLoading: 'Loading the note…',
     showOriginal: 'Show the English original',
     sharePoint: 'Share this point',
     share: 'Share',
@@ -170,6 +174,10 @@ export const en: Messages = {
     groupPlacesInZone: (all: number) => `${all} in this area, they don’t count for the album`,
     groupVisible: 'Shown on the map and the page.',
     groupHidden: 'Hidden on the map and the page.',
+    onlyMissing: 'Only what I’m missing',
+    onlyMissingDescription: 'Hides the stickers you already stuck from the map. They stay in the album.',
+    onlyMissingOnToast: 'The map shows only what you are missing.',
+    onlyMissingOffToast: 'The map shows stuck stickers again too.',
     missionsShownToast: 'Missions in sight. At your own risk.',
     missionsHiddenToast: 'Missions hidden. The story stays intact.',
   },
@@ -179,6 +187,18 @@ export const en: Messages = {
     missingInZone: (zoneName: string) => `Missing in ${zoneName}`,
     missingNearby: 'Missing nearby',
     missingHere: (count: number) => `${number(count)} missing here`,
+  },
+
+  route: {
+    startWithNearest: (count: number) => `Route through the nearest ${number(count)}`,
+    startWithAll: (count: number) => `Route through the ${number(count)} missing`,
+    title: (stuck: number, total: number) => `Route: ${stuck} of ${total}`,
+    completeTitle: 'Route complete',
+    completeToast: (total: number) => `You stuck all ${total} on the route.`,
+    distanceNote: (meters: number) => `About ${decimal(meters / 1000)} km in a straight line.`,
+    end: 'End route',
+    stop: (stopNumber: number) => `Stop ${stopNumber}`,
+    goToStop: (stopNumber: number) => `Go to stop ${stopNumber}`,
   },
 
   search: {
@@ -294,6 +314,7 @@ export const en: Messages = {
     loading: 'Unfolding the map',
     notLoaded: 'The map did not load.',
     partMissing: 'Part of the map is missing.',
+    goToZone: (zoneName: string) => `Go to ${zoneName}`,
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     clusterLabel: (stuck: number, collectible: number) =>
@@ -303,6 +324,7 @@ export const en: Messages = {
   app: {
     newVersion: 'There is a new version of the map.',
     reload: 'Reload',
+    offline: 'No connection: you are using the saved copy. What you stick stays in this browser.',
     legacyImportFailed: ' We could not bring your progress from the old address, but it is still there, untouched.',
     legacyImportedOne: ' We brought your stuck sticker.',
     legacyImportedMany: (count: number) => ` We brought your ${number(count)} stuck stickers.`,
