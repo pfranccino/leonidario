@@ -1515,22 +1515,23 @@ button {
   text-underline-offset: 3px;
 }
 
-/* La nota viene de la fuente y en su idioma: una línea de 1 px y su título la separan del texto del sitio. */
+/* The note is what tells how to find it: it goes right under the data, and its credit after it. */
 .ficha-nota {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--linea);
+  margin-top: 14px;
 }
-.ficha-nota-titulo {
-  margin: 0 0 2px;
-  font-size: 13px;
-  font-weight: 600;
+.ficha-nota > p {
+  margin: 0;
+  font-size: 14px;
   color: var(--tinta-2);
+}
+.ficha-nota .ficha-nota-credito {
+  margin-top: 6px;
+  font-size: 13px;
 }
 .ficha-nota-texto {
   max-width: 60ch;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.45;
 }
 .ficha-nota-texto p {
   margin: 0;
@@ -1546,7 +1547,7 @@ button {
 }
 /* The English original of a translated note: closed, one tap away. */
 .ficha-nota-original {
-  margin-top: 8px;
+  margin-top: 2px;
   color: var(--tinta-2);
 }
 .ficha-nota-original summary {
@@ -1558,7 +1559,8 @@ button {
   margin-top: 4px;
 }
 
-/* La acción va antes de la descripción y a todo el ancho: con la hoja asomada se alcanza con el pulgar. */
+/* The action closes the card, full width. It sticks to the visible edge of the sheet, so the thumb reaches it without
+   scrolling however long the note is. */
 .ficha-acciones {
   display: grid;
   margin-top: 14px;
@@ -1572,7 +1574,7 @@ button {
      por la franja y el contenido no asoma por debajo. */
   bottom: calc(-24px - env(safe-area-inset-bottom));
   margin-inline: -16px;
-  padding: 10px 16px calc(12px + 24px + env(safe-area-inset-bottom));
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
   margin-bottom: calc(-24px - env(safe-area-inset-bottom));
   background: var(--hoja);
   border-top: 1px solid var(--linea);
@@ -2124,7 +2126,8 @@ body[data-ir-zona] .aviso-toast {
   height: 32px;
   color: var(--tinta-2);
 }
-.resultado-lugar .ico {
+.resultado-lugar .ico,
+.resultado-lugar .glifo {
   width: 22px;
   height: 22px;
 }
@@ -2366,7 +2369,8 @@ body[data-ir-zona] .aviso-toast {
 }
 .acerca-texto .cuenta-error {
   padding: 10px 12px;
-  border-left: 4px solid var(--tinta);
+  border: 1.5px solid var(--linea-fuerte);
+  border-radius: var(--radio);
   background: var(--hoja-2);
   color: var(--tinta);
 }

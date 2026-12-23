@@ -163,8 +163,8 @@ export const en: Messages = {
     hiddenNumber: (numberText: string) => `Number ${numberText}: `,
     foundIt: 'Found it',
     placeNotSticker: 'This is a place on the map, not a sticker: it does not count for your album.',
-    noteTitle: (sourceName: string) => `Note from ${sourceName}`,
-    translatedNoteTitle: (sourceName: string) => `Note from ${sourceName}, machine-translated from English`,
+    noteCredit: (sourceLinkHtml: string) => `Note from ${sourceLinkHtml}`,
+    translatedNoteCredit: (sourceLinkHtml: string) => `Note from ${sourceLinkHtml}, machine-translated from English`,
     noteLoading: 'Loading the note…',
     noteFailed: 'The note could not be loaded. Open the point again to retry.',
     showOriginal: 'Show the English original',
@@ -266,6 +266,7 @@ export const en: Messages = {
     prompt: (count: number) => `Type a neighborhood or the name of something among Leonida’s ${number(count)} points.`,
     notLoaded: 'The points have not loaded yet.',
     goOnMap: 'Go on the map',
+    wholeCategory: (count: number) => `Category · ${number(count)} in Leonida · See all`,
     stuck: 'stuck',
     placeKinds: {
       district: 'Map area',

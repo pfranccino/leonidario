@@ -163,8 +163,8 @@ export const es = {
     hiddenNumber: (numberText: string) => `Número ${numberText}: `,
     foundIt: 'La encontré',
     placeNotSticker: 'Es un lugar del mapa, no una lámina: no cuenta para tu álbum.',
-    noteTitle: (sourceName: string) => `Nota de ${sourceName}, en inglés`,
-    translatedNoteTitle: (sourceName: string) => `Nota de ${sourceName}, traducida automáticamente del inglés`,
+    noteCredit: (sourceLinkHtml: string) => `Nota de ${sourceLinkHtml}, en inglés`,
+    translatedNoteCredit: (sourceLinkHtml: string) => `Nota de ${sourceLinkHtml}, traducida automáticamente del inglés`,
     noteLoading: 'Cargando la nota…',
     noteFailed: 'No se pudo cargar la nota. Vuelve a abrir el punto para intentarlo otra vez.',
     showOriginal: 'Ver el original en inglés',
@@ -267,6 +267,7 @@ export const es = {
     prompt: (count: number) => `Escribe un barrio o el nombre de algo entre los ${number(count)} puntos de Leonida.`,
     notLoaded: 'Los puntos todavía no cargan.',
     goOnMap: 'Ir en el mapa',
+    wholeCategory: (count: number) => `Categoría · ${number(count)} en Leonida · Ver todo`,
     stuck: 'pegada',
     placeKinds: {
       district: 'Zona del mapa',
