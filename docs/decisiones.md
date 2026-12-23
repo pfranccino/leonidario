@@ -489,4 +489,4 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   - Un error en `sw.js` queda en el navegador de cada persona hasta su próxima visita. `site/README.md` dice cómo apagarlo.
   - En iOS, la aplicación agregada a la pantalla de inicio guarda sus datos aparte de Safari: el progreso local no pasa solo, hay que entrar con la cuenta.
   - Entrar con Google dentro de la aplicación instalada no está probado en un teléfono.
-- Pendiente de ti: si `/privacidad` y `/en/privacy` deben nombrar la copia y las preferencias nuevas del navegador (grupos ocultos y "Solo lo que me falta"). Cambiar ese texto cambia su fecha y pide aceptar los términos de nuevo.
+- `/privacidad` y `/en/privacy` nombran desde el 23 dic 2026 la copia y las preferencias nuevas del navegador (grupos ocultos y "Solo lo que me falta"), a pedido de Paul. Cambió la fecha de los textos, no `TERMS_VERSION`: son datos que no salen del navegador y no piden un consentimiento nuevo.
