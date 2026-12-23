@@ -57,9 +57,10 @@ test('after one visit, the map opens without a connection and keeps what is stuc
   await turnServerOff();
   await context.setOffline(true);
 
-  // A card, with its translated note, and then a region never visited: everything comes from the copy.
+  // A card, with its translated note and the original, and then a region never visited: everything comes from the copy.
   await page.goto(`${siteUrl}/vice-city?punto=bank-013`);
   await expect(page.locator('#ficha .ficha-nota')).toContainText('Seguridad: Media');
+  await expect(page.locator('#ficha .ficha-nota-original')).toContainText('Security: Medium');
   await page.goto(`${siteUrl}/grassrivers?cat=flamencos`);
   await expect(page.locator('#zona-nombre')).toHaveText('Grassrivers');
   await expect(page.locator('#toast')).toContainText('Sin conexión');

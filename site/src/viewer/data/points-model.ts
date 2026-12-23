@@ -2,6 +2,7 @@
 // (design/tools/import_sources.py); the rest is the model the viewer works with.
 //
 // DATA FORMAT: the raw JSON keys are in Spanish (zonas, puntos…); only RawPointsData and its parts use them.
+import type { Locale } from '../../i18n/locale';
 
 export type LatLng = [number, number];
 
@@ -138,7 +139,8 @@ export interface RawPointsData {
   tipos: string[];
   /** The same types in English, index by index (D-24). */
   tiposEn?: string[];
-  textos: string[];
+  /** Fingerprint of the notes in textos-en.json, which the points reference by index. */
+  huellaTextos: string;
   puntos: RawPoint[];
 }
 
@@ -156,7 +158,7 @@ export interface MapPoint {
   /** Name for the sticker, without the repeated type. */
   shortName: string;
   type: string | null;
-  /** Position of its note in the catalog's texts; -1 without a note. noteOf() reads it. */
+  /** Position of its note in the catalog's note texts; -1 without a note. noteOf() reads it. */
   textIndex: number;
   area: string;
   source: DataSource;
@@ -173,7 +175,8 @@ export interface MapPoint {
 export interface PointNote {
   /** The note as the card shows it: translated into the page's language when there is a translation. */
   text: string;
-  /** The source's English note when text is a translation; null when text is already the original. */
+  isTranslation: boolean;
+  /** The source's English note when text is a translation; null while it has not arrived, or when text is already it. */
   originalText: string | null;
 }
 
@@ -187,13 +190,15 @@ export interface PointsCatalog {
   /** Old id → current id. */
   currentIdByOldId: Record<string, string>;
   points: MapPoint[];
-  /** The sources' notes, in English. */
-  texts: string[];
+  /** The language the catalog was prepared for. */
+  locale: Locale;
+  /** How many different notes the points reference. */
+  noteCount: number;
   /**
-   * The notes in the page's language, index by index with texts; "" where a note is not translated yet. null until
-   * they arrive from textos-<language>.json (D-24, stage 3).
+   * The notes by language, index by index with the points' textIndex, as each textos-<language>.json arrives after the
+   * points. "en" is what the sources wrote; in the others, "" is a note not translated yet (D-24, stage 3).
    */
-  translatedTexts: string[] | null;
+  noteTexts: Partial<Record<Locale, string[]>>;
   /** The names over the map, for the search. */
   places: MapPlace[];
   pointsById: Map<string, MapPoint>;

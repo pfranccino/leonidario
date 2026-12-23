@@ -19,7 +19,7 @@ import {
   zoneExists,
 } from './data/points-catalog';
 import type { LatLng, RawPointsData } from './data/points-model';
-import { requestTranslatedTexts } from './data/translated-texts';
+import { requestNoteTexts } from './data/note-texts';
 import { installBottomSheet, setSheetHeightChangeListener, setSheetPosition } from './layout/bottom-sheet';
 import { installBaseTilesLayer } from './map/base-tiles-layer';
 import {
@@ -208,6 +208,6 @@ async function loadViewer(): Promise<void> {
   }
   renderAboutCredits();
   // Last: the notes only show in the card, which asks for them itself if it is opened before they arrive.
-  void requestTranslatedTexts().then(installOfflineCopy);
+  void requestNoteTexts().then(installOfflineCopy);
 }
 void loadViewer();

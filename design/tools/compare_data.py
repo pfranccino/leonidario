@@ -5,6 +5,9 @@ ends up formatted in the pull request.
 
 Usage: python compare_data.py <before.json> <after.json> <textos-es.json> --summary <file>
 
+The English notes live in textos-en.json; leonida.json carries their fingerprint (huellaTextos), so a change that only
+touches notes counts as a change here.
+
 In GitHub Actions it sets the step output points_changed: false when the two files only differ in their date.
 """
 import argparse

@@ -14,7 +14,7 @@ import {
   resolveCurrentId,
 } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
-import { areTranslatedTextsPending, requestTranslatedTexts } from '../data/translated-texts';
+import { areNoteTextsPending, hasAllNoteTexts, requestNoteTexts } from '../data/note-texts';
 import { setSheetPosition } from '../layout/bottom-sheet';
 import { equivalentZoom, flyTo, leafletMap } from '../map/map-view';
 import { refreshPointMarker, refreshStuckMarkers, syncPointMarkers } from '../map/point-markers';
@@ -38,26 +38,33 @@ const backButton = (zoneName: string): string =>
 
 /**
  * The source's note. Translated (D-24, stage 3), it says so and keeps the English original one tap away: the
- * translation is automatic and the original is what the source wrote. The translations arrive after the points: until
- * then the note waits, so it does not show in English and switch while someone reads it.
+ * translation is automatic and the original is what the source wrote. The notes arrive after the points: until then
+ * the note waits, so it does not show in English and switch while someone reads it.
  */
 function renderNote(point: MapPoint): string {
+  if (point.textIndex < 0) return '';
   const note = noteOf(point);
-  if (!note) return '';
-  if (areTranslatedTextsPending()) {
-    return `<div class="ficha-nota"><p class="ficha-nota-titulo">${text.card.noteLoading}</p></div>`;
-  }
-  if (!note.originalText) {
+  if (!note?.isTranslation && areNoteTextsPending()) return renderNoteStatus(text.card.noteLoading);
+  if (!note) return renderNoteStatus(text.card.noteFailed);
+  if (!note.isTranslation) {
     return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.noteTitle(point.source.name))}</p><div class="ficha-nota-texto" lang="en">${renderNoteBody(note.text)}</div></div>`;
   }
-  return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.translatedNoteTitle(point.source.name))}</p><div class="ficha-nota-texto">${renderNoteBody(note.text)}</div>
-    <details class="ficha-nota-original"><summary>${text.card.showOriginal}</summary><div class="ficha-nota-texto" lang="en">${renderNoteBody(note.originalText)}</div></details></div>`;
+  return `<div class="ficha-nota"><p class="ficha-nota-titulo">${escapeHtml(text.card.translatedNoteTitle(point.source.name))}</p><div class="ficha-nota-texto">${renderNoteBody(note.text)}</div>${renderOriginalNote(note.originalText)}</div>`;
 }
 
-/** Asks for the translations if they are missing and, when they arrive, changes only the note of the open card. */
-function completeNoteWhenTranslated(point: MapPoint): void {
-  if (point.textIndex < 0 || catalog.translatedTexts) return;
-  void requestTranslatedTexts().then(() => {
+const renderNoteStatus = (message: string): string =>
+  `<div class="ficha-nota"><p class="ficha-nota-titulo">${message}</p></div>`;
+
+const renderOriginalNote = (originalText: string | null): string =>
+  originalText
+    ? `
+    <details class="ficha-nota-original"><summary>${text.card.showOriginal}</summary><div class="ficha-nota-texto" lang="en">${renderNoteBody(originalText)}</div></details>`
+    : '';
+
+/** Asks for the notes if any is missing and, as they arrive, changes only the note of the open card. */
+function completeNoteWhenTextsArrive(point: MapPoint): void {
+  if (point.textIndex < 0 || hasAllNoteTexts()) return;
+  void requestNoteTexts(() => {
     if (viewerState.selectedPointId !== point.id || isFaceDown(point)) return;
     const noteElement = findElement('.ficha-nota', cardElement);
     if (noteElement) noteElement.outerHTML = renderNote(point);
@@ -143,7 +150,7 @@ export function renderPointCard(point: MapPoint): void {
     </div>
     ${actionsHtml}
     ${renderNote(point)}`;
-  completeNoteWhenTranslated(point);
+  completeNoteWhenTextsArrive(point);
 }
 
 const focusCardTitle = (): void => findElement('#ficha-nombre')?.focus({ preventScroll: true });
