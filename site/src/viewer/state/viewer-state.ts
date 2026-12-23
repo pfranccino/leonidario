@@ -1,10 +1,16 @@
 // The viewer's shared state: what the person is looking at and what they have stuck.
 import { catalog, isCollectible, zoneCategoryKey } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
-import { PREFERENCE_KEYS, readPreference } from '../core/preferences';
+import { PREFERENCE_KEYS, readPreference, savePreference } from '../core/preferences';
 
 /** Sticker slots drawn at once in a large category. */
 export const SLOTS_PER_PAGE = 48;
+
+/** Places are not stickers and start hidden. */
+const DEFAULT_HIDDEN_GROUP_IDS = 'lugares';
+
+const readHiddenGroupIds = (): Set<string> =>
+  new Set((readPreference(PREFERENCE_KEYS.hiddenGroups) ?? DEFAULT_HIDDEN_GROUP_IDS).split(',').filter(Boolean));
 
 export type SheetPosition = 'minima' | 'asomada' | 'abierta';
 
@@ -14,14 +20,18 @@ export const viewerState = {
   /** Category open on the page; the map shows only that one. */
   openCategoryId: null as string | null,
   visibleSlotCount: SLOTS_PER_PAGE,
-  /** Hidden groups: places are not stickers and start hidden. */
-  hiddenGroupIds: new Set(['lugares']),
+  /** Hidden groups, as the person left them on their last visit. */
+  hiddenGroupIds: readHiddenGroupIds(),
   missionsVisible: readPreference(PREFERENCE_KEYS.missions) === 'visibles',
   stuckIds: new Set<string>(),
   /** Missions the person chose to see one by one, only during this visit. */
   revealedMissionIds: new Set<string>(),
   sheetPosition: 'asomada' as SheetPosition,
 };
+
+/** Remembers the hidden groups for the next visit. A link that opens a category shows its group without saving it. */
+export const saveHiddenGroups = (): void =>
+  savePreference(PREFERENCE_KEYS.hiddenGroups, [...viewerState.hiddenGroupIds].join(','));
 
 /** Whatever mentions missions or the story shows only if the person asks for it ("Misiones" switch). */
 export const isShownByMissionFilter = (point: MapPoint): boolean => viewerState.missionsVisible || !point.isMission;

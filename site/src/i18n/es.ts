@@ -296,6 +296,7 @@ export const es = {
     loading: 'Desplegando el mapa',
     notLoaded: 'No cargó el mapa.',
     partMissing: 'Falta una parte del mapa.',
+    goToZone: (zoneName: string) => `Ir a ${zoneName}`,
     zoomIn: 'Acercar',
     zoomOut: 'Alejar',
     clusterLabel: (stuck: number, collectible: number) =>
