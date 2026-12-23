@@ -19,11 +19,12 @@ export function pathWithoutLocale(path: string): string {
   return path.startsWith('/en/') ? path.slice(3) : path;
 }
 
-/** The legal and licence pages have their own name in each language. */
+/** The text pages have their own name in each language. */
 export const TEXT_PAGE_PATHS = {
   terms: { es: '/terminos', en: '/en/terms' },
   privacy: { es: '/privacidad', en: '/en/privacy' },
   licenses: { es: '/licencias', en: '/en/licenses' },
+  categories: { es: '/categorias', en: '/en/categories' },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 /** Language of the page the viewer runs in: the lang of <html>. Outside a browser (tests), Spanish. */

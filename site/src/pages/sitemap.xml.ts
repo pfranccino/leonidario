@@ -1,5 +1,6 @@
 // Sitemap for search engines. Lists the public pages, one per region included; built as a static file.
 import type { APIRoute } from 'astro';
+import { CATEGORY_PAGE_PATHS } from '../build/category-pages';
 import { ZONE_SUMMARIES } from '../build/zone-summaries';
 import { LOCALES, localizedPath, TEXT_PAGE_PATHS } from '../i18n/locale';
 
@@ -10,6 +11,7 @@ const MAP_PAGE_PATHS = ['/', ...ZONE_SUMMARIES.map((zone) => `/${zone.id}`)];
 const PUBLIC_PAGE_PATHS = [
   ...LOCALES.flatMap((locale) => MAP_PAGE_PATHS.map((path) => localizedPath(path, locale))),
   ...Object.values(TEXT_PAGE_PATHS).flatMap((paths) => LOCALES.map((locale) => paths[locale])),
+  ...CATEGORY_PAGE_PATHS,
 ];
 
 export const GET: APIRoute = ({ site }) => {

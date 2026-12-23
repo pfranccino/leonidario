@@ -1,0 +1,18 @@
+---
+// The page of each category (/categoria/flamencos, ...). The English twin is en/category/[slug].astro (D-24).
+import { CATEGORY_PAGES, type CategoryPage } from '../../build/category-pages';
+import CategoryListPage from '../../layouts/CategoryListPage.astro';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return CATEGORY_PAGES.es.map((category) => ({
+    params: { slug: category.paths.es.split('/').at(-1) },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props as { category: CategoryPage };
+---
+
+<CategoryListPage category={category} locale="es" />
