@@ -121,6 +121,7 @@ Los tipos se traducen al español en el importador. Los nombres propios y las no
 - Un lugar de Open GTA 6 Map que repite una ubicación con el mismo nombre a menos de 1 unidad, o que declara `same_as`, se descarta (85).
 - Un lugar de gtadb con el mismo id que uno de Open GTA 6 Map ya está adentro (1.021). Con el mismo nombre a menos de 1,5 unidades de otro punto, se descarta (273).
 - Un punto de gta6map que coincide con gtadb por identificador o dirección real, o por nombre a menos de 3 unidades, se descarta.
+- Las correcciones revisadas a mano están en `map/correcciones.json` (D-27): repetidos que ninguna regla detecta y puntos que van en otra categoría. Se aplican en cada importación.
 
 Los ids de origen se conservan tal cual (`cocaine-flamingo-016`, `L1030`, `gm-b123`), y el progreso de cada persona se guarda con esos ids. Cuando un lugar se descarta por ser el mismo que otro, su id queda como alias del que quedó (358 alias, en `alias` del archivo de datos): un enlace o un progreso viejo llevan al punto correcto. El prototipo tampoco borra del progreso los ids que hoy no están en los datos; los conserva por si vuelven. Lo que todavía no está resuelto es que una fuente cambie un id por su cuenta: para eso D-18 pide un registro de identidad propio en la Etapa 2.
 

@@ -106,6 +106,28 @@ describe('points catalog', () => {
     expect(resolveCurrentId('L3957', pointsCatalog.currentIdByOldId)).toBe('fence-008');
   });
 
+  it('applies the own corrections: a duplicate leads to the point it repeats (map/correcciones.json)', () => {
+    const corrections = JSON.parse(
+      readFileSync(new URL('../../../map/correcciones.json', import.meta.url), 'utf8'),
+    ) as { duplicates: Record<string, { of: string }>; categories: Record<string, { category: string }> };
+    for (const [duplicateId, { of: keptId }] of Object.entries(corrections.duplicates)) {
+      if (!pointsCatalog.pointsById.has(keptId)) continue; // the source removed it: the correction no longer applies
+      expect(pointsCatalog.pointsById.has(duplicateId)).toBe(false);
+      expect(resolveCurrentId(duplicateId, pointsCatalog.currentIdByOldId)).toBe(keptId);
+    }
+    for (const [pointId, { category }] of Object.entries(corrections.categories)) {
+      const point = pointsCatalog.pointsById.get(pointId);
+      if (point) expect(point.categoryId).toBe(category);
+    }
+  });
+
+  it('has no more flamingos than the 125 the game counts', () => {
+    // More than 125 after an update means a repeated one: compare it with the list of D-27 and correct it there.
+    const flamingoCount = pointsCatalog.points.filter((point) => point.categoryId === 'flamencos').length;
+    expect(flamingoCount).toBeGreaterThan(100);
+    expect(flamingoCount).toBeLessThanOrEqual(125);
+  });
+
   it('proximity alone does not merge different places', () => {
     for (const id of ['L91', 'L1716', 'L2245']) expect(pointsCatalog.pointsById.has(id)).toBe(true);
   });
