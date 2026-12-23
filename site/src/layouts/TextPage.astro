@@ -2,6 +2,7 @@
 // Layout of the text pages. Static: they ship with the rest of the site and query nothing. Each one exists in Spanish
 // and in English (D-24), with its own address in each.
 import '../styles/text-page.css';
+import { messagesFor } from '../i18n';
 import { HTML_LANG, LANGUAGE_NAMES, LOCALES, localizedPath, OG_LOCALE, type Locale } from '../i18n/locale';
 
 interface Props {
@@ -35,7 +36,9 @@ const backToMap = locale === 'en' ? '← Back to the map' : '← Volver al mapa'
     <meta property="og:locale" content={OG_LOCALE[locale]} />
     <meta property="og:title" content={`${title} | Leonidario`} />
     <meta property="og:description" content={description} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={`${SITE_ORIGIN}/compartir.jpg`} />
+    <meta property="og:image:alt" content={messagesFor(locale).pages.shareImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png" />

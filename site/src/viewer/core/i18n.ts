@@ -8,5 +8,5 @@ export const text = MESSAGES[locale];
 /** The address of a page of the site in this page's language: '/vice-city' → '/en/vice-city' in English. */
 export const pagePath = (path: string): string => localizedPath(path, locale);
 
-/** The legal and licence pages in this page's language. */
+/** The text pages in this page's language. */
 export const textPagePath = (page: keyof typeof TEXT_PAGE_PATHS): string => TEXT_PAGE_PATHS[page][locale];

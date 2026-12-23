@@ -1,6 +1,6 @@
 // The "Acerca" dialog: credits for the data sources and the glyphs, and erasing the progress.
 import { requireElement } from '../core/dom';
-import { escapeHtml, safeHttpsUrl } from '../core/html';
+import { escapeHtml } from '../core/html';
 import { formatNumber } from '../core/format';
 import { catalog, getPoint } from '../data/points-catalog';
 import { renderAlbumPage } from '../album/album-page';
@@ -10,7 +10,8 @@ import { saveBrowserProgress } from '../progress/save-progress-notice';
 import { viewerState } from '../state/viewer-state';
 import { isSyncingWithAccount, resetAccountAlbum } from '../sync/progress-sync';
 import { showToast } from './toast';
-import { text } from '../core/i18n';
+import { locale, text } from '../core/i18n';
+import { externalLink, sourceCreditHtml } from '../../i18n/source-credit';
 
 const GLYPH_AUTHOR_NAMES: Record<string, string> = {
   lorc: 'Lorc',
@@ -22,24 +23,8 @@ const GLYPH_AUTHOR_NAMES: Record<string, string> = {
 const CONFIRMATION_WINDOW_MS = 5000;
 const ERASE_BUTTON_LABEL = text.layout.eraseProgress;
 
-const externalLink = (url: string, text: string): string =>
-  `<a href="${safeHttpsUrl(url)}" target="_blank" rel="noopener">${escapeHtml(text)}</a>`;
-
-function renderSourceCredits(): string {
-  return catalog.sources
-    .map((source) => {
-      const license = source.licenseUrl ? externalLink(source.licenseUrl, source.license) : escapeHtml(source.license);
-      const credit = text.about.sourceCredit(
-        externalLink(source.url, source.name),
-        escapeHtml(source.author),
-        license,
-        escapeHtml(source.usage),
-        source.notice ? escapeHtml(source.notice) : '',
-      );
-      return `<li>${credit}</li>`;
-    })
-    .join('');
-}
+const renderSourceCredits = (): string =>
+  catalog.sources.map((source) => `<li>${sourceCreditHtml(source, locale)}</li>`).join('');
 
 // Record of each glyph: title, author and link to the original on game-icons.net.
 function renderGlyphCredits(): string {

@@ -1,0 +1,104 @@
+/* Listas por categoría (/categoria/...): la hoja de texto con el color de cada zona del mapa. */
+[data-zona='vice-city'] {
+  --z: #c43a25;
+}
+[data-zona='leonida-keys'] {
+  --z: #0a7a80;
+}
+[data-zona='grassrivers'] {
+  --z: #2e7432;
+}
+[data-zona='port-gellhorn'] {
+  --z: #9c600a;
+}
+[data-zona='ambrosia'] {
+  --z: #6544ae;
+}
+[data-zona='mount-kalaga'] {
+  --z: #3d5873;
+}
+
+.texto .lista-boton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 6px;
+  background: var(--tinta);
+  color: var(--hoja);
+  font-weight: 700;
+  text-decoration: none;
+}
+/* 44 px para el dedo sin separar las líneas de la lista. */
+.lista-enlace {
+  display: inline-block;
+  padding: 9px 0 8px;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+.lista-zonas,
+.lista-puntos,
+.lista-categorias {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lista-zonas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lista-zonas a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.lista-zonas a::before,
+.lista-zona h2::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--z);
+}
+.lista-zona h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lista-zona h2::before {
+  width: 14px;
+  height: 18px;
+}
+.lista-zonas span,
+.lista-zona h2 span,
+.lista-puntos span,
+.lista-categorias span {
+  color: var(--tinta-2);
+  font-weight: 400;
+}
+.lista-aviso {
+  font-size: 15px;
+}
+.lista-puntos li {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--linea);
+}
+.lista-puntos p {
+  margin: 0 0 8px;
+}
+/* Una zona puede tener cientos de filas: el navegador dibuja solo las que se acercan a la pantalla. */
+.lista-puntos {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1200px;
+}
+.lista-categorias {
+  columns: 2 240px;
+}

@@ -1,0 +1,39 @@
+---
+// All the category lists, by group: /categorias and /en/categories.
+import '../styles/category-page.css';
+import { categoryPagesByGroup } from '../build/category-pages';
+import { messagesFor } from '../i18n';
+import { TEXT_PAGE_PATHS, type Locale } from '../i18n/locale';
+import TextPage from './TextPage.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = messagesFor(locale);
+---
+
+<TextPage
+  title={t.categoryPages.indexPageTitle}
+  description={t.categoryPages.indexDescription}
+  locale={locale}
+  paths={TEXT_PAGE_PATHS.categories}
+>
+  <h1>{t.categoryPages.indexHeading}</h1>
+  <p>{t.categoryPages.indexIntro}</p>
+  {categoryPagesByGroup(locale).map((group) => (
+    <section>
+      <h2>{group.name}</h2>
+      <ul class="lista-categorias">
+        {group.pages.map((page) => (
+          <li>
+            <a class="lista-enlace" href={page.paths[locale]}>
+              {page.name}
+            </a>{' '}
+            <span>{t.number(page.pointCount)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</TextPage>

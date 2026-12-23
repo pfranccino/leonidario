@@ -183,6 +183,20 @@ test('the home page shows all of Leonida, and its tab brings you back from a reg
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://leonidario.app/');
 });
 
+test("the current zone's tab stays in view on opening its page and after closing a card", async ({ page }) => {
+  const currentTab = page.locator('.zona-tab[aria-current="page"]');
+  await page.goto('/port-gellhorn');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await expect(currentTab).toBeInViewport({ ratio: 0.9 });
+  // A card opened from all of Leonida changes the page to the point's zone.
+  await page.goto('/');
+  await expect(page.locator('#zona-nombre')).toHaveText('Leonida');
+  await firstMissingSlot(page).click();
+  await page.locator('#ficha [data-accion="volver"]').first().click();
+  await expect(page.locator('#zona-nombre')).not.toHaveText('Leonida');
+  await expect(currentTab).toBeInViewport({ ratio: 0.9 });
+});
+
 test("a region's page opens on it, and switching tabs changes the address", async ({ page }) => {
   await page.goto('/port-gellhorn');
   await expect(firstMissingSlot(page)).toBeVisible();
@@ -392,12 +406,45 @@ test('the CSP blocks nothing while using the map and opening the account', async
   expect(cspViolations).toEqual([]);
 });
 
+test("a category's page lists its points and leads to them on the map", async ({ page }) => {
+  await page.goto('/');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await page.locator('.indice-listas a').click();
+  await expect(page).toHaveURL(/\/categorias$/);
+  await page.getByRole('link', { name: 'Flamencos de cocaína' }).click();
+  await expect(page).toHaveURL(/\/categoria\/flamencos$/);
+  await expect(page.locator('h1')).toHaveText('Flamencos de cocaína en GTA 6');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://leonidario.app/categoria/flamencos',
+  );
+  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute(
+    'href',
+    'https://leonidario.app/en/category/cocaine-flamingos',
+  );
+  const pointLink = page.locator('.lista-puntos a[href*="?punto="]').first();
+  const pointName = requireText(await pointLink.textContent());
+  await pointLink.click();
+  await expect(page.locator('#ficha-nombre')).toContainText(pointName);
+  await page.goto('/categoria/flamencos');
+  await page.locator('.lista-boton').click();
+  await expect(page.locator('.seccion.es-abierta .seccion-nombre')).toHaveText('Flamencos de cocaína');
+});
+
 test('search engines: robots.txt, sitemap.xml, title and structured data', async ({ page, request }) => {
   const robotsTxt = await (await request.get('/robots.txt')).text();
   expect(robotsTxt).toContain('Sitemap: https://leonidario.app/sitemap.xml');
   expect(robotsTxt).toContain('Disallow: /api/');
   const sitemapXml = await (await request.get('/sitemap.xml')).text();
-  for (const path of ['/', '/terminos', '/privacidad', '/licencias']) {
+  for (const path of [
+    '/',
+    '/terminos',
+    '/privacidad',
+    '/licencias',
+    '/categorias',
+    '/categoria/flamencos',
+    '/en/category/cocaine-flamingos',
+  ]) {
     expect(sitemapXml).toContain(`<loc>https://leonidario.app${path}</loc>`);
   }
   await page.goto('/');
