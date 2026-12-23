@@ -486,6 +486,9 @@ test('the button to go to another area is in English on the English version', as
   await page.locator('#buscar').fill('downtown');
   await page.locator('#resultados [data-lugar]').first().click();
   await expect(page.locator('#ir-zona-texto')).toHaveText('Go to Vice City');
+  await page.locator('#ir-zona').click();
+  await expect(page.locator('#zona-nombre')).toHaveText('Vice City');
+  await expect(page.locator('#ir-zona')).toBeHidden();
 });
 
 test('on a 320 px screen every button of the bar fits', async ({ page }) => {

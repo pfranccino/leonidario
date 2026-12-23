@@ -7,9 +7,8 @@ import { reducedMotionQuery } from '../core/media-queries';
 import { yieldToBrowser } from '../core/scheduling';
 import { catalog, getPoint, isCollectible } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
-import { selectPoint } from '../album/point-card';
-import { renderMiniSticker } from '../album/sticker-html';
-import { pinLabel } from '../album/sticker-labels';
+import { renderMiniSticker } from '../stickers/sticker-html';
+import { pinLabel } from '../stickers/sticker-labels';
 import { getCoveredMapHeight } from '../layout/bottom-sheet';
 import { isFaceDown, isShownByMissionFilter, routeStopNumber, viewerState } from '../state/viewer-state';
 import { L, type Leaflet } from './leaflet-global';
@@ -163,6 +162,8 @@ class PinIcon extends L.DivIcon {
 }
 
 const markersByPointId = new Map<string, PointMarker>();
+/** What a tap on a pin does; main.ts sets it when installing the markers. */
+let onPinTap: (pointId: string) => void = () => {};
 
 function getOrCreateMarker(point: MapPoint): PointMarker {
   const existingMarker = markersByPointId.get(point.id);
@@ -170,7 +171,7 @@ function getOrCreateMarker(point: MapPoint): PointMarker {
   const options = { icon: new PinIcon(point), keyboard: true, riseOnHover: true, pointId: point.id };
   const marker = L.marker(point.latLng, options) as PointMarker;
   marker.on('add', () => marker.getElement()?.setAttribute('aria-label', pinLabel(point)));
-  marker.on('click', () => selectPoint(point.id));
+  marker.on('click', () => onPinTap(point.id));
   markersByPointId.set(point.id, marker);
   return marker;
 }
@@ -281,7 +282,8 @@ export function syncPointMarkers(): void {
   }
 }
 
-export function installPointMarkers(): void {
+export function installPointMarkers(pinTapHandler: (pointId: string) => void): void {
+  onPinTap = pinTapHandler;
   leafletMap.addLayer(clusterGroup);
   leafletMap.on({
     dragstart: () => (dragging = true),
