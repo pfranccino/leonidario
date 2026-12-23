@@ -1,0 +1,3 @@
+# Text files use LF in the repository and on disk, on every system: Prettier writes LF, and with core.autocrlf=true
+# Windows showed files as modified without a content change.
+* text=auto eol=lf

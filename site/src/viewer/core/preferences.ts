@@ -4,6 +4,8 @@
 export const PREFERENCE_KEYS = {
   theme: 'leonidario:tema',
   missions: 'leonidario:misiones',
+  /** Ids of the hidden groups, separated by commas; empty when every group shows. */
+  hiddenGroups: 'leonidario:grupos-ocultos',
   hadSession: 'leonidario:sesion',
 } as const;
 

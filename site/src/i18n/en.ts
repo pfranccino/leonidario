@@ -294,6 +294,7 @@ export const en: Messages = {
     loading: 'Unfolding the map',
     notLoaded: 'The map did not load.',
     partMissing: 'Part of the map is missing.',
+    goToZone: (zoneName: string) => `Go to ${zoneName}`,
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     clusterLabel: (stuck: number, collectible: number) =>

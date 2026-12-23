@@ -6,7 +6,7 @@ import { catalog, getCategory, getPoint, getZone, LEONIDA_ZONE_ID } from '../dat
 import { equivalentZoom, flyTo, leafletMap, renderGoToZoneButton } from '../map/map-view';
 import { refreshPointMarker, syncPointMarkers } from '../map/point-markers';
 import { syncUrlWithView } from '../state/url-state';
-import { SLOTS_PER_PAGE, viewerState } from '../state/viewer-state';
+import { saveHiddenGroups, SLOTS_PER_PAGE, viewerState } from '../state/viewer-state';
 import { showToast } from '../ui/toast';
 import { renderCategoryIndex } from './category-index';
 import { installMissingNearby, renderMissingNearby, requestMissingNearbyRefresh } from './missing-nearby';
@@ -89,6 +89,7 @@ function toggleCategory(categoryId: string): void {
 function toggleGroup(groupId: string): void {
   if (viewerState.hiddenGroupIds.has(groupId)) viewerState.hiddenGroupIds.delete(groupId);
   else viewerState.hiddenGroupIds.add(groupId);
+  saveHiddenGroups();
   // An open category of a group being hidden closes with it.
   const openCategoryId = viewerState.openCategoryId;
   if (openCategoryId && viewerState.hiddenGroupIds.has(getCategory(openCategoryId).groupId)) {
@@ -162,6 +163,7 @@ function handlePageClick(event: MouseEvent): void {
   if (target.closest('[data-misiones]')) return toggleMissions();
   if (target.closest('[data-mostrar-todo]')) {
     viewerState.hiddenGroupIds.clear();
+    saveHiddenGroups();
     syncPointMarkers();
     renderAlbumPage();
     return;

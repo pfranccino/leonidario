@@ -477,3 +477,33 @@ test('a translated note shows in Spanish with the English original one tap away 
   await expect(page.locator('#ficha .ficha-nota')).toContainText('Security: Medium');
   await expect(page.locator('#ficha .ficha-nota-original')).toHaveCount(0);
 });
+
+test('the button to go to another area is in English on the English version', async ({ page }) => {
+  await page.goto('/en/ambrosia');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  // Searching a neighbourhood takes the map to Vice City while the page stays on Ambrosia.
+  await page.locator('[data-abre="buscador"]').click();
+  await page.locator('#buscar').fill('downtown');
+  await page.locator('#resultados [data-lugar]').first().click();
+  await expect(page.locator('#ir-zona-texto')).toHaveText('Go to Vice City');
+});
+
+test('on a 320 px screen every button of the bar fits', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/vice-city');
+  const accountBox = await page.locator('#boton-cuenta').boundingBox();
+  if (!accountBox) throw new Error('missing account button');
+  expect(accountBox.x + accountBox.width).toBeLessThanOrEqual(320);
+});
+
+test('the hidden groups are remembered after reloading', async ({ page }) => {
+  await page.goto('/vice-city');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  const groupFilter = (groupId: string) => page.locator(`.filtro[data-grupo="${groupId}"]`);
+  await expect(groupFilter('lugares')).toHaveAttribute('aria-pressed', 'false');
+  await groupFilter('lugares').click();
+  await groupFilter('crimen').click();
+  await page.reload();
+  await expect(groupFilter('lugares')).toHaveAttribute('aria-pressed', 'true');
+  await expect(groupFilter('crimen')).toHaveAttribute('aria-pressed', 'false');
+});

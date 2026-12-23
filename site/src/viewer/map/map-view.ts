@@ -174,7 +174,7 @@ export function renderGoToZoneButton(): void {
   document.body.toggleAttribute('data-ir-zona', Boolean(otherZone));
   if (!otherZone) return;
   goToZoneButton.dataset['zona'] = otherZone.id;
-  requireElement('#ir-zona-texto').textContent = `Ir a ${otherZone.name}`;
+  requireElement('#ir-zona-texto').textContent = text.map.goToZone(otherZone.name);
 }
 
 // Names over the map: our map has no text in the image. From afar the districts show; closer in, the neighbourhoods.

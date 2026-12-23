@@ -298,6 +298,16 @@ button {
   box-shadow: none;
 }
 
+/* On the narrowest phones (320 px) the bar gives up brand size before any button leaves the screen. */
+@media (max-width: 343px) {
+  .barra {
+    padding-left: 12px;
+  }
+  .marca {
+    font-size: 23px;
+  }
+}
+
 /* Estado del guardado en la cuenta, sobre el ícono de la cuenta. Forma distinta por estado: visto (guardado),
    anillo (esperando) y signo de exclamación (sin conexión o con algo que decidir). */
 #boton-cuenta {
