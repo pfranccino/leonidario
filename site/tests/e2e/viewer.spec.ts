@@ -667,3 +667,21 @@ test('sticking the last stop says the route is complete, and undo reopens it', a
   await page.locator('.aviso-toast-accion').click();
   await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 1 de 2');
 });
+
+test('the app manifest of each language declares icons that exist at their size', async ({ page, request }) => {
+  for (const path of ['/', '/en']) {
+    await page.goto(path);
+    const manifestUrl = requireText(await page.locator('link[rel="manifest"]').getAttribute('href'));
+    const manifest = (await (await request.get(manifestUrl)).json()) as {
+      start_url: string;
+      icons: { src: string; sizes: string }[];
+    };
+    expect(manifest.start_url).toBe(path);
+    expect(manifest.icons).toHaveLength(3);
+    for (const { src, sizes } of manifest.icons) {
+      const png = await (await request.get(src)).body();
+      // Width and height in the PNG header.
+      expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(sizes);
+    }
+  }
+});
