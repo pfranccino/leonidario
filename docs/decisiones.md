@@ -518,7 +518,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Lo menos seguro: `hidden-package-155` no tiene captura; se decidió por su nota, los 41 m de distancia y los dos flamencos que la lista da para esa isla. El flotador no aparece en la lista, pero nadie lo probó en el juego.
 - D-18 sigue en pie: nada se fusiona solo por posición. Cada corrección se revisa a mano.
 - Una prueba falla si la categoría pasa de 125: el PR diario avisa si entra otro repetido.
-- Sin tocar, parejas que parecen el mismo lugar: `book-swap-010` y `book-swap-007`, `luxury-watch-050` y `luxury-watch-014`, `waink-curiosity-048` y `waink-curiosity-074`.
+- Otras tres parejas, corregidas el mismo día con el visto bueno de Paul: `book-swap-010` → `book-swap-007` (quedan 7 intercambios de libros, los que cuenta el juego), `luxury-watch-014` → `luxury-watch-050` y `waink-curiosity-074` → `waink-curiosity-048`. Las capturas del reloj y del cartel muestran el mismo lugar; queda el punto con la nota más completa.
 
 ## D-28. Compartir el avance como imagen
 

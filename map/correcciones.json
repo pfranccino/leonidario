@@ -19,6 +19,18 @@
     "hidden-package-155": {
       "of": "hidden-package-137",
       "reason": "Same beach covered with plastic flamingos, 41 m apart and without a screenshot. That island has two: hidden-package-137 and hidden-package-156."
+    },
+    "book-swap-010": {
+      "of": "book-swap-007",
+      "reason": "Same turtle bookcase with the same book, 6 m apart, and the same note. The game counts 7 book swaps."
+    },
+    "luxury-watch-014": {
+      "of": "luxury-watch-050",
+      "reason": "Same safe under the same shelf in both screenshots, and the same watch. The kept one says when it can be taken."
+    },
+    "waink-curiosity-074": {
+      "of": "waink-curiosity-048",
+      "reason": "Same bulletin board on the same church wall in both screenshots, 7 m apart."
     }
   },
   "categories": {
