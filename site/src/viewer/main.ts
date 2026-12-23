@@ -32,6 +32,7 @@ import {
   updateFarZoomClass,
 } from './map/map-view';
 import { createInitialMarkers, installPointMarkers, syncPointMarkers } from './map/point-markers';
+import { installOfflineCopy } from './offline/offline-copy';
 import { browserProgressStore } from './progress/browser-progress-store';
 import { takeLegacyDomainImport, type LegacyDomainImport } from './progress/legacy-domain-import';
 import {
@@ -207,6 +208,6 @@ async function loadViewer(): Promise<void> {
   }
   renderAboutCredits();
   // Last: the notes only show in the card, which asks for them itself if it is opened before they arrive.
-  void requestTranslatedTexts();
+  void requestTranslatedTexts().then(installOfflineCopy);
 }
 void loadViewer();

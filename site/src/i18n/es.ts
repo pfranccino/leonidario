@@ -326,6 +326,7 @@ export const es = {
   app: {
     newVersion: 'Hay una versión nueva del mapa.',
     reload: 'Recargar',
+    offline: 'Sin conexión: usas la copia guardada. Lo que pegues queda en este navegador.',
     legacyImportFailed: ' No pudimos traer tu progreso de la dirección anterior, pero allá sigue intacto.',
     legacyImportedOne: ' Trajimos tu lámina pegada.',
     legacyImportedMany: (count: number) => ` Trajimos tus ${number(count)} láminas pegadas.`,

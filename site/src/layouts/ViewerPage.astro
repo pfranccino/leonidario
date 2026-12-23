@@ -90,6 +90,8 @@ const structuredData = {
     <title>{PAGE_TITLE}</title>
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- With credentials: staging is behind Vercel's sign-in and the browser asks for the manifest without cookies. -->
+    <link rel="manifest" href={`/manifest-${locale}.webmanifest`} crossorigin="use-credentials" />
     <meta name="description" content={PAGE_DESCRIPTION} />
     <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)" />
