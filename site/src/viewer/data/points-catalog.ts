@@ -38,8 +38,9 @@ export const createEmptyCatalog = (): PointsCatalog => ({
   zonePolygons: [],
   currentIdByOldId: {},
   points: [],
-  texts: [],
-  translatedTexts: null,
+  locale: 'es',
+  noteCount: 0,
+  noteTexts: {},
   places: [],
   pointsById: new Map(),
   pointsByZoneAndCategory: new Map(),
@@ -140,18 +141,24 @@ function preparePlaces(raw: RawPointsData, target: PointsCatalog): MapPlace[] {
   return places;
 }
 
-/** The point's note and, when it is a translation, the original it came from. null without a note. */
+/**
+ * The point's note in the page's language or, without a translation, as the source wrote it. null when the point has
+ * no note (textIndex -1) or its text has not arrived.
+ */
 export function noteOf({ textIndex }: MapPoint, source: PointsCatalog = catalog): PointNote | null {
-  if (textIndex < 0) return null;
-  const original = itemAt(source.texts, textIndex, 'texto');
-  const translated = source.translatedTexts?.[textIndex];
-  return translated ? { text: translated, originalText: original } : { text: original, originalText: null };
+  const original = source.noteTexts.en?.[textIndex] ?? null;
+  const translated = source.locale === 'en' ? null : source.noteTexts[source.locale]?.[textIndex];
+  if (translated) return { text: translated, isTranslation: true, originalText: original };
+  return original ? { text: original, isTranslation: false, originalText: null } : null;
 }
 
-/** Adds the translated notes. False if they do not match these points: then every note stays in English. */
-export function setTranslatedTexts(translatedTexts: string[], target: PointsCatalog = catalog): boolean {
-  if (translatedTexts.length !== target.texts.length) return false;
-  target.translatedTexts = translatedTexts;
+export const hasNoteTexts = (language: Locale, source: PointsCatalog = catalog): boolean =>
+  Boolean(source.noteTexts[language]);
+
+/** Adds the notes of one language. False if they do not match these points: then they are not used. */
+export function setNoteTexts(language: Locale, texts: string[], target: PointsCatalog = catalog): boolean {
+  if (texts.length !== target.noteCount) return false;
+  target.noteTexts[language] = texts;
   return true;
 }
 
@@ -167,8 +174,9 @@ export function preparePointsCatalog(
   const collectibleGroupIds = new Set(target.groups.filter((group) => group.collectible).map((group) => group.id));
   target.sources = raw.fuentes.map((source) => toDataSource(source, locale));
   const types = locale === 'en' && raw.tiposEn?.length === raw.tipos.length ? raw.tiposEn : raw.tipos;
-  target.texts = raw.textos;
-  target.translatedTexts = null;
+  target.locale = locale;
+  target.noteCount = 0;
+  target.noteTexts = {};
   target.zonePolygons = raw.poligonos;
   target.currentIdByOldId = raw.alias ?? {};
   target.pointsById = new Map();
@@ -191,6 +199,7 @@ export function preparePointsCatalog(
       shortName,
     ]) => {
       const category = itemAt(target.categories, categoryIndex, 'categoría');
+      target.noteCount = Math.max(target.noteCount, textIndex + 1);
       return {
         id,
         categoryId: category.id,

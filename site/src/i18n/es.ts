@@ -131,6 +131,7 @@ export const es = {
     noteTitle: (sourceName: string) => `Nota de ${sourceName}, en inglés`,
     translatedNoteTitle: (sourceName: string) => `Nota de ${sourceName}, traducida automáticamente del inglés`,
     noteLoading: 'Cargando la nota…',
+    noteFailed: 'No se pudo cargar la nota. Vuelve a abrir el punto para intentarlo otra vez.',
     showOriginal: 'Ver el original en inglés',
     sharePoint: 'Compartir este punto',
     share: 'Compartir',

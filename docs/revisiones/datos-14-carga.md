@@ -23,4 +23,19 @@ Respuesta visual al tocar, con CPU ×4. Son dos a tres repeticiones por gesto, a
 - La categoría se busca en una tabla y cada punto ya sabe si cuenta para el álbum. Antes se recorrían 57 categorías por punto.
 - Al tocar un grupo, el interruptor cambia primero y el mapa lo sigue.
 
-`leonida.json` no se partió ni se recomprimió: pesa 1,81 MB (424 KB transferidos) y sigue por encima del tope de D-08. Esa decisión es de Paul.
+En esta primera vuelta `leonida.json` no se partió ni se recomprimió: pesaba 1,81 MB (424 KB transferidos).
+
+## Notas en inglés fuera de `leonida.json`
+
+El mismo día Paul aprobó separarlas en `textos-en.json`, que se pide después de dibujar los puntos, igual que las notas en español. Mismo método, `/vice-city`, cinco cargas por versión alternadas (medianas, y entre paréntesis el mínimo y el máximo):
+
+| | Antes | Después |
+|---|---:|---:|
+| Lista y primeros pines | 3,76 s (3,73 a 3,81) | 3,11 s (3,09 a 3,12) |
+| `leonida.json` descargado | 3,56 s | 2,94 s |
+| `leonida.json` transferido | 424 KB | 298 KB |
+| Tarea larga más larga | 212 ms | 212 ms |
+
+- El total descargado casi no cambia; cambia el orden. En español llegan primero las notas en español y después las originales.
+- La nota traducida se muestra sin esperar el original: "Ver el original en inglés" aparece cuando llega. Si no llega ninguna, la ficha lo dice y se reintenta al volver a abrir el punto.
+- `leonida.json` pesa 1.337.852 bytes: sigue por encima del tope de D-08 (1.000.000 de bytes y 250 KiB transferidos).

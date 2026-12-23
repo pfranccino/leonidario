@@ -1,4 +1,4 @@
-"""Translates the points' notes (the "textos" of leonida.json) into another language, with a cache (D-24, stage 3).
+"""Translates the points' notes (textos-en.json) into another language, with a cache (D-24, stage 3).
 
 The sources write their notes in English. This script splits each note into pieces, translates the fixed parts by
 rule (field labels such as "Security:", values such as "High" or "$15,000") and the free text with Claude, and keeps
@@ -6,7 +6,7 @@ every piece in map/traducciones/<language>.json, keyed by a hash of the English 
 the next data update only sends the new or changed pieces. A correction made by hand in the cache, marked with
 "origin": "manual", is never overwritten.
 
-It writes site/src/data/textos-<language>.json: the translated notes, index by index with "textos", and the
+It writes site/src/data/textos-<language>.json: the translated notes, index by index with textos-en.json, and the
 fingerprint of the English texts they came from (the viewer and the tests check it).
 
 Usage:
@@ -32,6 +32,7 @@ from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 POINTS_DATA_PATH = REPOSITORY / "site" / "src" / "data" / "leonida.json"
+ENGLISH_NOTES_PATH = POINTS_DATA_PATH.with_name("textos-en.json")
 ENV_FILE_PATH = REPOSITORY / "site" / ".env.local"
 SEGMENT_SEPARATOR = "; "
 FIELD_PATTERN = re.compile(r"^([A-Z][A-Za-z ]{1,24}): (.+)$", re.DOTALL)
@@ -279,12 +280,14 @@ def main():
     cache_path = REPOSITORY / "map" / "traducciones" / f"{arguments.language}.json"
     output_path = REPOSITORY / "site" / "src" / "data" / f"textos-{arguments.language}.json"
 
-    texts = json.loads(POINTS_DATA_PATH.read_text(encoding="utf-8"))
-    notes = texts["textos"]
+    points_data = json.loads(POINTS_DATA_PATH.read_text(encoding="utf-8"))
+    notes = json.loads(ENGLISH_NOTES_PATH.read_text(encoding="utf-8"))["textos"]
+    if texts_fingerprint(notes) != points_data["huellaTextos"]:
+        raise SystemExit("textos-en.json y leonida.json son de importaciones distintas: corre import_sources.py.")
     # Context for the model: the first point that uses each note.
-    category_names = [category["nombreEn"] for category in texts["categorias"]]
+    category_names = [category["nombreEn"] for category in points_data["categorias"]]
     point_by_text_index = {}
-    for point in texts["puntos"]:
+    for point in points_data["puntos"]:
         if point[8] >= 0:
             point_by_text_index.setdefault(point[8], f"{point[6]} ({category_names[point[1]]})")
 

@@ -133,6 +133,7 @@ export const en: Messages = {
     noteTitle: (sourceName: string) => `Note from ${sourceName}`,
     translatedNoteTitle: (sourceName: string) => `Note from ${sourceName}, machine-translated from English`,
     noteLoading: 'Loading the note…',
+    noteFailed: 'The note could not be loaded. Open the point again to retry.',
     showOriginal: 'Show the English original',
     sharePoint: 'Share this point',
     share: 'Share',

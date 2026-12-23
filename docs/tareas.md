@@ -131,7 +131,7 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 - [ ] Claude: sprite de íconos y página de atribuciones.
 - [ ] Claude: registro de identidad e importación repetible (D-18): alias, fusiones, retirados, revisión de cada fuente, correcciones separadas de lo importado y una comparación revisable en cada actualización.
 - [ ] Claude: clasificar spoilers y condiciones (horario, avance de la historia) al importar (D-18).
-- [ ] Claude: separar textos y metadatos del resumen para cumplir el presupuesto de D-08 (1.000.000 bytes sin comprimir y 250 KiB transferidos para el índice inicial).
+- [ ] Claude: separar textos y metadatos del resumen para cumplir el presupuesto de D-08 (1.000.000 bytes sin comprimir y 250 KiB transferidos para el índice inicial). Las notas en inglés salieron el 23 dic 2026 (`docs/revisiones/datos-14-carga.md`); con ellas fuera, el archivo pesa 1.337.852 bytes y faltan los metadatos.
 - [ ] Claude: traducir al español las notas de las fuentes, o decidir cómo hacerlo.
 - [ ] Tú: cargar en la planilla semilla los puntos que no vengan de datos abiertos.
 - [x] Tú: decidir qué cuenta como encontrado en Vehículos destacados y Eventos aleatorios (D-06), 7 dic 2026.

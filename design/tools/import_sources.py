@@ -2,7 +2,8 @@
 
 Reads the local copies in map/fuentes/abiertas, moves every coordinate into the poster frame (Leaflet units: zoom 3
 pixels divided by 8), removes duplicates across sources, translates categories and types, assigns each point's zone
-and numbers the stickers. Writes a compact JSON and a summary to the console.
+and numbers the stickers. Writes a compact JSON and a summary to the console. The sources' notes, in English, go to
+textos-en.json next to it: only the point card shows them, so the viewer asks for them after drawing the pins.
 
 OUTPUT FORMAT: the JSON keys (zonas, puntos…) and the user-facing texts are in Spanish; the site reads them as they
 are (site/src/viewer/data/points-model.ts).
@@ -11,6 +12,7 @@ Usage: python import_sources.py <open sources folder> <calibracion_ogm.json> <ta
 """
 import collections
 import datetime
+import hashlib
 import json
 import math
 import re
@@ -728,7 +730,9 @@ def main():
         "alias": current_id_by_old_id,
         "tipos": types_table.values,
         "tiposEn": [english_type(spanish) for spanish in types_table.values],
-        "textos": texts_table.values,
+        # Of textos-en.json, whose notes the points reference by index: a change that only touches notes shows here too,
+        # and translate_texts.py and the unit tests check that both files come from the same import.
+        "huellaTextos": hashlib.sha256("\n".join(texts_table.values).encode("utf-8")).hexdigest()[:16],
         "puntos": output_rows,
     }
     # Historical aliases without a target today are kept too: if the target comes back in another update, the alias works.
@@ -736,6 +740,9 @@ def main():
     historical_aliases_path.write_text(json.dumps(all_aliases, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    notes = {"idioma": "en", "textos": texts_table.values}
+    output_path.with_name("textos-en.json").write_text(
+        json.dumps(notes, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print_summary(points, output_path, labels, current_id_by_old_id, categories_by_id, generic_count, gtadb_moved_count)
 
 

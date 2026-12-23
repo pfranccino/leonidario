@@ -13,4 +13,4 @@ Puedes copiar, adaptar y compartir este material para cualquier fin, también co
 
 Las revisiones de `docs/revisiones/` son respuestas de Codex a las instrucciones de este proyecto y se publican con la misma licencia.
 
-No cubre material de otros: los datos importados (`map/fuentes/abiertas/` y `site/src/data/leonida.json`) mantienen su licencia de origen, y los nombres, marcas y arte de Grand Theft Auto pertenecen a Rockstar Games y Take-Two Interactive. El detalle está en `README.md`.
+No cubre material de otros: los datos importados (`map/fuentes/abiertas/`, `site/src/data/leonida.json` y las notas de `site/src/data/textos-*.json`) mantienen su licencia de origen, y los nombres, marcas y arte de Grand Theft Auto pertenecen a Rockstar Games y Take-Two Interactive. El detalle está en `README.md`.

@@ -55,7 +55,7 @@ Por defecto todo usa `leonidario-dev`, con la llave de `sitio-servidor` (D-10). 
 
 Cada archivo hace una cosa y su nombre lo dice (`map/point-markers.ts`, `album/point-card.ts`). Los módulos solo declaran; `main.ts` los instala en orden. `data/`, `progress/browser-progress-store.ts` y `progress/legacy-domain-import.ts` no tocan el DOM y tienen pruebas unitarias. Las claves que ya se guardan en el navegador, en Firestore o que viajan por la red (`leonidario:*`, `epoca`, `disp`…) siguen en español a propósito: cambiarlas borraría el progreso guardado.
 
-Todo lo que pide la página sale con huella en el nombre y caché de un año (`/_astro/`): el JavaScript (Leaflet y markercluster incluidos, desde npm), los estilos, las fuentes, el sprite de glifos y los puntos. La versión del aviso "Hay una versión nueva" es la huella de `src/`, `public/` y las dependencias (`astro.config.mjs`), publicada en `/version.json`. Ya no hace falta `versionar.py`.
+Todo lo que pide la página sale con huella en el nombre y caché de un año (`/_astro/`): el JavaScript (Leaflet y markercluster incluidos, desde npm), los estilos, las fuentes, el sprite de glifos, los puntos y sus notas. Las notas (`textos-en.json`, `textos-es.json`) se piden después de dibujar los pines, porque solo las muestra la ficha (`src/viewer/data/note-texts.ts`). La versión del aviso "Hay una versión nueva" es la huella de `src/`, `public/` y las dependencias (`astro.config.mjs`), publicada en `/version.json`. Ya no hace falta `versionar.py`.
 
 El progreso usa la clave y el formato del prototipo (`leonidario:encontrados`), así que al mudar el dominio nadie pierde nada.
 
