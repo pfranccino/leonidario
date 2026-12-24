@@ -1,15 +1,16 @@
 // Asks the service worker (public/sw.js) to keep a copy of the site, so the map opens without a connection.
 import { localizedPath } from '../../i18n/locale';
 import { locale, text } from '../core/i18n';
-import { catalog, LEONIDA_ZONE_ID } from '../data/points-catalog';
+import { catalog } from '../data/points-catalog';
 import { TILES_BASE_URL } from '../data/tiles-inventory';
 import { noteTextsUrls } from '../data/note-texts';
 import { showToast } from '../ui/toast';
 
 const BUILD_VERSION = import.meta.env['PUBLIC_VERSION'] as string | undefined;
 
+/** The home page, which shows all of Leonida and is where the installed app opens, and one page per zone. */
 const mapPages = (): string[] =>
-  catalog.zones.map((zone) => localizedPath(zone.id === LEONIDA_ZONE_ID ? '/' : `/${zone.id}`, locale));
+  ['/', ...catalog.zones.map((zone) => `/${zone.id}`)].map((path) => localizedPath(path, locale));
 
 const loadedUrls = (): string[] => performance.getEntriesByType('resource').map((entry) => entry.name);
 

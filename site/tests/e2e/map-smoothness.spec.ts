@@ -853,3 +853,43 @@ test('clusters do not animate when zooming in', async ({ page }) => {
     false,
   );
 });
+
+// On the phone the sheet covers the bottom of the map: the south has to be reachable by dragging, not only by tapping.
+for (const path of ['/', '/vice-city']) {
+  test(`the south of Leonida can be dragged above the sheet (${path})`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'on desktop nothing covers the map');
+    await page.goto(path);
+    await page.waitForFunction(() => window.__mapa && document.querySelectorAll('.leaflet-marker-icon').length > 0);
+    const cdpSession = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number): Promise<unknown> =>
+      cdpSession.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
+      });
+    // Pixels between Leonida's south edge and the top of the sheet: positive when it can be seen.
+    const southClearance = (): Promise<number> =>
+      page.evaluate(() => {
+        const leafletMap = window.__testHelpers.map() as unknown as {
+          latLngToContainerPoint(position: [number, number]): { y: number };
+        };
+        const southEdge = window.__testHelpers.box('#mapa').top + leafletMap.latLngToContainerPoint([-455.8, 180]).y;
+        return window.__testHelpers.box('.album').top - southEdge;
+      });
+    for (let drag = 0; drag < 5 && (await southClearance()) < 0; drag++) {
+      const area = await usableMapArea(page);
+      const mapTop = await page.evaluate(() => window.__testHelpers.box('#mapa').top);
+      const x = area.x / 2; // to the side: "Ir a otra zona" shows up in the middle
+      const fromY = 2 * area.y - mapTop - 25;
+      const toY = mapTop + 40;
+      await touch('touchStart', x, fromY);
+      for (let step = 1; step <= 15; step++) {
+        await touch('touchMove', x, fromY + ((toY - fromY) * step) / 15);
+        await page.waitForTimeout(16);
+      }
+      await page.waitForTimeout(100); // no inertia
+      await touch('touchEnd', 0, 0);
+      await page.waitForTimeout(600); // the map does not spring back
+    }
+    expect(await southClearance()).toBeGreaterThanOrEqual(0);
+  });
+}

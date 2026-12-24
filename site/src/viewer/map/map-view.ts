@@ -49,6 +49,8 @@ export const distanceInMeters = (from: LatLng, to: LatLng): number =>
   METERS_PER_GAME_UNIT * Math.hypot((from[1] - to[1]) / CALIBRATION.ax, (from[0] - to[0]) / CALIBRATION.ay);
 
 const mapContainer = requireElement('#mapa');
+/** Sea around Leonida that the map can be dragged to, as a fraction of its size. */
+const BOUNDS_MARGIN = 0.12;
 
 export const leafletMap = L.map(mapContainer, {
   crs: gameCoordinateSystem,
@@ -57,11 +59,26 @@ export const leafletMap = L.map(mapContainer, {
   maxZoom: 7,
   zoomSnap: 0.5,
   zoomDelta: 0.5,
-  maxBounds: mapBounds.pad(0.12),
+  maxBounds: mapBounds.pad(BOUNDS_MARGIN),
   maxBoundsViscosity: 0.9,
   zoomControl: false,
   attributionControl: true,
 });
+
+/**
+ * How far the map moves. On the phone the sheet covers the bottom of the map, so the limit goes that much further south:
+ * without it, Leonida's south stayed under the sheet and could not be dragged into view.
+ */
+function getMovementLimits(): Leaflet.LatLngBounds {
+  const limits = mapBounds.pad(BOUNDS_MARGIN);
+  // Before the first view the map has no zoom yet.
+  const zoom = (leafletMap.getZoom() as number | undefined) ?? leafletMap.getMinZoom();
+  const southWestPixel = leafletMap.project(limits.getSouthWest(), zoom).add([0, getCoveredMapHeight()]);
+  return limits.extend(leafletMap.unproject(southWestPixel, zoom));
+}
+// Leaflet reads maxBounds when a drag starts and when a movement ends. As a getter it is always the one for the current
+// zoom and sheet height.
+Object.defineProperty(leafletMap.options, 'maxBounds', { get: getMovementLimits });
 
 const FLIGHT_SAFETY_TIMEOUT_MS = 1200;
 let flightInProgress = false;
