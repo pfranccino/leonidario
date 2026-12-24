@@ -100,6 +100,7 @@ function handleMoveFinished(): void {
 
 /** Leaves the point at the centre of the visible part of the map. `quick` uses Leaflet's zoom animation instead of a flight. */
 export function flyTo(target: Leaflet.LatLngExpression, zoom: number, { quick = false } = {}): void {
+  zoomButtonsTarget = undefined;
   const coveredHeight = getCoveredMapHeight();
   const shiftedTarget = leafletMap.unproject(leafletMap.project(target, zoom).add([0, coveredHeight / 2]), zoom);
   const flightId = ++currentFlightId;
@@ -135,16 +136,37 @@ export function getVisibleMapCenter(): Leaflet.LatLng {
   return leafletMap.containerPointToLatLng([mapSize.x / 2, (mapSize.y - getCoveredMapHeight()) / 2]);
 }
 
+/** The zoom the + and − buttons are heading to, while they get there. */
+let zoomButtonsTarget: number | undefined;
+
+/** The zoom Leaflet would end at: a multiple of zoomSnap within the limits. */
+function reachableZoom(zoom: number): number {
+  const snap = leafletMap.options.zoomSnap ?? 0.5;
+  const snappedZoom = Math.round(zoom / snap) * snap;
+  return Math.max(leafletMap.getMinZoom(), Math.min(leafletMap.getMaxZoom(), snappedZoom));
+}
+
+// Leaflet ignores a zoom requested while another one is animating (0.25 s), so quick taps were lost. The taps add up in
+// zoomButtonsTarget and the map goes the rest of the way when the animation ends.
 function zoomTowardsVisibleArea(direction: 1 | -1, event?: MouseEvent): void {
   const step = (leafletMap.options.zoomDelta ?? 0.5) * (event?.shiftKey ? 3 : 1);
-  const targetZoom = Math.max(
-    leafletMap.getMinZoom(),
-    Math.min(leafletMap.getMaxZoom(), leafletMap.getZoom() + direction * step),
-  );
+  const alreadyZooming = zoomButtonsTarget !== undefined;
+  zoomButtonsTarget = reachableZoom((zoomButtonsTarget ?? leafletMap.getZoom()) + direction * step);
+  if (!alreadyZooming) continueButtonZoom();
+}
+
+function continueButtonZoom(): void {
+  if (zoomButtonsTarget === undefined) return;
+  const targetZoom = reachableZoom(zoomButtonsTarget);
+  if (targetZoom === leafletMap.getZoom()) {
+    zoomButtonsTarget = undefined;
+    return;
+  }
   const focus = viewerState.selectedPointId
     ? L.latLng(getPoint(viewerState.selectedPointId).latLng)
     : getVisibleMapCenter();
   flyTo(focus, targetZoom, { quick: true });
+  zoomButtonsTarget = targetZoom; // flyTo forgets it, because any other flight cancels the buttons' zoom
 }
 
 // Zoom for a place found in the search: a district fits whole; a neighbourhood is shown up close, where its name and
@@ -310,5 +332,7 @@ export function installMapView(mapViewHandlers: MapViewHandlers): void {
   leafletMap.on('zoomend', () => {
     updateFarZoomClass();
     updateLabelLevels();
+    // On the next frame: this zoom's moveend, which closes its flight, comes right after.
+    requestAnimationFrame(continueButtonZoom);
   });
 }
