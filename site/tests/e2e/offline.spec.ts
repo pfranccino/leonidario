@@ -76,7 +76,7 @@ test('the copy holds the map images already seen and nothing private', async ({ 
   expect(paths).toContain('/en/grassrivers');
   expect(paths).not.toContain('/grassrivers');
   expect(paths.filter((path) => /^\/(api|__|_vercel)\/|version\.json/.test(path))).toEqual([]);
-  await expect.poll(async () => (await savedPaths(page)).some((path) => path.startsWith('/v4/'))).toBe(true);
+  await expect.poll(async () => (await savedPaths(page)).some((path) => path.startsWith('/v5/'))).toBe(true);
 });
 
 test('a new version replaces the copy of the previous one', async ({ page }) => {
@@ -87,29 +87,32 @@ test('a new version replaces the copy of the previous one', async ({ page }) => 
   await page.evaluate(async (name) => {
     await caches.delete(name);
     await (await caches.open('leonidario-sitio-anterior')).put('/vice-city', new Response('anterior'));
+    await (await caches.open('leonidario-teselas-v4')).put('/v4/0/0/0.webp', new Response('anterior'));
   }, String(currentCopy));
   await page.reload();
   await waitForCopy(page);
   await expect
     .poll(async () => (await page.evaluate(() => caches.keys())).filter((name) => name.startsWith('leonidario-sitio-')))
     .toEqual([currentCopy]);
+  // The images of the previous tile size are not kept either.
+  expect(await page.evaluate(() => caches.keys())).not.toContain('leonidario-teselas-v4');
 });
 
-test('no more than 240 map images are kept, and the oldest go first', async ({ page }) => {
+test('no more than 960 map images are kept, and the oldest go first', async ({ page }) => {
   await page.goto(`${siteUrl}/vice-city`);
   await waitForCopy(page);
   const readTiles = () =>
-    page.evaluate(async () => (await (await caches.open('leonidario-teselas-v4')).keys()).map(({ url }) => url));
+    page.evaluate(async () => (await (await caches.open('leonidario-teselas-v5')).keys()).map(({ url }) => url));
   await page.evaluate(async () => {
-    const cache = await caches.open('leonidario-teselas-v4');
-    for (let index = 0; index < 240; index += 1) await cache.put(`/relleno-${index}`, new Response(''));
+    const cache = await caches.open('leonidario-teselas-v5');
+    for (let index = 0; index < 960; index += 1) await cache.put(`/relleno-${index}`, new Response(''));
   });
   // A new image, asked by the page like the map does.
-  const newTile = 'https://leonidario-teselas.paul-ayala023.workers.dev/v4/6/1/1.webp';
+  const newTile = 'https://leonidario-teselas.paul-ayala023.workers.dev/v5/6/1/1.webp';
   await page.evaluate((url) => {
     new Image().src = url;
   }, newTile);
   await expect.poll(readTiles).toContain(newTile);
-  await expect.poll(async () => (await readTiles()).length).toBe(240);
+  await expect.poll(async () => (await readTiles()).length).toBe(960);
   expect((await readTiles()).some((url) => url.endsWith('/relleno-0'))).toBe(false);
 });

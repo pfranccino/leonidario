@@ -1,13 +1,16 @@
-// Tiles: Rockstar's official map in the "day" tiles from gtadb.org (CC BY 4.0 for their work), grouped 4 × 4 into
-// 1024 px images and served from Cloudflare under /v4/ with a one-year cache (D-23, D-05).
-// Each image covers 1024 px at its zoom: at zoom 6 that is 2 px per metre, the original's resolution; at 7 it is
+// Tiles: Rockstar's official map in the "day" tiles from gtadb.org (CC BY 4.0 for their work), grouped 2 × 2 into
+// 512 px images and served from Cloudflare under /v5/ with a one-year cache (D-23, D-05).
+// Each image covers 512 px at its zoom: at zoom 6 that is 2 px per metre, the original's resolution; at 7 it is
 // magnified. inventario.json lists the images that exist: the rest are sea and are never requested, so an image that
 // fails is not mistaken for sea (Codex review 07, point 7).
+//
+// 512 px and not 1024: a phone shows 412 px of map across, so most of each big image was downloaded and decoded without
+// being seen (docs/revisiones/datos-15-teselas.md).
 //
 // Performance (LCP on the phone, 10 Dec 2026): the inventory ships inside the JavaScript instead of being requested
 // from Cloudflare, so the first tiles do not wait for another network round trip; first-view tiles are requested with
 // high priority, and the next level is prefetched only after what is visible finished loading.
-import tilesInventoryV4 from '../../data/inventario-teselas-v4.json';
+import tilesInventoryV5 from '../../data/inventario-teselas-v5.json';
 import { requireElement } from '../core/dom';
 import { escapeHtml } from '../core/html';
 import { parseTilesInventory, TILES_BASE_URL } from '../data/tiles-inventory';
@@ -18,7 +21,7 @@ import { leafletMap, mapBounds } from './map-view';
 import { text } from '../core/i18n';
 
 const TILE_URL_TEMPLATE = `${TILES_BASE_URL}{z}/{x}/{y}.webp`;
-const existingTiles = parseTilesInventory(tilesInventoryV4);
+const existingTiles = parseTilesInventory(tilesInventoryV5);
 const tileImageExists = (zoom: number, column: number, row: number): boolean =>
   existingTiles.has(`${zoom}/${column}/${row}`);
 
@@ -33,6 +36,8 @@ const RETRY_DELAY_STEP_MS = 1500;
 const FIRST_LOAD_CHECK_MS = 10_000;
 const RETRY_LOAD_CHECK_MS = 8000;
 const PREFETCH_DELAY_MS = 400;
+/** Each side of the view that is not prefetched: zooming in one level shows only the middle. */
+const PREFETCH_SIDE_MARGIN = 0.2;
 
 // Private parts of Leaflet 1.9 the viewer uses.
 type TileLayerInternals = Leaflet.TileLayer & {
@@ -62,7 +67,7 @@ const InventoryAwareTileLayer = L.TileLayer.extend({
 }) as unknown as new (urlTemplate: string, options: Leaflet.TileLayerOptions) => Leaflet.TileLayer;
 
 const baseTilesLayer = new InventoryAwareTileLayer(TILE_URL_TEMPLATE, {
-  tileSize: 1024,
+  tileSize: 512,
   minZoom: 0,
   maxNativeZoom: 6,
   maxZoom: 7,
@@ -73,8 +78,7 @@ const baseTilesLayer = new InventoryAwareTileLayer(TILE_URL_TEMPLATE, {
   // During a pinch it does not request the intermediate levels: downloading images nobody gets to see takes the
   // network away from the level where the gesture ends.
   updateWhenZooming: false,
-  // A single ring outside the view: with 1024 px images (about 4 MB each once decoded), every extra ring is a lot of
-  // map and a lot of memory on a phone.
+  // A single ring outside the view: each image takes about 1 MB once decoded, and memory is what a phone lacks.
   keepBuffer: 1,
   errorTileUrl: FAILED_TILE_IMAGE,
   attribution: text.map.attributionHtml,
@@ -129,7 +133,7 @@ function checkFirstTilesLoaded(): void {
 
 // With the map still, the next level's tiles for what is visible are downloaded silently. When zooming in, the sharp
 // map is already on the phone (cached for a year, D-05) instead of staying blurry while it waits for the network.
-// One level: with 1024 px images, the visible part of the next level is 2 to 4 images (~60 KB each).
+// One level only: each level further is four times as many images.
 // Not done with data saver on.
 const prefetchedUrls = new Set<string>();
 let prefetchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -150,9 +154,10 @@ function prefetchNextZoomLevel(): void {
     leafletMap.containerPointToLatLng([0, 0]),
     leafletMap.containerPointToLatLng([mapSize.x, mapSize.y - getCoveredMapHeight()]),
   );
+  const prefetchBounds = uncoveredBounds.pad(-PREFETCH_SIDE_MARGIN);
   const tileSize = baseTilesLayer.getTileSize();
-  const firstTile = leafletMap.project(uncoveredBounds.getNorthWest(), nextZoom).unscaleBy(tileSize).floor();
-  const lastTile = leafletMap.project(uncoveredBounds.getSouthEast(), nextZoom).unscaleBy(tileSize).floor();
+  const firstTile = leafletMap.project(prefetchBounds.getNorthWest(), nextZoom).unscaleBy(tileSize).floor();
+  const lastTile = leafletMap.project(prefetchBounds.getSouthEast(), nextZoom).unscaleBy(tileSize).floor();
   for (let column = firstTile.x; column <= lastTile.x; column++) {
     for (let row = firstTile.y; row <= lastTile.y; row++) {
       const coords = L.point(column, row) as Leaflet.Coords;
