@@ -69,6 +69,26 @@ test('after one visit, the map opens without a connection and keeps what is stuc
   await expect(page.locator('#contador-num')).toHaveText('1');
 });
 
+for (const [locale, visited, home] of [
+  ['es', '/vice-city', '/'],
+  ['en', '/en/vice-city', '/en'],
+] as const) {
+  test(`the home page opens without a connection, where the installed app starts (${locale})`, async ({
+    page,
+    context,
+  }) => {
+    await page.goto(`${siteUrl}${visited}`);
+    await waitForCopy(page, locale);
+    await turnServerOff();
+    await context.setOffline(true);
+
+    await page.goto(`${siteUrl}${home}`);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(page.locator('#album')).toHaveAttribute('data-zona', 'leonida');
+    await expect(page.locator('.leaflet-marker-icon').first()).toBeVisible();
+  });
+}
+
 test('the copy holds the map images already seen and nothing private', async ({ page }) => {
   await page.goto(`${siteUrl}/en/vice-city`);
   await waitForCopy(page, 'en');
@@ -96,6 +116,16 @@ test('a new version replaces the copy of the previous one', async ({ page }) => 
     .toEqual([currentCopy]);
   // The images of the previous tile size are not kept either.
   expect(await page.evaluate(() => caches.keys())).not.toContain('leonidario-teselas-v4');
+});
+
+test('the images of the previous tile size go away even if the copy was already complete', async ({ page }) => {
+  await page.goto(`${siteUrl}/vice-city`);
+  await waitForCopy(page);
+  await page.evaluate(async () => {
+    await (await caches.open('leonidario-teselas-v4')).put('/v4/0/0/0.webp', new Response('anterior'));
+  });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => caches.keys())).not.toContain('leonidario-teselas-v4');
 });
 
 test('no more than 960 map images are kept, and the oldest go first', async ({ page }) => {
