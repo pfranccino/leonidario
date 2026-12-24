@@ -38,6 +38,8 @@ const RETRY_LOAD_CHECK_MS = 8000;
 const PREFETCH_DELAY_MS = 400;
 /** Each side of the view that is not prefetched: zooming in one level shows only the middle. */
 const PREFETCH_SIDE_MARGIN = 0.2;
+/** What zooming out one level adds on each side of the view, as a fraction of it: it shows twice the width and height. */
+const ZOOM_OUT_SIDE_MARGIN = 0.5;
 
 // Private parts of Leaflet 1.9 the viewer uses.
 type TileLayerInternals = Leaflet.TileLayer & {
@@ -46,12 +48,32 @@ type TileLayerInternals = Leaflet.TileLayer & {
   _tileOnError(done: Leaflet.DoneCallback, tile: HTMLImageElement, error: Error): void;
   _tiles: Record<string, { el: HTMLImageElement } | undefined>;
   _tileCoordsToKey(coords: Leaflet.Coords): string;
+  _tileZoom: number;
+  _clampZoom(zoom: number): number;
+  _map: Leaflet.Map & { _animatingZoom?: boolean; _animateToZoom: number };
 };
-const leafletIsValidTile = (L.TileLayer.prototype as unknown as TileLayerInternals)._isValidTile;
+const { _isValidTile: leafletIsValidTile, _clampZoom: leafletClampZoom } = L.TileLayer
+  .prototype as unknown as TileLayerInternals;
 
 const InventoryAwareTileLayer = L.TileLayer.extend({
   _isValidTile(this: TileLayerInternals, coords: Leaflet.Coords) {
     return tileImageExists(coords.z, coords.x, coords.y) && leafletIsValidTile.call(this, coords);
+  },
+  // While zooming, the level that counts is the one the map is going to. Leaflet compared the tiles with the starting
+  // zoom: on a jump of more than one level (the mouse wheel from 1.5 to 2.5) it removed the images at the edge and did
+  // not request the new ones until the animation ended.
+  _clampZoom(this: TileLayerInternals, zoom: number) {
+    const map = this._map;
+    return leafletClampZoom.call(this, map._animatingZoom ? Math.round(map._animateToZoom) : zoom);
+  },
+  // Same as Leaflet 1.9.4's, except while zooming out: Leaflet measured the view at the starting zoom and requested the
+  // ring that comes into view only when the animation ended. Here it is requested when the animation starts.
+  _getTiledPixelBounds(this: TileLayerInternals, center: Leaflet.LatLng) {
+    const map = this._map;
+    const zoom = map._animatingZoom ? map._animateToZoom : map.getZoom();
+    const halfSize = map.getSize().divideBy(map.getZoomScale(zoom, this._tileZoom) * 2);
+    const pixelCenter = map.project(center, this._tileZoom).floor();
+    return L.bounds(pixelCenter.subtract(halfSize), pixelCenter.add(halfSize));
   },
   // Same as Leaflet 1.9.4's createTile, plus the priority: Chromium requests images at low priority and first-view
   // tiles competed with the JavaScript and the points. The priority has to be set before `src`.
@@ -131,9 +153,10 @@ function checkFirstTilesLoaded(): void {
   showTilesFailure(text.map.notLoaded);
 }
 
-// With the map still, the next level's tiles for what is visible are downloaded silently. When zooming in, the sharp
-// map is already on the phone (cached for a year, D-05) instead of staying blurry while it waits for the network.
-// One level only: each level further is four times as many images.
+// With the map still, the tiles of the next level and the previous one are downloaded silently. When zooming in, the
+// sharp map is already on the phone (cached for a year, D-05) instead of staying blurry while it waits for the network.
+// When zooming out, the ring that comes into view does not stay empty: nothing on screen covers it.
+// One level each way: each level further in is four times as many images.
 // Not done with data saver on.
 const prefetchedUrls = new Set<string>();
 let prefetchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -144,27 +167,33 @@ function isSlowOrSavingData(): boolean {
   return Boolean(connection?.saveData) || /(^|-)2g|3g/.test(connection?.effectiveType ?? '');
 }
 
-function prefetchNextZoomLevel(): void {
+function prefetchNeighbourZoomLevels(): void {
+  const currentZoom = Math.round(leafletMap.getZoom());
+  prefetchZoomLevel(currentZoom + 1, -PREFETCH_SIDE_MARGIN);
+  prefetchZoomLevel(currentZoom - 1, ZOOM_OUT_SIDE_MARGIN);
+}
+
+/** `sideMargin`: how much the area grows (or shrinks, if negative) on each side of the view, as a fraction of it. */
+function prefetchZoomLevel(zoom: number, sideMargin: number): void {
   const maxNativeZoom = baseTilesLayer.options.maxNativeZoom ?? 6;
-  const nextZoom = Math.round(leafletMap.getZoom()) + 1;
-  if (nextZoom > maxNativeZoom) return;
-  // Only the part of the map the sheet does not cover: it is the part you are going to zoom into.
+  if (zoom < Math.round(leafletMap.getMinZoom()) || zoom > maxNativeZoom) return;
+  // Only the part of the map the sheet does not cover.
   const mapSize = leafletMap.getSize();
   const uncoveredBounds = L.latLngBounds(
     leafletMap.containerPointToLatLng([0, 0]),
     leafletMap.containerPointToLatLng([mapSize.x, mapSize.y - getCoveredMapHeight()]),
   );
-  const prefetchBounds = uncoveredBounds.pad(-PREFETCH_SIDE_MARGIN);
+  const prefetchBounds = uncoveredBounds.pad(sideMargin);
   const tileSize = baseTilesLayer.getTileSize();
-  const firstTile = leafletMap.project(prefetchBounds.getNorthWest(), nextZoom).unscaleBy(tileSize).floor();
-  const lastTile = leafletMap.project(prefetchBounds.getSouthEast(), nextZoom).unscaleBy(tileSize).floor();
+  const firstTile = leafletMap.project(prefetchBounds.getNorthWest(), zoom).unscaleBy(tileSize).floor();
+  const lastTile = leafletMap.project(prefetchBounds.getSouthEast(), zoom).unscaleBy(tileSize).floor();
   for (let column = firstTile.x; column <= lastTile.x; column++) {
     for (let row = firstTile.y; row <= lastTile.y; row++) {
       const coords = L.point(column, row) as Leaflet.Coords;
-      coords.z = nextZoom;
+      coords.z = zoom;
       if (!baseTilesLayer._isValidTile(coords)) continue; // outside the map or sea: it does not exist
       // getTileUrl would use the level shown now, not the one in coords.
-      const url = L.Util.template(TILE_URL_TEMPLATE, { x: column, y: row, z: nextZoom });
+      const url = L.Util.template(TILE_URL_TEMPLATE, { x: column, y: row, z: zoom });
       if (prefetchedUrls.has(url)) continue;
       prefetchedUrls.add(url);
       const image = new Image();
@@ -178,7 +207,7 @@ function schedulePrefetch(): void {
   clearTimeout(prefetchTimer);
   // Before the first view finishes, prefetching would take the network away from what is visible. On a slow network too.
   if (loadingFirstView || isSlowOrSavingData()) return;
-  prefetchTimer = setTimeout(prefetchNextZoomLevel, PREFETCH_DELAY_MS);
+  prefetchTimer = setTimeout(prefetchNeighbourZoomLevels, PREFETCH_DELAY_MS);
 }
 
 function handleTileError(event: Leaflet.TileErrorEvent): void {
@@ -211,8 +240,8 @@ export function installBaseTilesLayer(): void {
     if (!someTileGaveUp()) mapStatusElement.hidden = true;
   });
   baseTilesLayer.on('tileerror', (event) => handleTileError(event as Leaflet.TileErrorEvent));
-  // The layer's 'load': every visible tile loaded. From then on tiles are requested at normal priority and the next
-  // level is prefetched.
+  // The layer's 'load': every visible tile loaded. From then on tiles are requested at normal priority and the
+  // neighbouring levels are prefetched.
   baseTilesLayer.once('load', () => {
     loadingFirstView = false;
     schedulePrefetch();
