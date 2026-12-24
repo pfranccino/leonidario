@@ -3,18 +3,19 @@
 Cloudflare does not keep the files of a previous deployment: every upload must carry everything an open page might
 request (D-05, round 04). That is why the folder holds:
   - v1/{z}/{x}/{y}.jpg: the poster (D-02, replaced on 8 Dec 2026).
-  - v3/{style}/{z}/{z},{y},{x}.webp: Open GTA 6 Map (D-02).
   - v4/{z}/{x}/{y}.webp and inventario.json: gtadb "day" tiles grouped 4 × 4 (D-23).
+  - v5/{z}/{x}/{y}.webp and inventario.json: the same tiles grouped 2 × 2, the ones the site uses.
   - {z}/{x}/{y}.jpg: the v1 tiles at the root, for tabs opened with the first prototype version, which still
     requests them there.
   - _headers: the cache policy.
-No published version is deleted until you decide the retirement rule (D-05).
+No published version is deleted without Paul's decision (D-05). v3 (Open GTA 6 Map) was retired on 24 Dec 2026: with
+v5 the upload went over the 20,000 files per version.
 
 v1 is Rockstar art: the output folder is in .gitignore (map/teselas-*/) and never goes into the repository.
 
-Usage: python prepare_cloudflare.py <output folder> v1=<folder> [v3=<folder> ...]
-Example: python prepare_cloudflare.py map/teselas-cloudflare v1=map/teselas-poster/v1 v3=map/teselas-ogm \\
-         v4=map/teselas-gtadb/v4
+Usage: python prepare_cloudflare.py <output folder> v1=<folder> [v4=<folder> ...]
+Example: python prepare_cloudflare.py map/teselas-cloudflare v1=map/teselas-poster/v1 \\
+         v4=map/teselas-gtadb/v4 v5=map/teselas-gtadb/v5
 """
 import re
 import shutil
