@@ -118,10 +118,20 @@ async function fetchForCopy(path) {
 /** Files of the site that the page names: styles, code, fonts, glyphs, points and startup scripts. */
 const filesNamedIn = (html) => html.match(/\/(?:_astro|boot)\/[\w.-]+\.\w+/g) ?? [];
 
+async function deleteCaches(isOld) {
+  const cacheNames = await caches.keys();
+  await Promise.all(cacheNames.filter(isOld).map((name) => caches.delete(name)));
+}
+const isOldTilesCache = (name) => name.startsWith(TILES_CACHE_PREFIX) && name !== TILES_CACHE;
+
 /** Saves the map pages of a language and what they use. If anything fails, it stays unmarked and is asked again. */
 async function saveSiteCopy({ version, locale, pages, files }) {
   const cache = await caches.open(siteCacheName(version));
-  if (await cache.match(completeMark(locale))) return;
+  if (await cache.match(completeMark(locale))) {
+    // The worker of the previous version may have made this copy, and it does not know about the new tiles cache.
+    await deleteCaches(isOldTilesCache);
+    return;
+  }
   const filePaths = new Set(files);
   for (const page of pages) {
     const response = await fetchForCopy(page);
@@ -131,11 +141,8 @@ async function saveSiteCopy({ version, locale, pages, files }) {
   await Promise.all([...filePaths].map(async (path) => cache.put(path, await fetchForCopy(path))));
   await cache.put(completeMark(locale), new Response(''));
   // Only now: until the new copy is complete, the previous one still opens the map.
-  const cacheNames = await caches.keys();
-  const currentCaches = [siteCacheName(version), TILES_CACHE];
-  const isOurs = (name) => name.startsWith(SITE_CACHE_PREFIX) || name.startsWith(TILES_CACHE_PREFIX);
-  const oldCopies = cacheNames.filter((name) => isOurs(name) && !currentCaches.includes(name));
-  await Promise.all(oldCopies.map((name) => caches.delete(name)));
+  const isOldSiteCopy = (name) => name.startsWith(SITE_CACHE_PREFIX) && name !== siteCacheName(version);
+  await deleteCaches((name) => isOldSiteCopy(name) || isOldTilesCache(name));
 }
 
 /** The images on screen before this worker existed: the first visit already leaves its part of the map saved. */
