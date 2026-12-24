@@ -290,7 +290,13 @@ export function installMapView(mapViewHandlers: MapViewHandlers): void {
   labelsPane.style.zIndex = '620'; // above the pins (600), below the selected point's labels (650)
   labelsPane.style.pointerEvents = 'none';
 
-  goToZoneButton.addEventListener('click', () => {
+  // Leaflet 1.9 has it, its types do not: whether the last press ended up moving the map.
+  const mapDragging = leafletMap.dragging as Leaflet.Handler & { moved(): boolean };
+  // Inside the map, a drag that starts on the button moves the map, as it does on a pin.
+  mapContainer.append(goToZoneButton);
+  goToZoneButton.addEventListener('click', (event) => {
+    // With a mouse, releasing after a drag also clicks. The keyboard (detail 0) never drags.
+    if (event.detail !== 0 && mapDragging.moved()) return;
     const zoneId = goToZoneButton.dataset['zona'];
     if (!zoneId) return;
     handlers.onGoToZone(zoneId);

@@ -893,3 +893,48 @@ for (const path of ['/', '/vice-city']) {
     expect(await southClearance()).toBeGreaterThanOrEqual(0);
   });
 }
+
+test('a drag that starts on "Ir a otra zona" moves the map, and a tap still goes to the zone', async ({
+  page,
+  isMobile,
+}) => {
+  await openViceCity(page);
+  await centerMapOn(page, [-318.47, 153.56], 3); // Grassrivers
+  const button = page.locator('#ir-zona');
+  await expect(button).toBeVisible();
+  const box = requireValue(await button.boundingBox(), 'the button');
+  const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const centerLatitude = (): Promise<number> =>
+    page.evaluate(() => (window.__testHelpers.map() as unknown as { getCenter(): { lat: number } }).getCenter().lat);
+  const latitudeBefore = await centerLatitude();
+
+  // Up and back: it ends on the button, which is where a mouse would also click.
+  const offsets = [-20, -40, -60, -40, -20, -8];
+  if (isMobile) {
+    const cdpSession = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y: number): Promise<unknown> =>
+      cdpSession.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x: start.x, y, id: 1 }],
+      });
+    await touch('touchStart', start.y);
+    for (const offset of offsets) await touch('touchMove', start.y + offset);
+    await page.waitForTimeout(100); // no inertia
+    expect(await centerLatitude()).toBeLessThan(latitudeBefore);
+    await touch('touchEnd', 0);
+  } else {
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    for (const offset of offsets) await page.mouse.move(start.x, start.y + offset);
+    await page.waitForTimeout(100);
+    expect(await centerLatitude()).toBeLessThan(latitudeBefore);
+    await page.mouse.up();
+  }
+  await page.waitForTimeout(300);
+  await expect(page.locator('#zona-nombre')).toHaveText('Vice City');
+
+  if (isMobile) await button.tap();
+  else await button.click();
+  await expect(page.locator('#zona-nombre')).toHaveText('Grassrivers');
+  await expect(button).toBeHidden();
+});
