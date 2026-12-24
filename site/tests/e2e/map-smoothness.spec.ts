@@ -938,3 +938,92 @@ test('a drag that starts on "Ir a otra zona" moves the map, and a tap still goes
   await expect(page.locator('#zona-nombre')).toHaveText('Grassrivers');
   await expect(button).toBeHidden();
 });
+
+// Leaflet ignores a zoom requested while another one is animating: six quick taps went up two steps.
+test('quick taps on + and − all count', async ({ page }) => {
+  await openViceCity(page);
+  const getZoom = (): Promise<number> => page.evaluate(() => window.__testHelpers.map().getZoom());
+  const tapQuickly = (selector: string, times: number): Promise<void> =>
+    page.evaluate(
+      async ([buttonSelector, tapCount]) => {
+        const button = window.__testHelpers.element(buttonSelector) as HTMLElement;
+        for (let tap = 0; tap < tapCount; tap++) {
+          button.click();
+          await new Promise((resolve) => setTimeout(resolve, 60));
+        }
+      },
+      [selector, times] as const,
+    );
+  const initialZoom = await getZoom();
+  await tapQuickly('.leaflet-control-zoom-in', 6);
+  await expect.poll(getZoom).toBe(initialZoom + 3);
+  await tapQuickly('.leaflet-control-zoom-out', 4);
+  await expect.poll(getZoom).toBe(initialZoom + 1);
+  // It stays there: no tap is left pending.
+  await page.waitForTimeout(600);
+  expect(await getZoom()).toBe(initialZoom + 1);
+});
+
+// The edge of the map stayed empty while zooming: its images were requested when the animation ended.
+for (const [direction, step] of [
+  ['in', 1],
+  ['out', -1],
+] as const) {
+  test(`zooming ${direction} requests every image when the animation starts`, async ({ page }) => {
+    const requestedTiles = new Set<string>();
+    await page.route('https://leonidario-teselas.paul-ayala023.workers.dev/v5/**', (route) => {
+      requestedTiles.add(route.request().url());
+      return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' });
+    });
+    await openViceCity(page);
+    await centerMapOn(page, VICE_CITY, 3.5);
+    await page.waitForTimeout(1200); // the neighbouring levels are prefetched with the map still
+    const requestedBefore = new Set(requestedTiles);
+    const area = await usableMapArea(page);
+    // Towards the centre of the part the sheet does not cover, like the + and − buttons.
+    const { atStart, atEnd } = await page.evaluate(
+      async ([zoomStep, centerX, centerY]) => {
+        const leafletMap = window.__testHelpers.map() as unknown as {
+          getZoom(): number;
+          containerPointToLatLng(point: [number, number]): unknown;
+          setZoomAround(latLng: unknown, zoom: number): void;
+          once(event: string, listener: () => void): void;
+        };
+        const targetLevel = Math.round(leafletMap.getZoom() + zoomStep);
+        const targetTiles = (): string[] =>
+          [...document.querySelectorAll<HTMLImageElement>('.leaflet-tile-pane img')]
+            .map((image) => image.src)
+            .filter((url) => url.includes(`/v5/${targetLevel}/`));
+        const mapBox = window.__testHelpers.box('#mapa');
+        const visibleBottom = matchMedia('(min-width: 960px)').matches
+          ? mapBox.bottom
+          : window.__testHelpers.box('.album').top;
+        const visibleTargetTiles = (): string[] => {
+          const visibleUrls = [...document.querySelectorAll<HTMLImageElement>('.leaflet-tile-pane img')]
+            .filter((image) => {
+              const box = image.getBoundingClientRect();
+              return (
+                box.bottom > mapBox.top && box.top < visibleBottom && box.right > mapBox.left && box.left < mapBox.right
+              );
+            })
+            .map((image) => image.src);
+          return targetTiles().filter((url) => visibleUrls.includes(url));
+        };
+        const started = new Promise<string[]>((resolve) =>
+          leafletMap.once('zoomanim', () => setTimeout(() => resolve(targetTiles()), 0)),
+        );
+        const ended = new Promise<string[]>((resolve) =>
+          leafletMap.once('zoomend', () => setTimeout(() => resolve(visibleTargetTiles()), 300)),
+        );
+        const focus = leafletMap.containerPointToLatLng([centerX - mapBox.left, centerY - mapBox.top]);
+        leafletMap.setZoomAround(focus, leafletMap.getZoom() + zoomStep);
+        return { atStart: await started, atEnd: await ended };
+      },
+      [step, area.x, area.y] as const,
+    );
+    expect(atEnd.length).toBeGreaterThan(0);
+    expect(atEnd.filter((url) => !atStart.includes(url))).toEqual([]);
+    // Zooming out, what comes into view was already downloaded.
+    if (step === -1) expect(atEnd.filter((url) => !requestedBefore.has(url))).toEqual([]);
+  });
+}
