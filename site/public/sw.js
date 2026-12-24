@@ -10,10 +10,12 @@
 // To turn it off for everybody, publish a sw.js that deletes the caches and calls registration.unregister(): browsers
 // ask for this file again on each visit.
 const SITE_CACHE_PREFIX = 'leonidario-sitio-';
-const TILES_CACHE = 'leonidario-teselas-v4';
+const TILES_CACHE_PREFIX = 'leonidario-teselas-';
+const TILES_CACHE = `${TILES_CACHE_PREFIX}v5`;
 const TILES_ORIGIN = 'https://leonidario-teselas.paul-ayala023.workers.dev';
-/** About 20 MB: map images weigh between 40 and 190 KB. */
-const MAX_TILES = 240;
+/** Up to about 25 MB: over the cities, map images weigh around 25 KB. */
+const MAX_TILES = 960;
+const TRIM_DELAY_MS = 1000;
 /** With a signal too weak to answer in this time, the saved page opens. */
 const PAGE_TIMEOUT_MS = 4000;
 const NETWORK_ONLY_PATHS = ['/api/', '/__/', '/_vercel/', '/version.json', '/sw.js'];
@@ -52,9 +54,21 @@ const answerFromCopy = async (request) => (await caches.match(request, { ignoreV
 async function saveTile(url, response) {
   const cache = await caches.open(TILES_CACHE);
   await cache.put(url, response);
-  // After each image: /privacidad names this limit.
-  const savedTiles = await cache.keys(); // in the order they were saved
-  await Promise.all(savedTiles.slice(0, -MAX_TILES).map((oldTile) => cache.delete(oldTile)));
+}
+
+let pendingTrim = null;
+/**
+ * Deletes the oldest images over the limit, which /privacidad names. Once per burst: listing hundreds of saved images
+ * after each one is work the phone does while the map moves.
+ */
+function trimTiles() {
+  pendingTrim ??= timeout(TRIM_DELAY_MS).then(async () => {
+    pendingTrim = null;
+    const cache = await caches.open(TILES_CACHE);
+    const savedTiles = await cache.keys(); // in the order they were saved
+    await Promise.all(savedTiles.slice(0, -MAX_TILES).map((oldTile) => cache.delete(oldTile)));
+  });
+  return pendingTrim;
 }
 
 // An <img> asks without CORS and gets an opaque answer: its status cannot be read, so a failure could be saved as if it
@@ -67,7 +81,13 @@ async function answerTile(event) {
   if (savedTile) return savedTile;
   const response = await fetchTile(url);
   // Without space in the browser the tile is shown anyway.
-  if (response.ok) event.waitUntil(saveTile(url, response.clone()).catch(() => {}));
+  if (response.ok) {
+    event.waitUntil(
+      saveTile(url, response.clone())
+        .then(trimTiles)
+        .catch(() => {}),
+    );
+  }
   return response;
 }
 
@@ -112,7 +132,9 @@ async function saveSiteCopy({ version, locale, pages, files }) {
   await cache.put(completeMark(locale), new Response(''));
   // Only now: until the new copy is complete, the previous one still opens the map.
   const cacheNames = await caches.keys();
-  const oldCopies = cacheNames.filter((name) => name.startsWith(SITE_CACHE_PREFIX) && name !== siteCacheName(version));
+  const currentCaches = [siteCacheName(version), TILES_CACHE];
+  const isOurs = (name) => name.startsWith(SITE_CACHE_PREFIX) || name.startsWith(TILES_CACHE_PREFIX);
+  const oldCopies = cacheNames.filter((name) => isOurs(name) && !currentCaches.includes(name));
   await Promise.all(oldCopies.map((name) => caches.delete(name)));
 }
 
@@ -123,6 +145,7 @@ async function saveSeenTiles(urls) {
     const response = await fetchTile(url);
     if (response.ok) await saveTile(url, response);
   }
+  await trimTiles();
 }
 
 self.addEventListener('message', (event) => {

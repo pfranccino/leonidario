@@ -48,7 +48,8 @@ Acordadas con Codex en `docs/revisiones/codex-04-*.md`. Van en paralelo a la Eta
 - [x] Claude: álbum (6 dic 2026, comprobado en Chromium). Nombre completo cuando falta el corto, columnas que bajan con texto grande y favicon con la "L" de la marca (aprobado por ti el 6 dic 2026).
 - [x] Claude: rediseño de la hoja según la crítica de impeccable (6 dic 2026, 27 comprobaciones en Chromium; la revisión de impeccable va al final de las correcciones) y tus decisiones: hoja asomada con los pendientes de la zona, "La encontré" fija al pie, la página se queda en la zona elegida con "Ir a esta zona", aviso persistente de guardado y aviso con deshacer. Revisión de impeccable al terminar.
 - [x] Claude: actualizar el brief de superficie y el resumen de `DESIGN.md` a la pantalla real (índice, hoja, teselas del póster, zonas por polígono).
-- [ ] Tú: decidir la regla para retirar versiones viejas de teselas y JSON (D-05, ronda 04).
+- [ ] Tú: decidir la regla para retirar versiones viejas de teselas y JSON (D-05, ronda 04). El 24 dic 2026 retiraste `/v3/` para publicar `/v5/`; falta la regla general.
+- [ ] Tú: probar en tu teléfono las teselas de 512 px en `stg.leonidario.app` antes de pasarlas a producción (`docs/revisiones/datos-15-teselas.md`).
 
 ## Dominio propio (7 dic 2026)
 

@@ -19,7 +19,7 @@ describe('tiles inventory', () => {
     const inventory = JSON.parse(readFileSync(new URL(`../../src/data/${inventoryFiles[0]}`, import.meta.url), 'utf8'));
     const existingTiles = parseTilesInventory(inventory);
     expect(existingTiles.has('0/0/0')).toBe(true);
-    for (const tile of ['2/1/1', '2/2/1', '2/1/2', '2/2/2']) expect(existingTiles.has(tile)).toBe(true);
+    for (const tile of ['2/3/3', '2/4/3', '2/3/4', '2/4/4']) expect(existingTiles.has(tile)).toBe(true);
     expect(existingTiles.has('2/9/9')).toBe(false);
   });
 });
