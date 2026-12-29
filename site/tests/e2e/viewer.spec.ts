@@ -822,7 +822,8 @@ test('a route fits in a wide and low window, and "−" reaches the minimum zoom'
   await expect(zoomOut).toHaveClass(/leaflet-disabled/);
   await page.locator('.leaflet-control-zoom-in').click();
   await expect(zoomOut).not.toHaveClass(/leaflet-disabled/);
-  await page.waitForTimeout(400); // the end of the button's animation
+  // From the minimum, "+" goes to a whole step above the next half one: coming back takes two taps.
+  await zoomOut.click();
   await zoomOut.click();
   await expect(zoomOut).toHaveClass(/leaflet-disabled/);
 });

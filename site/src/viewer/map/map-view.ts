@@ -104,10 +104,10 @@ function handleMoveFinished(): void {
  * From the multiple below, it does stop at the minimum.
  */
 function resolveFlightZoom(zoom: number): { reachedZoom: number; requestedZoom: number } {
-  const minimumZoom = leafletMap.getMinZoom();
-  if (zoom > minimumZoom) return { reachedZoom: reachableZoom(zoom), requestedZoom: zoom };
+  const reachedZoom = reachableZoom(zoom);
+  if (zoom > leafletMap.getMinZoom()) return { reachedZoom, requestedZoom: zoom };
   const snap = leafletMap.options.zoomSnap ?? 0.5;
-  return { reachedZoom: minimumZoom, requestedZoom: Math.floor(minimumZoom / snap) * snap };
+  return { reachedZoom, requestedZoom: Math.floor(reachedZoom / snap) * snap };
 }
 
 /** Leaves the point at the centre of the visible part of the map. `quick` uses Leaflet's zoom animation instead of a flight. */
@@ -155,8 +155,9 @@ export function getVisibleMapCenter(): Leaflet.LatLng {
 /** The zoom the + and − buttons are heading to, while they get there. */
 let zoomButtonsTarget: number | undefined;
 
-/** The zoom Leaflet would end at: a multiple of zoomSnap within the limits. */
+/** The zoom a flight can end at: a multiple of zoomSnap within the limits, or the minimum, which is rarely a multiple. */
 function reachableZoom(zoom: number): number {
+  if (zoom <= leafletMap.getMinZoom()) return leafletMap.getMinZoom();
   const snap = leafletMap.options.zoomSnap ?? 0.5;
   const snappedZoom = Math.round(zoom / snap) * snap;
   return Math.max(leafletMap.getMinZoom(), Math.min(leafletMap.getMaxZoom(), snappedZoom));
