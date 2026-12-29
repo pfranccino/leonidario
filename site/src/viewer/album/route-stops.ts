@@ -1,14 +1,22 @@
 // The stops of the route in progress and the ones a new route could have. It only reads the state: starting, ending
 // and drawing the route is in category-route.ts.
-import { getPoint } from '../data/points-catalog';
+import { GUIDES, type Guide } from '../../shared/guides';
+import { getPoint, resolveCurrentId } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
 import { routeStopNumber, viewerState, visiblePointsIn } from '../state/viewer-state';
 
+/** Of a route made here. One that arrives in a link can have more (MAX_LINKED_STOPS). */
 export const MAX_STOPS = 10;
 /** One sticker is not a route. */
 export const MIN_STOPS = 2;
 
 export const getRouteStops = (): MapPoint[] => viewerState.routeStopIds.map(getPoint);
+
+export const guideStopIds = (guide: Guide): string[] => guide.stopIds.map((stopId) => resolveCurrentId(stopId));
+
+/** The guide in progress: the route has its same stops in the same order. */
+export const getRouteGuide = (): Guide | null =>
+  GUIDES.find((guide) => guideStopIds(guide).join() === viewerState.routeStopIds.join()) ?? null;
 
 export const missingInOpenCategory = (): MapPoint[] =>
   viewerState.openCategoryId

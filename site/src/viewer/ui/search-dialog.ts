@@ -1,5 +1,6 @@
-// Local search over name, category, zone, area and type, ignoring accents and case (D-15). A category that matches
-// comes first and opens whole: whoever writes "flamenco" wants them all, not one by one. Then, the names over the map
+// Local search over name, category, zone, area and type, ignoring accents and case (D-15). A guide that matches comes
+// first: whoever writes "portal" wants its steps in order (D-29). Then, a category that matches, which opens whole:
+// whoever writes "flamenco" wants them all, not one by one. Then, the names over the map
 // and the areas of the addresses (neighbourhoods, towns, islands, counties): choosing one takes the map
 // there.
 import { requireElement } from '../core/dom';
@@ -8,13 +9,15 @@ import { afterNextPaint } from '../core/scheduling';
 import { normalizeForSearch, padTwoDigits } from '../core/format';
 import { catalog, getCategory, getZone, isCollectible, LEONIDA_ZONE_ID } from '../data/points-catalog';
 import type { Category, MapPlace, MapPoint } from '../data/points-model';
+import { findGuides, GUIDES, type Guide } from '../../shared/guides';
+import { startGuide } from '../album/category-route';
 import { openCategoryInLeonida } from '../album/open-category';
 import { closePointCard, selectPoint } from '../album/point-actions';
 import { flyToPlace } from '../map/map-view';
 import { renderUnverifiedMark } from '../stickers/sticker-html';
 import { isShownByMissionFilter, viewerState, visiblePointsIn } from '../state/viewer-state';
 import { renderCategoryGlyph, renderIcon } from './icons';
-import { text } from '../core/i18n';
+import { locale, text } from '../core/i18n';
 
 const searchDialog = requireElement<HTMLDialogElement>('#buscador');
 const searchInput = requireElement<HTMLInputElement>('#buscar');
@@ -74,6 +77,14 @@ function summaryText(matchCount: number): string {
   return `${text.search.results(matchCount)}${hiddenMissionsNote}`;
 }
 
+function renderGuideResult(guide: Guide): string {
+  return `<li><button class="resultado" type="button" data-guia="${guide.id}">
+      <span class="resultado-lugar" aria-hidden="true">${renderIcon('path')}</span>
+      <span><span class="resultado-nombre">${escapeHtml(guide.names[locale])}</span>
+      <span class="resultado-meta">${text.search.guide(guide.stopIds.length)}</span></span>
+    </button></li>`;
+}
+
 function renderCategoryResult({ category, pointCount }: CategoryMatch): string {
   return `<li><button class="resultado" type="button" data-categoria="${category.id}">
       <span class="resultado-lugar" aria-hidden="true">${renderCategoryGlyph(category.id)}</span>
@@ -120,12 +131,14 @@ export function runSearch(): void {
   matches.sort((left, right) => resultRank(left, query) - resultRank(right, query));
   const places = findPlaces(words, query);
   const categories = findCategories(words);
-  summaryElement.textContent = summaryText(categories.length + places.length + matches.length);
+  const guides = catalog.points.length ? findGuides(words) : [];
+  summaryElement.textContent = summaryText(guides.length + categories.length + places.length + matches.length);
   resultsElement.innerHTML =
+    guides.map(renderGuideResult).join('') +
     categories.map(renderCategoryResult).join('') +
     places.map(renderPlaceResult).join('') +
     matches
-      .slice(0, MAX_RESULTS - categories.length - places.length)
+      .slice(0, MAX_RESULTS - guides.length - categories.length - places.length)
       .map(renderResult)
       .join('');
 }
@@ -140,6 +153,13 @@ export function openSearch(): void {
 export function installSearchDialog(): void {
   searchInput.addEventListener('input', runSearch);
   resultsElement.addEventListener('click', (event) => {
+    const guideButton = (event.target as Element).closest<HTMLElement>('[data-guia]');
+    const guide = guideButton && GUIDES.find(({ id }) => id === guideButton.dataset['guia']);
+    if (guide) {
+      searchDialog.close();
+      startGuide(guide);
+      return;
+    }
     const categoryButton = (event.target as Element).closest<HTMLElement>('[data-categoria]');
     if (categoryButton) {
       searchDialog.close();

@@ -55,6 +55,17 @@ export const en: Messages = {
     indexIntro: 'Each list has the points by area, with community notes and a link to their spot on the map.',
   },
 
+  guidePages: {
+    followOnMap: 'Follow the steps on the map',
+    share: 'Share the guide',
+    linkCopied: 'Link copied',
+    linkCopyFailed: 'It could not be copied. Copy the address of this page.',
+    howToMark: 'On the map, each stop carries the number of its step. Tap “Found it” and we show you the next one.',
+    stepsHeading: (count: number) => `The ${count} steps`,
+    indexHeading: 'Step-by-step guides',
+    stepCount: (count: number) => `${count} steps`,
+  },
+
   layout: {
     skipToAlbum: 'Skip to the album page',
     homeLink: 'Leonidario, home',
@@ -253,6 +264,10 @@ export const en: Messages = {
     end: 'End route',
     stop: (stopNumber: number) => `Stop ${stopNumber}`,
     goToStop: (stopNumber: number) => `Go to stop ${stopNumber}`,
+    share: 'Share route',
+    shareRoute: (stopCount: number) => `A route with ${stopCount} stops on the GTA 6 map`,
+    shareGuide: (guideName: string, stepCount: number) => `${guideName}: the ${stepCount} steps in order`,
+    guideSteps: (guideName: string) => `Steps: ${guideName}`,
   },
 
   search: {
@@ -266,6 +281,7 @@ export const en: Messages = {
     prompt: (count: number) => `Type a neighborhood or the name of something among Leonida’s ${number(count)} points.`,
     notLoaded: 'The points have not loaded yet.',
     goOnMap: 'Go on the map',
+    guide: (stepCount: number) => `Guide · ${stepCount} steps in order · Follow on the map`,
     wholeCategory: (count: number) => `Category · ${number(count)} in Leonida · See all`,
     stuck: 'stuck',
     placeKinds: {

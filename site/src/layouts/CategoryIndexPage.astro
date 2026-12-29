@@ -2,6 +2,7 @@
 // All the category lists, by group: /categorias and /en/categories.
 import '../styles/category-page.css';
 import { categoryPagesByGroup } from '../build/category-pages';
+import { GUIDE_PAGES } from '../build/guide-pages';
 import { messagesFor } from '../i18n';
 import { TEXT_PAGE_PATHS, type Locale } from '../i18n/locale';
 import TextPage from './TextPage.astro';
@@ -21,6 +22,19 @@ const t = messagesFor(locale);
 >
   <h1>{t.categoryPages.indexHeading}</h1>
   <p>{t.categoryPages.indexIntro}</p>
+  <section>
+    <h2>{t.guidePages.indexHeading}</h2>
+    <ul class="lista-categorias">
+      {GUIDE_PAGES[locale].map(({ guide }) => (
+        <li>
+          <a class="lista-enlace" href={guide.paths[locale]}>
+            {guide.names[locale]}
+          </a>{' '}
+          <span>{t.guidePages.stepCount(guide.stopIds.length)}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
   {categoryPagesByGroup(locale).map((group) => (
     <section>
       <h2>{group.name}</h2>
