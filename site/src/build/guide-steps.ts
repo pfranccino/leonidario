@@ -22,7 +22,7 @@ export const GUIDE_TEXTS: Readonly<Record<string, Record<Locale, GuideTexts>>> =
       heading: 'Portal a la Vice City de 2002',
       introduction: [
         'En GTA 6 hay un portal que te lleva al Malibu Club como se veía en Vice City. Se abre desde una torre de radio, 12 subestaciones eléctricas y un reactor.',
-        'Sigue este orden. Las letras de las subestaciones forman la frase “Life is passing me by”.',
+        'Sigue este orden. Las letras de las subestaciones forman la frase “Life is passing me by”. Si te equivocas de botón, puede que tengas que partir de nuevo desde la primera.',
       ],
       steps: {
         'vice-city-portal-001':
@@ -60,7 +60,7 @@ export const GUIDE_TEXTS: Readonly<Record<string, Record<Locale, GuideTexts>>> =
       heading: 'Portal to 2002 Vice City',
       introduction: [
         'GTA 6 has a portal that takes you to the Malibu Club as it looked in Vice City. You open it from a radio tower, 12 electrical substations and a reactor.',
-        'Follow this order. The letters on the substations spell “Life is passing me by”.',
+        'Follow this order. The letters on the substations spell “Life is passing me by”. If you press the wrong button, you may have to start again from the first one.',
       ],
       steps: {
         'vice-city-portal-001':

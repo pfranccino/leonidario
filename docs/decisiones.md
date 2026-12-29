@@ -551,4 +551,4 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - Alternativas descartadas: que las personas publiquen guías en el sitio (Paul tendría que moderarlas solo) y ordenar los resultados del buscador por número (no explica los pasos ni da una dirección que compartir).
 - Para refutar:
   - Las guías comparten la raíz con las zonas (`/vice-city`). Una prueba evita que choquen, pero ¿conviene un prefijo como `/guia/portal` antes de tener muchas?
-  - Los pasos salen de las notas de Open GTA 6 Map. El orden, las letras y los botones se compararon con otra guía publicada, pero nadie de Leonidario los hizo en el juego.
+  - Los pasos salen de las notas de Open GTA 6 Map. El orden, las letras y los botones se compararon con otras guías publicadas. Las que hablan del tema dicen que el orden es obligatorio, y una, que un botón equivocado obliga a empezar de nuevo. Nadie de Leonidario lo hizo en el juego.

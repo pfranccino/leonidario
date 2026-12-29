@@ -803,6 +803,30 @@ test('searching "portal" offers its guide first and follows the 14 steps in orde
   await expect.poll(() => copiedLink(page)).toBe(`${new URL(page.url()).origin}/portal`);
 });
 
+test('a route fits in a wide and low window, and "−" reaches the minimum zoom', async ({ page }) => {
+  await page.setViewportSize({ width: 929, height: 835 });
+  await page.goto(`/?recorrido=${PORTAL_STOP_IDS.join('.')}`);
+  await expect(page.locator('.leaflet-marker-icon .parada-numero')).toHaveCount(14);
+  const stopsOutOfView = () =>
+    page.evaluate(() => {
+      const mapTop = document.querySelector('#mapa')?.getBoundingClientRect().top ?? 0;
+      const sheetTop = document.querySelector('#album')?.getBoundingClientRect().top ?? 0;
+      return [...document.querySelectorAll('.pin.es-parada')].filter((pin) => {
+        const { top, height } = pin.getBoundingClientRect();
+        const center = top + height / 2;
+        return center < mapTop || center > sheetTop;
+      }).length;
+    });
+  await expect.poll(stopsOutOfView).toBe(0);
+  const zoomOut = page.locator('.leaflet-control-zoom-out');
+  await expect(zoomOut).toHaveClass(/leaflet-disabled/);
+  await page.locator('.leaflet-control-zoom-in').click();
+  await expect(zoomOut).not.toHaveClass(/leaflet-disabled/);
+  await page.waitForTimeout(400); // the end of the button's animation
+  await zoomOut.click();
+  await expect(zoomOut).toHaveClass(/leaflet-disabled/);
+});
+
 test('a guide starts from the search with a card open', async ({ page }) => {
   await page.goto('/vice-city?punto=cocaine-flamingo-001');
   await expect(page.locator('#ficha')).toBeVisible();
