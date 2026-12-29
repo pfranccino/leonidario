@@ -90,4 +90,56 @@ export const GUIDE_TEXTS: Readonly<Record<string, Record<Locale, GuideTexts>>> =
       ending: 'You come back from the Malibu Club with Tommy Vercetti’s shirt and his motorcycle.',
     },
   },
+  'red-dead': {
+    es: {
+      title: 'Arthur Morgan en GTA 6: su sombrero y los guiños a Red Dead',
+      description:
+        'La ruta por los guiños a Red Dead Redemption en GTA 6: el sombrero de Arthur Morgan, su muñeco, el libro de Flaco Hernández y una mansión Braithwaite en miniatura.',
+      heading: 'Arthur Morgan y Red Dead en GTA 6',
+      introduction: [
+        'GTA 6 tiene varios guiños a Red Dead Redemption y a Arthur Morgan, repartidos entre Key Lento y Port Gellhorn. Esta ruta pasa por seis, en el orden más corto.',
+        'Lo único que te llevas es el sombrero de Arthur, que se compra. Los demás son para mirar.',
+      ],
+      steps: {
+        'easter-egg-197':
+          'En Key Lento, en el tablero de avisos afuera de la licorería Three Sheets Liquor. Es un afiche de la gira Rad Dads Redemption Tour.',
+        'magazine-030':
+          'Al lado, en Brian’s Marina. En la oficina del edificio principal está la novela The Cowboy’s Prayer, sobre Flaco Hernández, el pistolero al que Arthur mata en Red Dead Redemption 2.',
+        'easter-egg-275':
+          'En Vice City, en un garaje abierto que funciona como estudio de arte. Las pinturas muestran la máscara de jade de Red Dead Redemption: Undead Nightmare.',
+        'easter-egg-188':
+          'En Frontier Adventure Golf, en Waning Sands. Salta la caseta de los boletos: cerca de la entrada, antes del primer hoyo, hay un chihuahua con un pequeño Arthur en el lomo.',
+        'clothing-pickups-033':
+          'En el sur de Port Gellhorn, en una venta de garaje con globos afuera. El sombrero de Arthur está en el sofá, al lado del estuche de una guitarra, y cuesta cerca de $35. Cómpralo antes que cualquier otra cosa: después de una compra, la venta desaparece.',
+        'easter-egg-108':
+          'En Capri, en el patio de atrás de una casa. La casa del perro es una Braithwaite Manor en miniatura, la mansión que Arthur y su banda atacan en Red Dead Redemption 2. Encima hay una carta de Ratface.',
+      },
+      ending: 'Con el sombrero puesto, terminas la ruta vestido como Arthur.',
+    },
+    en: {
+      title: 'Arthur Morgan in GTA 6: his hat and the Red Dead nods',
+      description:
+        'A route through the Red Dead Redemption nods in GTA 6: Arthur Morgan’s hat, his tiny figure, the Flaco Hernández book and a miniature Braithwaite Manor.',
+      heading: 'Arthur Morgan and Red Dead in GTA 6',
+      introduction: [
+        'GTA 6 has several nods to Red Dead Redemption and Arthur Morgan, spread between Key Lento and Port Gellhorn. This route goes through six of them, in the shortest order.',
+        'The only thing you take with you is Arthur’s hat, which you buy. The rest are there to look at.',
+      ],
+      steps: {
+        'easter-egg-197':
+          'In Key Lento, on the noticeboard outside the Three Sheets Liquor store. It is a poster for the Rad Dads Redemption Tour.',
+        'magazine-030':
+          'Next door, at Brian’s Marina. In the office of the main building is the novel The Cowboy’s Prayer, about Flaco Hernández, the gunslinger Arthur kills in Red Dead Redemption 2.',
+        'easter-egg-275':
+          'In Vice City, in an open garage used as an art studio. The paintings show the jade mask from Red Dead Redemption: Undead Nightmare.',
+        'easter-egg-188':
+          'At Frontier Adventure Golf, in Waning Sands. Hop over the ticket booth: near the entrance, before the first hole, a chihuahua carries a tiny Arthur on its back.',
+        'clothing-pickups-033':
+          'In south Port Gellhorn, at a yard sale with balloons outside. Arthur’s hat is on the sofa, next to a guitar case, and costs about $35. Buy it before anything else: after one purchase the sale goes away.',
+        'easter-egg-108':
+          'In Capri, in the back yard of a house. The doghouse is a miniature Braithwaite Manor, the mansion Arthur and his gang attack in Red Dead Redemption 2. A Ratface card sits on top.',
+      },
+      ending: 'With the hat on, you finish the route dressed as Arthur.',
+    },
+  },
 };
