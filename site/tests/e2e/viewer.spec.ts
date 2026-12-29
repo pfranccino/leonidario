@@ -444,6 +444,8 @@ test('search engines: robots.txt, sitemap.xml, title and structured data', async
     '/categorias',
     '/categoria/flamencos',
     '/en/category/cocaine-flamingos',
+    '/portal',
+    '/en/portal',
   ]) {
     expect(sitemapXml).toContain(`<loc>https://leonidario.app${path}</loc>`);
   }
@@ -757,6 +759,118 @@ test('sticking the last stop says the route is complete, and undo reopens it', a
   await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido completo');
   await page.locator('.aviso-toast-accion').click();
   await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 1 de 2');
+});
+
+const PORTAL_STOP_IDS = Array.from(
+  { length: 14 },
+  (_, index) => `vice-city-portal-${String(index + 1).padStart(3, '0')}`,
+);
+
+/** Leaves the browser without a share menu and keeps what would go to the clipboard. */
+const captureCopiedLinks = (page: Page) =>
+  page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'share', { value: undefined, configurable: true });
+    delete (Navigator.prototype as { share?: unknown }).share;
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (copiedText: string) => void (document.documentElement.dataset['copiado'] = copiedText),
+      },
+    });
+  });
+const copiedLink = (page: Page) => page.evaluate(() => document.documentElement.dataset['copiado']);
+
+test('searching "portal" offers its guide first and follows the 14 steps in order', async ({ page }) => {
+  await captureCopiedLinks(page);
+  await page.goto('/vice-city');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await page.locator('[data-abre="buscador"]').click();
+  await page.locator('#buscar').fill('portal');
+  const firstResult = page.locator('#resultados .resultado').first();
+  await expect(firstResult).toContainText('Portal a la Vice City de 2002');
+  await expect(firstResult).toContainText('14 pasos en orden');
+  await firstResult.click();
+  await expect(page.locator('#buscador')).toBeHidden();
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 0 de 14');
+  const stripIds = await page
+    .locator('#faltan-lista .casillero')
+    .evaluateAll((slots) => slots.map((slot) => (slot as HTMLElement).dataset['punto']));
+  expect(stripIds).toEqual(PORTAL_STOP_IDS);
+  await expect(page.locator('.leaflet-marker-icon .parada-numero')).toHaveCount(14);
+  expect(new URL(page.url()).pathname).toBe('/');
+  // The guide is shared with its short address, and its steps are one tap away.
+  await expect(page.locator('#recorrido-nota a')).toHaveAttribute('href', '/portal');
+  await page.locator('#recorrido-compartir').click();
+  await expect.poll(() => copiedLink(page)).toBe(`${new URL(page.url()).origin}/portal`);
+});
+
+test('a route fits in a wide and low window, and "−" reaches the minimum zoom', async ({ page }) => {
+  await page.setViewportSize({ width: 929, height: 835 });
+  await page.goto(`/?recorrido=${PORTAL_STOP_IDS.join('.')}`);
+  await expect(page.locator('.leaflet-marker-icon .parada-numero')).toHaveCount(14);
+  const stopsOutOfView = () =>
+    page.evaluate(() => {
+      const mapTop = document.querySelector('#mapa')?.getBoundingClientRect().top ?? 0;
+      const sheetTop = document.querySelector('#album')?.getBoundingClientRect().top ?? 0;
+      return [...document.querySelectorAll('.pin.es-parada')].filter((pin) => {
+        const { top, height } = pin.getBoundingClientRect();
+        const center = top + height / 2;
+        return center < mapTop || center > sheetTop;
+      }).length;
+    });
+  await expect.poll(stopsOutOfView).toBe(0);
+  const zoomOut = page.locator('.leaflet-control-zoom-out');
+  await expect(zoomOut).toHaveClass(/leaflet-disabled/);
+  await page.locator('.leaflet-control-zoom-in').click();
+  await expect(zoomOut).not.toHaveClass(/leaflet-disabled/);
+  // From the minimum, "+" goes to a whole step above the next half one: coming back takes two taps.
+  await zoomOut.click();
+  await zoomOut.click();
+  await expect(zoomOut).toHaveClass(/leaflet-disabled/);
+});
+
+test('a guide starts from the search with a card open', async ({ page }) => {
+  await page.goto('/vice-city?punto=cocaine-flamingo-001');
+  await expect(page.locator('#ficha')).toBeVisible();
+  await page.locator('[data-abre="buscador"]').click();
+  await page.locator('#buscar').fill('portal');
+  await page.locator('[data-guia]').click();
+  await expect(page.locator('#ficha')).toBeHidden();
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 0 de 14');
+  await expect(page.locator('.pin.es-elegido')).toHaveCount(0);
+});
+
+test('the page of a guide lists its steps and opens them on the map in the same order', async ({ page }) => {
+  await captureCopiedLinks(page);
+  for (const [path, mapPath] of [
+    ['/portal', '/'],
+    ['/en/portal', '/en'],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.locator('.guia-pasos li')).toHaveCount(14);
+    await expect(page.locator('.guia-pasos li').nth(1)).toContainText('LPL Substation 01 (L)');
+    await page.locator('#compartir-guia').click();
+    await expect(page.locator('#compartir-guia-aviso')).not.toBeEmpty();
+    expect(await copiedLink(page)).toBe(`${new URL(page.url()).origin}${path}`);
+    await page.locator('.lista-boton').click();
+    await expect(page.locator('#faltan-titulo')).toContainText(/0 (de|of) 14/);
+    const mapUrl = new URL(page.url());
+    expect(mapUrl.pathname).toBe(mapPath);
+    expect(mapUrl.searchParams.get('recorrido')).toBe(PORTAL_STOP_IDS.join('.'));
+    await expect(page.locator('#recorrido-nota a')).toHaveAttribute('href', path);
+  }
+});
+
+test('a route made here is shared in a link that opens it in the same order', async ({ page, isMobile }) => {
+  await captureCopiedLinks(page);
+  const stopIds = await startFlamingoRoute(page, isMobile);
+  await page.locator('#recorrido-compartir').click();
+  await expect.poll(() => copiedLink(page)).toContain('/?recorrido=');
+  await page.goto((await copiedLink(page)) ?? '');
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 0 de 10');
+  const sharedIds = await page
+    .locator('#faltan-lista .casillero')
+    .evaluateAll((slots) => slots.map((slot) => (slot as HTMLElement).dataset['punto'] ?? ''));
+  expect(sharedIds).toEqual(stopIds);
 });
 
 test('the app manifest of each language declares icons that exist at their size', async ({ page, request }) => {

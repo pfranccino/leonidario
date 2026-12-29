@@ -1,0 +1,19 @@
+---
+// The page of each guide (/portal, D-29). Its twin in the other language is en/[guia].astro. It shares its place in the
+// address with [zona].astro: a test checks that no guide takes the address of another page.
+import { GUIDE_PAGES, type GuidePage } from '../build/guide-pages';
+import GuideStepsPage from '../layouts/GuideStepsPage.astro';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return GUIDE_PAGES.es.map((page) => ({
+    params: { guia: page.guide.paths.es.split('/').at(-1) },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props as { page: GuidePage };
+---
+
+<GuideStepsPage page={page} locale="es" />

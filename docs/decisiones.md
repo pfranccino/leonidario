@@ -533,3 +533,22 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 - "Compartir imagen" solo aparece donde el sistema acepta archivos (casi todos los teléfonos). En el resto, la acción principal es guardarla.
 - Alternativas descartadas: generar la imagen en el servidor (costo por uso y el avance viajaría en la dirección) y usar el mapa de fondo (arte de Rockstar en una imagen que circula sin créditos).
 - No probado: compartir desde un teléfono real a WhatsApp o Instagram. Las pruebas automáticas simulan el menú del sistema.
+
+## D-29. Guías paso a paso y recorridos que se comparten
+
+- Estado: primera entrega implementada el 29 dic 2026. Paul aprobó la idea y el reparto en dos entregas; Codex no la ha revisado.
+- Motivo: hay secretos que se hacen en un orden fijo. Al buscar "portal" salían 18 puntos sin orden, y un video no tenía una dirección corta que decir.
+- Decisión, primera entrega:
+  - Una guía es un recorrido escrito por nosotros: nombre, paradas en orden, texto de cada paso en los dos idiomas y una dirección propia en la raíz del sitio (`/portal`, `/en/portal`). La primera es el portal a la Vice City de 2002, con 14 paradas.
+  - En el buscador, la guía sale antes que las categorías y los puntos, y abre el recorrido en el mapa. Aparece con sus palabras clave ("portal", "lpl", "malibu"), no con las que comparte con otras cosas ("vice city").
+  - Todo recorrido en curso tiene un botón para compartirlo. El de una guía comparte su dirección corta; el resto, un enlace con las paradas dentro (`?recorrido=`).
+  - Un enlace acepta hasta 25 paradas. Los recorridos que arma el sitio siguen en 10.
+- Compartir no es publicar: las paradas viajan en el enlace y el servidor no guarda nada. Por eso no hay contenido que moderar ni cambia la política de privacidad.
+- Los recorridos compartidos no llevan título ni texto de la persona. Un texto libre en un enlace de leonidario.app se vería como escrito por el sitio.
+- Las guías viven en `site/src/shared/guides.ts` (lo que necesita el mapa) y `site/src/build/guide-steps.ts` (los textos). Si una fuente quita una parada, la compilación y las pruebas fallan, y el PR diario lo avisa.
+- Datos: `s-vice-city-portal` queda como alias de la torre (`vice-city-portal-001`, D-27). Su nota decía que el orden de las subestaciones todavía se estaba documentando.
+- Segunda entrega, pendiente: agregar puntos a un recorrido propio desde su ficha, ordenarlos y mezclar categorías. Hoy un enlace solo admite paradas de una categoría.
+- Alternativas descartadas: que las personas publiquen guías en el sitio (Paul tendría que moderarlas solo) y ordenar los resultados del buscador por número (no explica los pasos ni da una dirección que compartir).
+- Para refutar:
+  - Las guías comparten la raíz con las zonas (`/vice-city`). Una prueba evita que choquen, pero ¿conviene un prefijo como `/guia/portal` antes de tener muchas?
+  - Los pasos salen de las notas de Open GTA 6 Map. El orden, las letras y los botones se compararon con otras guías publicadas. Las que hablan del tema dicen que el orden es obligatorio, y una, que un botón equivocado obliga a empezar de nuevo. Nadie de Leonidario lo hizo en el juego.

@@ -8,6 +8,7 @@ Los puntos del mapa vienen de proyectos abiertos de la comunidad con licencia CC
 
 - [Mapa](https://leonidario.app/): el mapa con las láminas por zona y categoría.
 - [Categorías](https://leonidario.app/categorias): una lista por categoría (coleccionables, actividades, crimen y lugares), con los puntos por zona, sus notas y el enlace al mapa. En inglés, https://leonidario.app/en/categories.
+- [Portal a la Vice City de 2002](https://leonidario.app/portal): guía con los 14 pasos en orden para abrir el portal, y el recorrido en el mapa. En inglés, https://leonidario.app/en/portal.
 - [Términos de uso](https://leonidario.app/terminos): reglas del sitio, licencias y reclamos de derechos.
 - [Política de privacidad](https://leonidario.app/privacidad): qué datos se guardan y cómo borrarlos.
 - [Licencias](https://leonidario.app/licencias): licencias de las obras de terceros que usa el sitio (bibliotecas, fuentes tipográficas, íconos y glifos).

@@ -15,6 +15,7 @@ import { installMissingNearby, requestMissingNearbyRefresh } from './missing-nea
 import { renderGroupFilters, renderZoneTabs } from './page-controls';
 import { closePointCard, revealMission, selectPoint, sharePoint, stickPoint, unstickPoint } from './point-actions';
 import { getRouteStops } from './route-stops';
+import { shareRoute } from './share-route';
 import { stickFromList } from './stick-from-list';
 import { text } from '../core/i18n';
 
@@ -141,6 +142,10 @@ function handlePageClick(event: MouseEvent): void {
     return;
   }
   if (target.closest('#recorrido-terminar')) return endRoute();
+  if (target.closest('#recorrido-compartir')) {
+    void shareRoute();
+    return;
+  }
   const directStickButton = target.closest<HTMLElement>('[data-pegar-directo]');
   if (directStickButton) return stickFromList(directStickButton);
   const slot = target.closest<HTMLElement>('.casillero');

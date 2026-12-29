@@ -98,11 +98,27 @@ function handleMoveFinished(): void {
   handlers.onMoveFinished();
 }
 
+/**
+ * The zoom a flight ends at and the one to ask Leaflet for. They differ at the minimum, which depends on the screen and
+ * is rarely a multiple of zoomSnap: Leaflet rounds first and applies the minimum after, so asking for 0.32 ended at 0.5.
+ * From the multiple below, it does stop at the minimum.
+ */
+function resolveFlightZoom(zoom: number): { reachedZoom: number; requestedZoom: number } {
+  const reachedZoom = reachableZoom(zoom);
+  if (zoom > leafletMap.getMinZoom()) return { reachedZoom, requestedZoom: zoom };
+  const snap = leafletMap.options.zoomSnap ?? 0.5;
+  return { reachedZoom, requestedZoom: Math.floor(reachedZoom / snap) * snap };
+}
+
 /** Leaves the point at the centre of the visible part of the map. `quick` uses Leaflet's zoom animation instead of a flight. */
 export function flyTo(target: Leaflet.LatLngExpression, zoom: number, { quick = false } = {}): void {
   zoomButtonsTarget = undefined;
   const coveredHeight = getCoveredMapHeight();
-  const shiftedTarget = leafletMap.unproject(leafletMap.project(target, zoom).add([0, coveredHeight / 2]), zoom);
+  const { reachedZoom, requestedZoom } = resolveFlightZoom(zoom);
+  const shiftedTarget = leafletMap.unproject(
+    leafletMap.project(target, reachedZoom).add([0, coveredHeight / 2]),
+    reachedZoom,
+  );
   const flightId = ++currentFlightId;
   flightInProgress = true;
   // Safety net in case moveend never arrives (only needed with animation).
@@ -121,12 +137,12 @@ export function flyTo(target: Leaflet.LatLngExpression, zoom: number, { quick = 
   };
   if (reducedMotionQuery.matches) {
     // Without animation Leaflet finishes within the same call: it is closed right away.
-    leafletMap.setView(shiftedTarget, zoom, { animate: false });
+    leafletMap.setView(shiftedTarget, requestedZoom, { animate: false });
     finishFlight();
     return;
   }
-  if (quick) leafletMap.setView(shiftedTarget, zoom, { animate: true });
-  else leafletMap.flyTo(shiftedTarget, zoom, { duration: 0.6 });
+  if (quick) leafletMap.setView(shiftedTarget, requestedZoom, { animate: true });
+  else leafletMap.flyTo(shiftedTarget, requestedZoom, { duration: 0.6 });
   // Listened after starting: stopping a previous animation emits its own moveend inside the call.
   leafletMap.on('moveend', finishFlight);
 }
@@ -139,8 +155,9 @@ export function getVisibleMapCenter(): Leaflet.LatLng {
 /** The zoom the + and − buttons are heading to, while they get there. */
 let zoomButtonsTarget: number | undefined;
 
-/** The zoom Leaflet would end at: a multiple of zoomSnap within the limits. */
+/** The zoom a flight can end at: a multiple of zoomSnap within the limits, or the minimum, which is rarely a multiple. */
 function reachableZoom(zoom: number): number {
+  if (zoom <= leafletMap.getMinZoom()) return leafletMap.getMinZoom();
   const snap = leafletMap.options.zoomSnap ?? 0.5;
   const snappedZoom = Math.round(zoom / snap) * snap;
   return Math.max(leafletMap.getMinZoom(), Math.min(leafletMap.getMaxZoom(), snappedZoom));

@@ -3,11 +3,10 @@ import { homePageDescription, homePageTitle, zonePageDescription, zonePageTitle 
 import { LOCALES, localizedPath } from '../../i18n/locale';
 import { locale, pagePath } from '../core/i18n';
 import { catalog, getZone, isCollectible, LEONIDA_ZONE_ID } from '../data/points-catalog';
+import { ROUTE_ID_SEPARATOR } from './route-link';
 import { viewerState } from './viewer-state';
 
 const SITE_ORIGIN = 'https://leonidario.app';
-/** Between the stops of ?recorrido=. No point id has a dot, and the address shows it as it is. */
-export const ROUTE_ID_SEPARATOR = '.';
 
 function setHeadAttribute(selector: string, attribute: 'content' | 'href', value: string): void {
   const element = document.head.querySelector(selector);

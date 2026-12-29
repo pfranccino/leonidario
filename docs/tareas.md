@@ -135,6 +135,8 @@ No espera al mapa, al diseño ni a la diferencia con GTA Town.
 - [ ] Claude: separar textos y metadatos del resumen para cumplir el presupuesto de D-08 (1.000.000 bytes sin comprimir y 250 KiB transferidos para el índice inicial). Las notas en inglés salieron el 23 dic 2026 (`docs/revisiones/datos-14-carga.md`); con ellas fuera, el archivo pesa 1.337.852 bytes y faltan los metadatos.
 - [x] Claude: traducir al español las notas de las fuentes (22 dic 2026, D-24; el flujo diario traduce las nuevas).
 - [x] Claude: una página por categoría en cada idioma, para buscadores (23 dic 2026, D-26).
+- [x] Claude: guías paso a paso con dirección propia y botón para compartir recorridos (29 dic 2026, D-29, primera entrega).
+- [ ] Claude: armar un recorrido propio desde las fichas, ordenarlo y mezclar categorías (D-29, segunda entrega).
 - [ ] Tú: verificar `leonidario.app` en Google Search Console y enviar `sitemap.xml`.
 - [ ] Tú: cargar en la planilla semilla los puntos que no vengan de datos abiertos.
 - [x] Tú: decidir qué cuenta como encontrado en Vehículos destacados y Eventos aleatorios (D-06), 7 dic 2026.
