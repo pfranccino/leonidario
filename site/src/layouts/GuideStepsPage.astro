@@ -1,0 +1,70 @@
+---
+// The steps of a guide, for reading and for search engines, and the way to follow them on the map. It works without
+// JavaScript: only the share button needs it, and it appears with it.
+import '../styles/category-page.css';
+import '../styles/guide-page.css';
+import type { GuidePage } from '../build/guide-pages';
+import { messagesFor } from '../i18n';
+import type { Locale } from '../i18n/locale';
+import { sourceCreditHtml } from '../i18n/source-credit';
+import TextPage from './TextPage.astro';
+
+interface Props {
+  page: GuidePage;
+  locale: Locale;
+}
+const { page, locale } = Astro.props;
+const { guide, texts, steps, mapPath, sources } = page;
+const t = messagesFor(locale);
+---
+
+<TextPage title={texts.title} description={texts.description} locale={locale} paths={guide.paths}>
+  <h1>{texts.heading}</h1>
+  {texts.introduction.map((paragraph) => (
+    <p>{paragraph}</p>
+  ))}
+  <p class="guia-acciones">
+    <a class="lista-boton" href={mapPath} rel="nofollow">
+      {t.guidePages.followOnMap}
+    </a>
+    <button
+      class="guia-compartir"
+      type="button"
+      id="compartir-guia"
+      data-titulo={guide.names[locale]}
+      data-texto={t.route.shareGuide(guide.names[locale], steps.length)}
+      data-copiado={t.guidePages.linkCopied}
+      data-fallo={t.guidePages.linkCopyFailed}
+      hidden
+    >
+      {t.guidePages.share}
+    </button>
+  </p>
+  <p class="lista-aviso" id="compartir-guia-aviso" role="status"></p>
+  <p>{t.guidePages.howToMark}</p>
+
+  <h2>{t.guidePages.stepsHeading(steps.length)}</h2>
+  <ol class="guia-pasos">
+    {steps.map((step) => (
+      <li>
+        <a class="lista-enlace" href={step.mapPath} rel="nofollow">
+          {step.name}
+        </a>
+        <p>{step.instructions}</p>
+      </li>
+    ))}
+  </ol>
+  <p>{texts.ending}</p>
+
+  <h2>{t.about.sourcesHeading}</h2>
+  <ul>
+    {sources.map((source) => (
+      <li set:html={sourceCreditHtml(source, locale)} />
+    ))}
+  </ul>
+  <p>{t.about.fanSite}</p>
+</TextPage>
+
+<script>
+  import '../guide-page/share-guide-button';
+</script>

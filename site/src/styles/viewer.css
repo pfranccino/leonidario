@@ -732,9 +732,26 @@ button {
   scroll-snap-align: start;
 }
 /* Recorrido: la tira muestra las paradas en orden, con el mismo número que llevan en el mapa. */
+.recorrido-datos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -8px;
+  padding: 0 16px;
+}
+.recorrido-datos[hidden] {
+  display: none;
+}
+.recorrido-nota a {
+  display: inline-block;
+  padding: 12px 0;
+  color: var(--tinta);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
 .recorrido-nota {
   margin: 0;
-  padding: 0 16px;
   font-size: 14px;
   line-height: 1.4;
   color: var(--tinta-2);

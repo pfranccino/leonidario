@@ -1,0 +1,57 @@
+/* Guías paso a paso (/portal): los pasos llevan el mismo número redondo que las paradas del mapa. */
+.texto h1 {
+  text-wrap: balance;
+}
+.guia-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.guia-compartir {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--tinta);
+  border-radius: 6px;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.guia-compartir[hidden],
+#compartir-guia-aviso:empty {
+  display: none;
+}
+.guia-pasos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+.guia-pasos li {
+  position: relative;
+  padding: 6px 0 14px 44px;
+  border-bottom: 1px solid var(--linea);
+  counter-increment: paso;
+}
+.guia-pasos li::before {
+  content: counter(paso);
+  position: absolute;
+  top: 14px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--hoja);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.guia-pasos p {
+  margin: 0;
+}

@@ -1,13 +1,11 @@
 // The page of each category (/categoria/flamencos, /en/category/cocaine-flamingos): its points by zone with their
 // notes, built from the same data as the map, so the daily update of the points also updates them. Whatever mentions
 // missions stays out: these pages have no switch to ask for it.
-import pointsData from '../data/leonida.json';
-import englishNotes from '../data/textos-en.json';
-import spanishNotes from '../data/textos-es.json';
 import { categoryPagePath } from '../i18n/category-paths';
 import { LOCALES, localizedPath, type Locale } from '../i18n/locale';
-import { createEmptyCatalog, noteOf, preparePointsCatalog, setNoteTexts } from '../viewer/data/points-catalog';
-import type { Category, DataSource, MapPoint, PointsCatalog, RawPointsData, Zone } from '../viewer/data/points-model';
+import { noteOf } from '../viewer/data/points-catalog';
+import type { Category, DataSource, MapPoint, PointsCatalog, Zone } from '../viewer/data/points-model';
+import { CATALOGS } from './catalogs';
 
 export interface CategoryPageEntry {
   name: string;
@@ -47,18 +45,6 @@ export interface CategoryPage {
   zones: CategoryPageZone[];
   sources: DataSource[];
 }
-
-/** Day the points were gathered, YYYY-MM-DD. */
-export const POINTS_DATE = pointsData.generado;
-
-function buildCatalog(locale: Locale): PointsCatalog {
-  const catalog = preparePointsCatalog(pointsData as unknown as RawPointsData, createEmptyCatalog(), locale);
-  const notesFit = setNoteTexts('en', englishNotes.textos, catalog) && setNoteTexts('es', spanishNotes.textos, catalog);
-  if (!notesFit) throw new Error('The notes do not match the points: run the importer and the translator again');
-  return catalog;
-}
-
-const CATALOGS: Record<Locale, PointsCatalog> = { es: buildCatalog('es'), en: buildCatalog('en') };
 
 /** The lines of a zone, the ones with a note first: they are the ones that tell where to look. */
 function buildEntries(

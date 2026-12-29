@@ -257,7 +257,12 @@ const structuredData = {
                 {t.route.end}
               </button>
             </div>
-            <p class="recorrido-nota" id="recorrido-nota" hidden></p>
+            <div class="recorrido-datos" id="recorrido-datos" hidden>
+              <p class="recorrido-nota" id="recorrido-nota"></p>
+              <button class="faltan-ver" type="button" id="recorrido-compartir">
+                {t.route.share}
+              </button>
+            </div>
             <ol class="faltan-lista cargando" id="faltan-lista"></ol>
           </section>
 

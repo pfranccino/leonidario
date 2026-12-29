@@ -11,7 +11,7 @@ import { equivalentZoom, flyTo, leafletMap } from '../map/map-view';
 import { refreshPointMarker, refreshStuckMarkers, syncPointMarkers } from '../map/point-markers';
 import { syncUrlWithView } from '../state/url-state';
 import { isFaceDown, viewerState } from '../state/viewer-state';
-import { copyLink } from '../ui/copy-link';
+import { shareLink } from '../ui/share-link';
 import { showToast } from '../ui/toast';
 import { renderAlbumPage } from './album-page';
 import { announceStuck, recordSticker } from './stick-actions';
@@ -88,14 +88,5 @@ export async function sharePoint(point: MapPoint): Promise<void> {
   const shareText = isCollectible(point)
     ? text.card.shareSticker(categoryName, padTwoDigits(point.number), zoneName, point.name)
     : text.card.sharePlace(point.name, zoneName);
-  if ('share' in navigator) {
-    try {
-      await navigator.share({ title: `${point.name} | Leonidario`, text: shareText, url });
-      return;
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return; // the person closed the share menu
-      // If the system does not allow sharing, the link is copied.
-    }
-  }
-  await copyLink(url);
+  await shareLink({ title: point.name, text: shareText, url });
 }

@@ -5,9 +5,10 @@ import { catalog, getZone } from '../data/points-catalog';
 import type { MapPoint } from '../data/points-model';
 import { distanceInMeters, findZoneAt, getVisibleMapCenter } from '../map/map-view';
 import { routeStopNumber, viewerState, visiblePointsIn } from '../state/viewer-state';
-import { getRouteStops } from './route-stops';
+import { getRouteGuide, getRouteStops } from './route-stops';
 import { renderSlot } from '../stickers/sticker-html';
-import { text } from '../core/i18n';
+import { escapeHtml } from '../core/html';
+import { locale, text } from '../core/i18n';
 
 const MAX_MISSING_SHOWN = 24;
 
@@ -85,13 +86,16 @@ export function renderStripSlot(point: MapPoint): string {
 /** With a route in progress the strip shows its stops in order, the stuck ones included. */
 function renderRouteStrip(stops: MapPoint[]): void {
   const stuckCount = stops.filter((stop) => viewerState.stuckIds.has(stop.id)).length;
+  const guide = getRouteGuide();
   const meters = stops.reduce((sum, stop, index) => {
     const previousStop = stops[index - 1];
     return previousStop ? sum + distanceInMeters(previousStop.latLng, stop.latLng) : sum;
   }, 0);
   requireElement('#faltan-titulo').textContent =
     stuckCount === stops.length ? text.route.completeTitle : text.route.title(stuckCount, stops.length);
-  requireElement('#recorrido-nota').textContent = text.route.distanceNote(meters);
+  requireElement('#recorrido-nota').innerHTML = guide
+    ? `<a href="${guide.paths[locale]}">${escapeHtml(text.route.guideSteps(guide.names[locale]))}</a>`
+    : escapeHtml(text.route.distanceNote(meters));
   requireElement('#faltan-lista').innerHTML = stops.map((stop) => `<li>${renderStripSlot(stop)}</li>`).join('');
 }
 
@@ -103,7 +107,7 @@ export function renderMissingNearby(): void {
   const routeStops = getRouteStops();
   requireElement('#faltan-ver').hidden = routeStops.length > 0;
   requireElement('#recorrido-terminar').hidden = routeStops.length === 0;
-  requireElement('#recorrido-nota').hidden = routeStops.length === 0;
+  requireElement('#recorrido-datos').hidden = routeStops.length === 0;
   if (routeStops.length) return renderRouteStrip(routeStops);
   const zone = getZone(viewerState.zoneId);
   const missingPoints = missingPointsIn(zone.id);

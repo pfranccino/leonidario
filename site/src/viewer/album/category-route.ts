@@ -1,17 +1,21 @@
-// Route through the missing stickers of the open category: up to ten stops, numbered on the map and in the strip.
-// It travels in the address (?recorrido=), so reloading or changing the language does not lose it.
+// The route in progress: its stops, numbered on the map and in the strip. It goes through the missing stickers of the
+// open category, up to ten, or follows a link or a guide in their order. It travels in the address (?recorrido=), so
+// reloading, changing the language or sending the link does not lose it.
 import { findElement, requireElement } from '../core/dom';
 import { sideBySideLayoutQuery } from '../core/media-queries';
-import { catalog, getPoint, resolveCurrentId } from '../data/points-catalog';
+import { catalog, getCategory, getPoint, LEONIDA_ZONE_ID, resolveCurrentId } from '../data/points-catalog';
+import type { MapPoint } from '../data/points-model';
 import { setSheetPosition } from '../layout/bottom-sheet';
 import { flyToFit, getVisibleMapCenter } from '../map/map-view';
 import { refreshPointMarker, syncPointMarkers } from '../map/point-markers';
 import { drawRouteLine } from '../map/route-line';
-import { ROUTE_ID_SEPARATOR, syncUrlWithView } from '../state/url-state';
+import { MAX_LINKED_STOPS, ROUTE_ID_SEPARATOR } from '../state/route-link';
+import { syncUrlWithView } from '../state/url-state';
 import { isShownByMissionFilter, viewerState } from '../state/viewer-state';
-import { renderAlbumPage } from './album-page';
+import { changeZone, renderAlbumPage } from './album-page';
 import { planRoute } from './route-planner';
-import { getRouteStops, MAX_STOPS, MIN_STOPS, missingInOpenCategory } from './route-stops';
+import { getRouteStops, guideStopIds, MAX_STOPS, MIN_STOPS, missingInOpenCategory } from './route-stops';
+import type { Guide } from '../../shared/guides';
 
 /** Changes the stops on the map: the new ones leave their clusters with their number and the old ones go back. */
 function setRouteStops(stopIds: string[]): void {
@@ -22,10 +26,7 @@ function setRouteStops(stopIds: string[]): void {
   drawRouteLine(getRouteStops());
 }
 
-export function startRoute(): void {
-  const center = getVisibleMapCenter();
-  const stops = planRoute(missingInOpenCategory(), [center.lat, center.lng], MAX_STOPS);
-  if (stops.length < MIN_STOPS) return;
+function showRoute(stops: MapPoint[]): void {
   setRouteStops(stops.map((stop) => stop.id));
   // The route is followed on the map: the sheet leaves room for it and shows the stops.
   if (!sideBySideLayoutQuery.matches) setSheetPosition('asomada');
@@ -35,6 +36,23 @@ export function startRoute(): void {
   flyToFit(stops.map((stop) => stop.latLng));
   syncUrlWithView();
   findElement('#faltan-titulo')?.focus({ preventScroll: true });
+}
+
+export function startRoute(): void {
+  const center = getVisibleMapCenter();
+  const stops = planRoute(missingInOpenCategory(), [center.lat, center.lng], MAX_STOPS);
+  if (stops.length >= MIN_STOPS) showRoute(stops);
+}
+
+/** Follows a guide from the search, in all of Leonida: its stops can be in several zones. */
+export function startGuide(guide: Guide): void {
+  const stops = findLinkedStops(guideStopIds(guide));
+  const [firstStop] = stops;
+  if (!firstStop) return;
+  clearRoute();
+  openCategoryOf(firstStop);
+  changeZone(LEONIDA_ZONE_ID, { moveMap: false });
+  showRoute(stops);
 }
 
 /** Forgets the route when what it was made for is no longer on the page. The caller redraws the page. */
@@ -49,18 +67,28 @@ export function endRoute(): void {
   findElement('#faltan-titulo')?.focus({ preventScroll: true });
 }
 
-/** Reads the route of a link. Only stops that exist, of one category and visible: anything else is not a route. */
-export function readRouteFromLink(routeParameter: string | null): void {
-  const linkedIds = new Set((routeParameter ?? '').split(ROUTE_ID_SEPARATOR).map((id) => resolveCurrentId(id)));
-  const points = [...linkedIds].flatMap((id) => catalog.pointsById.get(id) ?? []);
-  const categoryId = points[0]?.categoryId;
+/** The map shows the category of the route. Its group shows without being saved, like with a link to a category. */
+function openCategoryOf(stop: MapPoint): void {
+  viewerState.openCategoryId = stop.categoryId;
+  viewerState.hiddenGroupIds.delete(getCategory(stop.categoryId).groupId);
+}
+
+/** Only stops that exist, of one category and visible, in the order given: anything else is not a route. */
+function findLinkedStops(pointIds: readonly string[]): MapPoint[] {
+  const points = [...new Set(pointIds)].flatMap((id) => catalog.pointsById.get(id) ?? []);
   const stops = points
-    .filter((point) => point.categoryId === categoryId && point.collectible && isShownByMissionFilter(point))
-    .slice(0, MAX_STOPS);
-  if (!categoryId || stops.length < MIN_STOPS) return;
+    .filter((point) => point.categoryId === points[0]?.categoryId && point.collectible && isShownByMissionFilter(point))
+    .slice(0, MAX_LINKED_STOPS);
+  return stops.length < MIN_STOPS ? [] : stops;
+}
+
+export function readRouteFromLink(routeParameter: string | null): void {
+  const linkedIds = (routeParameter ?? '').split(ROUTE_ID_SEPARATOR).map((id) => resolveCurrentId(id));
+  const stops = findLinkedStops(linkedIds);
+  const [firstStop] = stops;
+  if (!firstStop) return;
   viewerState.routeStopIds = stops.map((stop) => stop.id);
-  viewerState.openCategoryId = categoryId;
-  viewerState.hiddenGroupIds.delete(stops[0]?.groupId ?? '');
+  openCategoryOf(firstStop);
 }
 
 /** Draws the route read from the link once the pins are on the map; with a card open, the map stays on its point. */
