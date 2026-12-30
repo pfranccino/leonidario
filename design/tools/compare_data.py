@@ -8,7 +8,10 @@ Usage: python compare_data.py <before.json> <after.json> <textos-es.json> --summ
 The English notes live in textos-en.json; leonida.json carries their fingerprint (huellaTextos), so a change that only
 touches notes counts as a change here.
 
-In GitHub Actions it sets the step output points_changed: false when the two files only differ in their date.
+In GitHub Actions it sets two step outputs:
+- points_changed: false when the two files only differ in their date.
+- needs_review: true when the change is out of the ordinary and a person has to look before it is published. The
+  summary says why (reasons_to_review).
 """
 import argparse
 import collections
@@ -16,6 +19,13 @@ import json
 import os
 import sys
 from pathlib import Path
+
+# What a normal day looks like, from the first week of daily updates: up to 73 new points, 35 removed and 49 moved out
+# of 13,000 (the first run, which caught up several days, removed 262). Beyond these shares of the map, a source has probably broken or reorganised its file.
+MAX_REMOVED_SHARE = 0.01
+MAX_MOVED_SHARE = 0.01
+MAX_ADDED_SHARE = 0.05
+COLLECTIBLES_GROUP = "coleccionables"
 
 
 def number(value):
@@ -25,6 +35,31 @@ def number(value):
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def collectible_counts(data):
+    """Points per collectible category. People's progress and the totals the game itself counts depend on these."""
+    collectibles = {index: category["nombre"] for index, category in enumerate(data["categorias"])
+                    if category["grupo"] == COLLECTIBLES_GROUP}
+    return collections.Counter(collectibles[row[1]] for row in data["puntos"] if row[1] in collectibles)
+
+
+def reasons_to_review(before, after, added, removed, moved, untranslated):
+    """Why a person has to look at this change before it is published. Empty on an ordinary day."""
+    total = len(before["puntos"])
+    reasons = []
+    if removed > total * MAX_REMOVED_SHARE:
+        reasons.append(f"Se quitan muchos puntos de una vez: {number(removed)}.")
+    if moved > total * MAX_MOVED_SHARE:
+        reasons.append(f"Se mueven muchos puntos de una vez: {number(moved)}.")
+    if added > total * MAX_ADDED_SHARE:
+        reasons.append(f"Se agregan muchos puntos de una vez: {number(added)}.")
+    old, new = collectible_counts(before), collectible_counts(after)
+    reasons += [f"Cambia la cantidad de un coleccionable: {name}, de {number(old[name])} a {number(new[name])}."
+                for name in sorted(set(old) | set(new)) if old[name] != new[name]]
+    if untranslated:
+        reasons.append(f"Quedaron notas sin traducir al español: {number(untranslated)}.")
+    return reasons
 
 
 def main():
@@ -65,6 +100,9 @@ def main():
     if category_rows:
         lines += ["", "| Categoría | Antes | Ahora |", "|---|---|---|"]
         lines += [f"| {name} | {number(old)} | {number(new)} |" for name, old, new in category_rows]
+    reasons = reasons_to_review(before, after, len(added), len(removed), moved, pending)
+    if reasons:
+        lines += ["", "**Hay que revisarlo antes de publicar:**", ""] + [f"- {reason}" for reason in reasons]
     arguments.summary.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
@@ -72,6 +110,7 @@ def main():
     if github_output:
         with open(github_output, "a", encoding="utf-8") as output:
             output.write(f"points_changed={'true' if changed else 'false'}\n")
+            output.write(f"needs_review={'true' if reasons else 'false'}\n")
 
 
 if __name__ == "__main__":
