@@ -1,2 +1,2 @@
-# Every pull request needs Paul's approval (ruleset "Aprobación de Paul", site/README.md).
+# Asks Paul to review every pull request. Requiring that approval is a ruleset, switched off for now (site/README.md).
 * @pfranccino

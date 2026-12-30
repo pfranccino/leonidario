@@ -170,7 +170,7 @@ Seguridad, con el repositorio público:
 
 - Solo corre con horario o a mano, nunca desde un PR: un fork no puede ejecutarlo ni leer sus secretos.
 - No hay key guardada en GitHub. El paso de traducción le pide a GitHub un token de identidad de esa ejecución y la API de Claude lo cambia por uno de acceso que dura minutos (federación de identidad de cargas de trabajo, en la Console: Workload identity). La regla de la Console solo acepta tokens del environment `traduccion` de este repositorio, que solo puede usar main, y da el alcance `workspace:inference` en un workspace propio con límite de gasto. Los ids de la regla van como variables del environment: no son secretos. Los logs de un repositorio público se ven, y los scripts solo imprimen conteos.
-- El trabajo que mergea no tiene acceso al environment `traduccion`, y el que descarga no puede iniciar el CI. Ninguno se salta la protección de las ramas: sin el check `site` aprobado, GitHub rechaza el merge. Cada merge nombra el commit exacto que revisó el CI.
+- El trabajo que mergea no tiene acceso al environment `traduccion`, y el que descarga no puede iniciar el CI. Sin el check `site`, GitHub rechaza el merge. Como GitHub no cuenta las pruebas que inicia un workflow, `publish_sources.py` informa ese check él mismo, solo si el CI pasó en ese commit y con un enlace a la corrida. Cada merge nombra el commit exacto que revisó el CI.
 - Las actions van fijadas por commit y los paquetes de Python por hash (`design/tools/requirements-sources-watch.txt`).
 - El texto del PR solo lleva conteos y nombres de categoría propios, nada escrito por las fuentes.
 
