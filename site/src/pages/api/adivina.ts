@@ -4,6 +4,7 @@ import type { APIRoute } from 'astro';
 import { parseNickname } from '../../domain/guess/nickname';
 import { parseSubmission, totalPointsOf } from '../../domain/guess/ranking';
 import { isRoundNumber } from '../../domain/guess/rounds';
+import { isBotRequest } from '../../server/bot-check';
 import { getAdminFirestore } from '../../server/firebase-admin';
 import { readJsonBody } from '../../server/guess/json-body';
 import { readRanking, submitResult } from '../../server/guess/ranking-store';
@@ -36,6 +37,7 @@ export const POST: APIRoute = async ({ request }) => {
   const apodo = parseNickname(submission.apodo);
   if (!apodo) return privateJson({ error: 'apodo' }, 400);
   try {
+    if (await isBotRequest()) return privateJson({ error: 'bot' }, 403);
     const firestore = getAdminFirestore();
     if (!(await areWritesOpen(firestore, Date.now()))) return privateJson({ error: 'cerrado' }, 503);
     const scenes = await readRound(firestore, submission.tanda, Date.now());

@@ -1,4 +1,5 @@
 // The ranking of a round: the list, the nickname form and the place of whoever has just entered.
+import { initBotId } from 'botid/client/core';
 import { parseNickname } from '../domain/guess/nickname';
 import { withOwnEntry, type RankingEntry } from '../domain/guess/ranking';
 import type { LatLng } from '../viewer/data/points-model';
@@ -8,9 +9,12 @@ import { loadPlayer, savePlayer } from './round-storage';
 
 const API_PATH = '/api/adivina';
 const REQUEST_TIMEOUT_MS = 10_000;
+/** Longer: before sending, BotID solves its challenge in the browser. */
+const SUBMIT_TIMEOUT_MS = 20_000;
 const NICKNAME_REJECTED = 'Ese apodo no se puede usar. Prueba con otro, de 2 a 16 letras o números.';
 const ERROR_TEXTS: Record<string, string> = {
   apodo: NICKNAME_REJECTED,
+  bot: 'No pudimos comprobar que eres una persona. Recarga la página y vuelve a intentarlo.',
   cerrado: 'El ranking está cerrado por ahora. Tu resultado sigue guardado aquí.',
 };
 
@@ -23,6 +27,24 @@ const list = requireElement('#adivina-ranking');
 const statusBox = requireElement('#adivina-ranking-estado');
 const statusText = requireElement('#adivina-ranking-mensaje');
 const retryButton = requireElement('#adivina-ranking-reintentar');
+
+// BotID signs the requests that save a result (src/server/bot-check.ts). Its script only exists on Vercel.
+if (location.hostname !== 'localhost') initBotId({ protect: [{ path: API_PATH, method: 'POST' }] });
+
+/** Sends a result. The limit also covers the BotID challenge, which does not listen to the signal of the request. */
+function sendResult(body: unknown): Promise<Response> {
+  const signal = AbortSignal.timeout(SUBMIT_TIMEOUT_MS);
+  const timeout = new Promise<never>((_, reject) => {
+    signal.addEventListener('abort', () => reject(new Error('Ranking: tiempo agotado')), { once: true });
+  });
+  const options = {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  };
+  return Promise.race([fetch(API_PATH, options), timeout]);
+}
 
 export interface RankingPanel {
   /** Draws the list of a round. `guesses` is the finished round, or null if there is nothing to enter with. */
@@ -105,11 +127,11 @@ export function createRankingPanel(): RankingPanel {
     player.apodo = apodo;
     savePlayer(player);
     try {
-      const response = await fetch(API_PATH, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tanda: round, jugador: player.jugador, apodo, intentos: finishedGuesses }),
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      const response = await sendResult({
+        tanda: round,
+        jugador: player.jugador,
+        apodo,
+        intentos: finishedGuesses,
       });
       const body = (await response.json()) as Partial<RankingEntry> & { puesto?: number; error?: string };
       if (!response.ok || body.puntos === undefined || !body.apodo || !body.puesto) {
