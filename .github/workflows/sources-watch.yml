@@ -136,8 +136,9 @@ jobs:
           if [ -n "$number" ]; then
             gh pr edit "$number" --body-file "$RUNNER_TEMP/body.md"
           else
-            gh pr create --base develop --head "$BRANCH" --title 'chore(data): sources update' --body-file "$RUNNER_TEMP/body.md"
-            number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+            # It answers with the address of the new pull request, which ends in its number.
+            url=$(gh pr create --base develop --head "$BRANCH" --title 'chore(data): sources update' --body-file "$RUNNER_TEMP/body.md")
+            number=${url##*/}
           fi
 
           if [ "$needs_review" = 'true' ]; then

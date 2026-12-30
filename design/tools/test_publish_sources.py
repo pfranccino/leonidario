@@ -19,12 +19,13 @@ UNKNOWN_COMMIT = {"author": None}
 class FakeGitHub:
     """Answers the calls the script makes and remembers what it was asked to change."""
 
-    def __init__(self, pending_commits=(), ci="success", develop_moves=False, refused_merges=0):
+    def __init__(self, pending_commits=(), ci="success", develop_moves=False, refused_merges=0, open_release=""):
         self.pending = list(pending_commits)
         self.ci = ci
         self.develop_moves = develop_moves
         self.refused_merges = refused_merges
-        self.runs, self.merged, self.comments, self.release_open = [], [], [], False
+        self.runs, self.merged, self.comments = [], [], []
+        self.open_release = open_release
 
     def api(self, path, *arguments):
         if path == "pulls/7":
@@ -54,9 +55,9 @@ class FakeGitHub:
         elif arguments[:2] == ("pr", "comment"):
             self.comments.append(arguments[-1])
         elif arguments[:2] == ("pr", "create"):
-            self.release_open = True
+            return "https://github.com/owner/name/pull/8"
         elif arguments[:2] == ("pr", "list"):
-            return "8" if self.release_open else ""
+            return self.open_release
         else:
             raise AssertionError(f"unexpected call: {arguments}")
         return ""
@@ -111,6 +112,11 @@ class PublishTest(unittest.TestCase):
         github = FakeGitHub([BOT_COMMIT, BOT_COMMIT])
         self.assertEqual(publish(github), 0)
         self.assertEqual(github.merged, [("8", "tip")])
+
+    def test_a_release_already_open_is_reused(self):
+        github = FakeGitHub([BOT_COMMIT], open_release="5")
+        self.assertEqual(publish(github), 0)
+        self.assertEqual(github.merged, [("5", "tip")])
 
     def test_merge_waits_for_github_to_count_the_check(self):
         github = FakeGitHub(refused_merges=2)

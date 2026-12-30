@@ -97,16 +97,16 @@ def written_by_others(commits):
 
 def release_pull_request():
     """The open pull request from develop to main, or a new one."""
-    listing = ("pr", "list", "--base", MAIN, "--head", DEVELOP, "--state", "open", "--json", "number",
-               "--jq", ".[0].number // empty")
-    number = gh(*listing)
-    if not number:
-        gh("pr", "create", "--base", MAIN, "--head", DEVELOP,
-           "--title", f"release: sources update of {time.strftime('%Y-%m-%d', time.gmtime())}",
-           "--body", "Publica la actualización diaria de las fuentes. Solo lleva commits del robot"
-                     " (`sources-watch.yml`) y se mergea solo cuando pasan las pruebas.")
-        number = gh(*listing)
-    return number
+    number = gh("pr", "list", "--base", MAIN, "--head", DEVELOP, "--state", "open", "--json", "number",
+                "--jq", ".[0].number // empty")
+    if number:
+        return number
+    # It answers with the address of the new pull request, which ends in its number.
+    url = gh("pr", "create", "--base", MAIN, "--head", DEVELOP,
+             "--title", f"release: sources update of {time.strftime('%Y-%m-%d', time.gmtime())}",
+             "--body", "Publica la actualización diaria de las fuentes. Solo lleva commits del robot"
+                       " (`sources-watch.yml`) y se mergea solo cuando pasan las pruebas.")
+    return url.rsplit("/", 1)[-1]
 
 
 def publish_to_main():
