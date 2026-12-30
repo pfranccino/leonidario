@@ -63,6 +63,7 @@
   --radio-lamina: 3px;
   --radio: 6px;
   --barra-alto: 52px;
+  --secciones-alto: 0px;
   --dur: 320ms;
   --sale: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -258,6 +259,82 @@ button {
   align-items: center;
 }
 
+/* Secciones del sitio: el mapa y el juego. En el celular son una fila propia bajo la barra; desde 680 px caben en ella. */
+.menu {
+  display: flex;
+}
+.menu-seccion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--tinta-2);
+  font-family: var(--f-cond);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.menu-seccion:hover {
+  background: var(--hoja-2);
+  color: var(--tinta);
+}
+.menu-seccion:focus-visible {
+  outline-offset: -4px;
+}
+.menu-seccion[aria-current] {
+  box-shadow: inset 0 -4px 0 var(--tinta);
+  color: var(--tinta);
+  font-weight: 900;
+}
+.menu-seccion .ico {
+  width: 20px;
+  height: 20px;
+}
+.menu-marca {
+  padding: 3px 7px 4px;
+  border-radius: var(--radio-lamina);
+  background: var(--z-vice-city);
+  color: #ffffff;
+  font-family: var(--f-texto);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: none;
+}
+.menu-marca.es-puntaje {
+  background: var(--hoja-2);
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 679px) {
+  body:has(.menu) {
+    --secciones-alto: 45px; /* 44 para el dedo y 1 de la línea */
+  }
+  .menu {
+    position: absolute;
+    inset: 100% 0 auto;
+    height: var(--secciones-alto);
+    border-bottom: 1px solid var(--linea);
+    background: var(--hoja);
+  }
+  /* La segunda es más ancha: lleva la marca. */
+  .menu-seccion {
+    flex: 1 0 auto;
+    padding: 0 10px;
+  }
+}
+@media (min-width: 680px) {
+  .menu {
+    align-self: stretch;
+    margin-left: 20px;
+  }
+  .menu-seccion {
+    padding: 0 16px;
+  }
+}
+
 /* Language switch (D-24): both languages side by side, the one being read filled in. Each link keeps the icons'
    44 px touch height; the visible chip inside it is smaller. */
 .idiomas {
@@ -377,12 +454,12 @@ button {
 
 .escenario {
   position: fixed;
-  inset: calc(var(--barra-alto) + env(safe-area-inset-top)) 0 0 0;
+  inset: calc(var(--barra-alto) + env(safe-area-inset-top) + var(--secciones-alto)) 0 0 0;
 }
 
 .mapa-marco {
   position: absolute;
-  inset: var(--entrada-alto) 0 0;
+  inset: 0;
 }
 .mapa {
   position: absolute;
@@ -440,129 +517,12 @@ button {
   text-underline-offset: 3px;
 }
 
-/* Entrada al juego de las fotos (/adivina), sobre el álbum y con los colores invertidos para que se vea primero. Tiene su
-   propio espacio: en el celular el mapa y la hoja abierta empiezan debajo de ella, sin taparse. */
-.escenario {
-  --entrada-alto: 0px;
-}
-.escenario:has(> .entrada-juego) {
-  --entrada-alto: 58px;
-}
-.entrada-juego {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: var(--entrada-alto);
-  padding: 0 12px 0 16px;
-  --fondo: #14181c;
-  background: var(--fondo);
-  color: #ffffff;
-  text-decoration: none;
-}
-/* De noche no encandila: gris apenas más claro que la barra, y solo el botón en claro. */
-:root[data-tema='oscuro'] .entrada-juego {
-  --fondo: var(--hoja-2);
-}
-.entrada-juego:focus-visible {
-  outline-color: #ffffff;
-  outline-offset: -5px;
-}
-.entrada-juego img {
-  flex: none;
-  width: 64px;
-  height: 42px;
-  border: 2px solid #ffffff;
-  border-radius: var(--radio-lamina);
-  background: var(--hoja-2);
-  box-shadow: var(--sombra-lamina);
-  object-fit: cover;
-  rotate: -3deg;
-  transition: rotate 180ms var(--sale);
-}
-.entrada-juego:hover img {
-  rotate: 1deg;
-}
-.entrada-juego-texto {
-  flex: 1;
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.entrada-juego strong {
-  display: block;
-  font-family: var(--f-cond);
-  font-size: 27px;
-  font-weight: 900;
-  line-height: 0.95;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.entrada-juego i {
-  color: #ff8a75;
-  font-style: normal;
-}
-.entrada-juego-boton {
-  flex: none;
-  display: grid;
-  place-items: center;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: var(--radio);
-  background: #ffffff;
-  color: #14181c;
-  font-weight: 700;
-}
-@media (max-width: 380px) {
-  .entrada-juego:not(.es-jugado) {
-    gap: 10px;
-    padding: 0 8px 0 12px;
-  }
-  .entrada-juego img {
-    width: 54px;
-    height: 36px;
-  }
-}
-/* Ya jugada: una línea con el puntaje, hasta mañana. Mide 36 px y se toca en 44. */
-.escenario:has(> .entrada-juego.es-jugado) {
-  --entrada-alto: 36px;
-}
-.es-jugado {
-  z-index: 1;
-}
-.es-jugado::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 -8px;
-}
-.es-jugado img {
-  display: none;
-}
-.es-jugado .entrada-juego-texto {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.es-jugado strong {
-  font-size: 21px;
-}
-.es-jugado .entrada-juego-boton {
-  height: auto;
-  padding: 0;
-  background: none;
-  color: inherit;
-  font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 /* Página del álbum: hoja inferior en el celular */
 
 .album {
   --alto-minima: 118px;
   --alto-asomada: max(320px, 46dvh);
-  --alto-abierta: calc(100dvh - var(--barra-alto) - env(safe-area-inset-top) - var(--entrada-alto) - 16px);
+  --alto-abierta: calc(100dvh - var(--barra-alto) - env(safe-area-inset-top) - var(--secciones-alto) - 16px);
   --alto-visible: var(--alto-asomada);
   /* Por encima de los controles de Leaflet (1000) y por debajo de la barra (1200). */
   position: fixed;
@@ -2332,16 +2292,6 @@ body[data-ir-zona] .aviso-toast {
   }
 }
 
-/* Durante un recorrido el celular le deja todo el espacio al mapa. */
-@media (max-width: 959px) {
-  .escenario:has(#recorrido-terminar:not([hidden])) {
-    --entrada-alto: 0px;
-  }
-  .escenario:has(#recorrido-terminar:not([hidden])) .entrada-juego {
-    display: none;
-  }
-}
-
 @media (max-width: 959px) {
   body[data-hoja='abierta'] .leaflet-control-container {
     visibility: hidden;
@@ -2357,18 +2307,17 @@ body[data-ir-zona] .aviso-toast {
   .escenario {
     display: grid;
     grid-template-columns: calc(320px + env(safe-area-inset-left)) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr); /* ver la nota del diseño de escritorio */
+    grid-template-rows: minmax(0, 1fr); /* ver la nota del diseño de escritorio */
   }
   .mapa-marco {
     position: relative;
-    inset: 0;
-    grid-area: 1 / 2 / 3 / 3;
+    grid-column: 2;
   }
   .album {
     --alto-visible: var(--alto-abierta);
     position: relative;
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 1;
     height: auto !important;
     transform: none !important;
     border-radius: 0;
@@ -2415,18 +2364,17 @@ body[data-ir-zona] .aviso-toast {
     grid-template-columns: 440px minmax(0, 1fr);
     /* Una fila del alto de la pantalla. Sin esto la fila crecía con todo el contenido del álbum (2.700 px): la página
        no se desplazaba y Leaflet centraba la vista fuera de la pantalla. */
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
   .mapa-marco {
     position: relative;
-    inset: 0;
-    grid-area: 1 / 2 / 3 / 3;
+    grid-column: 2;
   }
   .album {
     --alto-visible: var(--alto-abierta);
     position: relative;
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 1;
     height: auto !important;
     transform: none !important;
     border-radius: 0;

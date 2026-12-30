@@ -12,6 +12,8 @@ const REVEAL_PADDING: { paddingTopLeft: [number, number]; paddingBottomRight: [n
   paddingTopLeft: [48, 84],
   paddingBottomRight: [72, 28],
 };
+/** On the phone the photo covers this strip at the bottom of the map (.adivina-foto). */
+const PHOTO_OVERLAP = 48;
 /** Whole Leonida fits below zoom 0 on a small phone: the zoom 0 images are shrunk. */
 const LOWEST_ZOOM = -2;
 /** Below this zoom all the names do not fit: only the ones that place the rest of the map stay, and the pins shrink. */
@@ -168,7 +170,7 @@ export function createGuessMap(
       acceptsGuess = true;
       pins.clearLayers();
       refreshSize();
-      map.fitBounds(mapBounds, { animate: false });
+      map.fitBounds(mapBounds, { paddingBottomRight: [0, PHOTO_OVERLAP], animate: false });
     },
     reveal(pair) {
       acceptsGuess = false;

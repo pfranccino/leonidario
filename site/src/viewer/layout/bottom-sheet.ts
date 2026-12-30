@@ -9,7 +9,7 @@ const albumElement = requireElement('#album');
 const pageElement = requireElement('#pagina');
 const handleButton = requireElement<HTMLButtonElement>('#asa');
 const stageElement = requireElement('.escenario');
-const mapFrameElement = requireElement('.mapa-marco');
+const barElement = requireElement('.barra');
 
 const SHEET_POSITIONS: SheetPosition[] = ['minima', 'asomada', 'abierta'];
 
@@ -41,10 +41,10 @@ window.addEventListener('orientationchange', forgetCachedHeights, { capture: tru
 
 function measureSheetHeights(): SheetHeights {
   const visibleHeight = window.visualViewport?.height ?? window.innerHeight;
-  const usableHeight = Math.max(0, visibleHeight - stageElement.getBoundingClientRect().top);
-  // The link to the guessing game is above the map: the open sheet stops below it.
-  const heightBelowGame = Math.max(0, visibleHeight - mapFrameElement.getBoundingClientRect().top);
-  const openHeight = Math.max(heightBelowGame - 16, 44);
+  const usableHeight = Math.max(0, visibleHeight - barElement.getBoundingClientRect().bottom);
+  // On the phone the tabs of the site are a row below the bar: the open sheet stops under them.
+  const stageHeight = Math.max(0, visibleHeight - stageElement.getBoundingClientRect().top);
+  const openHeight = Math.max(stageHeight - 16, 44);
   const minimumHeight = Math.min(MINIMUM_SHEET_HEIGHT, openHeight);
   const peekHeight = Math.min(Math.round(usableHeight / 2), openHeight);
   const compact = peekHeight - minimumHeight < MINIMUM_HEIGHT_GAP || openHeight - peekHeight < MINIMUM_HEIGHT_GAP;
@@ -187,11 +187,6 @@ export function installBottomSheet({ onLayoutChange }: { onLayoutChange: () => v
     if (!sideBySideLayoutQuery.matches) setSheetPosition(viewerState.sheetPosition);
   };
   window.visualViewport?.addEventListener('resize', refit);
-  // The map grows when the link to the guessing game goes away (a route).
-  new ResizeObserver(() => {
-    forgetCachedHeights();
-    refit();
-  }).observe(mapFrameElement);
   window.addEventListener('resize', refit);
 
   installHandleDrag();

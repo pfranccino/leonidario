@@ -3,7 +3,7 @@
 // the zone it opens with, the title, the description and the canonical address.
 // Static page: the HTML, JavaScript, styles, fonts, glyphs and points ship with a fingerprinted name and a one-year
 // cache (/_astro/), except this HTML, which is revalidated.
-import guessData from '../data/adivina-escenas.json';
+import SectionTabs from '../components/SectionTabs.astro';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import '../styles/viewer.css';
@@ -148,6 +148,7 @@ const structuredData = {
       <a class="marca" href={localizedPath('/', locale)} aria-label={t.layout.homeLink}>
         Leonidario
       </a>
+      {locale === 'es' && <SectionTabs current="mapa" />}
       <div class="barra-acciones">
         <nav class="idiomas" aria-label={t.layout.languageMenu}>
           {LOCALES.map((language) => (
@@ -177,22 +178,6 @@ const structuredData = {
     </header>
 
     <main class="escenario">
-      <!-- The guessing game, above the album so it does not read as one of its lists. Only in Spanish for now. -->
-      {locale === 'es' && (
-        <Fragment>
-          <a class="entrada-juego" href="/adivina" data-rondas={guessData.tandas.length}>
-            <img alt="" width="64" height="42" />
-            <span class="entrada-juego-texto">
-              <strong>
-                <i>¿</i>Dónde es<i>?</i>
-              </strong>
-              <span class="entrada-juego-detalle">Adivina 5 lugares en el mapa</span>
-            </span>
-            <span class="entrada-juego-boton">Jugar</span>
-          </a>
-          <script is:inline src="/boot/game-entry.js"></script>
-        </Fragment>
-      )}
       <div class="mapa-marco">
         <div
           id="mapa"

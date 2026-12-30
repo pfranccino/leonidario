@@ -5,6 +5,7 @@
 import 'leaflet/dist/leaflet.css';
 import '../styles/viewer.css';
 import '../styles/guess-page.css';
+import SectionTabs from '../components/SectionTabs.astro';
 import bodyFontUrl from '../fonts/sofia-sans-v20-latin.woff2?url';
 import headingFontUrl from '../fonts/sofia-sans-extra-condensed-v6-latin.woff2?url';
 import { NICKNAME_MAX_LENGTH } from '../domain/guess/nickname';
@@ -44,10 +45,8 @@ const SLOTS = [1, 2, 3, 4, 5];
       <a class="marca" href="/" aria-label={t.layout.homeLink}>
         Leonidario
       </a>
+      <SectionTabs current="juego" />
       <div class="barra-acciones">
-        <a class="adivina-enlace-barra" href="/">
-          Ver el mapa
-        </a>
         <button class="boton-icono" type="button" id="boton-tema" aria-label={t.layout.switchToDark}>
           <Fragment set:html={renderIcon('moon')} />
         </button>

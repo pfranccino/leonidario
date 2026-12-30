@@ -1,0 +1,26 @@
+---
+// The two sections of the site, in the bar of both. Only in Spanish while the game is.
+import { renderIcon } from '../viewer/ui/icons';
+
+interface Props {
+  current: 'mapa' | 'juego';
+}
+const { current } = Astro.props;
+---
+
+<nav class="menu" aria-label="Secciones">
+  <a class="menu-seccion" href="/" aria-current={current === 'mapa' ? 'page' : undefined}>
+    <Fragment set:html={renderIcon('map-pin')} />
+    Mapa
+  </a>
+  <a class="menu-seccion" href="/adivina" aria-current={current === 'juego' ? 'page' : undefined}>
+    <Fragment set:html={renderIcon('question')} />
+    Juego de hoy
+    {current === 'mapa' && (
+      <span class="menu-marca" id="juego-marca">
+        nuevo
+      </span>
+    )}
+  </a>
+</nav>
+{current === 'mapa' && <script is:inline src="/boot/game-tab.js"></script>}

@@ -2,7 +2,7 @@
 import type { LatLng } from '../viewer/data/points-model';
 
 // STORAGE FORMAT: { dia: number, intentos: [lat, lng][], puntos: number }. The key does not change once published. The
-// map page reads it too (public/boot/game-entry.js).
+// map page reads it too (public/boot/game-tab.js).
 const STORAGE_KEY = 'leonidario:adivina';
 
 const isPosition = (value: unknown): value is LatLng =>
