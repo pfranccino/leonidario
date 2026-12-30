@@ -30,6 +30,23 @@ export const GUIDES: readonly Guide[] = [
       (_, index) => `vice-city-portal-${String(index + 1).padStart(3, '0')}`,
     ),
   },
+  {
+    id: 'red-dead',
+    paths: { es: '/arthur-morgan', en: '/en/arthur-morgan' },
+    names: { es: 'Arthur Morgan y Red Dead en GTA 6', en: 'Arthur Morgan and Red Dead in GTA 6' },
+    // "red" is not a keyword: "red canyon run" is not about Red Dead. Half typed it still finds "redemption".
+    keywords: ['arthur', 'morgan', 'dead', 'redemption', 'rdr', 'rdr2', 'braithwaite', 'flaco'],
+    companionWords: ['red', '2', 'gta', '6', 'vi', 'de', 'del', 'y', 'and', 'in', 'en', 'the', 'lo', 'todo'],
+    // From Key Lento up to Port Gellhorn: the shortest order, give or take a few metres, ending at the manor.
+    stopIds: [
+      'easter-egg-197',
+      'magazine-030',
+      'easter-egg-275',
+      'easter-egg-188',
+      'clothing-pickups-033',
+      'easter-egg-108',
+    ],
+  },
 ];
 
 /** Shorter words match too much while someone is still typing. */

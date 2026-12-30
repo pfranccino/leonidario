@@ -446,6 +446,8 @@ test('search engines: robots.txt, sitemap.xml, title and structured data', async
     '/en/category/cocaine-flamingos',
     '/portal',
     '/en/portal',
+    '/arthur-morgan',
+    '/en/arthur-morgan',
   ]) {
     expect(sitemapXml).toContain(`<loc>https://leonidario.app${path}</loc>`);
   }
@@ -858,6 +860,24 @@ test('the page of a guide lists its steps and opens them on the map in the same 
     expect(mapUrl.searchParams.get('recorrido')).toBe(PORTAL_STOP_IDS.join('.'));
     await expect(page.locator('#recorrido-nota a')).toHaveAttribute('href', path);
   }
+});
+
+test('a guide of several categories shows all its stops and opens none of them', async ({ page }) => {
+  await page.goto('/vice-city');
+  await expect(firstMissingSlot(page)).toBeVisible();
+  await page.locator('[data-abre="buscador"]').click();
+  await page.locator('#buscar').fill('arthur morgan');
+  const firstResult = page.locator('#resultados .resultado').first();
+  await expect(firstResult).toContainText('Arthur Morgan y Red Dead en GTA 6');
+  await firstResult.click();
+  await expect(page.locator('#faltan-titulo')).toHaveText('Recorrido: 0 de 6');
+  await expect(page.locator('.leaflet-marker-icon .parada-numero')).toHaveCount(6);
+  await expect(page.locator('#recorrido-nota a')).toHaveAttribute('href', '/arthur-morgan');
+  const url = new URL(page.url());
+  expect(url.searchParams.get('cat')).toBeNull();
+  expect(url.searchParams.get('recorrido')?.split('.')).toHaveLength(6);
+  await page.reload();
+  await expect(page.locator('.leaflet-marker-icon .parada-numero')).toHaveCount(6);
 });
 
 test('a route made here is shared in a link that opens it in the same order', async ({ page, isMobile }) => {
