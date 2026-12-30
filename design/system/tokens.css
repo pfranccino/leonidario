@@ -1,0 +1,111 @@
+/* Leonidario: tokens de color, tipografía, sombra, forma y movimiento.
+   Son los mismos valores del sitio (site/src/styles/viewer.css); una prueba avisa si dejan de coincidir.
+   Tema oscuro: <html data-tema="oscuro">. Zona: data-zona="vice-city" en cualquier contenedor. */
+
+:root {
+  color-scheme: light;
+  /* Papel blanco frío del álbum: neutro para que el color lo pongan las zonas. */
+  --papel: #f3f5f6;
+  --hoja: #ffffff;
+  --hoja-2: #e6eaed;
+  --tinta: #14181c;
+  --tinta-2: #47515b;
+  --tinta-3: #5c6670;
+  --linea: #d3d9de;
+  --linea-fuerte: #7a858f;
+  --oceano: #2f90b0;
+  --foco: #14181c;
+
+  /* Color de página de cada zona. Blanco encima pasa AA (5,1 a 7,4). */
+  --z-vice-city: #c43a25;
+  --z-leonida-keys: #0a7a80;
+  --z-grassrivers: #2e7432;
+  --z-port-gellhorn: #9c600a;
+  --z-ambrosia: #6544ae;
+  --z-mount-kalaga: #3d5873;
+
+  /* Color de zona usado como texto sobre la hoja. En claro es el mismo tono. */
+  --zt-vice-city: var(--z-vice-city);
+  --zt-leonida-keys: var(--z-leonida-keys);
+  --zt-grassrivers: var(--z-grassrivers);
+  --zt-port-gellhorn: var(--z-port-gellhorn);
+  --zt-ambrosia: var(--z-ambrosia);
+  --zt-mount-kalaga: var(--z-mount-kalaga);
+
+  --sombra-lamina: 0 1px 1px rgb(20 24 28 / 0.18), 0 3px 8px rgb(20 24 28 / 0.14);
+  --sombra-hoja: 0 -8px 28px rgb(20 24 28 / 0.18);
+  --sombra-dialogo: 0 24px 60px rgb(10 12 14 / 0.32);
+
+  --f-cond: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --f-texto: 'Sofia Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radio-lamina: 3px;
+  --radio: 6px;
+  --dur: 320ms;
+  --sale: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --z: var(--z-vice-city);
+  --zt: var(--zt-vice-city);
+}
+
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  /* El mismo álbum en papel grafito neutro (sin tinte azul), para la pieza a oscuras con la tele encendida. */
+  --papel: #121212;
+  --hoja: #1a1a1a;
+  --hoja-2: #272727;
+  --tinta: #efefef;
+  --tinta-2: #bdbdbd;
+  --tinta-3: #9c9c9c;
+  --linea: #333333;
+  --linea-fuerte: #747474;
+  --foco: #efefef;
+
+  --zt-vice-city: #ff8a75;
+  --zt-leonida-keys: #4fc7cd;
+  --zt-grassrivers: #7bc67f;
+  --zt-port-gellhorn: #e3a548;
+  --zt-ambrosia: #b59bf2;
+  --zt-mount-kalaga: #9db6d1;
+
+  --sombra-lamina: 0 1px 1px rgb(0 0 0 / 0.4), 0 3px 10px rgb(0 0 0 / 0.35);
+  --sombra-hoja: 0 -8px 28px rgb(0 0 0 / 0.5);
+  --oceano: #224d5b;
+}
+
+/* --z es el color de la zona y --zt el mismo color para usarlo como texto. */
+
+[data-zona='leonida'] {
+  --z: #3b4650;
+  --zt: var(--tinta);
+}
+
+[data-zona='vice-city'] {
+  --z: var(--z-vice-city);
+  --zt: var(--zt-vice-city);
+}
+
+[data-zona='leonida-keys'] {
+  --z: var(--z-leonida-keys);
+  --zt: var(--zt-leonida-keys);
+}
+
+[data-zona='grassrivers'] {
+  --z: var(--z-grassrivers);
+  --zt: var(--zt-grassrivers);
+}
+
+[data-zona='port-gellhorn'] {
+  --z: var(--z-port-gellhorn);
+  --zt: var(--zt-port-gellhorn);
+}
+
+[data-zona='ambrosia'] {
+  --z: var(--z-ambrosia);
+  --zt: var(--zt-ambrosia);
+}
+
+[data-zona='mount-kalaga'] {
+  --z: var(--z-mount-kalaga);
+  --zt: var(--zt-mount-kalaga);
+}

@@ -6,6 +6,7 @@ La documentación y el diseño de Leonidario se publican con la licencia [Creati
 
 - `PLAN.md`, `PRODUCT.md` y `DESIGN.md`.
 - Todo lo que está en `docs/` y `map/*.md`.
+- La guía `design/system/README.md`. El CSS y `example.html` de `design/system/` son código, con licencia MIT.
 - `.impeccable/design.json` y `.impeccable/surfaces/`.
 - La taxonomía y las zonas de `design/tools/` (`taxonomia.json` y `zonas.json`).
 

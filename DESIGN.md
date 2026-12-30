@@ -17,7 +17,7 @@ colors:
   tinta-3: "#5C6670"
   linea: "#D3D9DE"
   linea-fuerte: "#7A858F"
-  oceano: "#01ACCA"
+  oceano: "#2F90B0"
   papel-oscuro: "#121212"
   hoja-oscuro: "#1A1A1A"
   hoja-2-oscuro: "#272727"
@@ -192,7 +192,7 @@ components:
 
 # Design System: Leonidario
 
-Registrado a partir del prototipo terminado (`diseno/prototipo/`, revisión final: se publica). Los tokens viven en `:root` y `:root[data-tema='oscuro']` de `site/src/styles/viewer.css` (en el prototipo, borrado el 14 dic 2026, estaban en `estilos.css`); este archivo los describe, no los reemplaza. Cada decisión lleva su motivo en una línea, marcado como **Por qué**.
+Registrado a partir del prototipo terminado (`diseno/prototipo/`, revisión final: se publica). Los tokens viven en `:root` y `:root[data-tema='oscuro']` de `site/src/styles/viewer.css` (en el prototipo, borrado el 14 dic 2026, estaban en `estilos.css`); este archivo los describe, no los reemplaza. Para reutilizar el sistema en otro proyecto, `design/system/` trae los tokens y los componentes listos para copiar. Cada decisión lleva su motivo en una línea, marcado como **Por qué**.
 
 ## Overview
 
@@ -241,7 +241,7 @@ Los rellenos de zona no cambian en modo oscuro: el blanco encima sigue pasando A
 - **Tinta suave** (`tinta-3`): glifo del casillero vacío, filtro oculto, placeholder. 5,85 sobre hoja.
 - **Línea** (`linea`): divisores de barra, resultados y borde del botón secundario.
 - **Línea fuerte** (`linea-fuerte`): el marco discontinuo de "te falta" y el borde de los campos. Contra hoja gris da 3,1, por encima del mínimo de 3 para elementos que no son texto.
-- **Océano** (`oceano`): fondo del mapa detrás de las teselas, tomado del mar del póster. **Por qué:** los bordes del mapa se funden con el fondo y no se nota dónde termina la imagen.
+- **Océano** (`oceano`): fondo del mapa detrás de las teselas, tomado del mar con que gtadb.org rellena sus teselas; en oscuro es #224D5B, el mismo mar atenuado. **Por qué:** los bordes del mapa se funden con el fondo y no se nota dónde termina la imagen.
 
 ### Modo oscuro
 **Por qué:** el mismo álbum en papel grafito sin tinte azul, pensado para la pieza a oscuras con la tele encendida.
@@ -332,7 +332,7 @@ Botones firmes y planos, con una sola acción de color por pantalla.
 
 ### Chips
 - **Pestañas de zona:** hoja gris, condensada 800 de 19 px en mayúsculas, con una muestra de 10 por 13 px del color de la zona y la cuenta "pegadas/total" en Sofia Sans. La pestaña activa se rellena con el color de su zona, texto y muestra en blanco. **Por qué:** es el borde de página de un álbum y cada pestaña ya avisa de qué color es su página.
-- **Filtros por grupo:** interruptores sin caja para los cinco grupos de categorías, con el glifo del grupo, el nombre y la cuenta de la zona ("pegadas/total"; solo el total en Lugares). Visible en tinta; oculto en tinta suave, con el glifo cruzado por una raya y el nombre tachado. Lugares empieza oculto. **Por qué:** con 53 categorías, cinco interruptores se leen de un vistazo; el estado se lee en el propio glifo, sin sumar cajas a la página.
+- **Filtros por grupo:** interruptores sin caja para los cinco grupos de categorías, con el glifo del grupo, el nombre y la cuenta de la zona ("pegadas/total"; solo el total en Lugares). Visible en tinta; oculto en tinta suave, con el glifo cruzado por una raya y el nombre tachado. Lugares empieza oculto. **Por qué:** con 57 categorías, cinco interruptores se leen de un vistazo; el estado se lee en el propio glifo, sin sumar cajas a la página.
 - **Solo lo que me falta:** primero en la fila de filtros, con una casilla de 20 px y borde de 2 px en vez de glifo. Marcada, la casilla se llena de tinta con un visto de hoja y el mapa deja fuera las láminas pegadas; en el álbum siguen. Apagada queda vacía y el nombre no se tacha. **Por qué:** los grupos dicen qué se ve y tachan lo oculto; esto es una condición que se activa, y tacharla apagada se leería al revés.
 
 ### Cards / Containers
@@ -388,7 +388,7 @@ Láminas cercanas agrupadas, dibujadas como un montón: una mini lámina blanca 
 - **Do** escribir nombres y números en Sofia Sans Extra Condensed negra con cifras tabulares, y todo lo demás en Sofia Sans.
 - **Do** mantener cada objetivo táctil en 44 px o más (pendiente en las pilas del mapa) y la acción principal a todo el ancho, pegada al borde visible de la hoja en el celular.
 - **Do** respetar `prefers-reduced-motion`: Pegar y el cambio de página pasan a instantáneos.
-- **Do** autoalojar las fuentes en producción; el prototipo las carga desde Google Fonts solo para probar.
+- **Do** autoalojar las fuentes.
 
 ### Don't:
 - **Don't** usar el color de una zona como decoración, fondo general o acento de marca fuera de su zona.
@@ -399,13 +399,10 @@ Láminas cercanas agrupadas, dibujadas como un montón: una mini lámina blanca 
 - **Don't** tapar el mapa con paneles fijos en el celular: la página es una hoja que se asoma.
 - **Don't** usar rayas largas ni emojis en los textos de la interfaz.
 
-## Decisiones abiertas
+## Estado de las decisiones
 
-Lo que el prototipo solo representa de forma provisional; no es parte del sistema hasta que el dueño decida.
-
-- **Glifos de categoría (D-03):** los del prototipo vienen de game-icons.net (CC BY 3.0) y son provisionales, igual que la forma final del marco del pin.
-- **Mapa base (D-02):** el prototipo usa como mapa base el póster oficial de Rockstar ("Leonida Map and Cover Art Poster"), recortado a su marco y cortado en teselas con la procedencia incrustada en cada una. Es limpio y uniforme. Se usa la versión imprimible (5775 x 7900 px, convertida de CMYK a sRGB con su perfil GRACoL 2013), que da cinco niveles de zoom nítidos (0 a 4); más allá habría que estirar la imagen. Sigue siendo arte de Rockstar. El dueño lo confirmó como mapa base de la v1 el 5 dic 2026, sabiendo que Rockstar puede pedir que se retire; el plan B es un mapa propio dibujado desde vectores abiertos, que obligaría a definir aquí su paleta.
-- **Logo:** no existe. La marca es texto y no se reemplaza sin que el dueño lo pida.
-- **Fuentes:** en producción se autoalojan; la carga desde Google Fonts es solo del prototipo.
-- **Aviso "Prototipo":** pertenece al prototipo y no es un componente del sistema. Abre el diálogo con las fuentes de los puntos y sus licencias.
-- **Taxonomía y zonas (D-06, D-21):** las 53 categorías y los límites de las seis zonas son una propuesta armada desde los datos abiertos, pendiente del dueño.
+- **Glifos de categoría (D-03):** decididos el 7 dic 2026. Uno por categoría, de game-icons.net (CC BY 3.0). El registro está en `design/icons/game-icons/CREDITOS.md`.
+- **Mapa base (D-02, D-23):** las teselas "day" de gtadb.org, que son el mapa oficial de Rockstar. No es parte del sistema de diseño y no está en el repositorio.
+- **Logo:** la marca es texto. La única excepción es el ícono de la "L", descrito en "Don't".
+- **Fuentes:** autoalojadas en el sitio y en `design/system/fonts/`.
+- **Taxonomía y zonas (D-06, D-21):** 57 categorías y seis zonas, en `design/tools/taxonomia.json` y `design/tools/zonas.json`.
