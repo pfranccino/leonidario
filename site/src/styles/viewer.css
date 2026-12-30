@@ -455,12 +455,17 @@ button {
   gap: 12px;
   height: var(--entrada-alto);
   padding: 0 12px 0 16px;
-  background: var(--tinta);
-  color: var(--hoja);
+  --fondo: #14181c;
+  background: var(--fondo);
+  color: #ffffff;
   text-decoration: none;
 }
+/* De noche no encandila: gris apenas más claro que la barra, y solo el botón en claro. */
+:root[data-tema='oscuro'] .entrada-juego {
+  --fondo: var(--hoja-2);
+}
 .entrada-juego:focus-visible {
-  outline-color: var(--hoja);
+  outline-color: #ffffff;
   outline-offset: -5px;
 }
 .entrada-juego img {
@@ -498,19 +503,58 @@ button {
   color: #ff8a75;
   font-style: normal;
 }
-:root[data-tema='oscuro'] .entrada-juego i {
-  color: var(--z-vice-city);
-}
 .entrada-juego-boton {
   flex: none;
   display: grid;
   place-items: center;
   height: 40px;
-  padding: 0 18px;
+  padding: 0 16px;
   border-radius: var(--radio);
-  background: var(--hoja);
-  color: var(--tinta);
+  background: #ffffff;
+  color: #14181c;
   font-weight: 700;
+}
+@media (max-width: 380px) {
+  .entrada-juego:not(.es-jugado) {
+    gap: 10px;
+    padding: 0 8px 0 12px;
+  }
+  .entrada-juego img {
+    width: 54px;
+    height: 36px;
+  }
+}
+/* Ya jugada: una línea con el puntaje, hasta mañana. Mide 36 px y se toca en 44. */
+.escenario:has(> .entrada-juego.es-jugado) {
+  --entrada-alto: 36px;
+}
+.es-jugado {
+  z-index: 1;
+}
+.es-jugado::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -8px;
+}
+.es-jugado img {
+  display: none;
+}
+.es-jugado .entrada-juego-texto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.es-jugado strong {
+  font-size: 21px;
+}
+.es-jugado .entrada-juego-boton {
+  height: auto;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Página del álbum: hoja inferior en el celular */

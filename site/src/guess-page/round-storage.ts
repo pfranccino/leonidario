@@ -1,7 +1,8 @@
 // The guesses of today, so a reload does not give another chance or lose what was played.
 import type { LatLng } from '../viewer/data/points-model';
 
-// STORAGE FORMAT: { dia: number, intentos: [lat, lng][] }. The key does not change once published.
+// STORAGE FORMAT: { dia: number, intentos: [lat, lng][], puntos: number }. The key does not change once published. The
+// map page reads it too (public/boot/game-entry.js).
 const STORAGE_KEY = 'leonidario:adivina';
 
 const isPosition = (value: unknown): value is LatLng =>
@@ -20,9 +21,9 @@ export function loadGuesses(day: number): LatLng[] {
   }
 }
 
-export function saveGuesses(day: number, guesses: readonly LatLng[]): void {
+export function saveGuesses(day: number, guesses: readonly LatLng[], points: number): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ dia: day, intentos: guesses }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ dia: day, intentos: guesses, puntos: points }));
   } catch {
     /* private mode: the round is played the same, without surviving a reload */
   }

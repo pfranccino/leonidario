@@ -147,7 +147,7 @@ function confirmGuess(): void {
   if (!scene || !pendingGuess) return;
   const guess = pendingGuess;
   guesses.push(guess);
-  if (!isPractice) saveGuesses(today, guesses);
+  if (!isPractice) saveGuesses(today, guesses, totalPoints());
   const meters = distanceInMeters(guess, answerOf(scene));
   requireElement('#adivina-distancia').textContent = formatDistance(meters);
   requireElement('#adivina-ganados').textContent = `+${formatNumber(pointsForDistance(meters))}`;
@@ -279,4 +279,6 @@ installThemeToggle();
 installToast();
 // The practice rounds and a round halfway through go straight to the photo.
 if (isPractice || (guesses.length > 0 && !isFinished())) showScene();
+// The map page links here once today's round is played.
+else if (location.hash === '#ranking') showFinal('ranking');
 else showCover();
