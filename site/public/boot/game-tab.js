@@ -1,4 +1,4 @@
-// The mark of the "Juego" tab on the map page: "nuevo" until a round is finished, then how many are. A file of its own
+// The mark of the game's tab on the map page: "nuevo" until a round is finished, then how many are. A file of its own
 // because of the CSP, loaded right after the tab so it is drawn in its state from the start.
 // STORAGE FORMAT: 'leonidario:adivina' is written by src/guess-page/round-storage.ts.
 (function () {
@@ -14,7 +14,7 @@
     }
     const finished = rounds.filter((round) => round?.intentos?.length === PHOTOS_PER_ROUND).length;
     mark.classList.toggle('es-puntaje', finished > 0);
-    mark.textContent = finished ? `${finished} de ${mark.dataset.tandas}` : 'nuevo';
+    mark.textContent = finished ? `${finished} ${mark.dataset.total}` : mark.dataset.nuevo;
   }
 
   update();

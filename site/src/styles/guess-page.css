@@ -54,6 +54,9 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+.adivina-titulo:lang(en) {
+  font-size: clamp(60px, 19vw, 112px);
+}
 .adivina-titulo span {
   color: var(--zt);
 }
@@ -635,6 +638,9 @@
   }
   .adivina-titulo {
     font-size: clamp(64px, 10.5vw, 132px);
+  }
+  .adivina-titulo:lang(en) {
+    font-size: clamp(56px, 8.4vw, 108px);
   }
   .adivina-collage {
     grid-area: 1 / 2 / 3 / 3;

@@ -7,12 +7,16 @@ const ALLOWED = /^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u;
 const BLOCKED_PARTS = [
   'conchetumare', 'conchatumadre', 'chuchetumare', 'culiao', 'culiado', 'maricon', 'hijodeputa', 'hijueputa', 'malparid',
   'gonorrea', 'pendej', 'chingatumadre', 'mierda', 'cabron', 'gilipollas', 'pelotudo', 'nigger', 'nigga', 'faggot', 'fuck',
-  'hitler', 'nazi', 'pedofil', 'violador', 'porno', 'leonidario', 'rockstar',
+  'asshole', 'ashole', 'bastard', 'bullshit', 'whore', 'slut', 'retard', 'pussy', 'pusy', 'blowjob', 'pedophil', 'rapist',
+  'killyourself', 'hitler', 'nazi', 'pedofil', 'violador', 'porn', 'leonidario', 'rockstar',
 ]; // prettier-ignore
 /** Rejected only as a whole word: they are inside ordinary ones (computadora, pajaro, analista). */
 const BLOCKED_WORDS = new Set([
   'puta', 'puto', 'putas', 'putos', 'weon', 'pico', 'pene', 'verga', 'polla', 'coño', 'cono', 'zorra', 'perra', 'paja', 'anal',
-  'sexo', 'culo', 'tula', 'rape', 'cunt', 'dick', 'bitch', 'shit', 'negro', 'admin', 'moderador',
+  'sexo', 'culo', 'tula', 'rape', 'cunt', 'dick', 'bitch', 'shit', 'negro',
+  'ass', 'cock', 'cocks', 'cum', 'tits', 'twat', 'wank', 'wanker', 'penis', 'vagina', 'fag', 'fags', 'dyke', 'kike', 'spic', 'chink',
+  'tranny', 'nude', 'nudes', 'sex', 'kys', 'kkk', 'cunts', 'dicks', 'bitches', 'shitty',
+  'admin', 'moderador', 'moderator',
 ]); // prettier-ignore
 
 const LOOKALIKES: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't' };

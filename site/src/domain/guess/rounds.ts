@@ -23,6 +23,8 @@ export interface GuessAnswer {
   real: string;
   realPosicion: LatLng;
   cerca: { id: string; tipo: string; metros: number };
+  /** What changes in English. */
+  en: { nombre: string; tipo: string };
 }
 
 export type GuessScene = GuessPhoto & GuessAnswer;
@@ -31,7 +33,7 @@ export const isRoundNumber = (value: unknown): value is number =>
   Number.isInteger(value) && (value as number) >= 1 && (value as number) <= ROUND_COUNT;
 
 export const photoOf = ({ id, ancho, alto }: GuessScene): GuessPhoto => ({ id, ancho, alto });
-export const answerOf = ({ nombre, lugar, zona, posicion, real, realPosicion, cerca }: GuessScene): GuessAnswer => ({
+export const answerOf = ({
   nombre,
   lugar,
   zona,
@@ -39,6 +41,16 @@ export const answerOf = ({ nombre, lugar, zona, posicion, real, realPosicion, ce
   real,
   realPosicion,
   cerca,
+  en,
+}: GuessScene): GuessAnswer => ({
+  nombre,
+  lugar,
+  zona,
+  posicion,
+  real,
+  realPosicion,
+  cerca,
+  en,
 });
 
 const isText = (value: unknown): boolean => typeof value === 'string' && value !== '';
@@ -51,10 +63,12 @@ function isScene(value: unknown): value is GuessScene {
   if (typeof value !== 'object' || value === null) return false;
   const scene = value as Record<string, unknown>;
   const nearby = scene['cerca'] as Record<string, unknown> | undefined;
+  const english = scene['en'] as Record<string, unknown> | undefined;
   return (
     typeof scene['id'] === 'string' &&
     /^[a-f0-9]{12}$/.test(scene['id']) &&
     [scene['nombre'], scene['zona'], scene['real'], nearby?.['id'], nearby?.['tipo']].every(isText) &&
+    [english?.['nombre'], english?.['tipo']].every(isText) &&
     typeof scene['lugar'] === 'string' &&
     [scene['ancho'], scene['alto'], nearby?.['metros']].every((size) => typeof size === 'number') &&
     isPair(scene['posicion']) &&

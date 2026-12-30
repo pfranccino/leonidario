@@ -13,6 +13,7 @@ const scene = (index: number): GuessScene => ({
   real: 'Una calle',
   realPosicion: [25, -80],
   cerca: { id: 'punto-1', tipo: 'Un punto', metros: 20 },
+  en: { nombre: 'A place', tipo: 'A point' },
 });
 const round = [1, 2, 3, 4, 5].map(scene);
 
@@ -27,6 +28,7 @@ describe('rounds', () => {
     round.slice(1),
     [...round.slice(1), { ...scene(6), posicion: [1] }],
     [...round.slice(1), { ...scene(6), cerca: undefined }],
+    [...round.slice(1), { ...scene(6), en: undefined }],
     // A gtadb.org code as the name of the photo would tell which place it is.
     [...round.slice(1), { ...scene(6), id: 'L2566' }],
   ])('rejects an incomplete one', (wrong) => expect(parseRound(wrong)).toBeNull());

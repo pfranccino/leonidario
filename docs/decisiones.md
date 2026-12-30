@@ -560,7 +560,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 ## D-30. Juego de adivinar lugares ("¿Dónde es?", `/adivina`)
 
-- Estado: en prueba en `stg` desde el 29 dic 2026, pedido por Paul. Codex no lo ha revisado. Solo en español y con `noindex`.
+- Estado: en prueba en `stg` desde el 29 dic 2026, pedido por Paul. Codex no lo ha revisado. En español (`/adivina`) y en inglés (`/en/adivina`) desde el 30 dic 2026, las dos abiertas a los buscadores.
 - Decisión:
   - Diez tandas de cinco fotos, cada una de cinco zonas distintas. Se marca el lugar en el mapa y la cercanía da los puntos. Todas están abiertas: cada persona juega las que quiera, cuando quiera.
   - Se entra por dos pestañas en la barra, "Mapa" y "Juego". Un aviso sobre el álbum se leía como publicidad.
@@ -570,7 +570,8 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   - Las fotos y sus posiciones son de gtadb.org (CC BY 4.0) y el arte es de Rockstar. No están en el repositorio: se publican en un proyecto propio de Cloudflare, `leonidario-adivina`, separado de las teselas para que una subida no pueda dejar el mapa sin imágenes. Sus nombres son al azar, porque el código de gtadb.org delata el lugar.
   - No entran casas particulares (la respuesta enlaza a la dirección real) ni fotos con un letrero que nombre un lugar escrito en el mapa.
 - Privacidad (30 dic 2026, texto aprobado por Paul): la política explica qué guarda el ranking, que BotID revisa el navegador al guardar y cómo pedir que se borre un resultado. El formulario del apodo la enlaza. Sin cuenta se puede jugar a cualquier edad.
+- Idiomas, con las reglas de D-24: los textos van en `es.ts` y `en.ts`; cada respuesta lleva el nombre y el tipo de lugar en los dos idiomas; los nombres propios no se traducen y las direcciones reales quedan como vienen. Las tandas, el avance y el ranking son los mismos en los dos idiomas.
 - Límite aceptado: sin cuenta, alguien puede ver las respuestas en una ventana de incógnito y repetir la tanda en otra, o buscar el lugar en gtadb.org.
 - Para sumar una tanda: agregarla al final de `seleccion.json`, correr `design/tools/prepare_guess_photos.py`, subir las fotos a Cloudflare y las respuestas con `npm run upload-guess-rounds`, y subir `ROUND_COUNT`.
-- Falta antes de producción: subir las respuestas a `leonidario-prod`, probarlo en un teléfono, y decidir la versión en inglés y si se quita `noindex`.
+- Falta antes de producción: subir las respuestas a `leonidario-prod` y probarlo en un teléfono.
 - Historial: el 29 dic 2026 partió con una tanda por día de calendario y las respuestas en un archivo del repositorio, que nadie había acordado publicar. El 30 dic 2026 Paul vio que con `?tanda=` se podían ver todas y pidió tandas abiertas, las respuestas en Firestore y borrar el archivo. Ese día las tandas se mezclaron de nuevo y las fotos cambiaron de nombre.

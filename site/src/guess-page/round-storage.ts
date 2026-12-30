@@ -39,7 +39,13 @@ export function loadRound(round: number): SavedRound | null {
   if (!Array.isArray(saved?.intentos) || !Array.isArray(saved.respuestas) || !Array.isArray(saved.fotos)) return null;
   const { fotos, intentos, respuestas, puntos = 0 } = saved;
   if (!intentos.length || !intentos.every(isPosition) || fotos.length !== PHOTOS_PER_ROUND) return null;
-  return intentos.length === respuestas.length ? { fotos, intentos, respuestas, puntos } : null;
+  if (intentos.length !== respuestas.length) return null;
+  // The rounds played on staging before the English version do not bring these names.
+  const answers = respuestas.map((answer: GuessAnswer & { en?: GuessAnswer['en'] }) => ({
+    ...answer,
+    en: answer.en ?? { nombre: answer.nombre, tipo: answer.cerca.tipo },
+  }));
+  return { fotos, intentos, respuestas: answers, puntos };
 }
 
 export function saveRound(round: number, played: SavedRound): void {

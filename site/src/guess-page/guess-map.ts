@@ -1,5 +1,6 @@
 // The map of the guessing game: the viewer's tiles and coordinates, without its points. One tap leaves the pin.
 import tilesInventoryV5 from '../data/inventario-teselas-v5.json';
+import { text } from '../viewer/core/i18n';
 import type { LatLng } from '../viewer/data/points-model';
 import { parseTilesInventory, TILES_BASE_URL } from '../viewer/data/tiles-inventory';
 import { gameCoordinateSystem, mapBounds } from '../viewer/map/game-coordinates';
@@ -70,9 +71,9 @@ export function createGuessMap(
     .zoom({
       position: 'topright',
       zoomInText: renderIcon('plus'),
-      zoomInTitle: 'Acercar',
+      zoomInTitle: text.map.zoomIn,
       zoomOutText: renderIcon('minus'),
-      zoomOutTitle: 'Alejar',
+      zoomOutTitle: text.map.zoomOut,
     })
     .addTo(map);
   map.attributionControl.setPrefix(false);
@@ -86,7 +87,7 @@ export function createGuessMap(
     bounds: mapBounds,
     noWrap: true,
     updateWhenIdle: false,
-    attribution: 'Mapa y fotos: <a href="https://map.gtadb.org" target="_blank" rel="noopener">gtadb.org</a>',
+    attribution: `${text.game.map.source} <a href="https://map.gtadb.org" target="_blank" rel="noopener">gtadb.org</a>`,
   }).addTo(map);
   for (const [name, lat, lng] of labels) {
     const label = document.createElement('span');
@@ -122,7 +123,7 @@ export function createGuessMap(
       image.src = place.photoUrl;
       image.alt = '';
       sticker.append(image);
-    } else sticker.textContent = 'Tú';
+    } else sticker.textContent = text.game.map.you;
     pin.append(sticker);
     L.marker(position, {
       icon: L.divIcon({
