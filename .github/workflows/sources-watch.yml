@@ -12,7 +12,7 @@
 # - The downloaded files are read as data (fetch_sources.py fixes the list), and the pull request text only carries
 #   counts and our own category names.
 # - The job that merges has no access to the translation environment, and the one that downloads cannot start CI.
-#   Neither can skip the branch protection: without a passing "site" check, GitHub refuses the merge.
+#   The branch protection still asks for "site": publish_sources.py only reports it after CI passed on that commit.
 # - Actions are pinned by commit and Python packages by hash, so an update by a third party cannot change what runs
 #   next to the key.
 name: Sources watch
@@ -157,6 +157,7 @@ jobs:
       contents: write # merge
       pull-requests: write # merge, open the one to main and comment
       actions: write # start CI
+      statuses: write # report that CI passed, as the "site" check
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

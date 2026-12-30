@@ -8,8 +8,9 @@ ordinary: if it is not, this script gets no pull request number and the pull req
    main. If there is anyone else's work, the data stays in develop: only a person takes that work to production.
 
 GitHub does not start workflows from what a workflow's own token does, except when it asks for one by name. That is
-why CI is started here (workflow_dispatch in ci.yml): its "site" check lands on the branch's last commit, which is
-the one both protected branches require. Every merge names the commit CI checked, so nothing newer can slip in.
+why CI is started here (workflow_dispatch in ci.yml). GitHub does not count the checks of a run started that way
+towards the required ones, so when it passes this script reports it itself, as the "site" status of the exact commit
+that was tested, with a link to the run. Every merge names that same commit, so nothing newer can slip in.
 
 Usage: python publish_sources.py [--data-pr <number>]
 It needs gh with GH_TOKEN, and GITHUB_REPOSITORY (owner/name). It exits with 1 if CI fails or a merge is refused.
@@ -25,6 +26,7 @@ BOT = "github-actions[bot]"
 DEVELOP, MAIN = "develop", "main"
 OWNER_MENTION = "@pfranccino"
 CI_WORKFLOW = "ci.yml"
+REQUIRED_CHECK = "site"
 # The version of the API whose answer to a dispatch carries the id of the run it started.
 API_VERSION_HEADER = "X-GitHub-Api-Version: 2026-03-10"
 CI_POLL_SECONDS = 20
@@ -50,7 +52,7 @@ def api(path, *arguments):
 
 
 def run_ci(branch, commit):
-    """Runs CI on the branch and returns only if it passed on that exact commit."""
+    """Runs CI on the branch and, only if it passed on that exact commit, reports it as the required check."""
     run_id = api(f"actions/workflows/{CI_WORKFLOW}/dispatches", "-X", "POST", "-H", API_VERSION_HEADER,
                  "-f", f"ref={branch}")["workflow_run_id"]
     deadline = time.monotonic() + CI_LIMIT_SECONDS
@@ -66,6 +68,8 @@ def run_ci(branch, commit):
     if run["conclusion"] != "success":
         raise PublishError(f"fallaron las pruebas: {run['html_url']}")
     print(f"CI passed on {branch} ({commit[:8]}): {run['html_url']}")
+    api(f"statuses/{commit}", "-X", "POST", "-f", "state=success", "-f", f"context={REQUIRED_CHECK}",
+        "-f", f"target_url={run['html_url']}", "-f", "description=Passed in the CI run started by sources-watch.yml")
 
 
 def merge(number, commit):
