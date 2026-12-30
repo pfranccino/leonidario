@@ -1,5 +1,6 @@
 ---
 // The two sections of the site, in the bar of both. Only in Spanish while the game is.
+import { ROUND_COUNT } from '../domain/guess/rounds';
 import { renderIcon } from '../viewer/ui/icons';
 
 interface Props {
@@ -15,9 +16,9 @@ const { current } = Astro.props;
   </a>
   <a class="menu-seccion" href="/adivina" aria-current={current === 'juego' ? 'page' : undefined}>
     <Fragment set:html={renderIcon('question')} />
-    Juego de hoy
+    Juego
     {current === 'mapa' && (
-      <span class="menu-marca" id="juego-marca">
+      <span class="menu-marca" id="juego-marca" data-tandas={ROUND_COUNT}>
         nuevo
       </span>
     )}
