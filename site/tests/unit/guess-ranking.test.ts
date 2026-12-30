@@ -20,12 +20,22 @@ const guesses: LatLng[] = [
 ];
 
 describe('parseNickname', () => {
-  it.each(['Tami', 'ñandú', 'nico.vc', 'Fran 88', 'computadora', 'Picolo', 'pajarito', 'Analía'])(
-    'takes %s',
-    (name) => {
-      expect(parseNickname(name)).toBe(name);
-    },
-  );
+  it.each([
+    'Tami',
+    'ñandú',
+    'nico.vc',
+    'Fran 88',
+    'computadora',
+    'Picolo',
+    'pajarito',
+    'Analía',
+    'Cassie',
+    'Peacock',
+    'Essex',
+    'Classic',
+  ])('takes %s', (name) => {
+    expect(parseNickname(name)).toBe(name);
+  });
   it('trims and joins spaces', () => expect(parseNickname('  Ana   P ')).toBe('Ana P'));
   it.each([
     '',
@@ -38,6 +48,9 @@ describe('parseNickname', () => {
     'p.u.t.a',
     'puuuta',
     'mi3rda',
+    'asshole',
+    'big a55',
+    'pussyy',
     'Leonidario',
     7,
     null,

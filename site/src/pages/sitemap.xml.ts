@@ -7,8 +7,8 @@ import { LOCALES, localizedPath, TEXT_PAGE_PATHS } from '../i18n/locale';
 
 export const prerender = true;
 
-// The map pages exist in each language (D-24): '/vice-city' and '/en/vice-city'. The text pages have their own name.
-const MAP_PAGE_PATHS = ['/', ...ZONE_SUMMARIES.map((zone) => `/${zone.id}`)];
+// The map pages and the game exist in each language (D-24): '/vice-city' and '/en/vice-city'. The text pages have their own name.
+const MAP_PAGE_PATHS = ['/', '/adivina', ...ZONE_SUMMARIES.map((zone) => `/${zone.id}`)];
 const PUBLIC_PAGE_PATHS = [
   ...LOCALES.flatMap((locale) => MAP_PAGE_PATHS.map((path) => localizedPath(path, locale))),
   ...Object.values(TEXT_PAGE_PATHS).flatMap((paths) => LOCALES.map((locale) => paths[locale])),

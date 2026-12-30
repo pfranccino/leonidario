@@ -148,7 +148,7 @@ const structuredData = {
       <a class="marca" href={localizedPath('/', locale)} aria-label={t.layout.homeLink}>
         Leonidario
       </a>
-      {locale === 'es' && <SectionTabs current="mapa" />}
+      <SectionTabs current="mapa" locale={locale} />
       <div class="barra-acciones">
         <nav class="idiomas" aria-label={t.layout.languageMenu}>
           {LOCALES.map((language) => (

@@ -43,8 +43,10 @@ test('the open sheet stays below the tabs', async ({ page }) => {
   expect((await page.locator('#album').boundingBox())?.y).toBeGreaterThanOrEqual((tabs?.y ?? 0) + (tabs?.height ?? 0));
 });
 
-test('the English page has no tabs: the game is only in Spanish', async ({ page }) => {
+test('the English page has its own tabs', async ({ page }) => {
   await page.goto('/en');
-  await expect(page.locator('#zona-nombre')).toBeVisible();
-  await expect(page.locator('.menu')).toHaveCount(0);
+  await expect(mark(page)).toHaveText('new');
+  await page.getByRole('link', { name: 'Game' }).click();
+  await expect(page).toHaveURL(/\/en\/adivina$/);
+  await expect(page.locator('#adivina-empezar')).toHaveText('Play round 1');
 });

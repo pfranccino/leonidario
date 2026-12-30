@@ -2,8 +2,9 @@
 import { initBotId } from 'botid/client/core';
 import { parseNickname } from '../domain/guess/nickname';
 import { withOwnEntry, type RankingEntry } from '../domain/guess/ranking';
-import type { LatLng } from '../viewer/data/points-model';
 import { requireElement } from '../viewer/core/dom';
+import { text } from '../viewer/core/i18n';
+import type { LatLng } from '../viewer/data/points-model';
 import { formatNumber } from './format';
 import { loadPlayer, savePlayer } from './round-storage';
 
@@ -11,11 +12,11 @@ const API_PATH = '/api/adivina';
 const REQUEST_TIMEOUT_MS = 10_000;
 /** Longer: before sending, BotID solves its challenge in the browser. */
 const SUBMIT_TIMEOUT_MS = 20_000;
-const NICKNAME_REJECTED = 'Ese apodo no se puede usar. Prueba con otro, de 2 a 16 letras o números.';
+const messages = text.game.ranking;
 const ERROR_TEXTS: Record<string, string> = {
-  apodo: NICKNAME_REJECTED,
-  bot: 'No pudimos comprobar que eres una persona. Recarga la página y vuelve a intentarlo.',
-  cerrado: 'El ranking está cerrado por ahora. Tu resultado sigue guardado aquí.',
+  apodo: messages.nicknameRejected,
+  bot: messages.botRejected,
+  cerrado: messages.closed,
 };
 
 const form = requireElement<HTMLFormElement>('#adivina-apodo-form');
@@ -88,13 +89,13 @@ export function createRankingPanel(): RankingPanel {
   function renderOwn(): void {
     const own = player.tandas[shownRound];
     form.hidden = own !== undefined || finishedGuesses === null;
-    placeText.textContent = own ? `Entraste en el puesto ${formatNumber(own.puesto)}.` : '';
+    placeText.textContent = own ? messages.place(formatNumber(own.puesto)) : '';
     if (!form.hidden && !nicknameField.value) nicknameField.value = player.apodo;
   }
 
   async function load(): Promise<void> {
     const currentLoad = ++loadNumber;
-    if (!list.childElementCount) showStatus('Cargando el ranking…');
+    if (!list.childElementCount) showStatus(messages.loading);
     try {
       const response = await fetch(`${API_PATH}?tanda=${shownRound}`, {
         // Vercel's cache is enough: the browser's would show the list from before entering.
@@ -107,16 +108,16 @@ export function createRankingPanel(): RankingPanel {
       const own = player.tandas[shownRound];
       const entries = own ? withOwnEntry(mejores, { apodo: own.apodo, puntos: own.puntos }) : mejores;
       renderEntries(entries);
-      showStatus(entries.length ? '' : 'Todavía no hay nadie. El primer lugar está libre.');
+      showStatus(entries.length ? '' : messages.empty);
     } catch {
-      if (currentLoad === loadNumber) showStatus('No se pudo cargar el ranking.', true);
+      if (currentLoad === loadNumber) showStatus(messages.loadFailed, true);
     }
   }
 
   async function submit(): Promise<void> {
     if (!finishedGuesses || submitButton.disabled) return;
     const apodo = parseNickname(nicknameField.value);
-    formError.textContent = apodo ? '' : NICKNAME_REJECTED;
+    formError.textContent = apodo ? '' : messages.nicknameRejected;
     if (!apodo) {
       nicknameField.focus();
       return;
@@ -135,7 +136,7 @@ export function createRankingPanel(): RankingPanel {
       });
       const body = (await response.json()) as Partial<RankingEntry> & { puesto?: number; error?: string };
       if (!response.ok || body.puntos === undefined || !body.apodo || !body.puesto) {
-        formError.textContent = ERROR_TEXTS[body.error ?? ''] ?? 'No se pudo guardar. Vuelve a intentarlo.';
+        formError.textContent = ERROR_TEXTS[body.error ?? ''] ?? messages.saveFailed;
         return;
       }
       player.tandas[round] = { apodo: body.apodo, puntos: body.puntos, puesto: body.puesto };
@@ -144,7 +145,7 @@ export function createRankingPanel(): RankingPanel {
       renderOwn();
       await load();
     } catch {
-      formError.textContent = 'No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.';
+      formError.textContent = messages.connectionFailed;
     } finally {
       submitButton.disabled = false;
     }

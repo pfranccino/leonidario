@@ -13,13 +13,11 @@ tandas.json, which this writes and `npm run upload-guess-rounds` takes to Firest
     sign that names a place written on the map or a private home: the answer links to the real address. New rounds go at
     the end, because the ranking of a round belongs to its number.
   nombres: Spanish names for places gtadb.org only describes in English.
-  direcciones: shorter addresses for the ones too long for the answer.
 
 Usage: python -X utf8 prepare_guess_photos.py <landmarks.json> <calibracion_ogm.json> <leonida.json> <map/fotos-adivina> <map/adivina-privado>
 """
 import io
 import json
-import re
 import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -39,14 +37,6 @@ HEADERS_FILE = """\
   X-Robots-Tag: noindex
 """
 METERS_PER_UNIT = 32
-STATES = {
-    "AL": "Alabama",
-    "FL": "Florida",
-    "GA": "Georgia",
-    "NC": "Carolina del Norte",
-    "PA": "Pensilvania",
-    "WV": "Virginia Occidental",
-}
 # Points the nearby hint leaves out: mission content (2) and Ultimate Edition only (4).
 HIDDEN_FLAGS = 2 | 4
 
@@ -64,11 +54,6 @@ def is_inside(lat, lng, polygon):
             if lng < start_lng + (lat - start_lat) / (end_lat - start_lat) * (end_lng - start_lng):
                 inside = not inside
     return inside
-
-
-def real_place(address):
-    """'1501 SW 8th St, Miami, FL 33135, USA' to '1501 SW 8th St, Miami, Florida'."""
-    return re.sub(r", ([A-Z]{2}) \d{5}, USA$", lambda match: f", {STATES[match[1]]}", address)
 
 
 def main():
@@ -95,18 +80,20 @@ def main():
         candidates = [p for p in leonida["puntos"] if p[1] in collectible and not p[11] & HIDDEN_FLAGS]
         nearest = min(candidates, key=lambda point: meters((lat, lng), point[4:6]))
         place, _, area = name.partition(", ")
+        # Some buildings list every shop they have: the first one names them.
+        place = place.split("/")[0]
         with urllib.request.urlopen(PHOTO_URL.format(scene_id), timeout=20) as response:
             photo = Image.open(io.BytesIO(response.read())).convert("RGB")
         photo.thumbnail((PHOTO_WIDTH, PHOTO_WIDTH))
         photo.save(photos_folder / f"{photo_name}.webp", quality=80)
         return {
             "id": photo_name,
-            # Some buildings list every shop they have: the first one names them.
-            "nombre": selection["nombres"].get(scene_id, place.split("/")[0]),
+            "nombre": selection["nombres"].get(scene_id, place),
             "lugar": area,
             "zona": zone,
             "posicion": [round(lat, 3), round(lng, 3)],
-            "real": selection["direcciones"].get(scene_id) or real_place(address),
+            # Real addresses stay as they come, in every language (D-24).
+            "real": address,
             "realPosicion": real_coordinates,
             "ancho": photo.width,
             "alto": photo.height,
@@ -115,6 +102,8 @@ def main():
                 "tipo": leonida["tipos"][nearest[7]],
                 "metros": round(meters((lat, lng), nearest[4:6])),
             },
+            # What changes in English: the source's own name and type.
+            "en": {"nombre": place, "tipo": leonida["tiposEn"][nearest[7]]},
         }
 
     with ThreadPoolExecutor(5) as executor:

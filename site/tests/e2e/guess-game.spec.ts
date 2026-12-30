@@ -9,6 +9,7 @@ const ANSWER = {
   real: 'Una calle',
   realPosicion: [25, -80],
   cerca: { id: 'punto-1', tipo: 'Un punto', metros: 20 },
+  en: { nombre: 'Test place', tipo: 'A point' },
 };
 const PIXEL = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"/>';
 
@@ -71,4 +72,21 @@ test('a lost answer keeps the pin, to try again', async ({ page }) => {
   await expect(page.locator('#toast')).toContainText('No se pudo revisar tu respuesta');
   await page.locator('#adivina-confirmar').click();
   await expect(page.locator('#adivina-nombre')).toHaveText('Lugar de prueba');
+});
+
+test('the English page plays the same rounds, and a round begun in one language goes on in the other', async ({
+  page,
+}) => {
+  await mockServer(page);
+  await page.goto('/adivina');
+  await page.locator('#adivina-empezar').click();
+  await answerPhoto(page);
+  await page.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(/\/en\/adivina\?tanda=1$/);
+  await expect(page.locator('#adivina-casillas .es-pegada')).toHaveCount(1);
+  await page.locator('#adivina-mapa').click({ position: { x: 150, y: 90 } });
+  await page.locator('#adivina-confirmar').click();
+  await expect(page.locator('#adivina-nombre')).toHaveText('Test place');
+  await expect(page.locator('#adivina-cerca')).toHaveText('A point, 20\u00a0m away');
+  await expect(page.locator('#adivina-cerca')).toHaveAttribute('href', '/en?punto=punto-1');
 });

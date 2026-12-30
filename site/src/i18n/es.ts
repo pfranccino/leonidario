@@ -409,6 +409,91 @@ export const es = {
     retry: 'Reintentar',
     sortingStickers: 'Ordenando las láminas de Leonida.',
   },
+
+  // The guessing game (/adivina, D-30) and the tabs that lead to it.
+  game: {
+    tabs: {
+      label: 'Secciones',
+      map: 'Mapa',
+      game: 'Juego',
+      isNew: 'nuevo',
+      progress: (total: number) => `de ${total}`,
+    },
+
+    page: {
+      title: '¿Dónde es? Adivina el lugar de GTA 6 | Leonidario',
+      description: 'Tandas de cinco fotos de GTA 6: marca en el mapa de Leonida dónde está cada lugar.',
+      /** The opening mark, the name and the closing mark of the title. */
+      heading: ['¿', 'Dónde es', '?'],
+      intro: 'Cada tanda son cinco fotos de GTA 6. Marca en el mapa dónde está cada una.',
+      chooseRound: 'Elige una tanda',
+      creditsSource: 'Fotos, posiciones y mapa:',
+      creditsNotice:
+        '(CC BY 4.0). Las imágenes del juego son de Rockstar Games. Leonidario es un sitio de fans, sin relación con Rockstar ni Take-Two.',
+      mapLabel: 'Mapa de Leonida. Muévelo con las flechas y deja el pin en el centro con Enter.',
+      gameLabel: 'Juego',
+      distanceLabel: 'Quedaste a',
+      points: 'puntos',
+      totalPoints: (total: string) => `de ${total}`,
+      enlargePhoto: 'Ampliar la foto',
+      photoFailed: 'La foto no cargó.',
+      retry: 'Volver a intentar',
+      realPlace: 'En la vida real',
+      nearby: 'Cerca de ahí',
+      photosLabel: 'Fotos de la tanda',
+      hint: 'Toca el mapa donde crees que está',
+      confirm: 'Es aquí',
+      resultLabel: 'Resultado de la tanda',
+      stickersTab: 'Mis láminas',
+      rankingTab: 'Ranking',
+      share: 'Compartir resultado',
+      nickname: 'Tu apodo',
+      enter: 'Entrar',
+      nicknameNote: 'Lo verá todo el mundo junto a tu puntaje. No uses tu nombre completo.',
+      privacy: 'Política de privacidad',
+      allRounds: 'Ver todas las tandas',
+      repeat: 'Repetir esta sin puntaje',
+      enlargedLabel: 'Foto ampliada',
+      close: 'Cerrar',
+    },
+
+    play: {
+      playRound: (round: number) => `Jugar la tanda ${round}`,
+      continueRound: (round: number) => `Seguir la tanda ${round}`,
+      rankingOf: (round: number) => `Ranking de la tanda ${round}`,
+      seeResult: 'Ver mi resultado',
+      nextPhoto: 'Siguiente foto',
+      roundName: (round: number) => `Tanda ${round}`,
+      rankingTitle: (round: number) => `Ranking ${round}`,
+      practice: 'Práctica',
+      photosPlayed: (played: number, total: number) => `${played} de ${total}`,
+      tileWithPoints: (round: number, points: string) => `Tanda ${round}, ${points} puntos`,
+      tileHalfPlayed: (round: number, played: string) => `Tanda ${round}, ${played} fotos`,
+      photoAlt: (number: number, total: number) => `Foto ${number} de ${total}: un lugar de Leonida`,
+      stuckPhoto: (number: number) => `Foto ${number}, pegada`,
+      nearbyPlace: (type: string, distance: string) => `${type}, a ${distance}`,
+      shareText: (points: string, total: string, round: number, distances: string) =>
+        `Hice ${points} de ${total} puntos adivinando lugares de GTA 6, tanda ${round}.\nQuedé a ${distances}.`,
+      copied: 'Resultado copiado',
+      copyFailed: 'No se pudo copiar el resultado',
+      roundFailed: 'No se pudo cargar la tanda. Vuelve a intentarlo.',
+      answerFailed: 'No se pudo revisar tu respuesta. Vuelve a intentarlo.',
+    },
+
+    map: { source: 'Mapa y fotos:', you: 'Tú' },
+
+    ranking: {
+      loading: 'Cargando el ranking…',
+      empty: 'Todavía no hay nadie. El primer lugar está libre.',
+      loadFailed: 'No se pudo cargar el ranking.',
+      place: (place: string) => `Entraste en el puesto ${place}.`,
+      nicknameRejected: 'Ese apodo no se puede usar. Prueba con otro, de 2 a 16 letras o números.',
+      botRejected: 'No pudimos comprobar que eres una persona. Recarga la página y vuelve a intentarlo.',
+      closed: 'El ranking está cerrado por ahora. Tu resultado sigue guardado aquí.',
+      saveFailed: 'No se pudo guardar. Vuelve a intentarlo.',
+      connectionFailed: 'No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.',
+    },
+  },
 };
 
 export type Messages = typeof es;

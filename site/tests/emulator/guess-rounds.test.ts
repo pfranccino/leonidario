@@ -19,6 +19,7 @@ const roundNamed = (nombre: string): GuessScene[] =>
     real: 'Una calle',
     realPosicion: [25, -80],
     cerca: { id: 'punto-1', tipo: 'Un punto', metros: 20 },
+    en: { nombre, tipo: 'A point' },
   }));
 
 beforeEach(clearFirestoreEmulator);

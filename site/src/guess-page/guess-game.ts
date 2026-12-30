@@ -1,5 +1,5 @@
 // The game: the cover with the rounds, five photos with a pin for each and, at the end, the album of the round and its
-// ranking. The page is in adivina.astro.
+// ranking. The page is in GuessPage.astro.
 import guessMapLabels from '../data/adivina-rotulos.json';
 import {
   isRoundNumber,
@@ -10,6 +10,7 @@ import {
 } from '../domain/guess/rounds';
 import { MAX_POINTS, pointsForDistance } from '../domain/guess/scoring';
 import { requireElement } from '../viewer/core/dom';
+import { locale, pagePath, text } from '../viewer/core/i18n';
 import type { LatLng } from '../viewer/data/points-model';
 import { distanceInMeters } from '../viewer/map/game-coordinates';
 import { installThemeToggle } from '../viewer/ui/theme-toggle';
@@ -25,6 +26,7 @@ const PHOTOS_BASE_URL = 'https://leonidario-adivina.paul-ayala023.workers.dev/v2
 const MAX_ROUND_POINTS = PHOTOS_PER_ROUND * MAX_POINTS;
 const ALL_ROUNDS = Array.from({ length: ROUND_COUNT }, (_, index) => index + 1);
 type Tab = 'laminas' | 'ranking';
+const messages = text.game.play;
 
 const page = requireElement('#adivina');
 const photo = requireElement<HTMLImageElement>('#adivina-foto');
@@ -63,6 +65,9 @@ const isRoundFinished = (number: number): boolean => loadRound(number)?.intentos
 /** The next one without finishing, starting over after the last; undefined if there are none. */
 const nextRound = (): number | undefined =>
   [...ALL_ROUNDS.slice(round), ...ALL_ROUNDS.slice(0, round - 1)].find((number) => !isRoundFinished(number));
+/** In English, the name the source gives it. */
+const nameOf = (answer: GuessAnswer): string => (locale === 'en' ? answer.en.nombre : answer.nombre);
+const playLabel = (): string => (guesses.length ? messages.continueRound : messages.playRound)(round);
 const photoUrl = (photo: GuessPhoto): string => `${PHOTOS_BASE_URL}${photo.id}.webp`;
 const pairOf = ({ photo, guess, answer }: PlayedPhoto): GuessPair => ({
   guess,
@@ -110,7 +115,7 @@ function renderSlots(): void {
         if (index === guesses.length - 1 && page.dataset['fase'] === 'respuesta') sticker.classList.add('pegando');
         slot.dataset['zona'] = answer.zona;
         const image = createImage(slotPhoto);
-        image.alt = `Foto ${index + 1}, pegada`;
+        image.alt = messages.stuckPhoto(index + 1);
         sticker.append(image);
       } else {
         const number = document.createElement('span');
@@ -149,19 +154,26 @@ function selectRound(number: number): void {
 }
 
 /** The address follows the round being played, so a reload comes back to it. */
-const showInAddress = (search: string): void => {
+function showInAddress(search: string): void {
   history.replaceState(null, '', `${location.pathname}${search}`);
-};
+  // The other language opens the same round.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.idioma')) link.search = search;
+}
 
 function renderRoundPicker(): void {
   for (const number of ALL_ROUNDS) {
     const tile = requireElement<HTMLAnchorElement>(`#adivina-tanda-${number}`);
     const saved = loadRound(number);
     const isDone = saved?.intentos.length === PHOTOS_PER_ROUND;
-    const state = !saved ? '' : isDone ? formatNumber(saved.puntos) : `${saved.intentos.length} de ${PHOTOS_PER_ROUND}`;
+    const state = !saved
+      ? ''
+      : isDone
+        ? formatNumber(saved.puntos)
+        : messages.photosPlayed(saved.intentos.length, PHOTOS_PER_ROUND);
     tile.classList.toggle('es-pegada', isDone);
     requireElement(`#adivina-tanda-${number} .adivina-tanda-estado`).textContent = state;
-    tile.setAttribute('aria-label', `Tanda ${number}${state && `, ${state}${isDone ? ' puntos' : ' fotos'}`}`);
+    const describe = isDone ? messages.tileWithPoints : messages.tileHalfPlayed;
+    tile.setAttribute('aria-label', saved ? describe(number, state) : messages.roundName(number));
   }
 }
 
@@ -179,10 +191,8 @@ function renderCollage(): void {
 function showCover(): void {
   selectRound(round);
   showPhase('portada');
-  requireElement('#adivina-empezar').textContent = isFinished()
-    ? 'Ver mi resultado'
-    : `${guesses.length ? 'Seguir' : 'Jugar'} la tanda ${round}`;
-  requireElement('#adivina-ver-ranking').textContent = `Ranking de la tanda ${round}`;
+  requireElement('#adivina-empezar').textContent = isFinished() ? messages.seeResult : playLabel();
+  requireElement('#adivina-ver-ranking').textContent = messages.rankingOf(round);
   renderRoundPicker();
   renderCollage();
   void loadPhotos().then((areLoaded) => {
@@ -193,7 +203,7 @@ function showCover(): void {
 /** Opens the round where it was left: the next photo, or its result. */
 async function playRound(): Promise<void> {
   if (!(await loadPhotos())) {
-    showToast('No se pudo cargar la tanda. Vuelve a intentarlo.');
+    showToast(messages.roundFailed);
     return;
   }
   showInAddress(`?tanda=${round}`);
@@ -211,7 +221,7 @@ function showScene(): void {
   photoButton.hidden = false;
   photo.width = current.ancho;
   photo.height = current.alto;
-  photo.alt = `Foto ${guesses.length + 1} de ${PHOTOS_PER_ROUND}: un lugar de Leonida`;
+  photo.alt = messages.photoAlt(guesses.length + 1, PHOTOS_PER_ROUND);
   photo.src = photoUrl(current);
   enlargedPhoto.src = photoUrl(current);
   hint.hidden = false;
@@ -232,7 +242,7 @@ async function confirmGuess(): Promise<void> {
     guesses.push(guess);
     answers.push(answer);
   } catch {
-    showToast('No se pudo revisar tu respuesta. Vuelve a intentarlo.');
+    showToast(messages.answerFailed);
     return;
   } finally {
     confirmButton.disabled = false;
@@ -248,15 +258,16 @@ function showAnswer(): void {
   const { answer, meters } = last;
   requireElement('#adivina-distancia').textContent = formatDistance(meters);
   requireElement('#adivina-ganados').textContent = `+${formatNumber(pointsForDistance(meters))}`;
-  requireElement('#adivina-nombre').textContent = answer.nombre;
+  requireElement('#adivina-nombre').textContent = nameOf(answer);
   requireElement('#adivina-lugar').textContent = answer.lugar;
   const realLink = requireElement<HTMLAnchorElement>('#adivina-real');
   realLink.textContent = answer.real;
   realLink.href = `https://www.google.com/maps?q=${answer.realPosicion.join(',')}`;
   const nearbyLink = requireElement<HTMLAnchorElement>('#adivina-cerca');
-  nearbyLink.textContent = `${answer.cerca.tipo}, a ${formatDistance(answer.cerca.metros)}`;
-  nearbyLink.href = `/?punto=${encodeURIComponent(answer.cerca.id)}`;
-  nextButton.textContent = isFinished() ? 'Ver mi resultado' : 'Siguiente foto';
+  const nearbyType = locale === 'en' ? answer.en.tipo : answer.cerca.tipo;
+  nearbyLink.textContent = messages.nearbyPlace(nearbyType, formatDistance(answer.cerca.metros));
+  nearbyLink.href = `${pagePath('/')}?punto=${encodeURIComponent(answer.cerca.id)}`;
+  nextButton.textContent = isFinished() ? messages.seeResult : messages.nextPhoto;
   showPhase('respuesta', answer.zona);
   renderSlots();
   guessMap.reveal(pairOf(last));
@@ -275,7 +286,7 @@ function renderAlbum(): void {
       distance.textContent = formatDistance(meters);
       const name = document.createElement('span');
       name.className = 'lamina-nombre';
-      name.textContent = answer.nombre;
+      name.textContent = nameOf(answer);
       sticker.append(createImage(playedPhoto), distance, name);
       item.append(sticker);
       return item;
@@ -297,18 +308,22 @@ function selectTab(tab: Tab): void {
 function showFinal(tab: Tab): void {
   const finished = isFinished();
   showPhase('final', 'leonida');
-  finalTitle.textContent = !finished ? `Ranking ${round}` : isPractice ? 'Práctica' : `Tanda ${round}`;
+  finalTitle.textContent = !finished
+    ? messages.rankingTitle(round)
+    : isPractice
+      ? messages.practice
+      : messages.roundName(round);
   requireElement('#adivina-marcador-final').hidden = !finished;
   requireElement('#adivina-pestanas').hidden = !finished;
   requireElement('#adivina-jugar-ranking').hidden = finished;
   requireElement('#adivina-total').textContent = formatNumber(totalPoints());
   renderAlbum();
-  requireElement('#adivina-jugar-ranking').textContent = `${guesses.length ? 'Seguir' : 'Jugar'} la tanda ${round}`;
+  requireElement('#adivina-jugar-ranking').textContent = playLabel();
   requireElement('#adivina-compartir').hidden = isPractice;
   requireElement('#adivina-repetir').hidden = !finished;
   const next = finished ? nextRound() : undefined;
   nextRoundButton.hidden = next === undefined;
-  nextRoundButton.textContent = `Jugar la tanda ${next ?? ''}`;
+  nextRoundButton.textContent = messages.playRound(next ?? round);
   selectTab(tab);
   guessMap.revealAll(finished ? played().map(pairOf) : []);
   finalTitle.focus({ preventScroll: true });
@@ -319,21 +334,22 @@ async function shareResult(): Promise<void> {
   const distances = played()
     .map(({ meters }) => formatDistance(meters))
     .join(' / ');
-  const text = `Hice ${formatNumber(totalPoints())} de ${formatNumber(MAX_ROUND_POINTS)} puntos adivinando lugares de GTA 6, tanda ${round}.\nQuedé a ${distances}.`;
-  const url = `${location.origin}/adivina?tanda=${round}`;
+  const total = formatNumber(MAX_ROUND_POINTS);
+  const result = messages.shareText(formatNumber(totalPoints()), total, round, distances);
+  const url = `${location.origin}${pagePath('/adivina')}?tanda=${round}`;
   if ('share' in navigator) {
     try {
-      await navigator.share({ text, url });
+      await navigator.share({ text: result, url });
       return;
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return; // the person closed the share menu
     }
   }
-  const wasCopied = await navigator.clipboard.writeText(`${text}\n${url}`).then(
+  const wasCopied = await navigator.clipboard.writeText(`${result}\n${url}`).then(
     () => true,
     () => false,
   );
-  showToast(wasCopied ? 'Resultado copiado' : 'No se pudo copiar el resultado');
+  showToast(wasCopied ? messages.copied : messages.copyFailed);
 }
 
 photo.addEventListener('error', () => {
@@ -402,6 +418,7 @@ installToast();
 // ?tanda=3 opens that round: the cover if it is new, and straight to where it was if it was already begun.
 const requestedRound = Number(new URLSearchParams(location.search).get('tanda'));
 const isRequested = isRoundNumber(requestedRound);
+if (isRequested) showInAddress(`?tanda=${requestedRound}`);
 selectRound(isRequested ? requestedRound : (ALL_ROUNDS.find((number) => !isRoundFinished(number)) ?? ROUND_COUNT));
 if (isRequested && guesses.length) showScene();
 else showCover();
