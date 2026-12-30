@@ -430,7 +430,21 @@ export const en: Messages = {
       realPlace: 'In real life',
       nearby: 'Close by',
       photosLabel: 'Photos of the round',
-      hint: 'Tap the map where you think it is',
+      hint: { mouse: 'Click the map where you think it is', touch: 'Tap the map where you think it is' },
+      controls: {
+        title: 'How to use the map',
+        mouse: [
+          ['Drag', 'to move the map'],
+          ['Scroll', 'or use + and − to zoom'],
+          ['Click', 'to drop the pin or change it'],
+        ],
+        touch: [
+          ['Drag', 'to move the map'],
+          ['Pinch', 'or use + and − to zoom'],
+          ['Tap', 'to drop the pin or change it'],
+        ],
+        close: 'Got it',
+      },
       confirm: 'It’s here',
       resultLabel: 'Result of the round',
       stickersTab: 'My stickers',

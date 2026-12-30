@@ -23,6 +23,8 @@ async function mockServer(page: Page): Promise<void> {
 }
 
 async function answerPhoto(page: Page): Promise<void> {
+  const closeHelp = page.locator('#adivina-ayuda-cerrar');
+  if (await closeHelp.isVisible()) await closeHelp.click();
   await page.locator('#adivina-mapa').click({ position: { x: 150, y: 90 } });
   await page.locator('#adivina-confirmar').click();
   await expect(page.locator('#adivina-nombre')).toHaveText('Lugar de prueba');
@@ -67,6 +69,7 @@ test('a lost answer keeps the pin, to try again', async ({ page }) => {
   await page.goto('/adivina');
   await page.locator('#adivina-empezar').click();
   await page.route('**/api/adivina/respuesta', (route) => route.abort(), { times: 1 });
+  await page.locator('#adivina-ayuda-cerrar').click();
   await page.locator('#adivina-mapa').click({ position: { x: 150, y: 90 } });
   await page.locator('#adivina-confirmar').click();
   await expect(page.locator('#toast')).toContainText('No se pudo revisar tu respuesta');
@@ -89,4 +92,20 @@ test('the English page plays the same rounds, and a round begun in one language 
   await expect(page.locator('#adivina-nombre')).toHaveText('Test place');
   await expect(page.locator('#adivina-cerca')).toHaveText('A point, 20\u00a0m away');
   await expect(page.locator('#adivina-cerca')).toHaveAttribute('href', '/en?punto=punto-1');
+});
+
+test('the first photo explains the map; after an answer, only the button on the map does', async ({ page }) => {
+  await mockServer(page);
+  await page.goto('/adivina');
+  await page.locator('#adivina-empezar').click();
+  const help = page.locator('#adivina-ayuda');
+  const helpButton = page.locator('#adivina-ayuda-boton');
+  await expect(help).toBeVisible();
+  await expect(help.getByRole('listitem')).toHaveCount(3);
+  await answerPhoto(page);
+  await expect(helpButton).toBeVisible();
+  await expect(help).toBeHidden();
+  await helpButton.click();
+  await expect(help).toBeVisible();
+  await expect(helpButton).toHaveAttribute('aria-expanded', 'true');
 });

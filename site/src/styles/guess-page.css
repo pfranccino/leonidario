@@ -446,6 +446,62 @@
   gap: 10px;
 }
 
+/* Cómo usar el mapa: una tarjeta sobre él, que deja a la vista los botones de acercar */
+.adivina-ayuda {
+  position: absolute;
+  z-index: 1000;
+  top: 40px;
+  left: 8px;
+  max-width: calc(100% - 80px);
+  padding: 12px 14px;
+  border-radius: var(--radio);
+  background: var(--hoja);
+  box-shadow: var(--sombra-hoja);
+}
+.adivina-ayuda h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.adivina-ayuda ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.adivina-ayuda .boton {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+}
+.adivina-ayuda-boton {
+  position: absolute;
+  z-index: 1000;
+  top: 108px;
+  right: 10px;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--linea);
+  background: var(--hoja);
+  box-shadow: var(--sombra-lamina);
+}
+.adivina-ayuda-boton .ico {
+  width: 22px;
+  height: 22px;
+}
+.adivina-con-mouse {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .adivina-con-mouse {
+    display: revert;
+  }
+  .adivina-con-touch {
+    display: none;
+  }
+}
+
 /* Mapa */
 .adivina[data-fase='jugando'] .mapa {
   cursor: crosshair;
@@ -606,6 +662,9 @@
   }
   .adivina .mapa-marco {
     grid-area: 1 / 2;
+  }
+  .adivina-ayuda {
+    padding: 16px 18px;
   }
   .adivina-hoja {
     grid-area: 1 / 1;
