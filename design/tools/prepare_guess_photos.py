@@ -1,9 +1,12 @@
-"""Prepares the photos and the data of the guessing game (/adivina, proof of concept).
+"""Prepares the photos and the data of the guessing game (/adivina, D-30).
 
 Photos and positions come from gtadb.org (GTA VI Landmarks Data, CC BY 4.0); the game's images are Rockstar's, so they
-are written to site/public/adivina/, which is not in the repository. The JSON has no images and is versioned.
+are written to map/fotos-adivina/, which is not in the repository, and served from Cloudflare. The JSON has no images
+and is versioned. An upload replaces the whole project, so the folder must keep every photo already published:
 
-Usage: python -X utf8 prepare_guess_photos.py <landmarks.json> <calibracion_ogm.json> <leonida.json> <photos folder> <output.json>
+    npx wrangler deploy --name leonidario-adivina --assets map/fotos-adivina --compatibility-date 2026-12-01
+
+Usage: python -X utf8 prepare_guess_photos.py <landmarks.json> <calibracion_ogm.json> <leonida.json> <map/fotos-adivina> <output.json>
 """
 import io
 import json
@@ -18,6 +21,14 @@ from PIL import Image
 
 PHOTO_URL = "https://raw.githubusercontent.com/rolux/gtadb.org/main/map/photos/6/{}%2Cig.jpg"
 PHOTO_WIDTH = 1600
+# A different photo needs a different name or a new version folder: browsers keep these for a year.
+VERSION = "v1"
+HEADERS_FILE = """\
+# The content of a URL never changes: a different photo gets a different name.
+/v1/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Robots-Tag: noindex
+"""
 METERS_PER_UNIT = 32
 STATES = {
     "AL": "Alabama",
@@ -79,8 +90,10 @@ def real_place(address):
 
 def main():
     landmarks, calibration, leonida = (json.loads(Path(path).read_text(encoding="utf-8")) for path in sys.argv[1:4])
-    photos_folder, output = Path(sys.argv[4]), Path(sys.argv[5])
+    upload_folder, output = Path(sys.argv[4]), Path(sys.argv[5])
+    photos_folder = upload_folder / VERSION
     photos_folder.mkdir(parents=True, exist_ok=True)
+    (upload_folder / "_headers").write_text(HEADERS_FILE, encoding="utf-8", newline="\n")
     collectible = {
         index
         for index, category in enumerate(leonida["categorias"])
@@ -122,7 +135,7 @@ def main():
     with ThreadPoolExecutor(5) as executor:
         rounds = [list(executor.map(build_scene, round_ids)) for round_ids in ROUNDS]
     labels = [[name, lat, lng] for name, lat, lng, level in leonida["rotulos"] if level == 1]
-    output.write_text(json.dumps({"rotulos": labels, "tandas": rounds}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    output.write_text(json.dumps({"rotulos": labels, "tandas": rounds}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(len(labels), "rótulos;", sum(map(len, rounds)), "fotos")
 
 

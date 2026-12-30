@@ -13,6 +13,8 @@ import { createRankingPanel } from './ranking-panel';
 import { loadGuesses, saveGuesses } from './round-storage';
 
 type Scene = (typeof guessData.tandas)[number][number];
+/** The photos are Rockstar's: they live on Cloudflare, never in the repository (D-30). */
+const PHOTOS_BASE_URL = 'https://leonidario-adivina.paul-ayala023.workers.dev/v1/';
 type Tab = 'laminas' | 'ranking';
 
 const page = requireElement('#adivina');
@@ -42,7 +44,7 @@ const played = (): { scene: Scene; guess: LatLng; meters: number }[] =>
   });
 const totalPoints = (): number => played().reduce((sum, { meters }) => sum + pointsForDistance(meters), 0);
 const isFinished = (): boolean => guesses.length >= scenes.length;
-const photoUrl = (scene: Scene): string => `/adivina/${scene.id}.webp`;
+const photoUrl = (scene: Scene): string => `${PHOTOS_BASE_URL}${scene.id}.webp`;
 const pairOf = ({ scene, guess }: { scene: Scene; guess: LatLng }): GuessPair => ({
   guess,
   answer: answerOf(scene),

@@ -40,7 +40,7 @@ describe('scenes', () => {
   });
 
   // The photos are not in the repository: this runs where they were prepared.
-  const photosFolder = new URL('../../public/adivina/', import.meta.url);
+  const photosFolder = new URL('../../../map/fotos-adivina/v1/', import.meta.url);
   it.runIf(existsSync(photosFolder))('has the photo of every scene', () => {
     expect(scenes.filter((scene) => !existsSync(new URL(`${scene.id}.webp`, photosFolder)))).toEqual([]);
   });
