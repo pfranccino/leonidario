@@ -12,7 +12,7 @@ Desde el 9 dic 2026 la página principal es el visor del prototipo migrado a Typ
 | `main`     | `leonidario-sitio.vercel.app`, y después `leonidario.app` | `leonidario-prod` |
 | otras (PR) | vista previa de Vercel, sin inicio de sesión              | `leonidario-dev`  |
 
-El trabajo va en ramas que salen de `develop` y vuelven con un PR. Lo probado en `stg.leonidario.app` pasa a `main` con un PR de `develop` a `main`. Firebase solo acepta inicios de sesión desde sus dominios autorizados, que no admiten comodines: las vistas previas de cada PR no pueden iniciar sesión, `stg` sí.
+El trabajo va en ramas que salen de `develop` y vuelven con un PR. Lo probado en `stg.leonidario.app` pasa a `main` con un PR de `develop` a `main`. La actualización diaria de los puntos hace ese camino sola (`docs/fuentes-de-datos.md`, "Revisión diaria de las fuentes"). Firebase solo acepta inicios de sesión desde sus dominios autorizados, que no admiten comodines: las vistas previas de cada PR no pueden iniciar sesión, `stg` sí.
 
 Vercel no despliega si desde el último deploy de la rama solo cambió algo fuera de `site/`, este README o `tests/` (`ignoreCommand` en `vercel.json`). Compara con el último deploy exitoso, no con el commit anterior, para no perder un cambio del sitio que haya fallado al compilar. Si no puede comparar, despliega; por eso el primer push de una rama nueva siempre genera su vista previa. Para forzar un deploy, usa Redeploy en Vercel y desmarca "Use project's Ignore Build Step".
 
