@@ -245,6 +245,20 @@ const structuredData = {
         <section class="aviso-conflictos" id="aviso-conflictos" aria-label={t.layout.conflictsLabel} hidden></section>
 
         <div class="pagina" id="pagina">
+          <!-- The guessing game, before the album's own lists so it does not read as one of them. Only in Spanish for now. -->
+          {locale === 'es' && (
+            <a class="entrada-juego" href="/adivina">
+              <img src="/adivina/entrada.webp" alt="" width="96" height="60" />
+              <span class="entrada-juego-texto">
+                <strong>
+                  <i>¿</i>Dónde es<i>?</i>
+                </strong>
+                <span>Cinco fotos cada día</span>
+              </span>
+              <span class="entrada-juego-boton">Jugar</span>
+            </a>
+          )}
+
           <section class="faltan" id="faltan" aria-labelledby="faltan-titulo">
             <div class="faltan-cabeza">
               <h2 class="faltan-titulo" id="faltan-titulo" tabindex="-1">
@@ -265,15 +279,6 @@ const structuredData = {
             </div>
             <ol class="faltan-lista cargando" id="faltan-lista"></ol>
           </section>
-
-          <!-- The guessing game is only in Spanish for now. -->
-          {locale === 'es' && (
-            <a class="entrada-juego" href="/adivina">
-              <strong>¿Dónde es?</strong>
-              <span>Adivina el lugar de cinco fotos</span>
-              <Fragment set:html={renderIcon('map-pin')} />
-            </a>
-          )}
 
           <nav class="zonas" id="zonas" aria-label={t.layout.zonesLabel} tabindex="-1">
             <!-- Links to each region's page, already in the HTML; the viewer rebuilds them with the progress. -->

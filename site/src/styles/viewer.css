@@ -689,35 +689,64 @@ button {
   gap: 12px;
   padding: 0 16px;
 }
-/* Entrada al juego de las fotos (/adivina): una lámina pegada del ancho de la página, con el color de donde estás. */
+/* Entrada al juego de las fotos (/adivina). No es una opción del álbum: lleva la foto pegada como lámina, el título de
+   su portada y su propio botón, para no confundirse con las pestañas ni los filtros. */
 .entrada-juego {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  margin: 0 0 12px;
-  padding: 0 12px;
-  border-radius: var(--radio-lamina);
-  background: var(--z);
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.2;
+  gap: 14px;
+  margin: 0 -16px 2px;
+  /* Baja: en el celular la pestaña de la zona tiene que seguir a la vista al abrir la página. */
+  padding: 4px 16px 9px;
+  border-bottom: 1px solid var(--linea);
+  color: var(--tinta);
   text-decoration: none;
 }
-.entrada-juego:hover {
-  background: color-mix(in srgb, var(--z) 86%, #000000);
+.entrada-juego img {
+  flex: none;
+  width: 80px;
+  height: 52px;
+  border: 3px solid #ffffff;
+  border-radius: var(--radio-lamina);
+  background: var(--hoja-2);
+  box-shadow: var(--sombra-lamina);
+  object-fit: cover;
+  rotate: -3deg;
+  transition: rotate 180ms var(--sale);
+}
+.entrada-juego:hover img {
+  rotate: 1deg;
+}
+.entrada-juego-texto {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
 }
 .entrada-juego strong {
-  flex: none;
+  display: block;
   font-family: var(--f-cond);
-  font-size: 24px;
+  font-size: 32px;
   font-weight: 900;
   line-height: 1;
   text-transform: uppercase;
+  white-space: nowrap;
 }
-.entrada-juego .ico {
-  margin-left: auto;
+.entrada-juego i {
+  color: var(--zt-vice-city);
+  font-style: normal;
+}
+.entrada-juego-boton {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radio);
+  background: var(--tinta);
+  color: var(--hoja);
+  font-weight: 700;
 }
 /* La tira se desliza de borde a borde, pero arranca y termina con el margen de la página. */
 .faltan-lista {

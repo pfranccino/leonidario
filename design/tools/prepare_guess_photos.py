@@ -18,6 +18,8 @@ from PIL import Image
 
 PHOTO_URL = "https://raw.githubusercontent.com/rolux/gtadb.org/main/map/photos/6/{}%2Cig.jpg"
 PHOTO_WIDTH = 1600
+# Thumbnail of the link to the game on the map page.
+ENTRY_WIDTH = 320
 METERS_PER_UNIT = 32
 STATES = {"FL": "Florida", "GA": "Georgia", "WV": "Virginia Occidental", "AL": "Alabama"}
 # Chosen by hand: sharp, recognisable, without story content and spread over the zones. Five per round.
@@ -96,6 +98,9 @@ def main():
 
     with ThreadPoolExecutor(5) as executor:
         rounds = [list(executor.map(build_scene, round_ids)) for round_ids in ROUNDS]
+    entry = Image.open(photos_folder / f"{ROUNDS[0][0]}.webp")
+    entry.thumbnail((ENTRY_WIDTH, ENTRY_WIDTH))
+    entry.save(photos_folder / "entrada.webp", quality=80)
     labels = [[name, lat, lng] for name, lat, lng, level in leonida["rotulos"] if level == 1]
     output.write_text(json.dumps({"rotulos": labels, "tandas": rounds}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(len(labels), "rótulos;", sum(map(len, rounds)), "fotos")
