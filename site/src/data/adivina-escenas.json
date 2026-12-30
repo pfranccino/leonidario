@@ -166,6 +166,28 @@
     ],
     [
       {
+        "id": "L261",
+        "nombre": "Eager Beaver",
+        "lugar": "Hamlet",
+        "zona": "grassrivers",
+        "posicion": [
+          -330.516,
+          187.484
+        ],
+        "real": "225 SW 2nd Ave Building 1, Homestead, Florida",
+        "realPosicion": [
+          25.4672421,
+          -80.48027119999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-010",
+          "tipo": "Caja amarilla de botín",
+          "metros": 78
+        }
+      },
+      {
         "id": "L203",
         "nombre": "Badger Data Center",
         "lugar": "Downtown, Vice City",
@@ -185,6 +207,28 @@
           "id": "card-vice-city-club-de-futbol-022",
           "tipo": "Carta: Vice City Club De Futbol",
           "metros": 10
+        }
+      },
+      {
+        "id": "L3859",
+        "nombre": "Genesis Motel",
+        "lugar": "Discovery St, Belville",
+        "zona": "ambrosia",
+        "posicion": [
+          -182.028,
+          209.67
+        ],
+        "real": "2829 E Silver Springs Blvd, Ocala, Florida",
+        "realPosicion": [
+          29.1909711,
+          -82.097702
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-555",
+          "tipo": "Caja amarilla de botín",
+          "metros": 19
         }
       },
       {
@@ -210,28 +254,6 @@
         }
       },
       {
-        "id": "L261",
-        "nombre": "Eager Beaver",
-        "lugar": "Hamlet",
-        "zona": "grassrivers",
-        "posicion": [
-          -330.516,
-          187.484
-        ],
-        "real": "225 SW 2nd Ave Building 1, Homestead, Florida",
-        "realPosicion": [
-          25.4672421,
-          -80.48027119999999
-        ],
-        "ancho": 1600,
-        "alto": 900,
-        "cerca": {
-          "id": "yellow-loot-box-010",
-          "tipo": "Caja amarilla de botín",
-          "metros": 78
-        }
-      },
-      {
         "id": "L592",
         "nombre": "Key Lento Eating-Totally Amped",
         "lugar": "Key Lento",
@@ -252,97 +274,9 @@
           "tipo": "Caja amarilla de botín",
           "metros": 17
         }
-      },
-      {
-        "id": "L3859",
-        "nombre": "Genesis Motel",
-        "lugar": "Discovery St, Belville",
-        "zona": "ambrosia",
-        "posicion": [
-          -182.028,
-          209.67
-        ],
-        "real": "2829 E Silver Springs Blvd, Ocala, Florida",
-        "realPosicion": [
-          29.1909711,
-          -82.097702
-        ],
-        "ancho": 1600,
-        "alto": 900,
-        "cerca": {
-          "id": "yellow-loot-box-555",
-          "tipo": "Caja amarilla de botín",
-          "metros": 19
-        }
       }
     ],
     [
-      {
-        "id": "L2632",
-        "nombre": "Cash Grab",
-        "lugar": "Stockyard, Vice City",
-        "zona": "vice-city",
-        "posicion": [
-          -202.356,
-          238.407
-        ],
-        "real": "2660 NW 3rd Ave, Miami, Florida",
-        "realPosicion": [
-          25.8018869,
-          -80.201273
-        ],
-        "ancho": 1600,
-        "alto": 900,
-        "cerca": {
-          "id": "vehicle-spawn-497",
-          "tipo": "Vehículo destacado",
-          "metros": 31
-        }
-      },
-      {
-        "id": "L5380",
-        "nombre": "Tallaloko Lakeside Resort",
-        "lugar": "Lummox County",
-        "zona": "mount-kalaga",
-        "posicion": [
-          -80.923,
-          199.51
-        ],
-        "real": "1 Sporting Club Dr, White Sulphur Springs, Virginia Occidental",
-        "realPosicion": [
-          37.7756095,
-          -80.3257512
-        ],
-        "ancho": 1600,
-        "alto": 900,
-        "cerca": {
-          "id": "standout-vehicle-008",
-          "tipo": "Vehículo destacado",
-          "metros": 46
-        }
-      },
-      {
-        "id": "L780",
-        "nombre": "Sandy's Scoops",
-        "lugar": "Watson Bay",
-        "zona": "grassrivers",
-        "posicion": [
-          -324.189,
-          135.472
-        ],
-        "real": "11 Old Mill Dr, Cedar Key, Florida",
-        "realPosicion": [
-          29.1385411,
-          -83.02757799999999
-        ],
-        "ancho": 1600,
-        "alto": 900,
-        "cerca": {
-          "id": "card-vice-city-flamingos-029",
-          "tipo": "Carta: Vice City Flamingos",
-          "metros": 13
-        }
-      },
       {
         "id": "L5220",
         "nombre": "Emerald Springs Ranch",
@@ -385,6 +319,856 @@
           "id": "yellow-loot-box-066",
           "tipo": "Caja amarilla de botín",
           "metros": 4
+        }
+      },
+      {
+        "id": "L2632",
+        "nombre": "Cash Grab",
+        "lugar": "Stockyard, Vice City",
+        "zona": "vice-city",
+        "posicion": [
+          -202.356,
+          238.407
+        ],
+        "real": "2660 NW 3rd Ave, Miami, Florida",
+        "realPosicion": [
+          25.8018869,
+          -80.201273
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "vehicle-spawn-497",
+          "tipo": "Vehículo destacado",
+          "metros": 31
+        }
+      },
+      {
+        "id": "L780",
+        "nombre": "Sandy's Scoops",
+        "lugar": "Watson Bay",
+        "zona": "grassrivers",
+        "posicion": [
+          -324.189,
+          135.472
+        ],
+        "real": "11 Old Mill Dr, Cedar Key, Florida",
+        "realPosicion": [
+          29.1385411,
+          -83.02757799999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "card-vice-city-flamingos-029",
+          "tipo": "Carta: Vice City Flamingos",
+          "metros": 13
+        }
+      },
+      {
+        "id": "L5380",
+        "nombre": "Tallaloko Lakeside Resort",
+        "lugar": "Lummox County",
+        "zona": "mount-kalaga",
+        "posicion": [
+          -80.923,
+          199.51
+        ],
+        "real": "1 Sporting Club Dr, White Sulphur Springs, Virginia Occidental",
+        "realPosicion": [
+          37.7756095,
+          -80.3257512
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "standout-vehicle-008",
+          "tipo": "Vehículo destacado",
+          "metros": 46
+        }
+      }
+    ],
+    [
+      {
+        "id": "L1039",
+        "nombre": "Estatua Wonder Whale",
+        "lugar": "Sunbelt Hwy, Key Lento",
+        "zona": "leonida-keys",
+        "posicion": [
+          -392.491,
+          178.94
+        ],
+        "real": "Lobster Statue, 86700 Overseas Hwy, Islamorada, Florida",
+        "realPosicion": [
+          24.9592483,
+          -80.5711804
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "waink-sculpture-022",
+          "tipo": "Escultura de WAiNK",
+          "metros": 4
+        }
+      },
+      {
+        "id": "L835",
+        "nombre": "Finns Diner",
+        "lugar": "Tallaloko Lake Rd, Lummox County",
+        "zona": "mount-kalaga",
+        "posicion": [
+          -85.759,
+          217.198
+        ],
+        "real": "The Fish House, 2860 W 6th St, Erie, Pensilvania",
+        "realPosicion": [
+          42.1057367,
+          -80.15001699999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "card-ed-comics-025",
+          "tipo": "Carta: Ed Comics",
+          "metros": 7
+        }
+      },
+      {
+        "id": "L310",
+        "nombre": "Hank's Waffles",
+        "lugar": "Gellhorn Ave, Port Gellhorn",
+        "zona": "port-gellhorn",
+        "posicion": [
+          -143.592,
+          105.756
+        ],
+        "real": "536 Richard Jackson Blvd, Panama City Beach, Florida",
+        "realPosicion": [
+          30.1858805,
+          -85.81838909999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-173",
+          "tipo": "Caja amarilla de botín",
+          "metros": 60
+        }
+      },
+      {
+        "id": "L196",
+        "nombre": "Fleeca Field",
+        "lugar": "Rockridge, Vice City",
+        "zona": "vice-city",
+        "posicion": [
+          -222.589,
+          208.754
+        ],
+        "real": "LoanDepot Park, 501 Marlins Way, Miami, Florida",
+        "realPosicion": [
+          25.7781487,
+          -80.2195998
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "waink-landmark-017",
+          "tipo": "Lugar de WAiNK",
+          "metros": 10
+        }
+      },
+      {
+        "id": "L3192",
+        "nombre": "The Veterans Vault General Store",
+        "lugar": "US-35, Ambrosia",
+        "zona": "ambrosia",
+        "posicion": [
+          -147.812,
+          182.559
+        ],
+        "real": "116 E Sugarland Hwy, Clewiston, Florida",
+        "realPosicion": [
+          26.7539329,
+          -80.933369
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-324",
+          "tipo": "Caja amarilla de botín",
+          "metros": 52
+        }
+      }
+    ],
+    [
+      {
+        "id": "L3422",
+        "nombre": "St. Lucia Lighthouse",
+        "lugar": "Little Hardin Island",
+        "zona": "mount-kalaga",
+        "posicion": [
+          -102.585,
+          259.972
+        ],
+        "real": "Cape Canaveral Lighthouse, Cape Canaveral, Florida",
+        "realPosicion": [
+          28.4603467,
+          -80.54342179999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "waink-landmark-007",
+          "tipo": "Lugar de WAiNK",
+          "metros": 8
+        }
+      },
+      {
+        "id": "L774",
+        "nombre": "Ol' Smokey's Seafood Market",
+        "lugar": "Watson Bay",
+        "zona": "grassrivers",
+        "posicion": [
+          -324.431,
+          132.936
+        ],
+        "real": "13 Mile Seafood Market, 227 Water St, Apalachicola, Florida",
+        "realPosicion": [
+          29.72908,
+          -84.983766
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "wyman-car-014",
+          "tipo": "Auto de Wyman",
+          "metros": 28
+        }
+      },
+      {
+        "id": "L404",
+        "nombre": "Lewis's Used Cars",
+        "lugar": "US-35, Ambrosia",
+        "zona": "ambrosia",
+        "posicion": [
+          -150.624,
+          184.257
+        ],
+        "real": "602 E Sugarland Hwy, Clewiston, Florida",
+        "realPosicion": [
+          26.7540678,
+          -80.92552909999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-1099",
+          "tipo": "Caja amarilla de botín",
+          "metros": 26
+        }
+      },
+      {
+        "id": "L3600",
+        "nombre": "Capri Country Club",
+        "lugar": "Capri",
+        "zona": "port-gellhorn",
+        "posicion": [
+          -242.752,
+          82.371
+        ],
+        "real": "2900 Gordon Dr, Naples, Florida",
+        "realPosicion": [
+          26.1132325,
+          -81.8033124
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "hidden-package-476",
+          "tipo": "Paquete oculto",
+          "metros": 8
+        }
+      },
+      {
+        "id": "L5176",
+        "nombre": "Val-de-Grâce",
+        "lugar": "Decor District, Vice City",
+        "zona": "vice-city",
+        "posicion": [
+          -195.222,
+          237.097
+        ],
+        "real": "103 NE 39th St, Miami, Florida",
+        "realPosicion": [
+          25.8129279,
+          -80.1932167
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "card-liberty-city-wrath-008",
+          "tipo": "Carta: Liberty City Wrath",
+          "metros": 14
+        }
+      }
+    ],
+    [
+      {
+        "id": "L325",
+        "nombre": "The Rusty Anchor",
+        "lugar": "Key Lento",
+        "zona": "leonida-keys",
+        "posicion": [
+          -366.182,
+          194.198
+        ],
+        "real": "Caribbean Club, 104080 Overseas Hwy, Key Largo, Florida",
+        "realPosicion": [
+          25.1450746,
+          -80.39686259999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "vehicle-spawn-441",
+          "tipo": "Vehículo destacado",
+          "metros": 48
+        }
+      },
+      {
+        "id": "L2635",
+        "nombre": "Vice General Store",
+        "lugar": "Stockyard, Vice City",
+        "zona": "vice-city",
+        "posicion": [
+          -202.302,
+          240.272
+        ],
+        "real": "525 NW 27th St, Miami, Florida",
+        "realPosicion": [
+          25.8020974,
+          -80.2037572
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-087",
+          "tipo": "Caja amarilla de botín",
+          "metros": 18
+        }
+      },
+      {
+        "id": "L4822",
+        "nombre": "Grady's Store",
+        "lugar": "Rockledge Rd, Lummox County",
+        "zona": "mount-kalaga",
+        "posicion": [
+          -64.093,
+          163.779
+        ],
+        "real": "Woody's General Store, 4309 Auraria Rd, Dawsonville, Georgia",
+        "realPosicion": [
+          34.4746999,
+          -84.02343859999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "standout-vehicle-003",
+          "tipo": "Vehículo destacado",
+          "metros": 10
+        }
+      },
+      {
+        "id": "L510",
+        "nombre": "Hog House",
+        "lugar": "Kelly County",
+        "zona": "port-gellhorn",
+        "posicion": [
+          -220.143,
+          123.447
+        ],
+        "real": "The Pit Bar-B-Q, 16400 SW 8th St, Miami, Florida",
+        "realPosicion": [
+          25.7605659,
+          -80.4616077
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "comics-001",
+          "tipo": "Carta: Ed Comics",
+          "metros": 92
+        }
+      },
+      {
+        "id": "L397",
+        "nombre": "Pearl Hotel & Restaurant",
+        "lugar": "Watson Bay",
+        "zona": "grassrivers",
+        "posicion": [
+          -320.408,
+          131.953
+        ],
+        "real": "Island Hotel & Restaurant, 373 2nd St, Cedar Key, Florida",
+        "realPosicion": [
+          29.1372222,
+          -83.0312162
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "collectible-card-107",
+          "tipo": "Carta: Right Wing",
+          "metros": 48
+        }
+      }
+    ],
+    [
+      {
+        "id": "L158",
+        "nombre": "Thundergolf",
+        "lugar": "Waning Sands",
+        "zona": "ambrosia",
+        "posicion": [
+          -149.955,
+          242.173
+        ],
+        "real": "Faena Forum, 3300 Collins Ave, Miami Beach, Florida",
+        "realPosicion": [
+          25.808177,
+          -80.1241546
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-334",
+          "tipo": "Caja amarilla de botín",
+          "metros": 26
+        }
+      },
+      {
+        "id": "L5226",
+        "nombre": "Royal Bay Marina",
+        "lugar": "Watson Bay",
+        "zona": "grassrivers",
+        "posicion": [
+          -321.422,
+          142.231
+        ],
+        "real": "CK Marina, 12780 FL-24, Cedar Key, Florida",
+        "realPosicion": [
+          29.142786,
+          -83.035411
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "clothing-pickups-103",
+          "tipo": "Ropa para recoger",
+          "metros": 33
+        }
+      },
+      {
+        "id": "L419",
+        "nombre": "Simon's Tires",
+        "lugar": "La Perle, Vice City",
+        "zona": "vice-city",
+        "posicion": [
+          -220.043,
+          221.256
+        ],
+        "real": "George's Tires and Repair, 501 NW 54th St, Miami, Florida",
+        "realPosicion": [
+          25.8252738,
+          -80.204043
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "ahol-street-art-018",
+          "tipo": "Arte urbano de Ahol",
+          "metros": 17
+        }
+      },
+      {
+        "id": "L3791",
+        "nombre": "Iglesia",
+        "lugar": "Forest Mill Rd, Millport",
+        "zona": "mount-kalaga",
+        "posicion": [
+          -100.133,
+          221.065
+        ],
+        "real": "8828 Greenville St, Gay, Georgia",
+        "realPosicion": [
+          33.0928202,
+          -84.577345
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "collectible-card-010",
+          "tipo": "Carta: Nine1nine",
+          "metros": 56
+        }
+      },
+      {
+        "id": "L767",
+        "nombre": "Wild Paths Rentals",
+        "lugar": "Key Lento",
+        "zona": "leonida-keys",
+        "posicion": [
+          -395.876,
+          173.123
+        ],
+        "real": "82240 Overseas Hwy, Islamorada, Florida",
+        "realPosicion": [
+          24.9249236,
+          -80.627769
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "standout-vehicle-088",
+          "tipo": "Vehículo destacado",
+          "metros": 41
+        }
+      }
+    ],
+    [
+      {
+        "id": "L6869",
+        "nombre": "Rusty Town",
+        "lugar": "Capri",
+        "zona": "port-gellhorn",
+        "posicion": [
+          -232.371,
+          89.984
+        ],
+        "real": "Tin City, 1200 5th Ave S, Naples, Florida",
+        "realPosicion": [
+          26.1415188,
+          -81.79049239999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "vehicle-spawn-666",
+          "tipo": "Vehículo destacado",
+          "metros": 22
+        }
+      },
+      {
+        "id": "L3398",
+        "nombre": "Jacob's Tavern Bar",
+        "lugar": "Millport",
+        "zona": "mount-kalaga",
+        "posicion": [
+          -99.203,
+          220.198
+        ],
+        "real": "23427 GA-85, Gay, Georgia",
+        "realPosicion": [
+          33.0937339,
+          -84.5740823
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "standout-vehicle-159",
+          "tipo": "Vehículo destacado",
+          "metros": 7
+        }
+      },
+      {
+        "id": "L719",
+        "nombre": "Palmer - Gator & Swamp Meat Processing",
+        "lugar": "Hamlet",
+        "zona": "grassrivers",
+        "posicion": [
+          -335.176,
+          188.19
+        ],
+        "real": "Dry Tortugas National Park Headquarters, 40001 State Hwy 9336, Homestead, Florida",
+        "realPosicion": [
+          25.3957877,
+          -80.58349750000001
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "card-los-santos-panic-003",
+          "tipo": "Carta: Los Santos Panic",
+          "metros": 18
+        }
+      },
+      {
+        "id": "L5842",
+        "nombre": "Gasolinera abandonada",
+        "lugar": "Leonard County",
+        "zona": "ambrosia",
+        "posicion": [
+          -159.261,
+          199.767
+        ],
+        "real": "801 Belle Glade Rd, Pahokee, Florida",
+        "realPosicion": [
+          26.8102143,
+          -80.65372099999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "card-vice-city-manatees-006",
+          "tipo": "Carta: Vice City Manatees",
+          "metros": 49
+        }
+      },
+      {
+        "id": "L212",
+        "nombre": "El Gabeto Center",
+        "lugar": "Little Cuba, Vice City",
+        "zona": "vice-city",
+        "posicion": [
+          -247.342,
+          219.558
+        ],
+        "real": "St. John Bosco Catholic Church, 1349 W Flagler St, Miami, Florida",
+        "realPosicion": [
+          25.7735778,
+          -80.21732779999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "standout-vehicle-058",
+          "tipo": "Vehículo destacado",
+          "metros": 37
+        }
+      }
+    ],
+    [
+      {
+        "id": "L1579",
+        "nombre": "La Vaca Loca",
+        "lugar": "Hamlet",
+        "zona": "grassrivers",
+        "posicion": [
+          -324.265,
+          185.325
+        ],
+        "real": "32 NW 1st St, Homestead, Florida",
+        "realPosicion": [
+          25.4706011,
+          -80.4780811
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-517",
+          "tipo": "Caja amarilla de botín",
+          "metros": 32
+        }
+      },
+      {
+        "id": "L2288",
+        "nombre": "Timber Key",
+        "lugar": "Downtown, Vice City",
+        "zona": "vice-city",
+        "posicion": [
+          -253.432,
+          229.214
+        ],
+        "real": "4 SE 1st St, Miami, Florida",
+        "realPosicion": [
+          25.7731647,
+          -80.193388
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "ahol-street-art-003",
+          "tipo": "Arte urbano de Ahol",
+          "metros": 28
+        }
+      },
+      {
+        "id": "L294",
+        "nombre": "Mason's Seafood Restaurant",
+        "lugar": "Port Gellhorn",
+        "zona": "port-gellhorn",
+        "posicion": [
+          -174.656,
+          97.422
+        ],
+        "real": "Rodeo's, 5904 E Hwy 98, Panama City, Florida",
+        "realPosicion": [
+          30.1186404,
+          -85.5962265
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-075",
+          "tipo": "Caja amarilla de botín",
+          "metros": 0
+        }
+      },
+      {
+        "id": "L903",
+        "nombre": "Barrage Gun Supply",
+        "lugar": "Southwind",
+        "zona": "leonida-keys",
+        "posicion": [
+          -390.614,
+          100.787
+        ],
+        "real": "102071 Overseas Hwy, Key Largo, Florida",
+        "realPosicion": [
+          25.1209421,
+          -80.41588519999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "card-vice-city-manatees-004",
+          "tipo": "Carta: Vice City Manatees",
+          "metros": 30
+        }
+      },
+      {
+        "id": "L403",
+        "nombre": "Dentista",
+        "lugar": "US-35, Ambrosia",
+        "zona": "ambrosia",
+        "posicion": [
+          -148.892,
+          183.319
+        ],
+        "real": "100 E Sugarland Hwy, Clewiston, Florida",
+        "realPosicion": [
+          26.7539437,
+          -80.9339782
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "hidden-package-198",
+          "tipo": "Paquete oculto",
+          "metros": 49
+        }
+      }
+    ],
+    [
+      {
+        "id": "L3808",
+        "nombre": "Grayson Assembly",
+        "lugar": "SR-45, Grayson",
+        "zona": "mount-kalaga",
+        "posicion": [
+          -90.409,
+          121.086
+        ],
+        "real": "106 Saylor Ln, Bat Cave, Carolina del Norte",
+        "realPosicion": [
+          35.449808,
+          -82.279428
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "waink-curiosity-007",
+          "tipo": "Curiosidad de WAiNK",
+          "metros": 10
+        }
+      },
+      {
+        "id": "L875",
+        "nombre": "Hamilton Private Health Clinic",
+        "lugar": "Dolphin Dr, Key Lento",
+        "zona": "leonida-keys",
+        "posicion": [
+          -364.359,
+          199.934
+        ],
+        "real": "Baptist Health Cancer Care, 3426 N Roosevelt Blvd, Key West, Florida",
+        "realPosicion": [
+          24.5716722,
+          -81.7610006
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "card-vice-city-club-de-futbol-002",
+          "tipo": "Carta: Vice City Club De Futbol",
+          "metros": 13
+        }
+      },
+      {
+        "id": "L4783",
+        "nombre": "Paradise Wines Vineyards",
+        "lugar": "Kelly County",
+        "zona": "port-gellhorn",
+        "posicion": [
+          -124.687,
+          168.964
+        ],
+        "real": "Yonah Mountain Vineyards, 1717 Hwy 255 S, Cleveland, Georgia",
+        "realPosicion": [
+          34.615279,
+          -83.7029075
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "vehicle-spawn-076",
+          "tipo": "Vehículo destacado",
+          "metros": 78
+        }
+      },
+      {
+        "id": "L1603",
+        "nombre": "Patio de trenes",
+        "lugar": "Balsero, Vice City",
+        "zona": "vice-city",
+        "posicion": [
+          -231.558,
+          195.382
+        ],
+        "real": "CSX Hialeah Yard, 4835 E 11th Ave, Hialeah, Florida",
+        "realPosicion": [
+          25.8666778,
+          -80.2594453
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-544",
+          "tipo": "Caja amarilla de botín",
+          "metros": 49
+        }
+      },
+      {
+        "id": "L727",
+        "nombre": "Beachie's Bar",
+        "lugar": "Watson Bay",
+        "zona": "grassrivers",
+        "posicion": [
+          -321.312,
+          132.538
+        ],
+        "real": "433 2nd St, Cedar Key, Florida",
+        "realPosicion": [
+          29.1370046,
+          -83.031613
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "collectible-card-107",
+          "tipo": "Carta: Right Wing",
+          "metros": 5
         }
       }
     ]

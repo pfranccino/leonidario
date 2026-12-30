@@ -19,15 +19,40 @@ from PIL import Image
 PHOTO_URL = "https://raw.githubusercontent.com/rolux/gtadb.org/main/map/photos/6/{}%2Cig.jpg"
 PHOTO_WIDTH = 1600
 METERS_PER_UNIT = 32
-STATES = {"FL": "Florida", "GA": "Georgia", "WV": "Virginia Occidental", "AL": "Alabama"}
-# Chosen by hand: sharp, recognisable, without story content and spread over the zones. Five per round.
+STATES = {
+    "AL": "Alabama",
+    "FL": "Florida",
+    "GA": "Georgia",
+    "NC": "Carolina del Norte",
+    "PA": "Pensilvania",
+    "WV": "Virginia Occidental",
+}
+# Chosen by hand: sharp, recognisable, without story content and without a sign that names a place written on the map.
+# No private homes: the answer links to the real address.
+# Five per round, each in a different zone, and in an order that does not repeat from one day to the next.
 ROUNDS = [
     ["L2566", "L2942", "L3920", "L1977", "L4366"],
-    ["L203", "L1999", "L261", "L592", "L3859"],
-    ["L2632", "L5380", "L780", "L5220", "L2974"],
+    ["L261", "L203", "L3859", "L1999", "L592"],
+    ["L5220", "L2974", "L2632", "L780", "L5380"],
+    ["L1039", "L835", "L310", "L196", "L3192"],
+    ["L3422", "L774", "L404", "L3600", "L5176"],
+    ["L325", "L2635", "L4822", "L510", "L397"],
+    ["L158", "L5226", "L419", "L3791", "L767"],
+    ["L6869", "L3398", "L719", "L5842", "L212"],
+    ["L1579", "L2288", "L294", "L903", "L403"],
+    ["L3808", "L875", "L4783", "L1603", "L727"],
 ]
 # Descriptions gtadb.org writes in English for places without a name of their own in the game.
-SPANISH_NAMES = {"L2942": "Faro"}
+SPANISH_NAMES = {
+    "L2942": "Faro",
+    "L1603": "Patio de trenes",
+    "L3791": "Iglesia",
+    "L5842": "Gasolinera abandonada",
+    "L403": "Dentista",
+    "L1039": "Estatua Wonder Whale",
+}
+# Addresses too long for the answer.
+REAL_PLACES = {"L3422": "Cape Canaveral Lighthouse, Cape Canaveral, Florida"}
 # Points the nearby hint leaves out: mission content (2) and Ultimate Edition only (4).
 HIDDEN_FLAGS = 2 | 4
 
@@ -83,7 +108,7 @@ def main():
             "lugar": area,
             "zona": zone,
             "posicion": [round(lat, 3), round(lng, 3)],
-            "real": real_place(address),
+            "real": REAL_PLACES.get(scene_id) or real_place(address),
             "realPosicion": real_coordinates,
             "ancho": photo.width,
             "alto": photo.height,
