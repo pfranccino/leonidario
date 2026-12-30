@@ -221,6 +221,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 - Estado: aceptada
 - Decisión: BotID Basic, incluido gratis en Hobby, en las rutas de escritura, como una capa más. No reemplaza límites, permisos ni moderación: no frena el abuso manual ni las cuentas múltiples.
+- Implementación (30 dic 2026): en `POST /api/adivina`, que guarda los resultados del juego (D-30). Solo ahí: si BotID se equivoca con alguien, esa persona igual puede jugar. Si BotID no responde, no se guarda. No existe fuera de Vercel, así que en localhost no se comprueba.
 - Historial: 5 dic 2026, aceptada en la revisión 01. Codex confirmó que Hobby incluye BotID Basic y no Deep Analysis.
 
 ## D-13. Moderación
@@ -570,5 +571,5 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   - No entran casas particulares (la respuesta enlaza a la dirección real) ni fotos con un letrero que nombre un lugar escrito en el mapa.
 - Límite aceptado: sin cuenta, alguien puede ver las respuestas en una ventana de incógnito y repetir la tanda en otra, o buscar el lugar en gtadb.org.
 - Para sumar una tanda: agregarla al final de `seleccion.json`, correr `design/tools/prepare_guess_photos.py`, subir las fotos a Cloudflare y las respuestas con `npm run upload-guess-rounds`, y subir `ROUND_COUNT`.
-- Falta antes de producción: subir las respuestas a `leonidario-prod`, protección contra bots en el ranking (D-12), los apodos en la política de privacidad (D-16), probarlo en un teléfono, y decidir la versión en inglés y si se quita `noindex`.
+- Falta antes de producción: subir las respuestas a `leonidario-prod`, los apodos en la política de privacidad (D-16), probarlo en un teléfono, y decidir la versión en inglés y si se quita `noindex`.
 - Historial: el 29 dic 2026 partió con una tanda por día de calendario y las respuestas en un archivo del repositorio, que nadie había acordado publicar. El 30 dic 2026 Paul vio que con `?tanda=` se podían ver todas y pidió tandas abiertas, las respuestas en Firestore y borrar el archivo. Ese día las tandas se mezclaron de nuevo y las fotos cambiaron de nombre.
