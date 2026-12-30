@@ -7,7 +7,7 @@ import { isRoundNumber } from '../../domain/guess/rounds';
 import { isBotRequest } from '../../server/bot-check';
 import { getAdminFirestore } from '../../server/firebase-admin';
 import { readJsonBody } from '../../server/guess/json-body';
-import { readRanking, submitResult } from '../../server/guess/ranking-store';
+import { readCachedRanking, submitResult } from '../../server/guess/ranking-store';
 import { readRound } from '../../server/guess/rounds-store';
 import { privateJson } from '../../server/json-response';
 import { areWritesOpen } from '../../server/progress/writes-switch';
@@ -21,7 +21,7 @@ export const GET: APIRoute = async ({ url }) => {
   const round = Number(url.searchParams.get('tanda') ?? NaN);
   if (!isRoundNumber(round)) return privateJson({ error: 'tanda' }, 400);
   try {
-    const mejores = await readRanking(getAdminFirestore(), round);
+    const mejores = await readCachedRanking(getAdminFirestore(), round, Date.now());
     return Response.json({ mejores }, { headers: { 'Cache-Control': PUBLIC_CACHE } });
   } catch (error) {
     console.error('api/adivina', error);

@@ -2,7 +2,8 @@
 import tilesInventoryV5 from '../data/inventario-teselas-v5.json';
 import { text } from '../viewer/core/i18n';
 import type { LatLng } from '../viewer/data/points-model';
-import { parseTilesInventory, TILES_BASE_URL } from '../viewer/data/tiles-inventory';
+import { parseTilesInventory } from '../viewer/data/tiles-inventory';
+import { FAILED_TILE_IMAGE, retryTile, TILE_URL_TEMPLATE } from '../viewer/map/failed-tiles';
 import { gameCoordinateSystem, mapBounds } from '../viewer/map/game-coordinates';
 import { L, type Leaflet } from '../viewer/map/leaflet-global';
 import { renderIcon } from '../viewer/ui/icons';
@@ -44,6 +45,8 @@ export interface GuessPair {
 export interface GuessMap {
   /** Whole Leonida, without pins. */
   startGuess(): void;
+  /** Whether a tap moves the pin: not while its answer is on the way. */
+  acceptGuesses(isOpen: boolean): void;
   /** Shows the guess and the place joined by a line. */
   reveal(pair: GuessPair): void;
   /** Shows every guess of the round. */
@@ -78,7 +81,7 @@ export function createGuessMap(
     .addTo(map);
   map.attributionControl.setPrefix(false);
   map.attributionControl.setPosition('topleft');
-  new InventoryTileLayer(`${TILES_BASE_URL}{z}/{x}/{y}.webp`, {
+  const tiles = new InventoryTileLayer(TILE_URL_TEMPLATE, {
     tileSize: 512,
     minZoom: LOWEST_ZOOM,
     minNativeZoom: 0,
@@ -87,8 +90,16 @@ export function createGuessMap(
     bounds: mapBounds,
     noWrap: true,
     updateWhenIdle: false,
+    errorTileUrl: FAILED_TILE_IMAGE,
     attribution: `${text.game.map.source} <a href="https://map.gtadb.org" target="_blank" rel="noopener">gtadb.org</a>`,
-  }).addTo(map);
+  });
+  const failedAttempts = new WeakMap<HTMLElement, number>();
+  tiles.on('tileerror', (event) => {
+    const attempts = (failedAttempts.get(event.tile) ?? 0) + 1;
+    failedAttempts.set(event.tile, attempts);
+    retryTile(event, attempts);
+  });
+  tiles.addTo(map);
   for (const [name, lat, lng] of labels) {
     const label = document.createElement('span');
     label.textContent = name;
@@ -172,6 +183,9 @@ export function createGuessMap(
       pins.clearLayers();
       refreshSize();
       map.fitBounds(mapBounds, { paddingBottomRight: [0, PHOTO_OVERLAP], animate: false });
+    },
+    acceptGuesses(isOpen) {
+      acceptsGuess = isOpen;
     },
     reveal(pair) {
       acceptsGuess = false;

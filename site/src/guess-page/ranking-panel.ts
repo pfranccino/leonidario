@@ -6,7 +6,7 @@ import { requireElement } from '../viewer/core/dom';
 import { text } from '../viewer/core/i18n';
 import type { LatLng } from '../viewer/data/points-model';
 import { formatNumber } from './format';
-import { loadPlayer, savePlayer } from './round-storage';
+import { loadPlayer, refreshPlayer, savePlayer } from './round-storage';
 
 const API_PATH = '/api/adivina';
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -53,7 +53,7 @@ export interface RankingPanel {
 }
 
 export function createRankingPanel(): RankingPanel {
-  const player = loadPlayer();
+  let player = loadPlayer();
   let finishedGuesses: readonly LatLng[] | null = null;
   let shownRound = 0;
   let loadNumber = 0;
@@ -125,8 +125,7 @@ export function createRankingPanel(): RankingPanel {
     const round = shownRound;
     submitButton.disabled = true;
     // Saved before sending: if the answer is lost, trying again does not create a second result.
-    player.apodo = apodo;
-    savePlayer(player);
+    player = savePlayer({ ...player, apodo });
     try {
       const response = await sendResult({
         tanda: round,
@@ -139,8 +138,8 @@ export function createRankingPanel(): RankingPanel {
         formError.textContent = ERROR_TEXTS[body.error ?? ''] ?? messages.saveFailed;
         return;
       }
-      player.tandas[round] = { apodo: body.apodo, puntos: body.puntos, puesto: body.puesto };
-      savePlayer(player);
+      const result = { apodo: body.apodo, puntos: body.puntos, puesto: body.puesto };
+      player = savePlayer({ ...player, tandas: { ...player.tandas, [round]: result } });
       if (round !== shownRound) return;
       renderOwn();
       await load();
@@ -166,6 +165,7 @@ export function createRankingPanel(): RankingPanel {
         formError.textContent = '';
       }
       finishedGuesses = guesses;
+      player = refreshPlayer(player);
       renderOwn();
       void load();
     },

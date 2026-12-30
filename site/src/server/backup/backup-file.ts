@@ -4,7 +4,7 @@
 // FILE FORMAT: `formato`, `proyecto`, `creado`, `documentos`, `ruta` and `datos` are written in backup files. They stay
 // in Spanish so older backups can still be restored.
 import type { DocumentData, Firestore } from 'firebase-admin/firestore';
-import { PROGRESS_COLLECTION, USERS_COLLECTION } from '../firestore-collections';
+import { GUESS_COLLECTION, PROGRESS_COLLECTION, USERS_COLLECTION } from '../firestore-collections';
 import { decodeFirestoreValue, type JsonValue } from './firestore-value-codec';
 
 export type BackedUpDocument = { ruta: string; datos: JsonValue };
@@ -83,3 +83,12 @@ export function withoutDeletedAccounts(backup: BackupFile, existingUids: Readonl
     }),
   };
 }
+
+/**
+ * Removes the ranking of the game from the backup. Its results have no account, so nothing says which ones were deleted
+ * on request after the backup was taken: restoring them would make them public again (D-30).
+ */
+export const withoutGuessRanking = (backup: BackupFile): BackupFile => ({
+  ...backup,
+  documentos: backup.documentos.filter((document) => !document.ruta.startsWith(`${GUESS_COLLECTION}/`)),
+});

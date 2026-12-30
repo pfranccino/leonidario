@@ -16,11 +16,11 @@ import { escapeHtml } from '../core/html';
 import { parseTilesInventory, TILES_BASE_URL } from '../data/tiles-inventory';
 import { getCoveredMapHeight } from '../layout/bottom-sheet';
 import { renderIcon } from '../ui/icons';
+import { FAILED_TILE_IMAGE, MAX_RETRIES_PER_TILE, retryTile, TILE_URL_TEMPLATE } from './failed-tiles';
 import { L, type Leaflet } from './leaflet-global';
 import { leafletMap, mapBounds } from './map-view';
 import { text } from '../core/i18n';
 
-const TILE_URL_TEMPLATE = `${TILES_BASE_URL}{z}/{x}/{y}.webp`;
 const existingTiles = parseTilesInventory(tilesInventoryV5);
 const tileImageExists = (zoom: number, column: number, row: number): boolean =>
   existingTiles.has(`${zoom}/${column}/${row}`);
@@ -28,11 +28,6 @@ const tileImageExists = (zoom: number, column: number, row: number): boolean =>
 /** Until the first view finishes loading, its tiles are the largest thing on the page (the LCP). */
 let loadingFirstView = true;
 
-// An image that did not load shows grey stripes: never as sea or as empty land.
-const FAILED_TILE_IMAGE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#8C9399"/><path d="M-16 16L16-16M0 64L64 0M48 80L80 48" stroke="#A9AFB4" stroke-width="12"/></svg>')}`;
-
-const MAX_RETRIES_PER_TILE = 2;
-const RETRY_DELAY_STEP_MS = 1500;
 const FIRST_LOAD_CHECK_MS = 10_000;
 const RETRY_LOAD_CHECK_MS = 8000;
 const PREFETCH_DELAY_MS = 400;
@@ -219,13 +214,7 @@ function handleTileError(event: Leaflet.TileErrorEvent): void {
   const key = tileKey(coords);
   const attempts = (failedAttemptsByTile.get(key) ?? 0) + 1;
   failedAttemptsByTile.set(key, attempts);
-  // A momentary mobile network failure fixes itself: retry before warning.
-  if (attempts <= MAX_RETRIES_PER_TILE) {
-    setTimeout(() => {
-      if (tile.isConnected) tile.src = L.Util.template(TILE_URL_TEMPLATE, coords);
-    }, attempts * RETRY_DELAY_STEP_MS);
-    return;
-  }
+  if (retryTile(event, attempts)) return;
   void diagnoseTileFailure(key).then((diagnosis) => {
     if ((failedAttemptsByTile.get(key) ?? 0) > MAX_RETRIES_PER_TILE) showTilesFailure(text.map.partMissing, diagnosis);
   });
