@@ -75,9 +75,7 @@ def run_ci(branch, commit):
 def merge(number, commit):
     for attempt in range(1, MERGE_ATTEMPTS + 1):
         try:
-            # --admin only skips Paul's approval, which the ruleset lets this bot do without. The "site" check has no
-            # exceptions: without it GitHub refuses the merge.
-            gh("pr", "merge", str(number), "--merge", "--admin", "--match-head-commit", commit)
+            gh("pr", "merge", str(number), "--merge", "--match-head-commit", commit)
             print(f"Merged #{number}")
             return
         except PublishError:
