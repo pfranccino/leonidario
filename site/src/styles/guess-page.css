@@ -107,6 +107,45 @@
   display: grid;
   gap: 10px;
 }
+.adivina-elegir h2 {
+  margin: 10px 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.adivina-tandas {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.adivina-tandas .lamina {
+  grid-template-rows: auto auto;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  aspect-ratio: auto;
+  height: 56px;
+  padding: 0;
+  text-decoration: none;
+}
+.adivina-tandas .lamina:hover {
+  border-color: var(--tinta-2);
+}
+.adivina-tandas .lamina.es-pegada {
+  padding: 0;
+  border-color: #ffffff;
+}
+.adivina-tandas li:nth-child(even) {
+  --giro: 1.2deg;
+}
+.adivina-tanda-estado {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.adivina-tanda-estado:empty {
+  display: none;
+}
 .adivina .adivina-creditos {
   margin-top: 6px;
   color: var(--tinta-2);
@@ -328,11 +367,22 @@
 .adivina-ancho {
   width: 100%;
 }
-.adivina-otra a {
-  display: inline-flex;
-  align-items: center;
+.adivina-otras {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+.adivina-enlace {
   min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
   font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 .adivina-apodo > div {
   display: grid;

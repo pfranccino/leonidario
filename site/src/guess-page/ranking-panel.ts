@@ -1,4 +1,4 @@
-// The ranking of the day: the list, the nickname form and the place of whoever has just entered.
+// The ranking of a round: the list, the nickname form and the place of whoever has just entered.
 import { parseNickname } from '../domain/guess/nickname';
 import { withOwnEntry, type RankingEntry } from '../domain/guess/ranking';
 import type { LatLng } from '../viewer/data/points-model';
@@ -11,7 +11,6 @@ const REQUEST_TIMEOUT_MS = 10_000;
 const NICKNAME_REJECTED = 'Ese apodo no se puede usar. Prueba con otro, de 2 a 16 letras o números.';
 const ERROR_TEXTS: Record<string, string> = {
   apodo: NICKNAME_REJECTED,
-  dia: 'Ya empezó otro día. Recarga la página para jugar las fotos nuevas.',
   cerrado: 'El ranking está cerrado por ahora. Tu resultado sigue guardado aquí.',
 };
 
@@ -26,16 +25,15 @@ const statusText = requireElement('#adivina-ranking-mensaje');
 const retryButton = requireElement('#adivina-ranking-reintentar');
 
 export interface RankingPanel {
-  /** Draws the list. `guesses` is the finished round, or null if today's is not finished. */
-  show(guesses: readonly LatLng[] | null): void;
+  /** Draws the list of a round. `guesses` is the finished round, or null if there is nothing to enter with. */
+  show(round: number, guesses: readonly LatLng[] | null): void;
 }
 
-export function createRankingPanel(day: number): RankingPanel {
+export function createRankingPanel(): RankingPanel {
   const player = loadPlayer();
   let finishedGuesses: readonly LatLng[] | null = null;
+  let shownRound = 0;
   let loadNumber = 0;
-  const ownEntry = (): RankingEntry | null =>
-    player.dia === day && player.puntos !== undefined ? { apodo: player.apodo, puntos: player.puntos } : null;
 
   function showStatus(message: string, canRetry = false): void {
     statusText.textContent = message;
@@ -44,7 +42,7 @@ export function createRankingPanel(day: number): RankingPanel {
   }
 
   function renderEntries(entries: readonly RankingEntry[]): void {
-    const own = ownEntry();
+    const own = player.tandas[shownRound];
     let isOwnMarked = false;
     list.replaceChildren(
       ...entries.map((entry, index) => {
@@ -66,9 +64,9 @@ export function createRankingPanel(day: number): RankingPanel {
   }
 
   function renderOwn(): void {
-    const own = ownEntry();
-    form.hidden = own !== null || finishedGuesses === null;
-    placeText.textContent = own && player.puesto ? `Entraste en el puesto ${formatNumber(player.puesto)}.` : '';
+    const own = player.tandas[shownRound];
+    form.hidden = own !== undefined || finishedGuesses === null;
+    placeText.textContent = own ? `Entraste en el puesto ${formatNumber(own.puesto)}.` : '';
     if (!form.hidden && !nicknameField.value) nicknameField.value = player.apodo;
   }
 
@@ -76,7 +74,7 @@ export function createRankingPanel(day: number): RankingPanel {
     const currentLoad = ++loadNumber;
     if (!list.childElementCount) showStatus('Cargando el ranking…');
     try {
-      const response = await fetch(`${API_PATH}?dia=${day}`, {
+      const response = await fetch(`${API_PATH}?tanda=${shownRound}`, {
         // Vercel's cache is enough: the browser's would show the list from before entering.
         cache: 'no-store',
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -84,8 +82,8 @@ export function createRankingPanel(day: number): RankingPanel {
       if (!response.ok) throw new Error(`Ranking: ${response.status}`);
       const { mejores } = (await response.json()) as { mejores: RankingEntry[] };
       if (currentLoad !== loadNumber) return;
-      const own = ownEntry();
-      const entries = own ? withOwnEntry(mejores, own) : mejores;
+      const own = player.tandas[shownRound];
+      const entries = own ? withOwnEntry(mejores, { apodo: own.apodo, puntos: own.puntos }) : mejores;
       renderEntries(entries);
       showStatus(entries.length ? '' : 'Todavía no hay nadie. El primer lugar está libre.');
     } catch {
@@ -101,6 +99,7 @@ export function createRankingPanel(day: number): RankingPanel {
       nicknameField.focus();
       return;
     }
+    const round = shownRound;
     submitButton.disabled = true;
     // Saved before sending: if the answer is lost, trying again does not create a second result.
     player.apodo = apodo;
@@ -109,16 +108,17 @@ export function createRankingPanel(day: number): RankingPanel {
       const response = await fetch(API_PATH, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dia: day, jugador: player.jugador, apodo, intentos: finishedGuesses }),
+        body: JSON.stringify({ tanda: round, jugador: player.jugador, apodo, intentos: finishedGuesses }),
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
       const body = (await response.json()) as Partial<RankingEntry> & { puesto?: number; error?: string };
-      if (!response.ok || body.puntos === undefined || !body.apodo) {
+      if (!response.ok || body.puntos === undefined || !body.apodo || !body.puesto) {
         formError.textContent = ERROR_TEXTS[body.error ?? ''] ?? 'No se pudo guardar. Vuelve a intentarlo.';
         return;
       }
-      Object.assign(player, { dia: day, apodo: body.apodo, puntos: body.puntos, puesto: body.puesto });
+      player.tandas[round] = { apodo: body.apodo, puntos: body.puntos, puesto: body.puesto };
       savePlayer(player);
+      if (round !== shownRound) return;
       renderOwn();
       await load();
     } catch {
@@ -136,7 +136,12 @@ export function createRankingPanel(day: number): RankingPanel {
   retryButton.addEventListener('click', () => void load());
 
   return {
-    show(guesses) {
+    show(round, guesses) {
+      if (round !== shownRound) {
+        shownRound = round;
+        list.replaceChildren();
+        formError.textContent = '';
+      }
       finishedGuesses = guesses;
       renderOwn();
       void load();

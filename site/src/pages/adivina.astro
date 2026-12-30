@@ -1,7 +1,7 @@
 ---
 // Guessing game (/adivina): where in Leonida was this photo taken. It uses the viewer's bar, band, stickers, buttons and
 // map (viewer.css); guess-page.css only places them. Only in Spanish, out of the sitemap and with noindex until it is
-// approved. Its photos are not in the repository (design/tools/prepare_guess_photos.py).
+// approved. Neither its photos nor its answers are in the repository (design/tools/prepare_guess_photos.py).
 import 'leaflet/dist/leaflet.css';
 import '../styles/viewer.css';
 import '../styles/guess-page.css';
@@ -9,6 +9,7 @@ import SectionTabs from '../components/SectionTabs.astro';
 import bodyFontUrl from '../fonts/sofia-sans-v20-latin.woff2?url';
 import headingFontUrl from '../fonts/sofia-sans-extra-condensed-v6-latin.woff2?url';
 import { NICKNAME_MAX_LENGTH } from '../domain/guess/nickname';
+import { PHOTOS_PER_ROUND, ROUND_COUNT } from '../domain/guess/rounds';
 import { messagesFor } from '../i18n';
 import { TILES_BASE_URL } from '../viewer/data/tiles-inventory';
 import { renderIcon } from '../viewer/ui/icons';
@@ -16,7 +17,8 @@ import { renderIcon } from '../viewer/ui/icons';
 export const prerender = true;
 
 const t = messagesFor('es');
-const SLOTS = [1, 2, 3, 4, 5];
+const SLOTS = Array.from({ length: PHOTOS_PER_ROUND }, (_, index) => index + 1);
+const ROUNDS = Array.from({ length: ROUND_COUNT }, (_, index) => index + 1);
 ---
 
 <!doctype html>
@@ -28,7 +30,7 @@ const SLOTS = [1, 2, 3, 4, 5];
     <title>¿Dónde es? Adivina el lugar de GTA 6 | Leonidario</title>
     <meta
       name="description"
-      content="Cinco fotos de GTA 6 al día: marca en el mapa de Leonida dónde está cada lugar."
+      content="Tandas de cinco fotos de GTA 6: marca en el mapa de Leonida dónde está cada lugar."
     />
     <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)" />
@@ -59,16 +61,35 @@ const SLOTS = [1, 2, 3, 4, 5];
           <h1 class="adivina-titulo" id="adivina-titulo">
             <span>¿</span>Dónde es<span>?</span>
           </h1>
-          <p class="adivina-bajada">Cinco fotos de GTA 6. Marca en el mapa dónde está cada una.</p>
+          <p class="adivina-bajada">Cada tanda son cinco fotos de GTA 6. Marca en el mapa dónde está cada una.</p>
         </div>
         <div class="adivina-collage" id="adivina-collage" aria-hidden="true"></div>
         <div class="adivina-entrada">
           <button class="boton boton-principal" type="button" id="adivina-empezar">
-            Jugar las de hoy
+            Jugar la tanda 1
           </button>
           <button class="boton boton-secundario" type="button" id="adivina-ver-ranking">
-            Ver el ranking
+            Ranking de la tanda 1
           </button>
+          <nav class="adivina-elegir" aria-labelledby="adivina-elegir-titulo">
+            <h2 id="adivina-elegir-titulo">Elige una tanda</h2>
+            <ol class="adivina-tandas" id="adivina-tandas">
+              {ROUNDS.map((number) => (
+                <li data-zona="leonida">
+                  <a
+                    class="lamina"
+                    id={`adivina-tanda-${number}`}
+                    data-tanda={number}
+                    href={`?tanda=${number}`}
+                    aria-label={`Tanda ${number}`}
+                  >
+                    <span class="lamina-num">{number}</span>
+                    <span class="adivina-tanda-estado" />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
           <p class="adivina-creditos">
             Fotos, posiciones y mapa:{' '}
             <a href="https://map.gtadb.org" target="_blank" rel="noopener">
@@ -140,7 +161,7 @@ const SLOTS = [1, 2, 3, 4, 5];
             </dl>
           </div>
 
-          <ol class="adivina-casillas" id="adivina-casillas" aria-label="Fotos de hoy">
+          <ol class="adivina-casillas" id="adivina-casillas" aria-label="Fotos de la tanda">
             {SLOTS.map((number) => (
               <li>
                 <span class="lamina">
@@ -161,7 +182,7 @@ const SLOTS = [1, 2, 3, 4, 5];
           </button>
 
           <div class="adivina-solo-final adivina-final">
-            <div class="adivina-pestanas" id="adivina-pestanas" role="tablist" aria-label="Resultado de hoy">
+            <div class="adivina-pestanas" id="adivina-pestanas" role="tablist" aria-label="Resultado de la tanda">
               <button
                 class="zona-tab"
                 type="button"
@@ -188,9 +209,6 @@ const SLOTS = [1, 2, 3, 4, 5];
                 <Fragment set:html={renderIcon('share-network')} />
                 Compartir resultado
               </button>
-              <p class="adivina-otra">
-                <a id="adivina-otra">Practicar con otras cinco</a>
-              </p>
             </div>
 
             <div id="adivina-panel-ranking" role="tabpanel" aria-labelledby="adivina-tab-ranking" hidden>
@@ -226,7 +244,17 @@ const SLOTS = [1, 2, 3, 4, 5];
                 </button>
               </div>
               <button class="boton boton-principal adivina-ancho" type="button" id="adivina-jugar-ranking" hidden>
-                Jugar las de hoy
+                Jugar la tanda 1
+              </button>
+            </div>
+
+            <div class="adivina-otras">
+              <button class="boton boton-secundario adivina-ancho" type="button" id="adivina-siguiente-tanda" hidden />
+              <button class="adivina-enlace" type="button" id="adivina-todas">
+                Ver todas las tandas
+              </button>
+              <button class="adivina-enlace" type="button" id="adivina-repetir">
+                Repetir esta sin puntaje
               </button>
             </div>
           </div>

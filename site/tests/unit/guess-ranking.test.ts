@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import guessData from '../../src/data/adivina-escenas.json';
 import { parseNickname } from '../../src/domain/guess/nickname';
 import {
   addToRanking,
+  parseGuess,
   parseSubmission,
   RANKING_SIZE,
   totalPointsOf,
   withOwnEntry,
 } from '../../src/domain/guess/ranking';
-import { isDayInPlay } from '../../src/domain/guess/scoring';
 import type { LatLng } from '../../src/viewer/data/points-model';
 
 const PLAYER = 'a'.repeat(32);
@@ -48,26 +47,37 @@ describe('parseNickname', () => {
 });
 
 describe('parseSubmission', () => {
-  const body = { dia: 3, jugador: PLAYER, apodo: 'Ana', intentos: guesses };
-  it('takes a full round', () => expect(parseSubmission(body, 5)).toEqual(body));
+  const body = { tanda: 3, jugador: PLAYER, apodo: 'Ana', intentos: guesses };
+  it('takes a full round', () => expect(parseSubmission(body)).toEqual(body));
   it.each([
     null,
-    { ...body, dia: 1.5 },
+    { ...body, tanda: 1.5 },
+    { ...body, tanda: 0 },
+    { ...body, tanda: 11 },
     { ...body, jugador: '../otro' },
     { ...body, intentos: guesses.slice(1) },
     { ...body, intentos: [...guesses.slice(1), [NaN, 1]] },
     { ...body, intentos: [...guesses.slice(1), ['1', 1]] },
-  ])('rejects a wrong shape', (wrong) => expect(parseSubmission(wrong, 5)).toBeNull());
+  ])('rejects a wrong shape', (wrong) => expect(parseSubmission(wrong)).toBeNull());
+});
+
+describe('parseGuess', () => {
+  const body = { tanda: 3, foto: 4, intento: [-1, 1] };
+  it('takes a guess', () => expect(parseGuess(body)).toEqual({ tanda: 3, foto: 4 }));
+  it.each([
+    null,
+    { tanda: 3, foto: 4 },
+    { ...body, tanda: 11 },
+    { ...body, foto: 5 },
+    { ...body, foto: '0' },
+    { ...body, intento: [1] },
+  ])('gives nothing without a real guess', (wrong) => expect(parseGuess(wrong)).toBeNull());
 });
 
 describe('ranking', () => {
   const entry = (puntos: number, apodo = `p${puntos}`) => ({ apodo, puntos });
   it('gives the full score to exact guesses', () => {
-    for (const round of guessData.tandas) {
-      expect(round).toHaveLength(5);
-      const answers = round.map(({ posicion }) => posicion as LatLng);
-      expect(totalPointsOf(answers, answers)).toBe(25_000);
-    }
+    expect(totalPointsOf(guesses, guesses)).toBe(25_000);
   });
   it('orders by points and leaves the first to arrive above on a tie', () => {
     const list = addToRanking([entry(30), entry(20, 'primera'), entry(10)], entry(20, 'segunda'));
@@ -82,20 +92,5 @@ describe('ranking', () => {
     const own = entry(20, 'yo');
     expect(withOwnEntry([entry(30)], own)).toEqual([entry(30), own]);
     expect(withOwnEntry([entry(30), own], own)).toEqual([entry(30), own]);
-  });
-});
-
-describe('isDayInPlay', () => {
-  const now = Date.UTC(2027, 0, 3, 12);
-  it('takes the days that exist somewhere in the world', () => {
-    expect([3, 4, 5, 6, 7, 5.5, NaN].map((day) => isDayInPlay(day, now))).toEqual([
-      false,
-      true,
-      true,
-      true,
-      false,
-      false,
-      false,
-    ]);
   });
 });

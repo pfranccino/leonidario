@@ -561,9 +561,14 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 - Estado: en prueba en `stg` desde el 29 dic 2026, pedido por Paul. Codex no lo ha revisado. Solo en español y con `noindex`.
 - Decisión:
-  - Cinco fotos al día, de cinco zonas distintas. Se marca el lugar en el mapa y la cercanía da los puntos. Hay 50 fotos, diez días sin repetir.
-  - Se entra por dos pestañas en la barra, "Mapa" y "Juego de hoy". Un aviso sobre el álbum se leía como publicidad.
-  - El ranking del día se guarda sin cuenta: un apodo, los intentos y un identificador al azar del navegador. El servidor calcula los puntos.
-  - Las fotos y sus posiciones son de gtadb.org (CC BY 4.0) y el arte es de Rockstar. No están en el repositorio: se publican en un proyecto propio de Cloudflare, `leonidario-adivina`, separado de las teselas para que una subida no pueda dejar el mapa sin imágenes.
+  - Diez tandas de cinco fotos, cada una de cinco zonas distintas. Se marca el lugar en el mapa y la cercanía da los puntos. Todas están abiertas: cada persona juega las que quiera, cuando quiera.
+  - Se entra por dos pestañas en la barra, "Mapa" y "Juego". Un aviso sobre el álbum se leía como publicidad.
+  - Cada tanda tiene su ranking, que no se borra. Se guarda sin cuenta: un apodo, los intentos y un identificador al azar del navegador. Cuenta el primer resultado de cada navegador y el servidor calcula los puntos. Repetir una tanda no suma.
+  - El ranking va unido al número de la tanda: una tanda publicada no cambia de fotos ni de lugar, y las nuevas van al final.
+  - Las respuestas están solo en Firestore (`adivinaTandas/{n}`) y en `map/adivina-privado/`, fuera del repositorio. El servidor entrega primero las fotos y cada respuesta recién a cambio de un intento.
+  - Las fotos y sus posiciones son de gtadb.org (CC BY 4.0) y el arte es de Rockstar. No están en el repositorio: se publican en un proyecto propio de Cloudflare, `leonidario-adivina`, separado de las teselas para que una subida no pueda dejar el mapa sin imágenes. Sus nombres son al azar, porque el código de gtadb.org delata el lugar.
   - No entran casas particulares (la respuesta enlaza a la dirección real) ni fotos con un letrero que nombre un lugar escrito en el mapa.
-- Falta antes de producción: protección contra bots en el ranking (D-12), los apodos en la política de privacidad (D-16), probarlo en un teléfono, y decidir la versión en inglés y si se quita `noindex`.
+- Límite aceptado: sin cuenta, alguien puede ver las respuestas en una ventana de incógnito y repetir la tanda en otra, o buscar el lugar en gtadb.org.
+- Para sumar una tanda: agregarla al final de `seleccion.json`, correr `design/tools/prepare_guess_photos.py`, subir las fotos a Cloudflare y las respuestas con `npm run upload-guess-rounds`, y subir `ROUND_COUNT`.
+- Falta antes de producción: subir las respuestas a `leonidario-prod`, protección contra bots en el ranking (D-12), los apodos en la política de privacidad (D-16), probarlo en un teléfono, y decidir la versión en inglés y si se quita `noindex`.
+- Historial: el 29 dic 2026 partió con una tanda por día de calendario y las respuestas en un archivo del repositorio, que nadie había acordado publicar. El 30 dic 2026 Paul vio que con `?tanda=` se podían ver todas y pidió tandas abiertas, las respuestas en Firestore y borrar el archivo. Ese día las tandas se mezclaron de nuevo y las fotos cambiaron de nombre.

@@ -6,6 +6,7 @@ export const AUDIT_COLLECTION = 'auditoria';
 export const CONFIG_COLLECTION = 'config';
 export const GUESS_COLLECTION = 'adivina';
 export const GUESS_RESULTS_COLLECTION = 'resultados';
+export const GUESS_ROUNDS_COLLECTION = 'adivinaTandas';
 
 /** Field set on usuarios/{uid} and progreso/{uid} while an account is being deleted. */
 export const DELETING_FIELD = 'borrando';

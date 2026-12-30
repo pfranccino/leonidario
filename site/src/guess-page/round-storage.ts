@@ -1,44 +1,65 @@
-// The guesses of today, so a reload does not give another chance or lose what was played.
+// The rounds played, so a reload does not give another chance or lose what was played, and the player of the ranking.
+import { PHOTOS_PER_ROUND, type GuessAnswer, type GuessPhoto } from '../domain/guess/rounds';
 import type { LatLng } from '../viewer/data/points-model';
 
-// STORAGE FORMAT: { dia: number, intentos: [lat, lng][], puntos: number }. The key does not change once published. The
-// map page reads it too (public/boot/game-tab.js).
+// STORAGE FORMAT: { tandas: { [number]: { fotos, intentos, respuestas, puntos } } }. The key does not change once
+// published. The map page reads it too (public/boot/game-tab.js).
 const STORAGE_KEY = 'leonidario:adivina';
+
+export interface SavedRound {
+  fotos: GuessPhoto[];
+  intentos: LatLng[];
+  /** The answers already seen: a finished round opens without asking for them again. */
+  respuestas: GuessAnswer[];
+  puntos: number;
+}
+
+function readSaved<T>(key: string): Partial<T> {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
+    return typeof saved === 'object' && saved !== null ? saved : {};
+  } catch {
+    return {}; // private mode or damaged data: as if nothing had been played
+  }
+}
+
+function writeSaved(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* private mode: it is played the same, without surviving a reload */
+  }
+}
 
 const isPosition = (value: unknown): value is LatLng =>
   Array.isArray(value) && value.length === 2 && value.every((part) => Number.isFinite(part));
 
-export function loadGuesses(day: number): LatLng[] {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as {
-      dia?: unknown;
-      intentos?: unknown;
-    } | null;
-    if (saved?.dia !== day || !Array.isArray(saved.intentos)) return [];
-    return saved.intentos.every(isPosition) ? saved.intentos : [];
-  } catch {
-    return []; // private mode or damaged data: the round starts from the first photo
-  }
+export function loadRound(round: number): SavedRound | null {
+  const saved = readSaved<{ tandas: Record<string, Partial<SavedRound>> }>(STORAGE_KEY).tandas?.[round];
+  if (!Array.isArray(saved?.intentos) || !Array.isArray(saved.respuestas) || !Array.isArray(saved.fotos)) return null;
+  const { fotos, intentos, respuestas, puntos = 0 } = saved;
+  if (!intentos.length || !intentos.every(isPosition) || fotos.length !== PHOTOS_PER_ROUND) return null;
+  return intentos.length === respuestas.length ? { fotos, intentos, respuestas, puntos } : null;
 }
 
-export function saveGuesses(day: number, guesses: readonly LatLng[], points: number): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ dia: day, intentos: guesses, puntos: points }));
-  } catch {
-    /* private mode: the round is played the same, without surviving a reload */
-  }
+export function saveRound(round: number, played: SavedRound): void {
+  const { tandas } = readSaved<{ tandas: Record<string, SavedRound> }>(STORAGE_KEY);
+  writeSaved(STORAGE_KEY, { tandas: { ...tandas, [round]: played } });
 }
 
-// STORAGE FORMAT: { jugador: string, apodo: string, dia?: number, puntos?: number, puesto?: number }. Whoever already
-// entered today does not see the form again, and the nickname is ready the next day.
+// STORAGE FORMAT: { jugador: string, apodo: string, tandas: { [number]: { apodo, puntos, puesto } } }. Whoever already
+// entered a ranking does not see its form again, and the nickname is ready for the next one.
 const RANKING_KEY = 'leonidario:adivina-ranking';
 
+export interface SavedResult {
+  apodo: string;
+  puntos: number;
+  puesto: number;
+}
 export interface SavedPlayer {
   jugador: string;
   apodo: string;
-  dia?: number;
-  puntos?: number;
-  puesto?: number;
+  tandas: Partial<Record<number, SavedResult>>;
 }
 
 function createPlayerId(): string {
@@ -46,19 +67,12 @@ function createPlayerId(): string {
 }
 
 export function loadPlayer(): SavedPlayer {
-  try {
-    const saved = JSON.parse(localStorage.getItem(RANKING_KEY) ?? 'null') as Partial<SavedPlayer> | null;
-    if (typeof saved?.jugador === 'string' && typeof saved.apodo === 'string') return saved as SavedPlayer;
-  } catch {
-    /* private mode or damaged data: a new player */
-  }
-  return { jugador: createPlayerId(), apodo: '' };
+  const { jugador, apodo, tandas } = readSaved<SavedPlayer>(RANKING_KEY);
+  return typeof jugador === 'string' && typeof apodo === 'string'
+    ? { jugador, apodo, tandas: tandas ?? {} }
+    : { jugador: createPlayerId(), apodo: '', tandas: {} };
 }
 
 export function savePlayer(player: SavedPlayer): void {
-  try {
-    localStorage.setItem(RANKING_KEY, JSON.stringify(player));
-  } catch {
-    /* private mode */
-  }
+  writeSaved(RANKING_KEY, player);
 }

@@ -42,7 +42,7 @@ describe('submitResult', () => {
 });
 
 describe('removeNickname', () => {
-  it('takes every result with that nickname out of the day and leaves the rest', async () => {
+  it('takes every result with that nickname out of the round and leaves the rest', async () => {
     await submitResult(firestore, 1, player(1), { apodo: 'Mala', puntos: 300 }, guesses);
     await submitResult(firestore, 1, player(2), { apodo: 'Ana', puntos: 200 }, guesses);
     await submitResult(firestore, 1, player(3), { apodo: 'Mala', puntos: 100 }, guesses);
