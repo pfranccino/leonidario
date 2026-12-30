@@ -25,6 +25,7 @@ class FakeGitHub:
         self.develop_moves = develop_moves
         self.refused_merges = refused_merges
         self.runs, self.merged, self.comments = [], [], []
+        self.reported = []
         self.open_release = open_release
 
     def api(self, path, *arguments):
@@ -44,6 +45,10 @@ class FakeGitHub:
             if on_develop and self.develop_moves:
                 commit = "newer"
             return {"head_sha": commit, "status": "completed", "conclusion": self.ci, "html_url": "run"}
+        if path.startswith("statuses/"):
+            assert "context=site" in arguments and "state=success" in arguments
+            self.reported.append(path.removeprefix("statuses/"))
+            return {}
         raise AssertionError(f"unexpected call: {path}")
 
     def gh(self, *arguments):
@@ -77,13 +82,15 @@ class PublishTest(unittest.TestCase):
         github = FakeGitHub([BOT_COMMIT, BOT_COMMIT])
         self.assertEqual(publish(github, "--data-pr", "7"), 0)
         self.assertEqual(github.runs, ["chore/sources-update", "develop"])
+        self.assertEqual(github.reported, ["data", "tip"])
         self.assertEqual(github.merged, [("7", "data"), ("8", "tip")])
         self.assertEqual(github.comments, [])
 
-    def test_nothing_is_merged_if_ci_fails(self):
-        github = FakeGitHub([BOT_COMMIT], ci="failure")
-        self.assertEqual(publish(github, "--data-pr", "7"), 1)
-        self.assertEqual(github.merged, [])
+    def test_nothing_is_merged_or_reported_as_passed_if_ci_fails(self):
+        for conclusion in ("failure", "cancelled", "skipped", None):
+            github = FakeGitHub([BOT_COMMIT], ci=conclusion)
+            self.assertEqual(publish(github, "--data-pr", "7"), 1)
+            self.assertEqual((github.merged, github.reported), ([], []))
         self.assertEqual(len(github.comments), 1)
 
     def test_someone_elses_work_in_develop_never_goes_to_production(self):
@@ -101,7 +108,7 @@ class PublishTest(unittest.TestCase):
     def test_develop_changing_during_ci_stops_the_release(self):
         github = FakeGitHub([BOT_COMMIT], develop_moves=True)
         self.assertEqual(publish(github, "--data-pr", "7"), 1)
-        self.assertEqual(github.merged, [("7", "data")])
+        self.assertEqual((github.merged, github.reported), ([("7", "data")], ["data"]))
 
     def test_day_without_changes_does_nothing(self):
         github = FakeGitHub()
