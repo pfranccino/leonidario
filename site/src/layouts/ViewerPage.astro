@@ -176,6 +176,19 @@ const structuredData = {
     </header>
 
     <main class="escenario">
+      <!-- The guessing game, above the album so it does not read as one of its lists. Only in Spanish for now. -->
+      {locale === 'es' && (
+        <a class="entrada-juego" href="/adivina">
+          <img src="/adivina/entrada.webp" alt="" width="64" height="42" />
+          <span class="entrada-juego-texto">
+            <strong>
+              <i>¿</i>Dónde es<i>?</i>
+            </strong>
+            <span>Cinco fotos cada día</span>
+          </span>
+          <span class="entrada-juego-boton">Jugar</span>
+        </a>
+      )}
       <div class="mapa-marco">
         <div
           id="mapa"
@@ -245,20 +258,6 @@ const structuredData = {
         <section class="aviso-conflictos" id="aviso-conflictos" aria-label={t.layout.conflictsLabel} hidden></section>
 
         <div class="pagina" id="pagina">
-          <!-- The guessing game, before the album's own lists so it does not read as one of them. Only in Spanish for now. -->
-          {locale === 'es' && (
-            <a class="entrada-juego" href="/adivina">
-              <img src="/adivina/entrada.webp" alt="" width="96" height="60" />
-              <span class="entrada-juego-texto">
-                <strong>
-                  <i>¿</i>Dónde es<i>?</i>
-                </strong>
-                <span>Cinco fotos cada día</span>
-              </span>
-              <span class="entrada-juego-boton">Jugar</span>
-            </a>
-          )}
-
           <section class="faltan" id="faltan" aria-labelledby="faltan-titulo">
             <div class="faltan-cabeza">
               <h2 class="faltan-titulo" id="faltan-titulo" tabindex="-1">

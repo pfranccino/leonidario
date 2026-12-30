@@ -164,6 +164,7 @@ const PLACE_MAX_ZOOM = equivalentZoom(4.5);
 
 /** Shows all these positions at once in the part of the map the sheet does not cover, with room for their pins. */
 export function flyToFit(positions: LatLng[]): void {
+  leafletMap.invalidateSize({ animate: false }); // starting a route makes the map taller
   const bounds = L.latLngBounds(positions);
   const padding = L.point(100, 110 + getCoveredMapHeight());
   flyTo(bounds.getCenter(), Math.min(leafletMap.getBoundsZoom(bounds, false, padding), PLACE_MAX_ZOOM));

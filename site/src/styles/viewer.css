@@ -382,7 +382,7 @@ button {
 
 .mapa-marco {
   position: absolute;
-  inset: 0;
+  inset: var(--entrada-alto) 0 0;
 }
 .mapa {
   position: absolute;
@@ -440,12 +440,85 @@ button {
   text-underline-offset: 3px;
 }
 
+/* Entrada al juego de las fotos (/adivina), sobre el álbum y con los colores invertidos para que se vea primero. Tiene su
+   propio espacio: en el celular el mapa y la hoja abierta empiezan debajo de ella, sin taparse. */
+.escenario {
+  --entrada-alto: 0px;
+}
+.escenario:has(> .entrada-juego) {
+  --entrada-alto: 58px;
+}
+.entrada-juego {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--entrada-alto);
+  padding: 0 12px 0 16px;
+  background: var(--tinta);
+  color: var(--hoja);
+  text-decoration: none;
+}
+.entrada-juego:focus-visible {
+  outline-color: var(--hoja);
+  outline-offset: -5px;
+}
+.entrada-juego img {
+  flex: none;
+  width: 64px;
+  height: 42px;
+  border: 2px solid #ffffff;
+  border-radius: var(--radio-lamina);
+  background: var(--hoja-2);
+  box-shadow: var(--sombra-lamina);
+  object-fit: cover;
+  rotate: -3deg;
+  transition: rotate 180ms var(--sale);
+}
+.entrada-juego:hover img {
+  rotate: 1deg;
+}
+.entrada-juego-texto {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.entrada-juego strong {
+  display: block;
+  font-family: var(--f-cond);
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 0.95;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.entrada-juego i {
+  color: #ff8a75;
+  font-style: normal;
+}
+:root[data-tema='oscuro'] .entrada-juego i {
+  color: var(--z-vice-city);
+}
+.entrada-juego-boton {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radio);
+  background: var(--hoja);
+  color: var(--tinta);
+  font-weight: 700;
+}
+
 /* Página del álbum: hoja inferior en el celular */
 
 .album {
   --alto-minima: 118px;
   --alto-asomada: max(320px, 46dvh);
-  --alto-abierta: calc(100dvh - var(--barra-alto) - env(safe-area-inset-top) - 16px);
+  --alto-abierta: calc(100dvh - var(--barra-alto) - env(safe-area-inset-top) - var(--entrada-alto) - 16px);
   --alto-visible: var(--alto-asomada);
   /* Por encima de los controles de Leaflet (1000) y por debajo de la barra (1200). */
   position: fixed;
@@ -670,7 +743,6 @@ button {
   padding: 8px 16px calc(24px + env(safe-area-inset-bottom) + var(--alto-abierta) - var(--alto-visible));
 }
 /* Con una ficha abierta, las pestañas, los filtros y la tira de pendientes no aportan y la banda se reduce a una línea. */
-.pagina.con-ficha .entrada-juego,
 .pagina.con-ficha .zonas,
 .pagina.con-ficha .filtros,
 .pagina.con-ficha .faltan {
@@ -688,65 +760,6 @@ button {
   justify-content: space-between;
   gap: 12px;
   padding: 0 16px;
-}
-/* Entrada al juego de las fotos (/adivina). No es una opción del álbum: lleva la foto pegada como lámina, el título de
-   su portada y su propio botón, para no confundirse con las pestañas ni los filtros. */
-.entrada-juego {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0 -16px 2px;
-  /* Baja: en el celular la pestaña de la zona tiene que seguir a la vista al abrir la página. */
-  padding: 4px 16px 9px;
-  border-bottom: 1px solid var(--linea);
-  color: var(--tinta);
-  text-decoration: none;
-}
-.entrada-juego img {
-  flex: none;
-  width: 80px;
-  height: 52px;
-  border: 3px solid #ffffff;
-  border-radius: var(--radio-lamina);
-  background: var(--hoja-2);
-  box-shadow: var(--sombra-lamina);
-  object-fit: cover;
-  rotate: -3deg;
-  transition: rotate 180ms var(--sale);
-}
-.entrada-juego:hover img {
-  rotate: 1deg;
-}
-.entrada-juego-texto {
-  flex: 1;
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-.entrada-juego strong {
-  display: block;
-  font-family: var(--f-cond);
-  font-size: 32px;
-  font-weight: 900;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.entrada-juego i {
-  color: var(--zt-vice-city);
-  font-style: normal;
-}
-.entrada-juego-boton {
-  flex: none;
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: var(--radio);
-  background: var(--tinta);
-  color: var(--hoja);
-  font-weight: 700;
 }
 /* La tira se desliza de borde a borde, pero arranca y termina con el margen de la página. */
 .faltan-lista {
@@ -2275,6 +2288,16 @@ body[data-ir-zona] .aviso-toast {
   }
 }
 
+/* Durante un recorrido el celular le deja todo el espacio al mapa. */
+@media (max-width: 959px) {
+  .escenario:has(#recorrido-terminar:not([hidden])) {
+    --entrada-alto: 0px;
+  }
+  .escenario:has(#recorrido-terminar:not([hidden])) .entrada-juego {
+    display: none;
+  }
+}
+
 @media (max-width: 959px) {
   body[data-hoja='abierta'] .leaflet-control-container {
     visibility: hidden;
@@ -2290,17 +2313,18 @@ body[data-ir-zona] .aviso-toast {
   .escenario {
     display: grid;
     grid-template-columns: calc(320px + env(safe-area-inset-left)) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr); /* ver la nota del diseño de escritorio */
+    grid-template-rows: auto minmax(0, 1fr); /* ver la nota del diseño de escritorio */
   }
   .mapa-marco {
     position: relative;
-    grid-column: 2;
+    inset: 0;
+    grid-area: 1 / 2 / 3 / 3;
   }
   .album {
     --alto-visible: var(--alto-abierta);
     position: relative;
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 2;
     height: auto !important;
     transform: none !important;
     border-radius: 0;
@@ -2347,17 +2371,18 @@ body[data-ir-zona] .aviso-toast {
     grid-template-columns: 440px minmax(0, 1fr);
     /* Una fila del alto de la pantalla. Sin esto la fila crecía con todo el contenido del álbum (2.700 px): la página
        no se desplazaba y Leaflet centraba la vista fuera de la pantalla. */
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
   .mapa-marco {
     position: relative;
-    grid-column: 2;
+    inset: 0;
+    grid-area: 1 / 2 / 3 / 3;
   }
   .album {
     --alto-visible: var(--alto-abierta);
     position: relative;
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 2;
     height: auto !important;
     transform: none !important;
     border-radius: 0;

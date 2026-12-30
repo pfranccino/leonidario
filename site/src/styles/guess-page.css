@@ -549,6 +549,9 @@
   .adivina[data-fase='final'] {
     grid-template: minmax(0, 1fr) / clamp(300px, 40vw, 440px) minmax(0, 1fr);
   }
+  .adivina .mapa-marco {
+    grid-area: 1 / 2;
+  }
   .adivina-hoja {
     grid-area: 1 / 1;
     border-right: 1px solid var(--linea);
