@@ -50,7 +50,7 @@ export function startGuide(guide: Guide): void {
   const [firstStop] = stops;
   if (!firstStop) return;
   clearRoute();
-  openCategoryOf(firstStop);
+  openCategoryOf(stops);
   changeZone(LEONIDA_ZONE_ID, { moveMap: false });
   showRoute(stops);
 }
@@ -67,18 +67,25 @@ export function endRoute(): void {
   findElement('#faltan-titulo')?.focus({ preventScroll: true });
 }
 
-/** The map shows the category of the route. Its group shows without being saved, like with a link to a category. */
-function openCategoryOf(stop: MapPoint): void {
-  viewerState.openCategoryId = stop.categoryId;
-  viewerState.hiddenGroupIds.delete(getCategory(stop.categoryId).groupId);
+/**
+ * The map shows the category of the route, and its group shows without being saved, like with a link to a category.
+ * A route of several categories opens none: its stops are on the map anyway, each with its number.
+ */
+function openCategoryOf(stops: readonly MapPoint[]): void {
+  const categoryIds = new Set(stops.map((stop) => stop.categoryId));
+  const [categoryId] = categoryIds;
+  if (categoryIds.size !== 1 || !categoryId) {
+    viewerState.openCategoryId = null;
+    return;
+  }
+  viewerState.openCategoryId = categoryId;
+  viewerState.hiddenGroupIds.delete(getCategory(categoryId).groupId);
 }
 
-/** Only stops that exist, of one category and visible, in the order given: anything else is not a route. */
+/** Only stickers that exist and are visible, in the order given: anything else is not a route. */
 function findLinkedStops(pointIds: readonly string[]): MapPoint[] {
   const points = [...new Set(pointIds)].flatMap((id) => catalog.pointsById.get(id) ?? []);
-  const stops = points
-    .filter((point) => point.categoryId === points[0]?.categoryId && point.collectible && isShownByMissionFilter(point))
-    .slice(0, MAX_LINKED_STOPS);
+  const stops = points.filter((point) => point.collectible && isShownByMissionFilter(point)).slice(0, MAX_LINKED_STOPS);
   return stops.length < MIN_STOPS ? [] : stops;
 }
 
@@ -88,7 +95,7 @@ export function readRouteFromLink(routeParameter: string | null): void {
   const [firstStop] = stops;
   if (!firstStop) return;
   viewerState.routeStopIds = stops.map((stop) => stop.id);
-  openCategoryOf(firstStop);
+  openCategoryOf(stops);
 }
 
 /** Draws the route read from the link once the pins are on the map; with a card open, the map stays on its point. */
