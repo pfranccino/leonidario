@@ -1,11 +1,12 @@
 # Site CI: lint, formatting, types, unit tests, Firestore rules against the emulator, build and end-to-end tests of
-# the viewer with Playwright. Runs on every PR and on every push to main or develop. It only watches site/.
+# the viewer with Playwright. Runs on every PR and on every push to main or develop that touches site/.
+# develop and main require the "site" check. On a PR that does not touch site/ (documentation, for example) the job is
+# skipped, and GitHub counts a skipped job as passed. A paths filter would leave that PR waiting for the check forever.
 # sources-watch.yml also starts it by name (workflow_dispatch) to publish the daily data update.
 name: CI
 
 on:
   pull_request:
-    paths: ['site/**', '.github/workflows/ci.yml']
   push:
     branches: [main, develop]
     paths: ['site/**', '.github/workflows/ci.yml']
@@ -15,7 +16,27 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      site: ${{ steps.diff.outputs.site }}
+    steps:
+      # On a pull request this is the merge of its branch into the base, so its first parent is the base.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: diff
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = 'pull_request' ] && git diff --quiet HEAD^1 HEAD -- site .github/workflows/ci.yml; then
+            echo 'site=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'site=true' >> "$GITHUB_OUTPUT"
+          fi
+
   site:
+    needs: changes
+    # Only a clear "nothing changed" skips the tests: if the job above fails, they run.
+    if: ${{ !cancelled() && needs.changes.outputs.site != 'false' }}
     runs-on: ubuntu-latest
     defaults:
       run:
