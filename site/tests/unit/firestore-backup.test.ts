@@ -8,6 +8,7 @@ import {
   splitIntoWriteBatches,
   validateBackup,
   withoutDeletedAccounts,
+  withoutGuessRanking,
   type BackupFile,
 } from '../../src/server/backup/backup-file';
 import { findFirstDifference } from '../../src/server/backup/deep-difference';
@@ -155,5 +156,16 @@ describe('backup without deleted accounts (D-16)', () => {
       (document) => document.ruta,
     );
     expect(remainingPaths).toEqual(['usuarios/alive', 'progreso/alive', 'pois/a', 'auditoria/1']);
+  });
+});
+
+describe('withoutGuessRanking', () => {
+  it('leaves out the ranking and its results, and keeps the rounds', () => {
+    const paths = ['adivina/tanda-1', 'adivina/tanda-1/resultados/x', 'adivinaTandas/1', 'usuarios/a'];
+    const backup = { formato: 1, proyecto: 'p', creado: '', documentos: paths.map((ruta) => ({ ruta, datos: {} })) };
+    expect(withoutGuessRanking(backup as BackupFile).documentos.map(({ ruta }) => ruta)).toEqual([
+      'adivinaTandas/1',
+      'usuarios/a',
+    ]);
   });
 });

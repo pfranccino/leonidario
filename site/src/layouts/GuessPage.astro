@@ -1,0 +1,357 @@
+---
+// Guessing game (/adivina and /en/adivina, D-30): where in Leonida was this photo taken. It uses the viewer's bar, band,
+// stickers, buttons and map (viewer.css); guess-page.css only places them. Neither its photos nor its answers are in the
+// repository (design/tools/prepare_guess_photos.py).
+import 'leaflet/dist/leaflet.css';
+import '../styles/viewer.css';
+import '../styles/guess-page.css';
+import SectionTabs from '../components/SectionTabs.astro';
+import bodyFontUrl from '../fonts/sofia-sans-v20-latin.woff2?url';
+import headingFontUrl from '../fonts/sofia-sans-extra-condensed-v6-latin.woff2?url';
+import { NICKNAME_MAX_LENGTH } from '../domain/guess/nickname';
+import { PHOTOS_PER_ROUND, ROUND_COUNT } from '../domain/guess/rounds';
+import { messagesFor } from '../i18n';
+import {
+  HTML_LANG,
+  LANGUAGE_NAMES,
+  LOCALES,
+  localizedPath,
+  OG_LOCALE,
+  TEXT_PAGE_PATHS,
+  type Locale,
+} from '../i18n/locale';
+import { MAX_POINTS } from '../domain/guess/scoring';
+import { TILES_BASE_URL } from '../viewer/data/tiles-inventory';
+import { renderIcon } from '../viewer/ui/icons';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = messagesFor(locale);
+const { page, play } = t.game;
+const SITE_ORIGIN = 'https://leonidario.app';
+const PATH = '/adivina';
+const canonicalUrl = `${SITE_ORIGIN}${localizedPath(PATH, locale)}`;
+const [headingStart, headingName, headingEnd] = page.heading;
+const totalPoints = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-CL').format(PHOTOS_PER_ROUND * MAX_POINTS);
+const SLOTS = Array.from({ length: PHOTOS_PER_ROUND }, (_, index) => index + 1);
+const ROUNDS = Array.from({ length: ROUND_COUNT }, (_, index) => index + 1);
+---
+
+<!doctype html>
+<html lang={HTML_LANG[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{page.title}</title>
+    <meta name="description" content={page.description} />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href={canonicalUrl} />
+    {LOCALES.map((language) => (
+      <link rel="alternate" hreflang={HTML_LANG[language]} href={`${SITE_ORIGIN}${localizedPath(PATH, language)}`} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`${SITE_ORIGIN}${PATH}`} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Leonidario" />
+    <meta property="og:locale" content={OG_LOCALE[locale]} />
+    <meta property="og:title" content={page.title} />
+    <meta property="og:description" content={page.description} />
+    <meta property="og:image" content={`${SITE_ORIGIN}/compartir.jpg`} />
+    <meta property="og:image:alt" content={t.pages.shareImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png" />
+    <script is:inline src="/boot/apply-saved-theme.js"></script>
+    <link rel="preload" href={bodyFontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={headingFontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href={new URL(TILES_BASE_URL).origin} />
+  </head>
+  <body>
+    <header class="barra">
+      <a class="marca" href={localizedPath('/', locale)} aria-label={t.layout.homeLink}>
+        Leonidario
+      </a>
+      <SectionTabs current="juego" locale={locale} />
+      <div class="barra-acciones">
+        <nav class="idiomas" aria-label={t.layout.languageMenu}>
+          {LOCALES.map((language) => (
+            <a
+              class="idioma"
+              data-idioma={language}
+              href={localizedPath(PATH, language)}
+              hreflang={HTML_LANG[language]}
+              lang={HTML_LANG[language]}
+              aria-label={LANGUAGE_NAMES[language]}
+              aria-current={language === locale ? 'page' : undefined}
+            >
+              <span>{language.toUpperCase()}</span>
+            </a>
+          ))}
+        </nav>
+        <button class="boton-icono" type="button" id="boton-tema" aria-label={t.layout.switchToDark}>
+          <Fragment set:html={renderIcon('moon')} />
+        </button>
+      </div>
+    </header>
+
+    <main class="escenario adivina" id="adivina" data-fase="portada">
+      <section class="adivina-portada" aria-labelledby="adivina-titulo">
+        <div class="adivina-presenta">
+          <h1 class="adivina-titulo" id="adivina-titulo">
+            {headingStart && <span>{headingStart}</span>}
+            {headingName}
+            <span>{headingEnd}</span>
+          </h1>
+          <p class="adivina-bajada">{page.intro}</p>
+        </div>
+        <div class="adivina-collage" id="adivina-collage" aria-hidden="true"></div>
+        <div class="adivina-entrada">
+          <button class="boton boton-principal" type="button" id="adivina-empezar">
+            {play.playRound(1)}
+          </button>
+          <button class="boton boton-secundario" type="button" id="adivina-ver-ranking">
+            {play.rankingOf(1)}
+          </button>
+          <nav class="adivina-elegir" aria-labelledby="adivina-elegir-titulo">
+            <h2 id="adivina-elegir-titulo">{page.chooseRound}</h2>
+            <ol class="adivina-tandas" id="adivina-tandas">
+              {ROUNDS.map((number) => (
+                <li data-zona="leonida">
+                  <a
+                    class="lamina"
+                    id={`adivina-tanda-${number}`}
+                    data-tanda={number}
+                    href={`?tanda=${number}`}
+                    aria-label={play.roundName(number)}
+                  >
+                    <span class="lamina-num">{number}</span>
+                    <span class="adivina-tanda-estado" />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <p class="adivina-creditos">
+            {page.creditsSource}{' '}
+            <a href="https://map.gtadb.org" target="_blank" rel="noopener">
+              gtadb.org
+            </a>{' '}
+            {page.creditsNotice}
+          </p>
+        </div>
+      </section>
+
+      <div class="mapa-marco">
+        <div class="mapa mapa--rotulos-1" id="adivina-mapa" role="application" aria-label={page.mapLabel}></div>
+        <button
+          class="boton-icono adivina-ayuda-boton adivina-solo-jugando"
+          type="button"
+          id="adivina-ayuda-boton"
+          aria-label={page.controls.title}
+          aria-controls="adivina-ayuda"
+          aria-expanded="false"
+        >
+          <Fragment set:html={renderIcon('question')} />
+        </button>
+        <section
+          class="adivina-ayuda adivina-solo-jugando"
+          id="adivina-ayuda"
+          aria-labelledby="adivina-ayuda-titulo"
+          hidden
+        >
+          <h2 id="adivina-ayuda-titulo">{page.controls.title}</h2>
+          {(['mouse', 'touch'] as const).map((pointer) => (
+            <ul class={`adivina-con-${pointer}`}>
+              {page.controls[pointer].map(([action, effect]) => (
+                <li>
+                  <b>{action}</b> {effect}
+                </li>
+              ))}
+            </ul>
+          ))}
+          <button class="boton boton-secundario" type="button" id="adivina-ayuda-cerrar">
+            {page.controls.close}
+          </button>
+        </section>
+      </div>
+
+      <section class="adivina-hoja" id="adivina-hoja" aria-label={page.gameLabel}>
+        <header class="banda adivina-solo-respuesta" role="status">
+          <div class="banda-fila">
+            <p class="adivina-distancia">
+              <span>{page.distanceLabel}</span>
+              <b id="adivina-distancia"></b>
+            </p>
+            <p class="contador">
+              <span class="contador-num" id="adivina-ganados"></span>
+              <span class="adivina-unidad">{page.points}</span>
+            </p>
+          </div>
+        </header>
+        <header class="banda adivina-solo-final">
+          <div class="banda-fila">
+            <h2 class="zona-nombre" id="adivina-final-titulo" tabindex="-1"></h2>
+            <p class="contador" id="adivina-marcador-final">
+              <span class="contador-num" id="adivina-total"></span>
+              <span class="contador-total">{page.totalPoints(totalPoints)}</span>
+            </p>
+          </div>
+        </header>
+
+        <div class="adivina-cuerpo">
+          <div class="adivina-foto" id="adivina-lamina">
+            <button type="button" id="adivina-ampliar" aria-label={page.enlargePhoto}>
+              <img id="adivina-foto" alt="" decoding="async" />
+            </button>
+            <div class="adivina-foto-error" id="adivina-foto-error" hidden>
+              <p>{page.photoFailed}</p>
+              <button class="boton boton-secundario" type="button" id="adivina-reintentar">
+                {page.retry}
+              </button>
+            </div>
+          </div>
+
+          <div class="adivina-solo-respuesta">
+            <h2 class="ficha-nombre" id="adivina-nombre" tabindex="-1"></h2>
+            <p class="adivina-lugar" id="adivina-lugar"></p>
+            <dl class="adivina-datos">
+              <dt>{page.realPlace}</dt>
+              <dd>
+                <a id="adivina-real" target="_blank" rel="noopener"></a>
+              </dd>
+              <dt>{page.nearby}</dt>
+              <dd>
+                <a id="adivina-cerca" target="_blank"></a>
+              </dd>
+            </dl>
+          </div>
+
+          <ol class="adivina-casillas" id="adivina-casillas" aria-label={page.photosLabel}>
+            {SLOTS.map((number) => (
+              <li>
+                <span class="lamina">
+                  <span class="lamina-num">{number}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="adivina-solo-jugando adivina-accion">
+            <p id="adivina-pista">
+              <span class="adivina-con-mouse">{page.hint.mouse}</span>
+              <span class="adivina-con-touch">{page.hint.touch}</span>
+            </p>
+            <button class="boton boton-principal" type="button" id="adivina-confirmar" hidden>
+              {page.confirm}
+            </button>
+          </div>
+          <button class="boton boton-principal adivina-solo-respuesta" type="button" id="adivina-siguiente">
+            {play.nextPhoto}
+          </button>
+
+          <div class="adivina-solo-final adivina-final">
+            <div class="adivina-pestanas" id="adivina-pestanas" role="tablist" aria-label={page.resultLabel}>
+              <button
+                class="zona-tab"
+                type="button"
+                role="tab"
+                id="adivina-tab-laminas"
+                aria-controls="adivina-panel-laminas"
+              >
+                {page.stickersTab}
+              </button>
+              <button
+                class="zona-tab"
+                type="button"
+                role="tab"
+                id="adivina-tab-ranking"
+                aria-controls="adivina-panel-ranking"
+              >
+                {page.rankingTab}
+              </button>
+            </div>
+
+            <div id="adivina-panel-laminas" role="tabpanel" aria-labelledby="adivina-tab-laminas">
+              <ol class="adivina-album" id="adivina-album"></ol>
+              <button class="boton boton-principal adivina-ancho" type="button" id="adivina-compartir">
+                <Fragment set:html={renderIcon('share-network')} />
+                {page.share}
+              </button>
+            </div>
+
+            <div id="adivina-panel-ranking" role="tabpanel" aria-labelledby="adivina-tab-ranking" hidden>
+              <form class="adivina-apodo" id="adivina-apodo-form" hidden>
+                <label class="campo-etiqueta" for="adivina-apodo">
+                  {page.nickname}
+                </label>
+                <div>
+                  <input
+                    class="campo"
+                    id="adivina-apodo"
+                    name="apodo"
+                    maxlength={NICKNAME_MAX_LENGTH}
+                    autocomplete="nickname"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    required
+                    aria-describedby="adivina-apodo-nota"
+                  />
+                  <button class="boton boton-principal" type="submit" id="adivina-apodo-enviar">
+                    {page.enter}
+                  </button>
+                </div>
+                <p id="adivina-apodo-nota">
+                  {page.nicknameNote}{' '}
+                  <a href={TEXT_PAGE_PATHS.privacy[locale]} target="_blank">
+                    {page.privacy}
+                  </a>
+                </p>
+                <p class="adivina-apodo-error" id="adivina-apodo-error" role="alert"></p>
+              </form>
+              <p class="adivina-puesto" id="adivina-puesto" role="status"></p>
+              <ol class="adivina-ranking" id="adivina-ranking"></ol>
+              <div class="adivina-ranking-estado" id="adivina-ranking-estado" hidden>
+                <p id="adivina-ranking-mensaje"></p>
+                <button class="boton boton-secundario" type="button" id="adivina-ranking-reintentar">
+                  {page.retry}
+                </button>
+              </div>
+              <button class="boton boton-principal adivina-ancho" type="button" id="adivina-jugar-ranking" hidden>
+                {play.playRound(1)}
+              </button>
+            </div>
+
+            <div class="adivina-otras">
+              <button class="boton boton-secundario adivina-ancho" type="button" id="adivina-siguiente-tanda" hidden />
+              <button class="adivina-enlace" type="button" id="adivina-todas">
+                {page.allRounds}
+              </button>
+              <button class="adivina-enlace" type="button" id="adivina-repetir">
+                {page.repeat}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="aviso-toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog class="adivina-ampliada" id="adivina-ampliada" aria-label={page.enlargedLabel}>
+      <div id="adivina-ampliada-marco">
+        <img id="adivina-foto-grande" alt="" />
+      </div>
+      <button class="boton boton-secundario" type="button">
+        {page.close}
+      </button>
+    </dialog>
+
+    <script>
+      import '../guess-page/guess-game';
+    </script>
+  </body>
+</html>

@@ -32,6 +32,8 @@ function siteContentFingerprint() {
 // identitytoolkit and securetoken, loads gapi from apis.google.com and, on previews and localhost, opens its iframe from
 // firebaseapp.com (on our own domain the iframe is same-origin, codex-09 P1).
 const TILES_ORIGIN = 'https://leonidario-teselas.paul-ayala023.workers.dev';
+// Photos of the guessing game (D-30).
+const GUESS_PHOTOS_ORIGIN = 'https://leonidario-adivina.paul-ayala023.workers.dev';
 const FIREBASE_IFRAMES = ['https://leonidario-dev.firebaseapp.com', 'https://leonidario-prod.firebaseapp.com'];
 
 export default defineConfig({
@@ -44,7 +46,7 @@ export default defineConfig({
     csp: {
       directives: [
         "default-src 'self'",
-        `img-src 'self' data: blob: ${TILES_ORIGIN}`,
+        `img-src 'self' data: blob: ${TILES_ORIGIN} ${GUESS_PHOTOS_ORIGIN}`,
         `connect-src 'self' ${TILES_ORIGIN} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com`,
         `frame-src 'self' https://apis.google.com https://accounts.google.com ${FIREBASE_IFRAMES.join(' ')}`,
         "font-src 'self'",

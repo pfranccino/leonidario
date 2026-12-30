@@ -45,8 +45,9 @@ const CONTACT_EMAIL = 'paul.ayala023@gmail.com';
     </li>
     <li>
       <strong>Registros técnicos.</strong> Como cualquier sitio, los servidores que lo publican (Vercel para las páginas
-      y Cloudflare para las imágenes del mapa) registran cada solicitud: dirección IP, navegador y página pedida. Los
-      usamos solo para que el sitio funcione y para detectar abusos, y los proveedores los guardan por poco tiempo.
+      y Cloudflare para las imágenes del mapa y del juego) registran cada solicitud: dirección IP, navegador y página
+      pedida. Los usamos solo para que el sitio funcione y para detectar abusos, y los proveedores los guardan por poco
+      tiempo.
     </li>
     <li>
       <strong>Estadística de visitas.</strong> Usamos Vercel Web Analytics, que cuenta visitas sin cookies y sin
@@ -57,6 +58,27 @@ const CONTACT_EMAIL = 'paul.ayala023@gmail.com';
   <p>
     El sitio no usa cookies propias. Si entras con Google, la ventana de Google usa las cookies de Google, con sus
     propias reglas.
+  </p>
+
+  <h2>Si juegas a ¿Dónde es?</h2>
+  <p>
+    Puedes jugar sin darnos ningún dato. Lo que llevas jugado se guarda en tu navegador. Cada vez que marcas un lugar en
+    el mapa, el sitio nos envía esa marca para darte la respuesta, pero no la guardamos.
+  </p>
+  <p>Entrar al ranking es opcional. Si escribes un apodo y tocas Entrar, nos autorizas a guardar:</p>
+  <ul>
+    <li>
+      <strong>Tu apodo y tu puntaje.</strong> Son públicos: cualquiera que abra el ranking de esa tanda puede verlos.
+      Elige un apodo que no diga quién eres.
+    </li>
+    <li>
+      <strong>Los lugares que marcaste, la fecha y un código al azar de tu navegador.</strong> Sirven para calcular el
+      puntaje y contar un solo resultado por navegador. No los mostramos ni los unimos a tu cuenta, si tienes una.
+    </li>
+  </ul>
+  <p>
+    Lo guardamos en Cloud Firestore (Google). En ese momento, Vercel BotID revisa datos técnicos de tu navegador y de la
+    solicitud para comprobar que no la envía un programa automático.
   </p>
 
   <h2>Si entras con tu cuenta de Google</h2>
@@ -123,6 +145,10 @@ const CONTACT_EMAIL = 'paul.ayala023@gmail.com';
   <ul>
     <li>Los datos de tu cuenta y tu progreso, mientras la cuenta exista.</li>
     <li>
+      Tu resultado en el ranking del juego, mientras exista el ranking o hasta que nos pidas borrarlo. Borrar tu cuenta
+      no lo borra, porque no están unidos.
+    </li>
+    <li>
       Cuando borras tu cuenta, queda bloqueada de inmediato y se eliminan tu usuario de Firebase Authentication (con tu
       correo, nombre y foto), tu progreso y tu registro en la base, incluida la constancia de los términos que
       aceptaste. Si algo falla a mitad de camino, la cuenta sigue bloqueada y terminamos el borrado después. Si alguna
@@ -143,13 +169,14 @@ const CONTACT_EMAIL = 'paul.ayala023@gmail.com';
     Puedes pedirnos acceso a tus datos, una copia, que los corrijamos o que los borremos, y oponerte a su uso. Para
     borrar todo lo de tu cuenta no tienes que escribirnos: entra, abre la ventana de tu cuenta (el ícono de persona
     arriba a la derecha) y toca <strong>Borrar mi cuenta</strong>. Para lo demás, escribe a{' '}
-    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> y te respondemos dentro de 30 días.
+    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> y te respondemos dentro de 30 días. Si quieres salir del
+    ranking del juego, dinos tu apodo, la tanda y el puntaje.
   </p>
 
   <h2>Edad mínima</h2>
   <p>
-    Para crear una cuenta tienes que tener al menos 14 años. Si eres menor de esa edad, puedes usar el mapa sin cuenta:
-    tu progreso se queda en tu navegador.
+    Para crear una cuenta tienes que tener al menos 14 años. Si eres menor de esa edad, puedes usar el mapa y jugar sin
+    cuenta: tu progreso se queda en tu navegador.
   </p>
 
   <h2>Cambios</h2>

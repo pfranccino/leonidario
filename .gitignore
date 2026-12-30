@@ -24,3 +24,9 @@ desktop.ini
 .env*
 .wrangler/
 respaldos/
+
+# Photos of the guessing game (/adivina): Rockstar images from gtadb.org, made by design/tools/prepare_guess_photos.py.
+map/fotos-adivina/
+
+# Which place each photo is: the answers of the same game. Only here and in Firestore (D-30).
+map/adivina-privado/

@@ -1,0 +1,35 @@
+---
+// The two sections of the site, in the bar of both.
+import { ROUND_COUNT } from '../domain/guess/rounds';
+import { messagesFor } from '../i18n';
+import { localizedPath, type Locale } from '../i18n/locale';
+import { renderIcon } from '../viewer/ui/icons';
+
+interface Props {
+  current: 'mapa' | 'juego';
+  locale: Locale;
+}
+const { current, locale } = Astro.props;
+const { tabs } = messagesFor(locale).game;
+---
+
+<nav class="menu" aria-label={tabs.label}>
+  <a class="menu-seccion" href={localizedPath('/', locale)} aria-current={current === 'mapa' ? 'page' : undefined}>
+    <Fragment set:html={renderIcon('map-pin')} />
+    {tabs.map}
+  </a>
+  <a
+    class="menu-seccion"
+    href={localizedPath('/adivina', locale)}
+    aria-current={current === 'juego' ? 'page' : undefined}
+  >
+    <Fragment set:html={renderIcon('question')} />
+    {tabs.game}
+    {current === 'mapa' && (
+      <span class="menu-marca" id="juego-marca" data-nuevo={tabs.isNew} data-total={tabs.progress(ROUND_COUNT)}>
+        {tabs.isNew}
+      </span>
+    )}
+  </a>
+</nav>
+{current === 'mapa' && <script is:inline src="/boot/game-tab.js"></script>}

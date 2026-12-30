@@ -34,6 +34,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 | D-24 Multilenguaje | etapas 1 y 2 hechas el 21 dic 2026 (inglés en `/en`, legales traducidas); etapa 3 armada el 22 dic 2026 (notas traducidas con Claude Haiku 5.5 y caché), con 50 notas de prueba revisadas y el resto por traducir; Codex revisa el PR en hasta dos vueltas |
 | D-25 Mapa sin conexión | implementada el 23 dic 2026 en `develop`; falta probarla en un teléfono |
 | D-26 Páginas por categoría | implementada el 23 dic 2026; Codex no la ha revisado |
+| D-30 Juego de adivinar lugares | en prueba en `develop` el 29 dic 2026; no pasa a producción sin tu visto bueno |
 
 ---
 
@@ -220,6 +221,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 
 - Estado: aceptada
 - Decisión: BotID Basic, incluido gratis en Hobby, en las rutas de escritura, como una capa más. No reemplaza límites, permisos ni moderación: no frena el abuso manual ni las cuentas múltiples.
+- Implementación (30 dic 2026): en `POST /api/adivina`, que guarda los resultados del juego (D-30). Solo ahí: si BotID se equivoca con alguien, esa persona igual puede jugar. Si BotID no responde, no se guarda. No existe fuera de Vercel, así que en localhost no se comprueba.
 - Historial: 5 dic 2026, aceptada en la revisión 01. Codex confirmó que Hobby incluye BotID Basic y no Deep Analysis.
 
 ## D-13. Moderación
@@ -555,3 +557,22 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   - Las guías comparten la raíz con las zonas (`/vice-city`). Una prueba evita que choquen, pero ¿conviene un prefijo como `/guia/portal` antes de tener muchas?
   - Con varias categorías el mapa no abre ninguna, así que se ven los grupos de todas alrededor de las paradas. ¿Debería mostrar solo las categorías de la ruta?
   - Los pasos salen de las notas de Open GTA 6 Map. El orden, las letras y los botones se compararon con otras guías publicadas. Las que hablan del tema dicen que el orden es obligatorio, y una, que un botón equivocado obliga a empezar de nuevo. Nadie de Leonidario lo hizo en el juego.
+
+## D-30. Juego de adivinar lugares ("¿Dónde es?", `/adivina`)
+
+- Estado: en prueba en `stg` desde el 29 dic 2026, pedido por Paul. Codex no lo ha revisado. En español (`/adivina`) y en inglés (`/en/adivina`) desde el 30 dic 2026, las dos abiertas a los buscadores.
+- Decisión:
+  - Diez tandas de cinco fotos, cada una de cinco zonas distintas. Se marca el lugar en el mapa y la cercanía da los puntos. Todas están abiertas: cada persona juega las que quiera, cuando quiera.
+  - Se entra por dos pestañas en la barra, "Mapa" y "Juego". Un aviso sobre el álbum se leía como publicidad.
+  - Cada tanda tiene su ranking, que no se borra. Se guarda sin cuenta: un apodo, los intentos y un identificador al azar del navegador. Cuenta el primer resultado de cada navegador y el servidor calcula los puntos. Repetir una tanda no suma.
+  - El ranking va unido al número de la tanda: una tanda publicada no cambia de fotos ni de lugar, y las nuevas van al final.
+  - Las respuestas están solo en Firestore (`adivinaTandas/{n}`) y en `map/adivina-privado/`, fuera del repositorio. El servidor entrega primero las fotos y cada respuesta recién a cambio de un intento.
+  - Las fotos y sus posiciones son de gtadb.org (CC BY 4.0) y el arte es de Rockstar. No están en el repositorio: se publican en un proyecto propio de Cloudflare, `leonidario-adivina`, separado de las teselas para que una subida no pueda dejar el mapa sin imágenes. Sus nombres son al azar, porque el código de gtadb.org delata el lugar.
+  - No entran casas particulares (la respuesta enlaza a la dirección real) ni fotos con un letrero que nombre un lugar escrito en el mapa.
+- Privacidad (30 dic 2026, texto aprobado por Paul): la política explica qué guarda el ranking, que BotID revisa el navegador al guardar y cómo pedir que se borre un resultado. El formulario del apodo la enlaza. Sin cuenta se puede jugar a cualquier edad.
+- Idiomas, con las reglas de D-24: los textos van en `es.ts` y `en.ts`; cada respuesta lleva el nombre y el tipo de lugar en los dos idiomas; los nombres propios no se traducen y las direcciones reales quedan como vienen. Las tandas, el avance y el ranking son los mismos en los dos idiomas.
+- Borrar a alguien del ranking: `npm run remove-nickname -- --apodo X --tanda N`. Los apodos se repiten: si hay más de uno, los muestra y no borra hasta que se agregue `--puntaje`. Un respaldo no restaura el ranking, para no traer de vuelta resultados que pidieron borrar; con `--con-ranking` sí, y hay que borrarlos de nuevo.
+- Límite aceptado: sin cuenta, alguien puede ver las respuestas en una ventana de incógnito y repetir la tanda en otra, o buscar el lugar en gtadb.org.
+- Para sumar una tanda: agregarla al final de `seleccion.json`, correr `design/tools/prepare_guess_photos.py`, subir las fotos a Cloudflare y las respuestas con `npm run upload-guess-rounds`, y subir `ROUND_COUNT`.
+- Falta antes de producción: probarlo en un teléfono. Las respuestas están en `leonidario-prod` desde el 30 dic 2026.
+- Historial: el 29 dic 2026 partió con una tanda por día de calendario y las respuestas en un archivo del repositorio, que nadie había acordado publicar. El 30 dic 2026 Paul vio que con `?tanda=` se podían ver todas y pidió tandas abiertas, las respuestas en Firestore y borrar el archivo. Ese día las tandas se mezclaron de nuevo y las fotos cambiaron de nombre.

@@ -4,7 +4,8 @@
 // project (unless --desde-otro-proyecto). Production also requires --prod --confirmar leonidario-prod.
 // Before restoring with the app open to writes, close them (maintenance window, D-20).
 //
-// Documents of accounts that no longer exist in Firebase Auth (deleted) are not restored.
+// Documents of accounts that no longer exist in Firebase Auth (deleted) are not restored. Neither is the ranking of the
+// game, which could bring back results deleted on request: with --con-ranking it is, and those have to be deleted again.
 //
 // Usage: npm run restore -- --archivo ../respaldos/leonidario-dev-....json
 import { readFileSync } from 'node:fs';
@@ -12,6 +13,7 @@ import {
   accountUidsInBackup,
   validateBackup,
   withoutDeletedAccounts,
+  withoutGuessRanking,
   type BackupFile,
 } from '../src/server/backup/backup-file';
 import { countDocuments, restoreBackup } from '../src/server/backup/firestore-backup';
@@ -32,7 +34,14 @@ for (let pageStart = 0; pageStart < uidsInBackup.length; pageStart += AUTH_LOOKU
   const { users } = await auth.getUsers(uidPage.map((uid) => ({ uid })));
   for (const user of users) existingUids.add(user.uid);
 }
-const backup = withoutDeletedAccounts(backupAsRead, existingUids);
+const withoutAccounts = withoutDeletedAccounts(backupAsRead, existingUids);
+const bringsRanking = hasCliFlag('con-ranking');
+const backup = bringsRanking ? withoutAccounts : withoutGuessRanking(withoutAccounts);
+console.log(
+  bringsRanking
+    ? 'El ranking del juego vuelve como estaba: borra de nuevo los apodos que pidieron salir desde ese día.'
+    : 'El ranking del juego no se restaura. Para traerlo, agrega --con-ranking.',
+);
 if (existingUids.size < uidsInBackup.length)
   console.log(`Se saltan ${uidsInBackup.length - existingUids.size} cuentas borradas.`);
 
