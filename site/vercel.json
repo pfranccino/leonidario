@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ':(exclude)README.md' ':(exclude)tests' || exit 1",
   "headers": [
     {
       "source": "/((?!__/auth/).*)",
