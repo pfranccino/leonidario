@@ -14,6 +14,8 @@ Desde el 9 dic 2026 la página principal es el visor del prototipo migrado a Typ
 
 El trabajo va en ramas que salen de `develop` y vuelven con un PR. Lo probado en `stg.leonidario.app` pasa a `main` con un PR de `develop` a `main`. Firebase solo acepta inicios de sesión desde sus dominios autorizados, que no admiten comodines: las vistas previas de cada PR no pueden iniciar sesión, `stg` sí.
 
+Vercel no despliega si desde el último deploy de la rama solo cambió algo fuera de `site/`, este README o `tests/` (`ignoreCommand` en `vercel.json`). Compara con el último deploy exitoso, no con el commit anterior, para no perder un cambio del sitio que haya fallado al compilar. Si no puede comparar, despliega; por eso el primer push de una rama nueva siempre genera su vista previa. Para forzar un deploy, usa Redeploy en Vercel y desmarca "Use project's Ignore Build Step".
+
 ## Cuenta
 
 Inicio de sesión con Google (D-14), en ventana emergente. `src/viewer/account/account-dialog.ts` maneja el botón y el diálogo; el SDK de Firebase está aparte (`src/viewer/account/firebase-auth-client.ts`) y solo se descarga al abrir la cuenta, o en un momento libre si el navegador ya tenía sesión. Al entrar, el navegador llama a `POST /api/sesion` con el token en `Authorization`; la ruta lo verifica (con revocación) y crea `usuarios/{uid}` con `rol` y `alias` vacíos. El nombre, el correo y la foto de Google quedan solo en Firebase Auth.
