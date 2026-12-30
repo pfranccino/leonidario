@@ -34,6 +34,7 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
 | D-24 Multilenguaje | etapas 1 y 2 hechas el 21 dic 2026 (inglés en `/en`, legales traducidas); etapa 3 armada el 22 dic 2026 (notas traducidas con Claude Haiku 5.5 y caché), con 50 notas de prueba revisadas y el resto por traducir; Codex revisa el PR en hasta dos vueltas |
 | D-25 Mapa sin conexión | implementada el 23 dic 2026 en `develop`; falta probarla en un teléfono |
 | D-26 Páginas por categoría | implementada el 23 dic 2026; Codex no la ha revisado |
+| D-30 Juego de adivinar lugares | en prueba en `develop` el 29 dic 2026; no pasa a producción sin tu visto bueno |
 
 ---
 
@@ -555,3 +556,14 @@ Las marcas [verificar] señalan datos que dependen de precios, límites o térmi
   - Las guías comparten la raíz con las zonas (`/vice-city`). Una prueba evita que choquen, pero ¿conviene un prefijo como `/guia/portal` antes de tener muchas?
   - Con varias categorías el mapa no abre ninguna, así que se ven los grupos de todas alrededor de las paradas. ¿Debería mostrar solo las categorías de la ruta?
   - Los pasos salen de las notas de Open GTA 6 Map. El orden, las letras y los botones se compararon con otras guías publicadas. Las que hablan del tema dicen que el orden es obligatorio, y una, que un botón equivocado obliga a empezar de nuevo. Nadie de Leonidario lo hizo en el juego.
+
+## D-30. Juego de adivinar lugares ("¿Dónde es?", `/adivina`)
+
+- Estado: en prueba en `stg` desde el 29 dic 2026, pedido por Paul. Codex no lo ha revisado. Solo en español y con `noindex`.
+- Decisión:
+  - Cinco fotos al día, de cinco zonas distintas. Se marca el lugar en el mapa y la cercanía da los puntos. Hay 50 fotos, diez días sin repetir.
+  - Se entra por dos pestañas en la barra, "Mapa" y "Juego de hoy". Un aviso sobre el álbum se leía como publicidad.
+  - El ranking del día se guarda sin cuenta: un apodo, los intentos y un identificador al azar del navegador. El servidor calcula los puntos.
+  - Las fotos y sus posiciones son de gtadb.org (CC BY 4.0) y el arte es de Rockstar. No están en el repositorio: se publican en un proyecto propio de Cloudflare, `leonidario-adivina`, separado de las teselas para que una subida no pueda dejar el mapa sin imágenes.
+  - No entran casas particulares (la respuesta enlaza a la dirección real) ni fotos con un letrero que nombre un lugar escrito en el mapa.
+- Falta antes de producción: protección contra bots en el ranking (D-12), los apodos en la política de privacidad (D-16), probarlo en un teléfono, y decidir la versión en inglés y si se quita `noindex`.

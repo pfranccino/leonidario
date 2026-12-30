@@ -63,6 +63,7 @@
   --radio-lamina: 3px;
   --radio: 6px;
   --barra-alto: 52px;
+  --secciones-alto: 0px;
   --dur: 320ms;
   --sale: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -258,6 +259,82 @@ button {
   align-items: center;
 }
 
+/* Secciones del sitio: el mapa y el juego. En el celular son una fila propia bajo la barra; desde 680 px caben en ella. */
+.menu {
+  display: flex;
+}
+.menu-seccion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--tinta-2);
+  font-family: var(--f-cond);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.menu-seccion:hover {
+  background: var(--hoja-2);
+  color: var(--tinta);
+}
+.menu-seccion:focus-visible {
+  outline-offset: -4px;
+}
+.menu-seccion[aria-current] {
+  box-shadow: inset 0 -4px 0 var(--tinta);
+  color: var(--tinta);
+  font-weight: 900;
+}
+.menu-seccion .ico {
+  width: 20px;
+  height: 20px;
+}
+.menu-marca {
+  padding: 3px 7px 4px;
+  border-radius: var(--radio-lamina);
+  background: var(--z-vice-city);
+  color: #ffffff;
+  font-family: var(--f-texto);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: none;
+}
+.menu-marca.es-puntaje {
+  background: var(--hoja-2);
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 679px) {
+  body:has(.menu) {
+    --secciones-alto: 45px; /* 44 para el dedo y 1 de la línea */
+  }
+  .menu {
+    position: absolute;
+    inset: 100% 0 auto;
+    height: var(--secciones-alto);
+    border-bottom: 1px solid var(--linea);
+    background: var(--hoja);
+  }
+  /* La segunda es más ancha: lleva la marca. */
+  .menu-seccion {
+    flex: 1 0 auto;
+    padding: 0 10px;
+  }
+}
+@media (min-width: 680px) {
+  .menu {
+    align-self: stretch;
+    margin-left: 20px;
+  }
+  .menu-seccion {
+    padding: 0 16px;
+  }
+}
+
 /* Language switch (D-24): both languages side by side, the one being read filled in. Each link keeps the icons'
    44 px touch height; the visible chip inside it is smaller. */
 .idiomas {
@@ -377,7 +454,7 @@ button {
 
 .escenario {
   position: fixed;
-  inset: calc(var(--barra-alto) + env(safe-area-inset-top)) 0 0 0;
+  inset: calc(var(--barra-alto) + env(safe-area-inset-top) + var(--secciones-alto)) 0 0 0;
 }
 
 .mapa-marco {
@@ -445,7 +522,7 @@ button {
 .album {
   --alto-minima: 118px;
   --alto-asomada: max(320px, 46dvh);
-  --alto-abierta: calc(100dvh - var(--barra-alto) - env(safe-area-inset-top) - 16px);
+  --alto-abierta: calc(100dvh - var(--barra-alto) - env(safe-area-inset-top) - var(--secciones-alto) - 16px);
   --alto-visible: var(--alto-asomada);
   /* Por encima de los controles de Leaflet (1000) y por debajo de la barra (1200). */
   position: fixed;

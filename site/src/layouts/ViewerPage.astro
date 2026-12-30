@@ -3,6 +3,7 @@
 // the zone it opens with, the title, the description and the canonical address.
 // Static page: the HTML, JavaScript, styles, fonts, glyphs and points ship with a fingerprinted name and a one-year
 // cache (/_astro/), except this HTML, which is revalidated.
+import SectionTabs from '../components/SectionTabs.astro';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import '../styles/viewer.css';
@@ -147,6 +148,7 @@ const structuredData = {
       <a class="marca" href={localizedPath('/', locale)} aria-label={t.layout.homeLink}>
         Leonidario
       </a>
+      {locale === 'es' && <SectionTabs current="mapa" />}
       <div class="barra-acciones">
         <nav class="idiomas" aria-label={t.layout.languageMenu}>
           {LOCALES.map((language) => (
