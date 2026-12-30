@@ -52,8 +52,8 @@ const CONTACT_EMAIL = 'paul.ayala023@gmail.com';
     </li>
     <li>
       <strong>Technical logs.</strong> Like any site, the servers that publish it (Vercel for the pages and Cloudflare
-      for the map images) log each request: IP address, browser and page requested. We use them only to keep the site
-      working and to detect abuse, and the providers keep them for a short time.
+      for the map and game images) log each request: IP address, browser and page requested. We use them only to keep
+      the site working and to detect abuse, and the providers keep them for a short time.
     </li>
     <li>
       <strong>Visit statistics.</strong> We use Vercel Web Analytics, which counts visits without cookies and without
@@ -64,6 +64,28 @@ const CONTACT_EMAIL = 'paul.ayala023@gmail.com';
   <p>
     The site does not use cookies of its own. If you sign in with Google, the Google window uses Google’s cookies, under
     its own rules.
+  </p>
+
+  <h2>If you play ¿Dónde es?</h2>
+  <p>
+    You can play this game, which is only in Spanish, without giving us any data. What you have played is stored in your
+    browser. Each time you mark a place on the map, the site sends us that mark to give you the answer, but we do not
+    store it.
+  </p>
+  <p>Entering the ranking is optional. If you write a nickname and tap Entrar, you allow us to store:</p>
+  <ul>
+    <li>
+      <strong>Your nickname and your score.</strong> They are public: anyone who opens the ranking of that round can see
+      them. Choose a nickname that does not say who you are.
+    </li>
+    <li>
+      <strong>The places you marked, the date and a random code from your browser.</strong> They are used to work out
+      the score and to count one result per browser. We do not show them or link them to your account, if you have one.
+    </li>
+  </ul>
+  <p>
+    We store it in Cloud Firestore (Google). At that moment, Vercel BotID checks technical data of your browser and of
+    the request, to make sure it is not sent by an automated program.
   </p>
 
   <h2>If you sign in with your Google account</h2>
@@ -130,6 +152,10 @@ const CONTACT_EMAIL = 'paul.ayala023@gmail.com';
   <ul>
     <li>Your account data and your progress, while the account exists.</li>
     <li>
+      Your result in the game’s ranking, while the ranking exists or until you ask us to delete it. Deleting your
+      account does not delete it, because they are not linked.
+    </li>
+    <li>
       When you delete your account, it is blocked immediately and we remove your Firebase Authentication user (with your
       email, name and photo), your progress and your record in the database, including the record of the terms you
       accepted. If something fails halfway, the account stays blocked and we finish the deletion later. If we ever
@@ -149,13 +175,14 @@ const CONTACT_EMAIL = 'paul.ayala023@gmail.com';
     You can ask us for access to your data, a copy, to correct it or to delete it, and you can object to its use. To
     delete everything in your account you do not need to write to us: sign in, open your account window (the person icon
     at the top right) and tap <strong>Delete my account</strong>. For anything else, write to{' '}
-    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we will answer within 30 days.
+    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we will answer within 30 days. If you want to leave the
+    game’s ranking, tell us your nickname, the round and the score.
   </p>
 
   <h2>Minimum age</h2>
   <p>
-    You must be at least 14 years old to create an account. If you are younger, you can use the map without an account:
-    your progress stays in your browser.
+    You must be at least 14 years old to create an account. If you are younger, you can use the map and play without an
+    account: your progress stays in your browser.
   </p>
 
   <h2>Changes</h2>

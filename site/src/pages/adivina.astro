@@ -232,7 +232,12 @@ const ROUNDS = Array.from({ length: ROUND_COUNT }, (_, index) => index + 1);
                     Entrar
                   </button>
                 </div>
-                <p id="adivina-apodo-nota">Lo verá todo el mundo junto a tu puntaje. No uses tu nombre completo.</p>
+                <p id="adivina-apodo-nota">
+                  Lo verá todo el mundo junto a tu puntaje. No uses tu nombre completo.{' '}
+                  <a href="/privacidad" target="_blank">
+                    Política de privacidad
+                  </a>
+                </p>
                 <p class="adivina-apodo-error" id="adivina-apodo-error" role="alert"></p>
               </form>
               <p class="adivina-puesto" id="adivina-puesto" role="status"></p>
