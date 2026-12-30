@@ -58,6 +58,20 @@ describe('readCachedRanking', () => {
 });
 
 describe('removeNickname', () => {
+  it('works with the connection of the scripts, which reads integers as BigInt', async () => {
+    const scripts = getFirestore(initializeApp({ projectId: 'demo-leonidario' }, 'emulator-guess-ranking-scripts'));
+    scripts.settings({ useBigInt: true });
+    await submitResult(firestore, 1, player(1), { apodo: 'Ana', puntos: 300 }, guesses);
+    await submitResult(firestore, 1, player(2), { apodo: 'Ana', puntos: 200 }, guesses);
+    await submitResult(firestore, 1, player(3), { apodo: 'Beto', puntos: 100 }, guesses);
+    expect(await findNickname(scripts, 1, 'Ana')).toContainEqual(expect.objectContaining({ puntos: 300 }));
+    expect(await removeNickname(scripts, 1, 'Ana', 300)).toBe(1);
+    expect(await readRanking(firestore, 1)).toEqual([
+      { apodo: 'Ana', puntos: 200 },
+      { apodo: 'Beto', puntos: 100 },
+    ]);
+  });
+
   it('with a score, leaves whoever has the same nickname', async () => {
     await submitResult(firestore, 1, player(1), { apodo: 'Ana', puntos: 300 }, guesses);
     await submitResult(firestore, 1, player(2), { apodo: 'Ana', puntos: 200 }, guesses);

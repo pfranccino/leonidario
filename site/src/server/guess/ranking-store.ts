@@ -73,7 +73,8 @@ export interface NicknameResult {
   creado: Date;
 }
 
-const pointsOf = (result: QueryDocumentSnapshot): number => result.get('puntos') as number;
+/** The scripts read integers as BigInt (firebase-cli-connection.ts). */
+const pointsOf = (result: QueryDocumentSnapshot): number => Number(result.get('puntos'));
 const createdOf = (result: QueryDocumentSnapshot): Timestamp => result.get('creado') as Timestamp;
 
 /** The results of a round with that nickname: it is not unique, so they can belong to different people. */
