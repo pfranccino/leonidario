@@ -266,6 +266,15 @@ const structuredData = {
             <ol class="faltan-lista cargando" id="faltan-lista"></ol>
           </section>
 
+          <!-- The guessing game is only in Spanish for now. -->
+          {locale === 'es' && (
+            <a class="entrada-juego" href="/adivina">
+              <strong>¿Dónde es?</strong>
+              <span>Adivina el lugar de cinco fotos</span>
+              <Fragment set:html={renderIcon('map-pin')} />
+            </a>
+          )}
+
           <nav class="zonas" id="zonas" aria-label={t.layout.zonesLabel} tabindex="-1">
             <!-- Links to each region's page, already in the HTML; the viewer rebuilds them with the progress. -->
             <ul class="zonas-lista" id="zonas-lista">

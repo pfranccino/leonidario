@@ -670,6 +670,7 @@ button {
   padding: 8px 16px calc(24px + env(safe-area-inset-bottom) + var(--alto-abierta) - var(--alto-visible));
 }
 /* Con una ficha abierta, las pestañas, los filtros y la tira de pendientes no aportan y la banda se reduce a una línea. */
+.pagina.con-ficha .entrada-juego,
 .pagina.con-ficha .zonas,
 .pagina.con-ficha .filtros,
 .pagina.con-ficha .faltan {
@@ -687,6 +688,36 @@ button {
   justify-content: space-between;
   gap: 12px;
   padding: 0 16px;
+}
+/* Entrada al juego de las fotos (/adivina): una lámina pegada del ancho de la página, con el color de donde estás. */
+.entrada-juego {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: 0 0 12px;
+  padding: 0 12px;
+  border-radius: var(--radio-lamina);
+  background: var(--z);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.entrada-juego:hover {
+  background: color-mix(in srgb, var(--z) 86%, #000000);
+}
+.entrada-juego strong {
+  flex: none;
+  font-family: var(--f-cond);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.entrada-juego .ico {
+  margin-left: auto;
 }
 /* La tira se desliza de borde a borde, pero arranca y termina con el margen de la página. */
 .faltan-lista {

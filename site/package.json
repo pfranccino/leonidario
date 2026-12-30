@@ -19,6 +19,7 @@
     "backup": "tsx --env-file=.env.local scripts/backup-firestore.ts",
     "restore": "tsx --env-file=.env.local scripts/restore-firestore.ts",
     "rehearse-backup": "tsx --env-file=.env.local scripts/rehearse-backup.ts",
+    "remove-nickname": "tsx --env-file=.env.local scripts/remove-guess-nickname.ts",
     "finish-deletions": "tsx --env-file=.env.local scripts/finish-account-deletions.ts"
   },
   "dependencies": {

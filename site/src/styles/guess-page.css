@@ -1,0 +1,617 @@
+/* ¿Dónde es? (/adivina): la barra, la banda, las láminas, los botones y el mapa son los del visor (viewer.css). Aquí solo
+   se ubican. La foto es una lámina y cada respuesta la pega en su casillero con el color de su zona, que aparece recién
+   con la respuesta: antes la delataría. */
+.adivina {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+.adivina p,
+.adivina ol,
+.adivina dl,
+.adivina dd {
+  margin: 0;
+  padding: 0;
+}
+.adivina ol {
+  list-style: none;
+}
+.adivina [hidden] {
+  display: none !important;
+}
+.adivina-enlace-barra {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Qué se ve en cada momento */
+.adivina[data-fase='portada'] {
+  display: block;
+  overflow-y: auto;
+}
+.adivina:not([data-fase='portada']) .adivina-portada,
+.adivina[data-fase='portada'] .mapa-marco,
+.adivina[data-fase='portada'] .adivina-hoja,
+.adivina:not([data-fase='jugando']) .adivina-solo-jugando,
+.adivina:not([data-fase='respuesta']) .adivina-solo-respuesta,
+.adivina:not([data-fase='final']) .adivina-solo-final,
+.adivina[data-fase='respuesta'] .adivina-foto,
+.adivina[data-fase='final'] :is(.adivina-foto, .adivina-casillas) {
+  display: none;
+}
+
+/* Portada */
+.adivina-portada {
+  display: grid;
+  gap: 24px;
+  align-content: center;
+  min-height: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+}
+.adivina-titulo {
+  margin: 0;
+  font-family: var(--f-cond);
+  font-size: clamp(72px, 23vw, 128px);
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.adivina-titulo span {
+  color: var(--zt);
+}
+.adivina-portada .adivina-bajada {
+  margin-top: 12px;
+  max-width: 24em;
+  font-size: 20px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.adivina-collage {
+  position: relative;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  aspect-ratio: 16 / 11;
+}
+.adivina-collage span {
+  position: absolute;
+  width: 74%;
+  padding: 6px;
+  border-radius: var(--radio-lamina);
+  background: #ffffff;
+  box-shadow: var(--sombra-lamina);
+}
+.adivina-collage img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.adivina-collage span:nth-child(1) {
+  z-index: 2;
+  top: 16%;
+  left: 3%;
+  rotate: -3deg;
+}
+.adivina-collage span:nth-child(2) {
+  z-index: 3;
+  right: 1%;
+  bottom: 1%;
+  width: 44%;
+  rotate: 4deg;
+}
+.adivina-collage span:nth-child(3) {
+  top: 3%;
+  right: 2%;
+  width: 62%;
+  rotate: 5deg;
+}
+.adivina-entrada {
+  display: grid;
+  gap: 10px;
+}
+.adivina .adivina-creditos {
+  margin-top: 6px;
+  color: var(--tinta-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* El mapa y, bajo él, la hoja con la foto. La foto se monta sobre el borde del mapa. */
+.adivina .mapa-marco {
+  position: relative;
+  inset: auto;
+  min-height: 0;
+}
+.adivina-hoja {
+  position: relative;
+  z-index: 1100;
+  min-height: 0;
+  background: var(--hoja);
+  box-shadow: var(--sombra-hoja);
+}
+.adivina-hoja .banda {
+  padding-top: 12px;
+  border-radius: 0;
+}
+.adivina-cuerpo {
+  display: grid;
+  gap: 14px;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+}
+.adivina-foto {
+  margin-top: -52px;
+  padding: 6px;
+  border-radius: var(--radio-lamina);
+  background: #ffffff;
+  box-shadow: var(--sombra-lamina);
+  rotate: -1deg;
+}
+.adivina-foto button:not(.boton) {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--hoja-2);
+  cursor: zoom-in;
+}
+.adivina-foto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 34dvh;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.adivina-foto-error {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  aspect-ratio: 16 / 9;
+  max-height: 34dvh;
+  background: var(--hoja-2);
+}
+.adivina-accion {
+  display: grid;
+  align-items: center;
+  min-height: 48px;
+}
+.adivina-accion p {
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Casilleros */
+.adivina-casillas {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.adivina-casillas .lamina {
+  grid-template-rows: 1fr;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+}
+.adivina-casillas [aria-current] .lamina {
+  border: 2px solid var(--tinta);
+  background: var(--hoja);
+  color: var(--tinta);
+}
+.adivina-casillas .lamina.es-pegada {
+  padding: 2px;
+  border-width: 2px;
+}
+.adivina-casillas img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.adivina-casillas li:nth-child(even),
+.adivina-album li:nth-child(even) {
+  --giro: 1.2deg;
+}
+
+/* Respuesta */
+.adivina-distancia span {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.adivina-distancia b {
+  font-family: var(--f-cond);
+  font-size: 64px;
+  font-weight: 900;
+  line-height: 0.88;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.adivina-unidad {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--f-texto);
+  font-size: 15px;
+  font-weight: 600;
+}
+.adivina .adivina-lugar {
+  color: var(--tinta-2);
+  font-size: 15px;
+  font-weight: 600;
+}
+.adivina .adivina-datos {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+  margin-top: 4px;
+}
+.adivina-datos dt {
+  color: var(--tinta-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+.adivina-datos a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Final: láminas y ranking */
+.adivina-solo-final .contador-total {
+  margin-left: 6px;
+}
+.adivina[data-fase='final'] {
+  grid-template-rows: minmax(150px, 30%) minmax(0, 1fr);
+}
+.adivina[data-fase='final'] .adivina-hoja {
+  overflow-y: auto;
+}
+.adivina-solo-final .zona-nombre:focus-visible,
+.adivina-solo-final .zona-nombre:focus {
+  outline: none;
+}
+.adivina-final,
+.adivina-final > [role='tabpanel'] {
+  display: grid;
+  gap: 14px;
+}
+.adivina-pestanas {
+  display: flex;
+  gap: 6px;
+}
+.adivina-pestanas .zona-tab {
+  padding: 0 14px;
+}
+.adivina-pestanas .zona-tab::before {
+  display: none;
+}
+.adivina-pestanas .zona-tab[aria-selected='true'] {
+  background: var(--z);
+  color: #ffffff;
+}
+.adivina-album {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.adivina-album li:first-child {
+  grid-column: 1 / -1;
+}
+.adivina-album .lamina {
+  grid-template-rows: auto auto auto;
+  aspect-ratio: auto;
+  padding: 4px 4px 8px;
+  --giro: -0.6deg;
+}
+.adivina-album li:nth-child(even) .lamina {
+  --giro: 0.7deg;
+}
+.adivina-album img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.adivina-album li:first-child img {
+  aspect-ratio: 5 / 2;
+}
+.adivina-album .lamina-num {
+  padding: 8px 4px 0;
+  font-size: 28px;
+  text-transform: uppercase;
+}
+.adivina-album .lamina-nombre {
+  padding: 0 4px;
+  font-size: 14px;
+}
+.adivina-ancho {
+  width: 100%;
+}
+.adivina-otra a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+.adivina-apodo > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.adivina-apodo .campo-etiqueta {
+  margin-top: 0;
+}
+.adivina-apodo .boton {
+  min-height: 50px;
+}
+.adivina-apodo p {
+  margin-top: 6px;
+  color: var(--tinta-2);
+  font-size: 14px;
+}
+.adivina-apodo .adivina-apodo-error,
+.adivina-puesto {
+  color: var(--tinta);
+  font-weight: 700;
+}
+.adivina-apodo p:empty,
+.adivina-puesto:empty,
+.adivina-ranking:empty {
+  display: none;
+}
+.adivina-ranking li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--linea);
+}
+.adivina-ranking li[aria-current] {
+  border-color: transparent;
+  border-radius: var(--radio-lamina);
+  background: var(--z);
+  color: #ffffff;
+}
+.adivina-ranking b {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adivina-ranking span {
+  font-family: var(--f-cond);
+  font-size: 23px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.adivina-ranking-estado {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+/* Mapa */
+.adivina[data-fase='jugando'] .mapa {
+  cursor: crosshair;
+}
+.adivina .leaflet-control-container {
+  visibility: visible;
+}
+.de-lejos .rotulo.de-cerca,
+.adivina[data-fase='final'] .rotulo {
+  display: none;
+}
+.adivina-pin > span {
+  position: absolute;
+  bottom: 7px;
+  left: 0;
+  translate: -50% 0;
+}
+.adivina-pin > span::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: 7px solid transparent;
+  border-top-color: #ffffff;
+  border-bottom: 0;
+  translate: -50% 0;
+}
+.adivina-pin .lamina--mini.es-pegada {
+  width: max-content;
+  min-width: 32px;
+  height: 32px;
+  transform: none;
+  animation: adivina-cae 260ms var(--sale);
+}
+.adivina-pin-tuyo .lamina--mini.es-pegada {
+  background: #14181c;
+  font-family: var(--f-cond);
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.adivina-pin-lugar .lamina--mini.es-pegada {
+  width: 78px;
+  height: 58px;
+  padding: 3px;
+  animation: adivina-cae 420ms 500ms var(--sale) backwards;
+}
+/* Leaflet le devuelve su tamaño original a toda imagen puesta en un pin: hay que ganarle a esa regla. */
+.leaflet-container .leaflet-marker-pane .adivina-pin img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.adivina[data-fase='final'] .adivina-pin-lugar .lamina--mini.es-pegada {
+  width: 44px;
+  height: 34px;
+  padding: 2px;
+}
+.adivina[data-fase='final'] .adivina-pin-tuyo .lamina--mini.es-pegada {
+  min-width: 14px;
+  width: 14px;
+  height: 14px;
+  font-size: 0;
+}
+.adivina-linea {
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-opacity: 1;
+  filter: drop-shadow(0 0 2px rgb(10 12 14 / 0.9));
+}
+@keyframes adivina-cae {
+  from {
+    opacity: 0;
+    translate: 0 -22px;
+  }
+}
+
+/* Foto ampliada */
+.adivina-ampliada {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #0a0c0e;
+}
+.adivina-ampliada > div {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+}
+.adivina-ampliada img {
+  height: 100%;
+  max-width: none;
+  margin: auto;
+}
+.adivina-ampliada .boton {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 16px;
+}
+.aviso-toast {
+  bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+/* Tablet vertical: la foto a un lado y la acción al otro, bajo el mapa */
+@media (min-width: 600px) and (max-width: 959px) and (min-height: 601px) {
+  .adivina-portada {
+    justify-content: center;
+    grid-template-columns: min(100%, 560px);
+  }
+  .adivina-casillas {
+    max-width: 420px;
+  }
+  .adivina[data-fase='jugando'] .adivina-cuerpo {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    align-content: start;
+    column-gap: 24px;
+    padding: 20px 24px;
+  }
+  .adivina-foto {
+    grid-row: span 3;
+  }
+  .adivina-album {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .adivina-album li {
+    grid-column: span 2;
+  }
+  .adivina-album li:first-child,
+  .adivina-album li:nth-child(2) {
+    grid-column: span 3;
+  }
+  .adivina-album li:first-child img {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* Escritorio y celular acostado: el álbum a la izquierda y el mapa a la derecha, como en el visor */
+@media (min-width: 960px), (orientation: landscape) and (max-height: 600px) and (min-width: 600px) {
+  .adivina,
+  .adivina[data-fase='final'] {
+    grid-template: minmax(0, 1fr) / clamp(300px, 40vw, 440px) minmax(0, 1fr);
+  }
+  .adivina-hoja {
+    grid-area: 1 / 1;
+    border-right: 1px solid var(--linea);
+    box-shadow: none;
+    overflow-y: auto;
+  }
+  .adivina-hoja .banda {
+    padding-top: 18px;
+  }
+  .adivina-foto {
+    margin-top: 4px;
+  }
+  .adivina[data-fase='respuesta'] .adivina-foto {
+    display: block;
+  }
+  .adivina-foto img {
+    max-height: none;
+  }
+  .adivina-accion p {
+    text-align: left;
+  }
+  .adivina-portada {
+    grid-template: auto auto / minmax(0, 5fr) minmax(0, 6fr);
+    gap: 28px 56px;
+    padding-inline: 40px;
+  }
+  .adivina-presenta {
+    align-self: end;
+  }
+  .adivina-titulo {
+    font-size: clamp(64px, 10.5vw, 132px);
+  }
+  .adivina-collage {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    width: 100%;
+    max-width: none;
+  }
+  .adivina-entrada {
+    align-self: start;
+    max-width: 360px;
+  }
+  .adivina-ampliada img {
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+  }
+}
+
+/* Celular acostado: la foto ya se vio; la respuesta y el botón tienen que caber sin deslizar */
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 600px) and (max-width: 959px) {
+  .adivina[data-fase='respuesta'] .adivina-foto,
+  .adivina[data-fase='respuesta'] .adivina-casillas {
+    display: none;
+  }
+  .adivina-hoja .banda {
+    padding-top: 8px;
+  }
+  .adivina-distancia b {
+    font-size: 48px;
+  }
+  .adivina-cuerpo {
+    gap: 10px;
+    padding-block: 10px;
+  }
+}

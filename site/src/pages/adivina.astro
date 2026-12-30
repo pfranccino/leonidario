@@ -1,0 +1,253 @@
+---
+// Guessing game (/adivina): where in Leonida was this photo taken. It uses the viewer's bar, band, stickers, buttons and
+// map (viewer.css); guess-page.css only places them. Only in Spanish, out of the sitemap and with noindex until it is
+// approved. Its photos are not in the repository (design/tools/prepare_guess_photos.py).
+import 'leaflet/dist/leaflet.css';
+import '../styles/viewer.css';
+import '../styles/guess-page.css';
+import bodyFontUrl from '../fonts/sofia-sans-v20-latin.woff2?url';
+import headingFontUrl from '../fonts/sofia-sans-extra-condensed-v6-latin.woff2?url';
+import { NICKNAME_MAX_LENGTH } from '../domain/guess/nickname';
+import { messagesFor } from '../i18n';
+import { TILES_BASE_URL } from '../viewer/data/tiles-inventory';
+import { renderIcon } from '../viewer/ui/icons';
+
+export const prerender = true;
+
+const t = messagesFor('es');
+const SLOTS = [1, 2, 3, 4, 5];
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>¿Dónde es? Adivina el lugar de GTA 6 | Leonidario</title>
+    <meta
+      name="description"
+      content="Cinco fotos de GTA 6 al día: marca en el mapa de Leonida dónde está cada lugar."
+    />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png" />
+    <script is:inline src="/boot/apply-saved-theme.js"></script>
+    <link rel="preload" href={bodyFontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={headingFontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href={new URL(TILES_BASE_URL).origin} />
+  </head>
+  <body>
+    <header class="barra">
+      <a class="marca" href="/" aria-label={t.layout.homeLink}>
+        Leonidario
+      </a>
+      <div class="barra-acciones">
+        <a class="adivina-enlace-barra" href="/">
+          Ver el mapa
+        </a>
+        <button class="boton-icono" type="button" id="boton-tema" aria-label={t.layout.switchToDark}>
+          <Fragment set:html={renderIcon('moon')} />
+        </button>
+      </div>
+    </header>
+
+    <main class="escenario adivina" id="adivina" data-fase="portada">
+      <section class="adivina-portada" aria-labelledby="adivina-titulo">
+        <div class="adivina-presenta">
+          <h1 class="adivina-titulo" id="adivina-titulo">
+            <span>¿</span>Dónde es<span>?</span>
+          </h1>
+          <p class="adivina-bajada">Cinco fotos de GTA 6. Marca en el mapa dónde está cada una.</p>
+        </div>
+        <div class="adivina-collage" id="adivina-collage" aria-hidden="true"></div>
+        <div class="adivina-entrada">
+          <button class="boton boton-principal" type="button" id="adivina-empezar">
+            Jugar las de hoy
+          </button>
+          <button class="boton boton-secundario" type="button" id="adivina-ver-ranking">
+            Ver el ranking
+          </button>
+          <p class="adivina-creditos">
+            Fotos, posiciones y mapa:{' '}
+            <a href="https://map.gtadb.org" target="_blank" rel="noopener">
+              gtadb.org
+            </a>{' '}
+            (CC BY 4.0). Las imágenes del juego son de Rockstar Games. Leonidario es un sitio de fans, sin relación con
+            Rockstar ni Take-Two.
+          </p>
+        </div>
+      </section>
+
+      <div class="mapa-marco">
+        <div
+          class="mapa mapa--rotulos-1"
+          id="adivina-mapa"
+          role="application"
+          aria-label="Mapa de Leonida. Muévelo con las flechas y deja el pin en el centro con Enter."
+        ></div>
+      </div>
+
+      <section class="adivina-hoja" id="adivina-hoja" aria-label="Juego">
+        <header class="banda adivina-solo-respuesta" role="status">
+          <div class="banda-fila">
+            <p class="adivina-distancia">
+              <span>Quedaste a</span>
+              <b id="adivina-distancia"></b>
+            </p>
+            <p class="contador">
+              <span class="contador-num" id="adivina-ganados"></span>
+              <span class="adivina-unidad">puntos</span>
+            </p>
+          </div>
+        </header>
+        <header class="banda adivina-solo-final">
+          <div class="banda-fila">
+            <h2 class="zona-nombre" id="adivina-final-titulo" tabindex="-1"></h2>
+            <p class="contador" id="adivina-marcador-final">
+              <span class="contador-num" id="adivina-total"></span>
+              <span class="contador-total">de 25.000</span>
+            </p>
+          </div>
+        </header>
+
+        <div class="adivina-cuerpo">
+          <div class="adivina-foto" id="adivina-lamina">
+            <button type="button" id="adivina-ampliar" aria-label="Ampliar la foto">
+              <img id="adivina-foto" alt="" decoding="async" />
+            </button>
+            <div class="adivina-foto-error" id="adivina-foto-error" hidden>
+              <p>La foto no cargó.</p>
+              <button class="boton boton-secundario" type="button" id="adivina-reintentar">
+                Volver a intentar
+              </button>
+            </div>
+          </div>
+
+          <div class="adivina-solo-respuesta">
+            <h2 class="ficha-nombre" id="adivina-nombre" tabindex="-1"></h2>
+            <p class="adivina-lugar" id="adivina-lugar"></p>
+            <dl class="adivina-datos">
+              <dt>En la vida real</dt>
+              <dd>
+                <a id="adivina-real" target="_blank" rel="noopener"></a>
+              </dd>
+              <dt>Cerca de ahí</dt>
+              <dd>
+                <a id="adivina-cerca" target="_blank"></a>
+              </dd>
+            </dl>
+          </div>
+
+          <ol class="adivina-casillas" id="adivina-casillas" aria-label="Fotos de hoy">
+            {SLOTS.map((number) => (
+              <li>
+                <span class="lamina">
+                  <span class="lamina-num">{number}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="adivina-solo-jugando adivina-accion">
+            <p id="adivina-pista">Toca el mapa donde crees que está</p>
+            <button class="boton boton-principal" type="button" id="adivina-confirmar" hidden>
+              Es aquí
+            </button>
+          </div>
+          <button class="boton boton-principal adivina-solo-respuesta" type="button" id="adivina-siguiente">
+            Siguiente foto
+          </button>
+
+          <div class="adivina-solo-final adivina-final">
+            <div class="adivina-pestanas" id="adivina-pestanas" role="tablist" aria-label="Resultado de hoy">
+              <button
+                class="zona-tab"
+                type="button"
+                role="tab"
+                id="adivina-tab-laminas"
+                aria-controls="adivina-panel-laminas"
+              >
+                Mis láminas
+              </button>
+              <button
+                class="zona-tab"
+                type="button"
+                role="tab"
+                id="adivina-tab-ranking"
+                aria-controls="adivina-panel-ranking"
+              >
+                Ranking
+              </button>
+            </div>
+
+            <div id="adivina-panel-laminas" role="tabpanel" aria-labelledby="adivina-tab-laminas">
+              <ol class="adivina-album" id="adivina-album"></ol>
+              <button class="boton boton-principal adivina-ancho" type="button" id="adivina-compartir">
+                <Fragment set:html={renderIcon('share-network')} />
+                Compartir resultado
+              </button>
+              <p class="adivina-otra">
+                <a id="adivina-otra">Practicar con otras cinco</a>
+              </p>
+            </div>
+
+            <div id="adivina-panel-ranking" role="tabpanel" aria-labelledby="adivina-tab-ranking" hidden>
+              <form class="adivina-apodo" id="adivina-apodo-form" hidden>
+                <label class="campo-etiqueta" for="adivina-apodo">
+                  Tu apodo
+                </label>
+                <div>
+                  <input
+                    class="campo"
+                    id="adivina-apodo"
+                    name="apodo"
+                    maxlength={NICKNAME_MAX_LENGTH}
+                    autocomplete="nickname"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    required
+                    aria-describedby="adivina-apodo-nota"
+                  />
+                  <button class="boton boton-principal" type="submit" id="adivina-apodo-enviar">
+                    Entrar
+                  </button>
+                </div>
+                <p id="adivina-apodo-nota">Lo verá todo el mundo junto a tu puntaje. No uses tu nombre completo.</p>
+                <p class="adivina-apodo-error" id="adivina-apodo-error" role="alert"></p>
+              </form>
+              <p class="adivina-puesto" id="adivina-puesto" role="status"></p>
+              <ol class="adivina-ranking" id="adivina-ranking"></ol>
+              <div class="adivina-ranking-estado" id="adivina-ranking-estado" hidden>
+                <p id="adivina-ranking-mensaje"></p>
+                <button class="boton boton-secundario" type="button" id="adivina-ranking-reintentar">
+                  Volver a intentar
+                </button>
+              </div>
+              <button class="boton boton-principal adivina-ancho" type="button" id="adivina-jugar-ranking" hidden>
+                Jugar las de hoy
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="aviso-toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog class="adivina-ampliada" id="adivina-ampliada" aria-label="Foto ampliada">
+      <div id="adivina-ampliada-marco">
+        <img id="adivina-foto-grande" alt="" />
+      </div>
+      <button class="boton boton-secundario" type="button">
+        Cerrar
+      </button>
+    </dialog>
+
+    <script>
+      import '../guess-page/guess-game';
+    </script>
+  </body>
+</html>

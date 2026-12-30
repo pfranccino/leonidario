@@ -1,0 +1,392 @@
+{
+  "rotulos": [
+    [
+      "Vice City",
+      -230.24,
+      239.19
+    ],
+    [
+      "Vice Beach",
+      -227.04,
+      278.58
+    ],
+    [
+      "Gloriana Key",
+      -279.17,
+      260.36
+    ],
+    [
+      "Hamlet",
+      -318.13,
+      179.79
+    ],
+    [
+      "Capri",
+      -242.67,
+      84.68
+    ],
+    [
+      "Key Lento",
+      -383.42,
+      191.03
+    ],
+    [
+      "Watson Bay",
+      -324.6,
+      134.79
+    ],
+    [
+      "Port Gellhorn",
+      -150.34,
+      96.56
+    ],
+    [
+      "Ambrosia",
+      -151.07,
+      175.76
+    ],
+    [
+      "Waning Sands",
+      -155.87,
+      238.62
+    ]
+  ],
+  "tandas": [
+    [
+      {
+        "id": "L2566",
+        "nombre": "Little Cuba Cigar Shop",
+        "lugar": "Little Cuba, Vice City",
+        "zona": "vice-city",
+        "posicion": [
+          -242.01,
+          218.489
+        ],
+        "real": "1501 SW 8th St, Miami, Florida",
+        "realPosicion": [
+          25.7658681,
+          -80.21959939999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "vehicle-spawn-503",
+          "tipo": "Vehículo destacado",
+          "metros": 26
+        }
+      },
+      {
+        "id": "L2942",
+        "nombre": "Faro",
+        "lugar": "Bonanza",
+        "zona": "mount-kalaga",
+        "posicion": [
+          -50.68,
+          155.279
+        ],
+        "real": "Cockspur Island Lighthouse, Savannah, Georgia",
+        "realPosicion": [
+          32.0227279,
+          -80.8800578
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "clothing-pickups-066",
+          "tipo": "Ropa para recoger",
+          "metros": 9
+        }
+      },
+      {
+        "id": "L3920",
+        "nombre": "Moorings Restaurant",
+        "lugar": "Southwind",
+        "zona": "leonida-keys",
+        "posicion": [
+          -393.726,
+          104.384
+        ],
+        "real": "139 Seaside Ave, Key Largo, Florida",
+        "realPosicion": [
+          25.0404378,
+          -80.49248659999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "card-backyard-wrestling-003",
+          "tipo": "Carta: Backyard Wrestling",
+          "metros": 2
+        }
+      },
+      {
+        "id": "L1977",
+        "nombre": "Coral Wharf Hotel & Marina",
+        "lugar": "Catalan Blvd, Waning Sands",
+        "zona": "ambrosia",
+        "posicion": [
+          -167.525,
+          252.899
+        ],
+        "real": "2301 SE 17th St, Fort Lauderdale, Florida",
+        "realPosicion": [
+          26.1017103,
+          -80.115931
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-789",
+          "tipo": "Caja amarilla de botín",
+          "metros": 198
+        }
+      },
+      {
+        "id": "L4366",
+        "nombre": "Hardin Building",
+        "lugar": "Capri",
+        "zona": "port-gellhorn",
+        "posicion": [
+          -239.803,
+          89.723
+        ],
+        "real": "110 Circle Park Dr, Sebring, Florida",
+        "realPosicion": [
+          27.4961385,
+          -81.4407789
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "card-vice-city-flamingos-011",
+          "tipo": "Carta: Vice City Flamingos",
+          "metros": 10
+        }
+      }
+    ],
+    [
+      {
+        "id": "L203",
+        "nombre": "Badger Data Center",
+        "lugar": "Downtown, Vice City",
+        "zona": "vice-city",
+        "posicion": [
+          -237.263,
+          227.947
+        ],
+        "real": "NAP of the Americas, 50 NE 9th St, Miami, Florida",
+        "realPosicion": [
+          25.7819303,
+          -80.1930972
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "card-vice-city-club-de-futbol-022",
+          "tipo": "Carta: Vice City Club De Futbol",
+          "metros": 10
+        }
+      },
+      {
+        "id": "L1999",
+        "nombre": "Carter Mining Co.",
+        "lugar": "Bonanza",
+        "zona": "mount-kalaga",
+        "posicion": [
+          -51.286,
+          157.439
+        ],
+        "real": "Southern Harbor Marina, 1133 Co Rd 294, Lanett, Alabama",
+        "realPosicion": [
+          32.9498749,
+          -85.20271509999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "clothing-pickups-066",
+          "tipo": "Ropa para recoger",
+          "metros": 107
+        }
+      },
+      {
+        "id": "L261",
+        "nombre": "Eager Beaver",
+        "lugar": "Hamlet",
+        "zona": "grassrivers",
+        "posicion": [
+          -330.516,
+          187.484
+        ],
+        "real": "225 SW 2nd Ave Building 1, Homestead, Florida",
+        "realPosicion": [
+          25.4672421,
+          -80.48027119999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-010",
+          "tipo": "Caja amarilla de botín",
+          "metros": 78
+        }
+      },
+      {
+        "id": "L592",
+        "nombre": "Key Lento Eating-Totally Amped",
+        "lugar": "Key Lento",
+        "zona": "leonida-keys",
+        "posicion": [
+          -395.297,
+          173.739
+        ],
+        "real": "82758 Overseas Hwy, Islamorada, Florida",
+        "realPosicion": [
+          24.9276852,
+          -80.6246692
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-163",
+          "tipo": "Caja amarilla de botín",
+          "metros": 17
+        }
+      },
+      {
+        "id": "L3859",
+        "nombre": "Genesis Motel",
+        "lugar": "Discovery St, Belville",
+        "zona": "ambrosia",
+        "posicion": [
+          -182.028,
+          209.67
+        ],
+        "real": "2829 E Silver Springs Blvd, Ocala, Florida",
+        "realPosicion": [
+          29.1909711,
+          -82.097702
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-555",
+          "tipo": "Caja amarilla de botín",
+          "metros": 19
+        }
+      }
+    ],
+    [
+      {
+        "id": "L2632",
+        "nombre": "Cash Grab",
+        "lugar": "Stockyard, Vice City",
+        "zona": "vice-city",
+        "posicion": [
+          -202.356,
+          238.407
+        ],
+        "real": "2660 NW 3rd Ave, Miami, Florida",
+        "realPosicion": [
+          25.8018869,
+          -80.201273
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "vehicle-spawn-497",
+          "tipo": "Vehículo destacado",
+          "metros": 31
+        }
+      },
+      {
+        "id": "L5380",
+        "nombre": "Tallaloko Lakeside Resort",
+        "lugar": "Lummox County",
+        "zona": "mount-kalaga",
+        "posicion": [
+          -80.923,
+          199.51
+        ],
+        "real": "1 Sporting Club Dr, White Sulphur Springs, Virginia Occidental",
+        "realPosicion": [
+          37.7756095,
+          -80.3257512
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "standout-vehicle-008",
+          "tipo": "Vehículo destacado",
+          "metros": 46
+        }
+      },
+      {
+        "id": "L780",
+        "nombre": "Sandy's Scoops",
+        "lugar": "Watson Bay",
+        "zona": "grassrivers",
+        "posicion": [
+          -324.189,
+          135.472
+        ],
+        "real": "11 Old Mill Dr, Cedar Key, Florida",
+        "realPosicion": [
+          29.1385411,
+          -83.02757799999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "card-vice-city-flamingos-029",
+          "tipo": "Carta: Vice City Flamingos",
+          "metros": 13
+        }
+      },
+      {
+        "id": "L5220",
+        "nombre": "Emerald Springs Ranch",
+        "lugar": "Emerald Springs",
+        "zona": "port-gellhorn",
+        "posicion": [
+          -192.077,
+          161.14
+        ],
+        "real": "6177 SW Kanner Hwy, Indiantown, Florida",
+        "realPosicion": [
+          27.0477347,
+          -80.3443801
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-462",
+          "tipo": "Caja amarilla de botín",
+          "metros": 22
+        }
+      },
+      {
+        "id": "L2974",
+        "nombre": "The Cheeky Mutineer",
+        "lugar": "Key Lento",
+        "zona": "leonida-keys",
+        "posicion": [
+          -376.063,
+          188.395
+        ],
+        "real": "Sundowners, 103900 Overseas Hwy, Key Largo, Florida",
+        "realPosicion": [
+          25.1442069,
+          -80.39850849999999
+        ],
+        "ancho": 1600,
+        "alto": 900,
+        "cerca": {
+          "id": "yellow-loot-box-066",
+          "tipo": "Caja amarilla de botín",
+          "metros": 4
+        }
+      }
+    ]
+  ]
+}
