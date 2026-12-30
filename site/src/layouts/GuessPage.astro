@@ -147,6 +147,36 @@ const ROUNDS = Array.from({ length: ROUND_COUNT }, (_, index) => index + 1);
 
       <div class="mapa-marco">
         <div class="mapa mapa--rotulos-1" id="adivina-mapa" role="application" aria-label={page.mapLabel}></div>
+        <button
+          class="boton-icono adivina-ayuda-boton adivina-solo-jugando"
+          type="button"
+          id="adivina-ayuda-boton"
+          aria-label={page.controls.title}
+          aria-controls="adivina-ayuda"
+          aria-expanded="false"
+        >
+          <Fragment set:html={renderIcon('question')} />
+        </button>
+        <section
+          class="adivina-ayuda adivina-solo-jugando"
+          id="adivina-ayuda"
+          aria-labelledby="adivina-ayuda-titulo"
+          hidden
+        >
+          <h2 id="adivina-ayuda-titulo">{page.controls.title}</h2>
+          {(['mouse', 'touch'] as const).map((pointer) => (
+            <ul class={`adivina-con-${pointer}`}>
+              {page.controls[pointer].map(([action, effect]) => (
+                <li>
+                  <b>{action}</b> {effect}
+                </li>
+              ))}
+            </ul>
+          ))}
+          <button class="boton boton-secundario" type="button" id="adivina-ayuda-cerrar">
+            {page.controls.close}
+          </button>
+        </section>
       </div>
 
       <section class="adivina-hoja" id="adivina-hoja" aria-label={page.gameLabel}>
@@ -211,7 +241,10 @@ const ROUNDS = Array.from({ length: ROUND_COUNT }, (_, index) => index + 1);
           </ol>
 
           <div class="adivina-solo-jugando adivina-accion">
-            <p id="adivina-pista">{page.hint}</p>
+            <p id="adivina-pista">
+              <span class="adivina-con-mouse">{page.hint.mouse}</span>
+              <span class="adivina-con-touch">{page.hint.touch}</span>
+            </p>
             <button class="boton boton-principal" type="button" id="adivina-confirmar" hidden>
               {page.confirm}
             </button>

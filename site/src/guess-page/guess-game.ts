@@ -88,6 +88,13 @@ const guessMap = createGuessMap(
 );
 const ranking = createRankingPanel();
 
+const help = requireElement('#adivina-ayuda');
+const helpButton = requireElement('#adivina-ayuda-boton');
+function toggleHelp(isOpen: boolean): void {
+  help.hidden = !isOpen;
+  helpButton.setAttribute('aria-expanded', String(isOpen));
+}
+
 function showPhase(phase: 'portada' | 'jugando' | 'respuesta' | 'final', zone?: string): void {
   page.dataset['fase'] = phase;
   if (zone) page.dataset['zona'] = zone;
@@ -227,6 +234,8 @@ function showScene(): void {
   hint.hidden = false;
   confirmButton.hidden = true;
   showPhase('jugando');
+  // How the map works, until the first answer; the button on the map brings it back.
+  toggleHelp(!guesses.length && !ALL_ROUNDS.some((number) => loadRound(number)));
   renderSlots();
   guessMap.startGuess();
   const next = photos[guesses.length + 1];
@@ -395,6 +404,11 @@ requireElement('#adivina-todas').addEventListener('click', () => {
 });
 requireElement('#adivina-ver-ranking').addEventListener('click', () => {
   showFinal('ranking');
+});
+helpButton.addEventListener('click', () => toggleHelp(Boolean(help.hidden)));
+requireElement('#adivina-ayuda-cerrar').addEventListener('click', () => {
+  toggleHelp(false);
+  helpButton.focus();
 });
 confirmButton.addEventListener('click', () => void confirmGuess());
 nextButton.addEventListener('click', showScene);

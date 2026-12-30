@@ -441,7 +441,22 @@ export const es = {
       realPlace: 'En la vida real',
       nearby: 'Cerca de ahí',
       photosLabel: 'Fotos de la tanda',
-      hint: 'Toca el mapa donde crees que está',
+      hint: { mouse: 'Haz clic en el mapa donde crees que está', touch: 'Toca el mapa donde crees que está' },
+      controls: {
+        title: 'Cómo usar el mapa',
+        // The action and what it does, for each way of pointing.
+        mouse: [
+          ['Arrastra', 'para mover el mapa'],
+          ['Gira la rueda', 'o usa + y − para acercar'],
+          ['Haz clic', 'para poner el pin o cambiarlo'],
+        ],
+        touch: [
+          ['Arrastra', 'para mover el mapa'],
+          ['Pellizca', 'o usa + y − para acercar'],
+          ['Toca', 'para poner el pin o cambiarlo'],
+        ],
+        close: 'Entendido',
+      },
       confirm: 'Es aquí',
       resultLabel: 'Resultado de la tanda',
       stickersTab: 'Mis láminas',
