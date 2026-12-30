@@ -30,9 +30,9 @@ PHOTO_URL = "https://raw.githubusercontent.com/rolux/gtadb.org/main/map/photos/6
 PHOTO_WIDTH = 1600
 # A different photo needs a different name or a new version folder: browsers keep these for a year.
 VERSION = "v2"
-HEADERS_FILE = """\
+HEADERS_FILE = f"""\
 # The content of a URL never changes: a different photo gets a different name.
-/v1/*
+/{VERSION}/*
   Cache-Control: public, max-age=31536000, immutable
   X-Robots-Tag: noindex
 """

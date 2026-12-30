@@ -48,9 +48,12 @@ export function loadRound(round: number): SavedRound | null {
   return { fotos, intentos, respuestas: answers, puntos };
 }
 
-export function saveRound(round: number, played: SavedRound): void {
+/** False if another tab has got as far in this round: the first answers count, and nothing is written. */
+export function saveRound(round: number, played: SavedRound): boolean {
+  if ((loadRound(round)?.intentos.length ?? 0) >= played.intentos.length) return false;
   const { tandas } = readSaved<{ tandas: Record<string, SavedRound> }>(STORAGE_KEY);
   writeSaved(STORAGE_KEY, { tandas: { ...tandas, [round]: played } });
+  return true;
 }
 
 // STORAGE FORMAT: { jugador: string, apodo: string, tandas: { [number]: { apodo, puntos, puesto } } }. Whoever already
@@ -79,6 +82,14 @@ export function loadPlayer(): SavedPlayer {
     : { jugador: createPlayerId(), apodo: '', tandas: {} };
 }
 
-export function savePlayer(player: SavedPlayer): void {
-  writeSaved(RANKING_KEY, player);
+/** The player with what other tabs have saved since: there is one player, and their rounds add up. */
+export function refreshPlayer(player: SavedPlayer): SavedPlayer {
+  const { jugador, tandas } = readSaved<SavedPlayer>(RANKING_KEY);
+  return typeof jugador === 'string' ? { ...player, jugador, tandas: { ...tandas, ...player.tandas } } : player;
+}
+
+export function savePlayer(player: SavedPlayer): SavedPlayer {
+  const updated = refreshPlayer(player);
+  writeSaved(RANKING_KEY, updated);
+  return updated;
 }

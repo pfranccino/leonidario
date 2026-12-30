@@ -95,7 +95,11 @@ function toggleHelp(isOpen: boolean): void {
   helpButton.setAttribute('aria-expanded', String(isOpen));
 }
 
+/** Grows with each round asked for and each change of screen: a round that arrives late does not open. */
+let latestPlay = 0;
+
 function showPhase(phase: 'portada' | 'jugando' | 'respuesta' | 'final', zone?: string): void {
+  latestPlay++;
   page.dataset['fase'] = phase;
   if (zone) page.dataset['zona'] = zone;
   else delete page.dataset['zona'];
@@ -209,7 +213,10 @@ function showCover(): void {
 
 /** Opens the round where it was left: the next photo, or its result. */
 async function playRound(): Promise<void> {
-  if (!(await loadPhotos())) {
+  const play = ++latestPlay;
+  const areLoaded = await loadPhotos();
+  if (play !== latestPlay) return;
+  if (!areLoaded) {
     showToast(messages.roundFailed);
     return;
   }
@@ -246,18 +253,25 @@ async function confirmGuess(): Promise<void> {
   if (!pendingGuess || confirmButton.disabled) return;
   const guess = pendingGuess;
   confirmButton.disabled = true;
+  guessMap.acceptGuesses(false);
   try {
     const answer = await requestAnswer(round, guesses.length, guess);
     guesses.push(guess);
     answers.push(answer);
   } catch {
+    guessMap.acceptGuesses(true);
     showToast(messages.answerFailed);
     return;
   } finally {
     confirmButton.disabled = false;
   }
-  if (!isPractice)
-    saveRound(round, { fotos: [...photos], intentos: guesses, respuestas: answers, puntos: totalPoints() });
+  const progress = { fotos: [...photos], intentos: guesses, respuestas: answers, puntos: totalPoints() };
+  if (!isPractice && !saveRound(round, progress) && loadRound(round)) {
+    // Another tab is ahead in this round: it goes on from there.
+    selectRound(round);
+    showScene();
+    return;
+  }
   showAnswer();
 }
 
@@ -369,6 +383,7 @@ requireElement('#adivina-reintentar').addEventListener('click', () => {
   photoError.hidden = true;
   photoButton.hidden = false;
   photo.src = `${photo.src.split('?')[0] ?? ''}?r=${Date.now()}`;
+  enlargedPhoto.src = photo.src;
 });
 photoButton.addEventListener('click', () => {
   enlargedDialog.showModal();

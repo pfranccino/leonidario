@@ -33,6 +33,12 @@ describe('parseNickname', () => {
     'Peacock',
     'Essex',
     'Classic',
+    'Ana L',
+    'Anna L',
+    'Penne',
+    'Ignazio',
+    'therapist',
+    'Nigeria',
   ])('takes %s', (name) => {
     expect(parseNickname(name)).toBe(name);
   });
@@ -51,6 +57,13 @@ describe('parseNickname', () => {
     'asshole',
     'big a55',
     'pussyy',
+    'niggger',
+    'bulllshit',
+    'gonorrrea',
+    'puuuta loca',
+    'pu ta',
+    'hijo de puta',
+    'nazi 88',
     'Leonidario',
     7,
     null,
