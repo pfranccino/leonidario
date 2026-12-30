@@ -65,3 +65,18 @@ vips dzsave map/maestra/v1.png teselas/v1 --layout google --suffix .webp[Q=80]
 - libvips rellena el lienzo para completar la pirámide. Ese relleno se anota en la calibración.
 - Antes de publicar, el script cuenta archivos y bytes por nivel de zoom.
 - Las teselas se publican en Cloudflare Pages con un script, desde una carpeta aparte del repositorio de la aplicación.
+
+## Anexo. Cortar el póster en teselas
+
+Así se hizo el primer mapa base. Desde el 8 dic 2026 el sitio usa las teselas de gtadb.org (D-23), que agrupa `design/tools/group_gtadb_tiles.py`; este método queda por si hace falta volver al póster.
+
+1. Baja la versión "Printable" del "Leonida Map & Cover Art Poster" desde [rockstargames.com/VI](https://www.rockstargames.com/VI/downloads) y guarda el JPG en `map/fuentes/imprimible/Leonida_Map_Poster_Printable.jpg`.
+2. Pásalo a sRGB (requiere Pillow):
+   ```sh
+   python design/tools/poster_to_srgb.py map/fuentes/imprimible/Leonida_Map_Poster_Printable.jpg map/fuentes/imprimible/Leonida_Map_Poster_Printable_sRGB.jpg
+   ```
+3. Córtalo en teselas (PowerShell 7 en Windows):
+   ```sh
+   pwsh design/tools/tile-poster.ps1 -SourcePath map/fuentes/imprimible/Leonida_Map_Poster_Printable_sRGB.jpg
+   ```
+   Quedan en `map/teselas-poster/v1/`, que Git ignora. Las huellas del póster usado están en [`map/FUENTES.md`](../map/FUENTES.md).
