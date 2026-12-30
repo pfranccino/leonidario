@@ -1,5 +1,6 @@
 # Site CI: lint, formatting, types, unit tests, Firestore rules against the emulator, build and end-to-end tests of
 # the viewer with Playwright. Runs on every PR and on every push to main or develop. It only watches site/.
+# sources-watch.yml also starts it by name (workflow_dispatch) to publish the daily data update.
 name: CI
 
 on:
@@ -8,6 +9,7 @@ on:
   push:
     branches: [main, develop]
     paths: ['site/**', '.github/workflows/ci.yml']
+  workflow_dispatch:
 
 permissions:
   contents: read

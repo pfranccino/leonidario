@@ -1,7 +1,7 @@
 # Daily sources watch: downloads the open sources again and, if the points changed, imports them, translates the new
-# notes and opens (or updates) one pull request against develop. Nothing is merged here: Paul reviews and merges.
-# CI on that pull request waits for approval, because github-actions[bot] opened it: "Approve and run workflows" on
-# the pull request starts it, and only that run counts as the "site" check develop requires.
+# notes and opens (or updates) one pull request against develop. On an ordinary day the "publish" job then takes it to
+# develop and to main by itself, if CI passes both times (design/tools/publish_sources.py). If the change is out of the
+# ordinary (compare_data.py, or a license or the calibration changed), the pull request waits for Paul.
 #
 # Safety, on a public repository:
 # - It only runs on a schedule or by hand, never from a pull request, so a fork cannot run it or read its secrets.
@@ -11,6 +11,8 @@
 #   secrets: without a token signed by GitHub for this repository they are worth nothing.
 # - The downloaded files are read as data (fetch_sources.py fixes the list), and the pull request text only carries
 #   counts and our own category names.
+# - The job that merges has no access to the translation environment, and the one that downloads cannot start CI.
+#   Neither can skip the branch protection: without a passing "site" check, GitHub refuses the merge.
 # - Actions are pinned by commit and Python packages by hash, so an update by a third party cannot change what runs
 #   next to the key.
 name: Sources watch
@@ -37,6 +39,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: traduccion
+    outputs:
+      # Number of the pull request that can be published without review. Empty if there is none.
+      publishable: ${{ steps.pull_request.outputs.publishable }}
     permissions:
       contents: write # push the bot's branch
       pull-requests: write # open or update its pull request
@@ -78,12 +83,19 @@ jobs:
           python -I design/tools/compare_data.py "$RUNNER_TEMP/before.json" site/src/data/leonida.json
           site/src/data/textos-es.json --summary "$RUNNER_TEMP/points.md"
 
-      - if: steps.compare.outputs.points_changed == 'true' || steps.fetch.outputs.license_changed == 'true' || steps.fetch.outputs.calibration_changed == 'true'
+      - id: pull_request
+        if: steps.compare.outputs.points_changed == 'true' || steps.fetch.outputs.license_changed == 'true' || steps.fetch.outputs.calibration_changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           LICENSE_CHANGED: ${{ steps.fetch.outputs.license_changed }}
           CALIBRATION_CHANGED: ${{ steps.fetch.outputs.calibration_changed }}
+          POINTS_NEED_REVIEW: ${{ steps.compare.outputs.needs_review }}
         run: |
+          needs_review=false
+          if [ "$LICENSE_CHANGED" = 'true' ] || [ "$CALIBRATION_CHANGED" = 'true' ] || [ "$POINTS_NEED_REVIEW" = 'true' ]; then
+            needs_review=true
+          fi
+
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -C "$BRANCH"
@@ -113,8 +125,11 @@ jobs:
               echo '> Cambió `land.json` de Open GTA 6 Map: conviene repetir la calibración (`calibrate_ogm.py`).'
             fi
             echo
-            echo 'El CI de este PR espera aprobación: "Approve and run workflows" en el PR.'
-            echo 'Revisar el diff de `map/traducciones/es.json` y mergear a mano. No se mergea solo.'
+            if [ "$needs_review" = 'true' ]; then
+              echo '**Este PR no se publica solo.** Para publicarlo: "Approve and run workflows", revisar el diff y mergear a mano.'
+            else
+              echo 'Es un cambio normal: se publica solo si pasan las pruebas. No hay que hacer nada.'
+            fi
           } > "$RUNNER_TEMP/body.md"
 
           number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
@@ -122,4 +137,32 @@ jobs:
             gh pr edit "$number" --body-file "$RUNNER_TEMP/body.md"
           else
             gh pr create --base develop --head "$BRANCH" --title 'chore(data): sources update' --body-file "$RUNNER_TEMP/body.md"
+            number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
           fi
+
+          if [ "$needs_review" = 'true' ]; then
+            gh pr comment "$number" --body '@pfranccino esta actualización necesita que la revises: el motivo está en la descripción del PR.'
+          else
+            echo "publishable=$number" >> "$GITHUB_OUTPUT"
+          fi
+
+  # It runs every day, also without a new pull request: if yesterday's update reached develop but not main (a test that
+  # failed by chance, for example), today it tries again.
+  publish:
+    needs: watch
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    permissions:
+      contents: write # merge
+      pull-requests: write # merge, open the one to main and comment
+      actions: write # start CI
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+          persist-credentials: false
+      - run: python3 -m unittest discover -s design/tools -p 'test_*.py'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          DATA_PR: ${{ needs.watch.outputs.publishable }}
+        run: python3 -I design/tools/publish_sources.py ${DATA_PR:+--data-pr "$DATA_PR"}

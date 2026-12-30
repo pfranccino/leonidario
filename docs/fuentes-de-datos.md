@@ -147,9 +147,22 @@ Desde el 22 dic 2026, `.github/workflows/sources-watch.yml` corre todos los día
 1. `design/tools/fetch_sources.py` descarga de nuevo los archivos que lee el importador, más las licencias y `land.json`. La lista está fija en el script; lo descargado se lee como datos.
 2. Si cambiaron los datos, corre el importador, rearma las traducciones desde el caché y traduce las notas nuevas con la API (D-24). Si la API falla, el PR sale igual, con esas notas en inglés.
 3. `design/tools/compare_data.py` resume el cambio: puntos nuevos, quitados y movidos, categorías y notas sin traducir. Si el archivo solo cambió de fecha, no hay PR.
-4. Abre o actualiza un único PR contra develop desde la rama `chore/sources-update`. Avisa si cambió una licencia o la calibración. **No se mergea solo.**
+4. Abre o actualiza un único PR contra develop desde la rama `chore/sources-update`.
+5. Si es un cambio normal, `design/tools/publish_sources.py` lo publica solo (desde el 30 dic 2026, pedido por Paul): corre el CI en la rama, mergea a develop, corre el CI en develop y mergea a main. Nadie lee los textos nuevos antes de que salgan.
 
-Como el PR lo abre `github-actions[bot]`, GitHub deja su CI esperando aprobación: hay que apretar "Approve and run workflows" en el PR. Solo esa ejecución cuenta como el check `site` que exige develop.
+El PR queda abierto y con un aviso a Paul, sin publicarse, si:
+
+- se quita o se mueve más del 1 % de los puntos, o se agrega más del 5 %;
+- cambia la cantidad de algún coleccionable, porque afecta el avance de las personas y los totales que cuenta el juego;
+- queda una nota sin traducir al español;
+- cambió una licencia o la calibración;
+- falla el CI.
+
+Para publicar uno de esos PR a mano: "Approve and run workflows" en el PR (lo abre `github-actions[bot]` y GitHub deja su CI esperando), revisar el diff y mergear.
+
+A producción solo van los commits del robot. Si develop tiene trabajo de una persona que todavía no está en main, los puntos quedan en `stg.leonidario.app` y salen con el siguiente PR de develop a main. Si un día llegan a develop pero no a main porque falló una prueba, la corrida del día siguiente lo intenta de nuevo.
+
+Para detener la publicación automática, se desactiva "Sources watch" en la pestaña Actions. Para deshacer una actualización, primero se desactiva y después se revierte el merge en develop y se lleva a main: si queda activa y la fuente no corrigió el dato, la corrida siguiente lo publica otra vez.
 
 La rama `chore/sources-update` es del workflow: cada día se rehace desde develop, así que no hay que subirle commits a mano.
 
@@ -157,6 +170,7 @@ Seguridad, con el repositorio público:
 
 - Solo corre con horario o a mano, nunca desde un PR: un fork no puede ejecutarlo ni leer sus secretos.
 - No hay key guardada en GitHub. El paso de traducción le pide a GitHub un token de identidad de esa ejecución y la API de Claude lo cambia por uno de acceso que dura minutos (federación de identidad de cargas de trabajo, en la Console: Workload identity). La regla de la Console solo acepta tokens del environment `traduccion` de este repositorio, que solo puede usar main, y da el alcance `workspace:inference` en un workspace propio con límite de gasto. Los ids de la regla van como variables del environment: no son secretos. Los logs de un repositorio público se ven, y los scripts solo imprimen conteos.
+- El trabajo que mergea no tiene acceso al environment `traduccion`, y el que descarga no puede iniciar el CI. Ninguno se salta la protección de las ramas: sin el check `site` aprobado, GitHub rechaza el merge. Cada merge nombra el commit exacto que revisó el CI.
 - Las actions van fijadas por commit y los paquetes de Python por hash (`design/tools/requirements-sources-watch.txt`).
 - El texto del PR solo lleva conteos y nombres de categoría propios, nada escrito por las fuentes.
 
